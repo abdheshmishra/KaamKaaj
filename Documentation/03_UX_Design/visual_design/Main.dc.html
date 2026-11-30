@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Customer home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5FAD}a:hover{color:#174C8C}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F7F8FA; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif; color: #1B2430; display: flex; flex-direction: column; overflow: hidden">
+  <header style="background: {{primary}}; color: #FFFFFF; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; opacity: 0.85">Service address</span>
+        <button style="all: unset; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 600">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+          Home · Pulchowk, Lalitpur-3
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+        </button>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center">
+        <button style="all: unset; cursor: pointer; font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.6); border-radius: 999px; padding: 6px 10px">नेपाली</button>
+        <button aria-label="Notifications" style="all: unset; cursor: pointer; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; position: relative">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg>
+          <span style="position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: {{accent}}"></span>
+        </button>
+      </div>
+    </div>
+    <h1 style="margin: 0; font-size: 22px; line-height: 30px; font-weight: 700">Namaste, Sita. What needs fixing today?</h1>
+    <label style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; color: #5B6675; border-radius: 10px; padding: 0 14px; height: 48px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <span style="position: absolute; left: -9999px">Search services</span>
+      <input placeholder="Search: tap repair, wiring, painting…" style="all: unset; flex: 1; font-size: 16px; color: #1B2430">
+    </label>
+  </header>
+
+  <main style="flex: 1; overflow: hidden; padding: 20px 16px 0; display: flex; flex-direction: column; gap: 20px">
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 600">Services</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{categories}}" as="c" hint-placeholder-count="6">
+          <a href="C04-Service.dc.html" style="text-decoration: none; color: #1B2430; background: #FFFFFF; border: 1px solid #D9DEE5; border-radius: 10px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+            <span style="width: 44px; height: 44px; border-radius: 12px; background: #E8F0FA; color: {{primary}}; display: flex; align-items: center; justify-content: center">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.icon}}"></path></svg>
+            </span>
+            <span style="font-size: 14px; font-weight: 600">{{c.en}}</span>
+            <span style="font-size: 12px; color: #5B6675">{{c.ne}}</span>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+
+    <a href="C16-Compare.dc.html" style="text-decoration: none; color: #1B2430; background: #FFF4E0; border-radius: 10px; padding: 14px 16px; display: flex; gap: 12px; align-items: center">
+      <span style="width: 40px; height: 40px; border-radius: 999px; background: #FFFFFF; color: #9A5B00; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11h6M9 15h4"></path><path d="M6 3h9l4 4v14H6z"></path></svg>
+      </span>
+      <span style="display: flex; flex-direction: column; gap: 2px; flex: 1">
+        <span style="font-size: 16px; font-weight: 600">Bigger job? Get quotes</span>
+        <span style="font-size: 14px; color: #5B6675">Describe it, compare up to 5 itemised quotes.</span>
+      </span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6675" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+    </a>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 600">Your bookings</h2>
+        <a href="C15-Booking.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: none">See all</a>
+      </div>
+      <a href="C15-Booking.dc.html" style="text-decoration: none; color: #1B2430; background: #FFFFFF; border: 1px solid #D9DEE5; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+        <span style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 16px; font-weight: 600">Tap repair</span>
+          <span style="font-size: 12px; font-weight: 600; color: #1F5FAD; background: #E8F0FA; border-radius: 999px; padding: 4px 10px">On the way</span>
+        </span>
+        <span style="font-size: 14px; color: #5B6675">Hari T. · Today, 2:30 PM · Est. Rs. 1,000, pay after</span>
+      </a>
+    </section>
+  </main>
+
+  <nav aria-label="Main" style="background: #FFFFFF; border-top: 1px solid #D9DEE5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px 0 14px">
+    <a href="Main.dc.html" aria-current="page" style="text-decoration: none; color: {{primary}}; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 600; min-height: 44px; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="C15-Booking.dc.html" style="text-decoration: none; color: #5B6675; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; min-height: 44px; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M4 11h16"></path></svg>Bookings</a>
+    <a href="Main.dc.html" style="text-decoration: none; color: #5B6675; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; min-height: 44px; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"></path></svg>Messages</a>
+    <a href="Main.dc.html" style="text-decoration: none; color: #5B6675; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; min-height: 44px; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Account</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"primary":{"editor":"color","default":"#1F5FAD","options":["#1F5FAD","#0F766E","#5B3FA8"]},"accent":{"editor":"color","default":"#E07A1F"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      primary: this.props.primary ?? '#1F5FAD',
+      accent: this.props.accent ?? '#E07A1F',
+      categories: [
+        { en: 'Plumbing', ne: 'प्लम्बिङ', icon: 'M7 3v5a5 5 0 0 0 10 0V3M12 13v8M9 21h6' },
+        { en: 'Electrical', ne: 'बिजुली', icon: 'M13 2L4 14h7l-1 8 9-12h-7z' },
+        { en: 'Carpentry', ne: 'सिकर्मी', icon: 'M3 21l9-9M12 12l3-3 6 6-3 3zM14 4l6 6' },
+        { en: 'Painting', ne: 'रंगरोगन', icon: 'M4 4h13v5H4zM17 6h3v6h-8v3M11 15h2v6h-2z' },
+        { en: 'Cleaning', ne: 'सरसफाइ', icon: 'M12 3v8M8 11h8l1 10H7zM10 16v5M14 16v5' },
+        { en: 'Masonry', ne: 'डकर्मी', icon: 'M3 7h18v4H3zM3 11h18v4H3zM3 15h18v4H3zM9 7v4M15 11v4M9 15v4' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

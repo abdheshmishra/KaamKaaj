@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5FAD}a:hover{color:#174C8C}
+</style>
+</helmet>
+<div style="min-height: 860px; background: #F7F8FA; font-family: 'Noto Sans', system-ui, sans-serif; color: #1B2430; display: flex; flex-wrap: wrap; align-items: stretch">
+  <nav aria-label="Admin" style="flex: 1 1 220px; max-width: 240px; background: #1B2430; color: #C9D1DC; padding: 20px 12px; display: flex; flex-direction: column; gap: 2px; box-sizing: border-box">
+    <span style="color: #FFFFFF; font-size: 16px; font-weight: 700; padding: 0 10px 16px">WorkerMarketplace Admin</span>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="12">
+      <a href="{{n.href}}" style="text-decoration: none; color: {{n.fg}}; background: {{n.bg}}; border-radius: 8px; padding: 9px 10px; font-size: 14px; font-weight: {{n.weight}}; display: flex; justify-content: space-between">{{n.label}}<span style="font-size: 12px; color: #E07A1F; font-weight: 700">{{n.badge}}</span></a>
+    </sc-for>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px">
+      <div style="display: flex; flex-direction: column">
+        <h1 style="margin: 0; font-size: 24px; font-weight: 700">Dashboard</h1>
+        <span style="font-size: 14px; color: #5B6675">Kathmandu Valley · Today, 30 Nov 2026 · sample data</span>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button style="all: unset; cursor: pointer; font-size: 14px; border: 1px solid #D9DEE5; background: #FFFFFF; border-radius: 8px; padding: 8px 12px">Today</button>
+        <button style="all: unset; cursor: pointer; font-size: 14px; border: 1px solid #D9DEE5; background: #FFFFFF; border-radius: 8px; padding: 8px 12px">Last 7 days</button>
+        <button style="all: unset; cursor: pointer; font-size: 14px; border: 1px solid #D9DEE5; background: #FFFFFF; border-radius: 8px; padding: 8px 12px">Export CSV</button>
+      </div>
+    </div>
+
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+      <sc-for list="{{kpis}}" as="k" hint-placeholder-count="6">
+        <div style="background: #FFFFFF; border: 1px solid #D9DEE5; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; color: #5B6675">{{k.label}}</span>
+          <span style="font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums">{{k.value}}</span>
+          <span style="font-size: 12px; color: {{k.noteFg}}">{{k.note}}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px">
+      <div style="background: #FFFFFF; border: 1px solid #D9DEE5; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Active bookings by status</h2>
+        <sc-for list="{{statuses}}" as="s" hint-placeholder-count="6">
+          <div style="display: grid; grid-template-columns: 170px 1fr 40px; gap: 10px; align-items: center; font-size: 13px">
+            <span>{{s.label}}</span>
+            <span style="height: 10px; background: #EEF1F4; border-radius: 999px; overflow: hidden"><span style="display: block; height: 10px; width: {{s.pct}}; background: {{s.color}}; border-radius: 999px"></span></span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums; font-weight: 600">{{s.n}}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="background: #FFFFFF; border: 1px solid #D9DEE5; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Needs attention</h2>
+          <a href="AD01-Dashboard.dc.html" style="font-size: 13px; font-weight: 600; text-decoration: none">View all</a>
+        </div>
+        <sc-for list="{{alerts}}" as="a" hint-placeholder-count="4">
+          <a href="{{a.href}}" style="text-decoration: none; color: #1B2430; border: 1px solid #EEF1F4; border-radius: 8px; padding: 10px 12px; display: flex; gap: 10px; align-items: center">
+            <span style="font-size: 11px; font-weight: 700; color: {{a.fg}}; background: {{a.bg}}; border-radius: 6px; padding: 3px 8px; white-space: nowrap">{{a.tag}}</span>
+            <span style="font-size: 14px; flex: 1">{{a.text}}</span>
+            <span style="font-size: 12px; color: #5B6675; white-space: nowrap">{{a.age}}</span>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const nav = ['Dashboard', 'Verification|7', 'Catalog', 'Bookings', 'Disputes & Cases|3', 'Payments', 'Users', 'Trust & Safety', 'Reports', 'Audit log', 'Staff', 'Settings']
+      .map((s, i) => { const [label, badge] = s.split('|'); const on = i === 0;
+        return { label, badge: badge || '', href: label === 'Verification' ? 'AD03-KYC.dc.html' : 'AD01-Dashboard.dc.html', fg: on ? '#FFFFFF' : '#C9D1DC', bg: on ? 'rgba(255,255,255,0.12)' : 'transparent', weight: on ? 600 : 400 }; });
+    const warn = { fg: '#9A5B00', bg: '#FFF4E0' }, bad = { fg: '#B42318', bg: '#FDECEA' }, info = { fg: '#1F5FAD', bg: '#E8F0FA' };
+    return {
+      nav,
+      kpis: [
+        { label: 'Bookings today', value: '86', note: 'Completed 41 · Cancelled 6', noteFg: '#5B6675' },
+        { label: 'Gross value today', value: 'Rs. 1.42 L', note: 'Cash 58% · Online 42%', noteFg: '#5B6675' },
+        { label: 'Pending KYC', value: '7', note: 'Oldest waiting 26 h', noteFg: '#9A5B00' },
+        { label: 'Open disputes', value: '3', note: '1 past 3-day target', noteFg: '#B42318' },
+        { label: 'Payment exceptions', value: '2', note: 'Cash mismatch', noteFg: '#9A5B00' },
+        { label: 'Active providers', value: '148', note: '23 on duty now', noteFg: '#5B6675' }
+      ],
+      statuses: [
+        { label: 'Waiting for provider', n: 9, pct: '30%', color: '#9A5B00' },
+        { label: 'Confirmed', n: 18, pct: '60%', color: '#1F5FAD' },
+        { label: 'On the way / arrived', n: 7, pct: '23%', color: '#1F5FAD' },
+        { label: 'In progress', n: 11, pct: '37%', color: '#1F5FAD' },
+        { label: 'Waiting customer confirmation', n: 4, pct: '13%', color: '#9A5B00' },
+        { label: 'Problem reported', n: 3, pct: '10%', color: '#B42318' }
+      ],
+      alerts: [
+        { tag: 'DISPUTE', text: 'Bathroom pipe replacement — leak continues (WM-24790)', age: '3 d 4 h', href: 'AD01-Dashboard.dc.html', ...bad },
+        { tag: 'FOLLOW-UP', text: '2 bookings waiting over 48 h for customer confirmation', age: 'auto', href: 'AD01-Dashboard.dc.html', ...warn },
+        { tag: 'KYC', text: 'Bikash M. — ID re-submitted after changes requested', age: '26 h', href: 'AD03-KYC.dc.html', ...info },
+        { tag: 'CASH', text: 'Cash mismatch: provider Rs. 1,500 vs customer Rs. 1,000', age: '5 h', href: 'AD01-Dashboard.dc.html', ...warn }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

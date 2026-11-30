@@ -7,30 +7,37 @@ Last updated: 2026-11-30
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
 registered companies. Fixed-price + quotation-based jobs; cash + online payments. Android/iOS (Expo),
-web (React + Vite + TS), ASP.NET Core modular monolith (.NET 10 target), SQL Server + EF Core.
+web (React + Vite + TS), ASP.NET Core modular monolith (.NET 9 via global.json, D-031), SQL Server + EF Core.
 Full truth: `PROJECT_CONTEXT.md`.
 
 ## Current phase
-**Phase 0 — Project control and setup: IN REVIEW.**
-Phase 1 (Requirements & UX, incl. ERD and API contracts): NOT STARTED.
+- Phase 0 — Project control and setup: **DONE** (all exit criteria met; .NET 9 pinned D-031; dev DB created D-030).
+- Phase 1 — Requirements and UX design: **IN PROGRESS**.
+  - SRS **v1.1 APPROVED** (D-027, D-029).
+  - Design system v0.2 + 88 screen specs v0.2: written, awaiting owner review.
+  - Visual design: 13 key screens on a design canvas — https://claude.ai/artifact/85KLYoQ2UsyaUiyPg64gHk (backup: `03_UX_Design/visual_design/`).
+  - ERD (M02) and API contracts (M03): not started.
 
-## Done this session (with evidence)
-- Folder structure, living documents, README, CLAUDE.md, .gitignore/.gitattributes/.editorconfig created.
-- Git repo initialised on `main`. **Not yet committed.**
-- Environment inventory recorded (`07_Deployment/ENVIRONMENT_SETUP.md`).
+## Done (with evidence)
+- Phase 0 committed on `main` (`71c6d15`); `develop` branch created.
+- On `develop` (uncommitted): SRS v1.1, review checklist, user journeys, screen inventory (88), design system,
+  three screen-spec files (36 + 31 + 21 screens), UX_OPEN_ISSUES (UX-01…42 accepted, F-01…F-11 follow-ups),
+  decisions D-010…D-029.
+- Script check: every inventory screen has exactly one spec with all 11 template fields.
+- SQL Server 192.168.9.85 (CCOMS-UAT, SQL 2016 SP3): database `WorkerMarketplace_Dev` created (empty, SIMPLE recovery); see KI-006.
 
 ## Not done / not verified
-- Initial commit and `develop` branch.
-- .NET 10 SDK not installed (KI-001). SQL Server not working (KI-002).
-- No application code, schema, API or UI exists.
+- Owner review of design system and screen specs.
+- Still-open decisions: OD-01, OD-03b, OD-04b, OD-06b (before Phase 4), OD-09, OD-15; follow-ups F-01…F-11.
+- Building on .NET 9 (D-031; upgrade risk KI-001). Shared UAT SQL Server concerns remain (KI-006).
+- Nothing since Phase 0 is committed. No application code.
 
 ## Next 3 actions (in order)
-1. Review Phase 0 files → initial commit on `main` → create `develop`.
-2. Install .NET 10 SDK + SQL Server 2022 Developer + SSMS; update ENVIRONMENT_SETUP.md.
-3. Phase 1: write `Documentation/01_Requirements/SRS.md` (requirement IDs, role matrix, stories,
-   acceptance criteria, open decisions), then screen inventory / UX specs.
+1. Owner reviews the design canvas, DESIGN_SYSTEM.md and SCREEN_SPECS_*.md; apply requested changes.
+2. M02: ERD + detailed schema (`04_Database/DATABASE_SCHEMA.md`) — approval before any migration.
+3. M03: API contracts (`05_API/API_CONTRACT.md`) incl. endpoint naming pass F-11.
 
 ## Suggested first message for the next session
-"Continue the Worker Marketplace project in D:\KaamKaaj. Read Documentation/00_Project_Baseline/
-SESSION_HANDOVER.md and the other control files, summarise current state, then continue with the next
-unfinished task only."
+"Continue the Worker Marketplace project in D:\KaamKaaj (branch develop). Read
+Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
+then continue with the next unfinished task only."

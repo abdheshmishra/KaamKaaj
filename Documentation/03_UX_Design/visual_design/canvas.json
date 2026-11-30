@@ -1,0 +1,39 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-30T11:20:00Z"},
+  "title": "WorkerMarketplace — Key Screens",
+  "launch": {"view": "canvas", "page": "customer"},
+  "pages": [
+    {"id": "customer", "name": "Customer app"},
+    {"id": "provider", "name": "Provider app"},
+    {"id": "admin", "name": "Admin portal"}
+  ],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "C-02 Home", "page": "customer", "radius": 28},
+    "C04-Service.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "C-04 Service detail", "page": "customer", "radius": 28},
+    "C06-Providers.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "C-06 Provider results", "page": "customer", "radius": 28},
+    "C07-Profile.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "C-07 Provider profile", "page": "customer", "radius": 28},
+    "C08-Review.dc.html": {"x": 1880, "y": 0, "w": 390, "h": 844, "title": "C-08 Review & confirm", "page": "customer", "radius": 28},
+    "C15-Booking.dc.html": {"x": 2350, "y": 0, "w": 390, "h": 844, "title": "C-15 Booking timeline", "page": "customer", "radius": 28},
+    "C16-Compare.dc.html": {"x": 2820, "y": 0, "w": 390, "h": 844, "title": "C-16 Compare quotes", "page": "customer", "radius": 28},
+    "P10-Inbox.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "P-10 Job inbox", "page": "provider", "radius": 28},
+    "P14-Arrival.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "P-13/P-14 Active job & arrival code", "page": "provider", "radius": 28},
+    "P12-Quote.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "P-12 Create quote", "page": "provider", "radius": 28},
+    "P17-Earnings.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "P-17 Earnings", "page": "provider", "radius": 28},
+    "AD01-Dashboard.dc.html": {"x": 0, "y": 0, "w": 1280, "h": 860, "title": "AD-01 Dashboard", "page": "admin", "expand": "fill"},
+    "AD03-KYC.dc.html": {"x": 1360, "y": 0, "w": 1280, "h": 860, "title": "AD-03 KYC review", "page": "admin", "expand": "fill"}
+  },
+  "order": [
+    "Main.dc.html", "C04-Service.dc.html", "C06-Providers.dc.html", "C07-Profile.dc.html", "C08-Review.dc.html",
+    "C15-Booking.dc.html", "C16-Compare.dc.html",
+    "P10-Inbox.dc.html", "P14-Arrival.dc.html", "P12-Quote.dc.html", "P17-Earnings.dc.html",
+    "AD01-Dashboard.dc.html", "AD03-KYC.dc.html"
+  ],
+  "notes": {
+    "custTitle": {"x": 0, "y": -300, "text": "Customer app — book a fixed-price job, then compare quotes", "kind": "title1", "maxW": 3210, "page": "customer"},
+    "custSticky": {"x": 3290, "y": 0, "w": 320, "text": "Sample data only (names, prices, ratings).\nColours and type follow DESIGN_SYSTEM.md v0.2.\nPhone frames are 390 × 844.", "fill": "yellow", "page": "customer"},
+    "provTitle": {"x": 0, "y": -300, "text": "Provider app — inbox, arrival, quoting, earnings", "kind": "title1", "maxW": 1800, "page": "provider"},
+    "adminTitle": {"x": 0, "y": -300, "text": "Admin portal — operations dashboard and KYC review", "kind": "title1", "maxW": 2640, "page": "admin"}
+  },
+  "designSystems": []
+}

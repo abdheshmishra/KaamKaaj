@@ -43,3 +43,117 @@ authorized partner. No informal wallet.
 
 ### D-009 | 2026-11-29 | DEFERRED — Maps/geocoding provider
 Selected during integration planning (Phase 8).
+
+---
+## Phase 1 business decisions — answered by the owner on 2026-11-30
+These resolve SRS open decisions (OD-nn). Still open: OD-01, OD-03b, OD-04b, OD-06b, OD-09, OD-15 (see SRS §13.2).
+
+### D-010 | 2026-11-30 | ACCEPTED — Payments (OD-03)
+One online payment provider in the MVP (eSewa or Khalti, chosen after merchant onboarding: OD-03b). Customers
+pay online only **after** confirming completion. Reason: the platform never holds customer money before the work,
+which avoids escrow-like legal issues and refund complexity.
+
+### D-011 | 2026-11-30 | ACCEPTED — Fixed-price pricing (OD-04, part)
+Admin sets a min/max price per fixed-price service; each provider sets their own rate within it.
+Reason: price transparency plus fair room for experienced providers.
+
+### D-012 | 2026-11-30 | ACCEPTED — Cancellation and response windows (OD-06, part)
+Customer cancels free until the provider taps "Start travel"; after that the service's visit fee applies.
+Provider response window: 30 min for same-day, 4 h for scheduled requests (admin-configurable).
+Provider penalties only after review. Rejecting a post-inspection quote is still open (OD-06b).
+
+### D-013 | 2026-11-30 | ACCEPTED — Verification standard (OD-02)
+Workers and company members: citizenship certificate or national ID card (front/back) + live selfie, compared by
+an admin. "Skill checked" label only after a separate interview/trade check, which is not required for approval.
+Companies: registration certificate, PAN/VAT certificate, representative's authority letter.
+
+### D-014 | 2026-11-30 | ACCEPTED — Commission (OD-05)
+Commission % per category, same for individuals and companies; rule at booking time applies.
+Cash jobs: provider owes commission; deducted from online earnings or settled weekly. Weekly payouts.
+
+### D-015 | 2026-11-30 | ACCEPTED — No auto-completion (OD-07)
+Bookings are never completed automatically. Reminders to the customer; support follows up after 48 h; an admin
+can complete manually with a recorded, audited reason.
+
+### D-016 | 2026-11-30 | ACCEPTED — Company member scope (OD-10)
+Members see and update only jobs assigned to them; they cannot quote or see company earnings.
+A person is either an individual worker or a member of one company, not both.
+
+### D-017 | 2026-11-30 | ACCEPTED — Phone number sharing (OD-11)
+Customer and provider see each other's phone numbers from `Accepted` until the booking is completed or cancelled,
+then numbers are hidden again. Never shown in search or before acceptance. In-app chat still provided.
+Note: this departs from the in-app-only suggestion; accepted trade-off is practicality over stronger privacy and
+some risk of off-platform deals (see KI-005).
+
+### D-018 | 2026-11-30 | ACCEPTED (default, not explicitly chosen) — Support access to chat
+Support agents can read a booking's chat only for a dispute/complaint case assigned to them; access is audited.
+This was part of the OD-11 suggestion and is applied as the default; change it here if you disagree.
+
+### D-019 | 2026-11-30 | ACCEPTED — Mobile apps (OD-12)
+One Expo/React Native codebase producing two store apps: a customer app and a provider app.
+
+### D-020 | 2026-11-30 | ACCEPTED — Maps in MVP (OD-13)
+Optional map pin on customer addresses only. Matching by service areas/wards, not distance. No live location in MVP.
+
+### D-021 | 2026-11-30 | ACCEPTED — Launch area (OD-08)
+Launch across the whole Kathmandu Valley (Kathmandu, Lalitpur, Bhaktapur districts). Areas stay admin-toggleable.
+Risk: thinner provider coverage per area (KI-005).
+
+### D-022 | 2026-11-30 | ACCEPTED — Search ranking (OD-14)
+"Recommended" = soonest availability → rating (only after 3+ reviews) → completed jobs, with rotation of new
+providers into top results. Unverified complaint counts never used.
+
+### D-023 | 2026-11-30 | ACCEPTED — Support hours and targets (OD-16)
+Support 9:00–18:00 every day; first response within 4 support hours; disputes resolved within 3 working days.
+
+### D-024 | 2026-11-30 | ACCEPTED — Dates (OD-17)
+Nepali mode shows Bikram Sambat dates with AD alongside; English mode shows AD. Storage always UTC.
+
+### D-025 | 2026-11-30 | ACCEPTED — Minimum age (OD-18)
+All users must be 18+. Self-declared at sign-up; provider age checked against ID during KYC.
+
+### D-026 | 2026-11-30 | ACCEPTED — SRS v0.1 [PROPOSED] defaults
+All accepted as written, including: fine-grained admin permissions; one account with several roles and one active
+role context; admin/support login with password + OTP; public provider name as first name + last initial;
+max 5 providers notified per quote request; request expiry 7 days; no-show grace 30 min; chat open 7 days after
+completion; review window 14 days; exact address hidden until accepted; company accept → Assigned → Accepted;
+no cancelling during InProgress/WorkSubmitted (dispute instead); admin portal English-only for MVP;
+NFR targets (RPO 24 h / RTO 8 h, p95 < 500 ms reads / < 1 s writes, 99.5% uptime, Android 9+ / iOS 16+).
+
+### D-027 | 2026-11-30 | ACCEPTED — SRS v1.0 approved; MVP scope frozen
+Owner reviewed SRS v0.2 and instructed to move on to the next phase. SRS is now v1.0 and the MVP scope is frozen.
+Any scope change from here goes through a new DECISIONS entry ("When scope changes" rule in the baseline PDF).
+Still-open items (OD-01, OD-03b, OD-04b, OD-06b, OD-09, OD-15) are resolved before the phase that needs them.
+
+### D-028 | 2026-11-30 | ACCEPTED — Next step is UI/UX design (PDF prompt "Phase 2 — UI/UX design")
+Within roadmap Phase 1, the work order is: design system + screen specifications → ERD/schema (M02) →
+API contracts (M03). Backend coding (roadmap Phase 2) waits for these and for KI-001 (.NET 10).
+Visual mockups are produced only when requested; specifications are text.
+
+### D-029 | 2026-11-30 | ACCEPTED — UX gap resolutions UX-01…UX-42
+While specifying the 80 screens, 42 business-rule gaps were found (`03_UX_Design/UX_OPEN_ISSUES.md` Part 1).
+Owner explicitly chose the recommended answer for UX-01/02 (inspection offers create a booking; selecting a quote
+= approval once provider confirms), UX-08 (cancellation visit fee is a payable item; unpaid fees block new
+bookings) and UX-34 (browse without login; login to book), and accepted all other recommendations as written.
+Notable: UX-20 moves member reassignment (before WorkerEnRoute) into MVP; UX-11 adds payout screens AD-19 and P-21;
+UX-25 adds a general "Contact support" case; UX-22 sets a 7-day dispute window after completion; UX-30 adds
+permission `cases.assign`. Applied to the SRS as v1.1 (§15 amendments).
+Implementation details added while applying D-029 (no new business rule): permission `payouts.manage` for running
+payouts (AD-19); default reason lists in DESIGN_SYSTEM §5.7 (admin-editable); new screens C-28…C-30, P-21…P-24,
+AD-19 (88 screens total).
+
+### D-030 | 2026-11-30 | ACCEPTED — Dev database and visual design tool
+- Owner asked to create a separate database: `WorkerMarketplace_Dev` created on 192.168.9.85 (CCOMS-UAT, SQL Server 2016)
+  using the owner-supplied login. KI-006 concerns (shared server, sysadmin login, SQL 2016 support) remain open.
+- Owner asked for Figma designs. No Figma connection was available, so the owner chose a Claude design canvas instead:
+  https://claude.ai/artifact/85KLYoQ2UsyaUiyPg64gHk (13 key screens, sample data). Source backed up in `Documentation/03_UX_Design/visual_design/`.
+
+### D-031 | 2026-11-30 | ACCEPTED — Use the installed .NET 9 SDK instead of .NET 10 (supersedes the .NET 10 target in D-003)
+Owner does not want to install .NET 10 on the office PC because other .NET projects run there. The backend will be
+built with the installed SDK 9.0.101 (target framework `net9.0`, EF Core 9). `global.json` in the repo root pins the
+SDK so this repo always uses 9.0.x.
+Facts recorded for the owner: SDKs install side by side, and each project builds with the SDK its own `global.json`
+or target framework selects, so a .NET 10 install would not change other projects. Risk accepted: .NET 9 is a
+short-term-support release and its support window is ending/ended in Nov 2026 (check Microsoft's support page), so
+it receives no further security fixes. The installed SDK 9.0.101 is also an early patch level. Plan: move to .NET 10
+LTS later (change `global.json` + target framework) when the PC or a CI/build server allows it — tracked as KI-001.

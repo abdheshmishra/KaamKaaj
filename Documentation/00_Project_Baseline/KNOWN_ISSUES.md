@@ -4,13 +4,17 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
-### KI-001 | 2026-11-30 | Blocks Phase 2 — .NET 10 SDK not installed
+### KI-001 | 2026-11-30 (updated) | Risk, no longer blocking — building on .NET 9 instead of .NET 10 (D-031)
+Not blocking: Phase 2 will use the installed SDK 9.0.101, pinned by `global.json`. Remaining risk: .NET 9 support is
+ending/ended (Nov 2026) and 9.0.101 is an early patch. Upgrade to .NET 10 LTS when allowed (change `global.json`
+and `<TargetFramework>`), ideally before the pilot (Phase 11).
+Original note:
 Installed SDKs: 5.0.408, 6.0.321, 9.0.101. Baseline targets .NET 10 LTS.
 Action: install the .NET 10 SDK (https://dotnet.microsoft.com/download), then confirm with
 `dotnet --list-sdks`. Fallback if blocked by IT policy: use .NET 9 temporarily and record a decision.
 Note: PowerShell is blocked by group policy on this machine; commands are run in Git Bash.
 
-### KI-002 | 2026-11-30 | Blocks Phase 2 — No working SQL Server instance
+### KI-002 | 2026-11-30 | Blocks Phase 2 — No working local SQL Server instance (remote option: see KI-006)
 - `sqllocaldb` exists (instances `MSSQLLocalDB` v13.1 = SQL 2016, and `ProjectModels`), but
   `sqllocaldb start MSSQLLocalDB` fails: "SQL Server process failed to start".
 - No default instance on `localhost`.
@@ -22,10 +26,32 @@ or (c) SQL Server in Docker. Record the chosen instance in `07_Deployment/ENVIRO
 Global `user.name` is `11616633`; `init.defaultBranch` is not set globally (repo was initialised with `main`).
 Action: set a meaningful name/email for commits if desired (`git config user.name "..."`).
 
-### KI-004 | 2026-11-29 | Risk — Open business decisions
-Brand/domain, worker verification standard, payment fund flow, pricing policy (travel, inspection,
-materials, tax, cancellation), pilot neighbourhoods, provider agreements/liability, privacy & location
-retention, store accounts, support operations. To be resolved during Phase 1 SRS.
+### KI-004 | 2026-11-29 (updated 2026-11-30) | Risk — Remaining open business decisions
+Most were answered on 2026-11-30 (D-010…D-026). Still open (SRS §13.2): OD-01 brand, OD-03b eSewa vs Khalti,
+OD-04b visit fees / materials / VAT and invoices, OD-06b post-inspection quote rejection and provider penalties,
+OD-09 data retention (legal), OD-15 SMS gateway. Also still needed: provider agreement/liability terms and
+app store developer accounts.
+
+### KI-005 | 2026-11-30 | Risk — Provider coverage and off-platform deals
+- Launching across the whole Kathmandu Valley (D-021) may leave some areas with too few providers, giving
+  "no providers available" results. Mitigation: recruit by category and area before launch; admin can disable
+  areas with no coverage; measure fulfilment rate per area.
+- Sharing phone numbers after acceptance (D-017) makes it easier for customers and providers to arrange
+  future jobs off the platform. Mitigation: monitor repeat-booking rate; hide numbers after completion;
+  consider masked calling later.
+
+### KI-006 | 2026-11-30 | Medium — Proposed SQL Server is a shared UAT server with a sysadmin login
+Owner supplied `192.168.9.85` (`CCOMS-UAT`), login `sanima`, database `SwiftVerification`. Connection works.
+Concerns before using it for Phase 2:
+- DONE 2026-11-30: separate database `WorkerMarketplace_Dev` created (empty, SIMPLE recovery). Migrations must
+  target only this database; `SwiftVerification` is never used.
+- The login is **sysadmin** on a shared server; a mistake could affect other databases. Prefer a dedicated
+  login that owns only `WorkerMarketplace_Dev` (db_owner there, nothing server-wide).
+- SQL Server 2016 reached end of extended support in July 2026. Check EF Core 10 provider compatibility
+  with SQL Server 2016 (compatibility level 130) in Phase 2; SQL Server 2022 is preferred if available.
+- The password was shared in chat and is weak; it must never be committed (use `dotnet user-secrets`).
+  Ask the DBA to rotate it or issue a dedicated login.
+- Confirm with IT/DBA that using this office UAT server for this project is permitted.
 
 ## Resolved
 _None yet._

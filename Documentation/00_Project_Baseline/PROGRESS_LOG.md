@@ -4,6 +4,146 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-11-30 (5)
+Phase / milestone: Phase 1 — UI/UX design (visual) + environment
+Status: IN PROGRESS
+
+### Completed
+- Created database `WorkerMarketplace_Dev` on 192.168.9.85 (empty, compat 130, SIMPLE recovery). No other server change.
+- Visual design canvas with 13 key screens across Customer app, Provider app and Admin portal: https://claude.ai/artifact/85KLYoQ2UsyaUiyPg64gHk
+  Backup of the source in `Documentation/03_UX_Design/visual_design/`.
+
+### Tests performed
+- `sqlcmd ... -d WorkerMarketplace_Dev -Q "SELECT name, compatibility_level, recovery_model_desc, state_desc ..."`
+  → WorkerMarketplace_Dev | 130 | SIMPLE | ONLINE; 0 user tables.
+- Design canvas: published (not visually verified by me; owner to review).
+
+### Decisions made
+- D-030 (dev database created; design canvas instead of Figma).
+
+### Open issues / blockers
+- KI-006 (shared UAT server, sysadmin login, SQL 2016). KI-001 (.NET 10).
+
+### Next 3 actions
+1. Owner reviews the design canvas and the screen specs; collect changes.
+2. M02: ERD + detailed schema for `WorkerMarketplace_Dev` (no migrations until approved).
+3. M03: API contracts (incl. F-11 naming pass).
+
+### Git state
+- Branch: develop · Latest commit: 71c6d15 · Uncommitted changes: yes (all Phase 1 work)
+
+---
+
+## Session 2026-11-30 (4)
+Phase / milestone: Phase 1 — Requirements and UX design (M01, UI/UX design)
+Status: IN PROGRESS
+
+### Completed
+- SRS approved by owner as v1.0 (D-027), then v1.1 with UX gap amendments (SRS §15, D-029). §6.3 state machine
+  corrected for quotation/inspection bookings (incl. missing QuotationApproved → Start travel row).
+- SQL Server option checked (192.168.9.85 / CCOMS-UAT, SQL 2016 SP3, sysadmin login) — recorded in
+  ENVIRONMENT_SETUP.md and KI-006; nothing created on the server; password not stored in the repo.
+- `03_UX_Design/DESIGN_SYSTEM.md` v0.2: tokens, ~40 components, status labels (booking, KYC, payment, dispute,
+  job request, quote version), patterns, reason lists, localisation, accessibility, spec template.
+- Screen specifications v0.2 for all 88 screens: SCREEN_SPECS_CUSTOMER.md (36), SCREEN_SPECS_PROVIDER_COMPANY.md (31),
+  SCREEN_SPECS_ADMIN_SUPPORT.md (21). Written by three parallel agents from one template, then updated for D-029.
+- `03_UX_Design/UX_OPEN_ISSUES.md`: 63 reported gaps merged into UX-01…UX-42 (all accepted, D-029), Part 2 doc
+  fixes applied, Part 3 small follow-ups F-01…F-11.
+- SCREEN_INVENTORY v0.2: 88 screens (added C-28…C-30, P-21…P-24, AD-19).
+
+### Tests performed
+- Script check: inventory 88 IDs = spec headings 88, no duplicates, no missing; every spec has all 11 template
+  fields; no stale inspection endpoints remain.
+
+### Decisions made
+- D-027 SRS v1.0 approved / scope frozen. D-028 next step UI/UX design. D-029 UX-01…UX-42 accepted.
+
+### Open issues / blockers
+- Owner review of design system + 88 screen specs pending. F-01…F-11 small follow-ups (UX_OPEN_ISSUES Part 3).
+- KI-001 (.NET 10) and KI-006 (shared UAT SQL Server concerns) before Phase 2.
+
+### Next 3 actions
+1. Owner reviews DESIGN_SYSTEM.md and the three SCREEN_SPECS files (optionally: visual mockups of key screens).
+2. M02: ERD and detailed SQL Server schema in `04_Database/DATABASE_SCHEMA.md` (no migrations until approved).
+3. M03: API contracts in `05_API/API_CONTRACT.md`, including the F-11 endpoint naming pass.
+
+### Git state
+- Branch: develop
+- Latest commit: 71c6d15 Phase 0: project structure and control documents
+- Uncommitted changes: yes (all Phase 1 work)
+
+---
+
+## Session 2026-11-30 (3)
+Phase / milestone: Phase 1 — Requirements and UX design (M01)
+Status: IN PROGRESS
+
+### Completed
+- Owner answered 15 of 18 open decisions plus all [PROPOSED] defaults; recorded as D-010...D-026 in DECISIONS.md.
+- SRS bumped to v0.2: requirements rewritten to match decisions; FR-AUTH-011 (18+) added; Section 13 split into
+  answered decisions and still-open items (OD-01, OD-03b, OD-04b, OD-06b, OD-09, OD-15).
+- PROJECT_CONTEXT gained a "Key business decisions" summary. KNOWN_ISSUES: KI-004 updated, KI-005 added
+  (provider coverage across the whole valley; off-platform deals from phone sharing). Review checklist ticked.
+
+### Tests performed
+- None (documentation only). Checked no [PROPOSED] markers remain in requirement rows and no requirement still
+  points at an answered OD.
+
+### Decisions made
+- D-010...D-026 (see DECISIONS.md). D-018 (support reads chat only for assigned disputes) was applied as a default,
+  not explicitly chosen.
+
+### Open issues / blockers
+- OD-06b must be answered before Phase 4; OD-03b and OD-04b before Phase 9; OD-15 before Phase 8; OD-09 before Phase 11.
+- KI-001, KI-002 still block Phase 2.
+
+### Next 3 actions
+1. Owner content review of SRS v0.2 (checklist section C) then sign-off as v1.0.
+2. Design system + per-screen specifications (03_UX_Design/SCREEN_SPECS_*.md).
+3. ERD/detailed schema (M02), then API contracts (M03).
+
+### Git state
+- Branch: develop
+- Latest commit: 71c6d15 Phase 0: project structure and control documents
+- Uncommitted changes: yes (Phase 1 drafts, decisions and doc updates)
+
+---
+
+## Session 2026-11-30 (2)
+Phase / milestone: Phase 1 — Requirements and UX design (M01)
+Status: IN PROGRESS
+
+### Completed
+- Phase 0 committed on `main` as `71c6d15`; `develop` branch created; working on `develop`.
+- `Documentation/01_Requirements/SRS.md` v0.1 draft: goals, scope, 7 personas, role/permission matrix,
+  139 functional requirements (FR-AUTH, CUS, CAT, GEO, WRK, COM, SRC, BKF, QUO, BKS, CAN, PAY, COMM, NOT,
+  REV, DSP, TRS, ADM, LOC), 26 non-functional requirements, workflows, draft booking state machine,
+  8 review scenarios, 10 core user stories with acceptance criteria, MVP vs later table, 18 open decisions.
+- `Documentation/03_UX_Design/USER_JOURNEYS.md`: 22 journeys (customer, worker, company, admin, support).
+- `Documentation/03_UX_Design/SCREEN_INVENTORY.md`: 80 MVP screens with IDs mapped to journeys and requirements.
+- `Documentation/01_Requirements/PHASE1_REVIEW_CHECKLIST.md`.
+
+### Tests performed
+- None (documentation only). Cross-check: every screen ID used in USER_JOURNEYS exists in SCREEN_INVENTORY.
+
+### Decisions made
+- None approved. Suggestions are marked [PROPOSED] in the SRS and need approval.
+
+### Open issues / blockers
+- Phase 1 sign-off blocked on answers to OD-02…OD-18 (KI-004). KI-001, KI-002 still open (block Phase 2 only).
+
+### Next 3 actions
+1. Review SRS with PHASE1_REVIEW_CHECKLIST.md; answer open decisions; record them in DECISIONS.md.
+2. Write design system + per-screen specifications (customer, provider, company, admin).
+3. Detailed ERD/schema (M02), then API contracts (M03).
+
+### Git state
+- Branch: develop
+- Latest commit: 71c6d15 Phase 0: project structure and control documents
+- Uncommitted changes: yes (Phase 1 drafts + doc updates)
+
+---
+
 ## Session 2026-11-30
 Phase / milestone: Phase 0 — Project control and setup (M00)
 Status: IN REVIEW

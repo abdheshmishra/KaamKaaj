@@ -2,6 +2,8 @@
 
 Last updated: 2026-11-30
 
+Checkbox `[~]` = drafted, not yet approved.
+
 Status labels: `NOT STARTED` · `IN PROGRESS` · `BLOCKED` · `IN REVIEW` · `DONE` · `DEFERRED`.
 A phase is DONE only when **every** exit criterion is demonstrated with evidence.
 
@@ -13,8 +15,8 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 
 | Phase | Name | Milestone(s) | PDF prompt | Status |
 |---|---|---|---|---|
-| 0 | Project control and setup | M00 | Phase 0 | IN REVIEW |
-| 1 | Requirements and UX design (SRS, journeys, screens, ERD, API contracts) | M01, M02, M03 | Phases 1–4 | NOT STARTED |
+| 0 | Project control and setup | M00 | Phase 0 | DONE |
+| 1 | Requirements and UX design (SRS, journeys, screens, ERD, API contracts) | M01, M02, M03 | Phases 1–4 | IN PROGRESS |
 | 2 | Backend foundation and identity | M04 | Phase 5 | NOT STARTED |
 | 3 | Catalog, worker and company onboarding | M05 | Phase 6 | NOT STARTED |
 | 4 | Booking and quotation engine | M06 | Phase 7 | NOT STARTED |
@@ -28,7 +30,7 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 
 ---
 
-## Phase 0 — Project control and setup  (0.5–1 week) — IN REVIEW
+## Phase 0 — Project control and setup  (0.5–1 week) — DONE (2026-11-30)
 Goal: repository, documentation, coding standards, environments and task tracking.
 
 Work items
@@ -37,34 +39,33 @@ Work items
       API_CONTRACT, DATABASE_SCHEMA.
 - [x] Temporary internal name `WorkerMarketplace`; public brand undecided.
 - [x] Inventory installed tools (see `Documentation/07_Deployment/ENVIRONMENT_SETUP.md`).
-- [ ] Install .NET 10 SDK (KI-001) and a working SQL Server instance (KI-002) + SSMS.
+- [x] .NET SDK: use installed 9.0.101, pinned by `global.json` (D-031). SQL Server: `WorkerMarketplace_Dev` on 192.168.9.85 (D-030; KI-006 open).
 - [x] Git repo initialised, `.gitignore`, `.editorconfig`, `.gitattributes`.
-- [ ] Initial commit on `main`, then `develop` branch created.
+- [x] Initial commit on `main` (71c6d15), then `develop` branch created.
 
 Exit criteria
 - [x] Repository has a documented clean initial state (no code yet; README explains layout).
-- [ ] Project control documents exist **and are committed**.
+- [x] Project control documents exist **and are committed** (71c6d15).
 - [x] Environment versions and setup instructions are recorded.
 
-## Phase 1 — Requirements and UX design  (1–2 weeks + design time)
+## Phase 1 — Requirements and UX design  (1–2 weeks + design time) — IN PROGRESS
 Goal: SRS, personas, journeys, wireframes, design system, MVP scope; then ERD and API contracts.
 
 Work items
-- [ ] SRS with requirement IDs, role/permission matrix, user stories, acceptance criteria (`01_Requirements/SRS.md`).
-- [ ] Customer, worker, company, admin and support journeys.
-- [ ] Screen inventory + low-fidelity wireframes (`03_UX_Design/`).
-- [ ] Design system: tokens, components, responsive rules, accessibility, English/Nepali localisation,
-      loading/empty/error states.
-- [ ] Review fixed-price and quotation flows with sample scenarios.
-- [ ] Freeze MVP scope and record deferred features.
+- [x] SRS with requirement IDs, role/permission matrix, user stories, acceptance criteria (`01_Requirements/SRS.md`) — v1.1 APPROVED (D-027, D-029). OD-01, 03b, 04b, 06b, 09, 15 tracked for later phases.
+- [x] Customer, worker, company, admin and support journeys (`03_UX_Design/USER_JOURNEYS.md`).
+- [~] Screen inventory v0.2 (88 screens) + screen specifications v0.2 for all 88 (`SCREEN_SPECS_CUSTOMER.md`, `SCREEN_SPECS_PROVIDER_COMPANY.md`, `SCREEN_SPECS_ADMIN_SUPPORT.md`) — awaiting owner review. Visual wireframes only if requested (D-028).
+- [~] Design system v0.2 (`03_UX_Design/DESIGN_SYSTEM.md`): tokens, components, statuses, patterns, reason lists, localisation, accessibility — awaiting owner review.
+- [x] Review fixed-price and quotation flows with sample scenarios (SRS §6.4; flow gaps resolved in D-029 / SRS §15).
+- [x] Freeze MVP scope and record deferred features (D-027; SRS §12).
 - [ ] M02: ERD and detailed schema (`04_Database/DATABASE_SCHEMA.md`) — approval before any migration.
 - [ ] M03: API contracts (`05_API/API_CONTRACT.md`) — DTOs, status codes, policies, idempotency.
 
 Exit criteria
-- [ ] SRS reviewed and versioned.
-- [ ] Every MVP journey has screens and acceptance criteria.
-- [ ] Booking, quote, payment and dispute rules approved.
-- [ ] MVP scope frozen; changes go through DECISIONS.md.
+- [x] SRS reviewed and versioned (v1.1).
+- [~] Every MVP journey has screens and acceptance criteria (88 screen specs written; owner review pending).
+- [x] Booking, quote, payment and dispute rules approved (D-010…D-029; sub-items OD-04b, OD-06b tracked).
+- [x] MVP scope frozen; changes go through DECISIONS.md.
 
 ## Phase 2 — Backend foundation and identity  (2–3 weeks)
 - [ ] API, Application, Core, Infrastructure, Tests projects.

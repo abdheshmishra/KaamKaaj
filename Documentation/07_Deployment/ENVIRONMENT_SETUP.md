@@ -14,8 +14,26 @@ use Git Bash or the VS Code terminal with bash.
 | SQL LocalDB | 13.1 (SQL 2016) — **fails to start (KI-002)** | `sqllocaldb info` | DB |
 | VS Code | installed | `code --version` | Editor |
 
+## SQL Server option checked 2026-11-30 (owner-supplied)
+| Item | Result |
+|---|---|
+| Server | `192.168.9.85` (server name `CCOMS-UAT`) — shared UAT server on the office network |
+| Version | SQL Server 2016 SP3 Enterprise (13.0.6500.1) |
+| Login | SQL login `sanima` — **sysadmin** (also dbcreator, db_owner) |
+| Database in the string | `SwiftVerification` — an existing database with 8 tables. **Do not use it for this project.** |
+| Connection test | `sqlcmd -S 192.168.9.85 -U sanima -d SwiftVerification -C` → OK (read-only queries only) |
+| SSMS | Connect with Server `192.168.9.85`, SQL Server Authentication, login `sanima`, "Trust server certificate" ticked |
+
+The password is **not** recorded here. It goes into `dotnet user-secrets` only (KI-006).
+**Created 2026-11-30 at owner's request:** database `WorkerMarketplace_Dev` on `192.168.9.85` — empty, ONLINE,
+compatibility level 130, collation `SQL_Latin1_General_CP1_CI_AS` (server default; all text columns will be
+`nvarchar` so Nepali is stored correctly), recovery model set to SIMPLE (dev database, avoids unbounded log growth).
+Files: `C:\Program Files\Microsoft SQL Server\MSSQL13.MSSQLSERVER\MSSQL\DATA\WorkerMarketplace_Dev.mdf` / `_log.ldf` on the server.
+Development connection string (password via `dotnet user-secrets` only):
+`Data Source=192.168.9.85;Initial Catalog=WorkerMarketplace_Dev;User Id=sanima;Password=<secret>;TrustServerCertificate=True;Encrypt=True`
+
 ## Required before Phase 2
-1. **.NET 10 SDK** (LTS). Verify: `dotnet --list-sdks` shows `10.0.x`.
+1. **.NET SDK 9.0.101** (already installed; pinned by `global.json`, D-031). Verify inside the repo: `dotnet --version` → `9.0.101`. Do not install .NET 10 on this PC (owner decision).
 2. **SQL Server 2022 Developer Edition** (free) + **SSMS**. Verify:
    `sqlcmd -S localhost -E -Q "SELECT @@VERSION"`.
    Development connection string goes in `dotnet user-secrets`, never in `appsettings.json`.

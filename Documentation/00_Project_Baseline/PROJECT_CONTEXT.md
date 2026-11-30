@@ -3,7 +3,7 @@
 > Short current truth. Read this first in every session. Source baseline:
 > `WorkerMarketplace_Project_Roadmap_and_Progress_Tracker.pdf` v1.0 (29 Nov 2026), in this folder.
 
-Last updated: 2026-11-30
+Last updated: 2026-11-30 (decisions added)
 
 ## Product
 A Nepal-first trusted service marketplace connecting customers with verified individual tradespeople
@@ -30,7 +30,7 @@ services without a code release. Later categories (appliance repair, AC, pest co
 |---|---|
 | Web (customer, worker, admin) | React + Vite + TypeScript |
 | Mobile | React Native + Expo + TypeScript (Expo Router) |
-| API | ASP.NET Core Web API, modular monolith, `/api/v1/` — target .NET 10 LTS (see KNOWN_ISSUES KI-001) |
+| API | ASP.NET Core Web API, modular monolith, `/api/v1/` — **.NET 9** (SDK 9.0.101 pinned by `global.json`, D-031); upgrade to .NET 10 LTS later (KI-001) |
 | Database | Microsoft SQL Server + EF Core migrations |
 | Real-time | SignalR; durable outbox for notifications; push + SMS providers |
 | Files | Private object storage, time-limited URLs |
@@ -58,6 +58,16 @@ Payments & Ledger · Communication · Trust & Safety · Administration & Reporti
 
 Booking statuses (draft): Requested, Assigned, Accepted, WorkerEnRoute, Arrived, Inspection,
 QuotationPending, QuotationApproved, InProgress, WorkSubmitted, Completed, Disputed, Cancelled, Refunded.
+
+## Key business decisions (2026-11-30, see DECISIONS.md D-010…D-026)
+- Launch area: whole Kathmandu Valley. Matching by service areas/wards; optional address map pin only.
+- Payment: cash or one online provider; online payment only **after** customer confirms completion.
+- Pricing: admin min/max per service; providers set rates within it. Commission % per category.
+- Cancellation: free until provider starts travel, then visit fee. Response window 30 min same-day / 4 h scheduled.
+- No auto-completion. Phone numbers visible to both sides only while a booking is active.
+- KYC: citizenship/national ID + selfie (workers and company members); "Skill checked" only after a trade check.
+- Company members: assigned jobs only, no quoting, no company earnings.
+- Apps: one Expo codebase → customer app + provider app. Nepali mode shows BS + AD dates. Users 18+.
 
 ## Engineering conventions
 - BIGINT identity keys internally; public GUID/ULID for exposed resources.
