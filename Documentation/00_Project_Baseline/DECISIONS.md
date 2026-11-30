@@ -157,3 +157,11 @@ or target framework selects, so a .NET 10 install would not change other project
 short-term-support release and its support window is ending/ended in Nov 2026 (check Microsoft's support page), so
 it receives no further security fixes. The installed SDK 9.0.101 is also an early patch level. Plan: move to .NET 10
 LTS later (change `global.json` + target framework) when the PC or a CI/build server allows it — tracked as KI-001.
+
+### D-032 | 2026-11-30 | ACCEPTED — GitHub repository and commit author
+- Remote: https://github.com/abdheshmishra/KaamKaaj (private), branches `main` and `develop` pushed 2026-11-30. Sign-in through Git Credential
+  Manager on this PC (owner signed in; no password or token stored in the repo).
+- Commit author for this repo: `abdheshmishra <abdheshmishraa@gmail.com>` (repo-local git config). The three
+  earlier commits were rewritten to this author before the first push, so their IDs changed:
+  71c6d15 → 7b16e51 (Phase 0), cfe75c3 → 0c1f08c (Phase 1 in progress), 595e9aa → 2c61078 (design export).
+- Keep the repository private: docs name the office database server and login (not its password).

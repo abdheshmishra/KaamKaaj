@@ -41,11 +41,11 @@ Work items
 - [x] Inventory installed tools (see `Documentation/07_Deployment/ENVIRONMENT_SETUP.md`).
 - [x] .NET SDK: use installed 9.0.101, pinned by `global.json` (D-031). SQL Server: `WorkerMarketplace_Dev` on 192.168.9.85 (D-030; KI-006 open).
 - [x] Git repo initialised, `.gitignore`, `.editorconfig`, `.gitattributes`.
-- [x] Initial commit on `main` (71c6d15), then `develop` branch created.
+- [x] Initial commit on `main` (7b16e51), then `develop` branch created.
 
 Exit criteria
 - [x] Repository has a documented clean initial state (no code yet; README explains layout).
-- [x] Project control documents exist **and are committed** (71c6d15).
+- [x] Project control documents exist **and are committed** (7b16e51).
 - [x] Environment versions and setup instructions are recorded.
 
 ## Phase 1 — Requirements and UX design  (1–2 weeks + design time) — IN PROGRESS

@@ -4,6 +4,37 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-11-30 (6)
+Phase / milestone: Phase 1 — housekeeping (version control)
+Status: IN PROGRESS
+
+### Completed
+- .NET 9 pinned via `global.json` (D-031); Phase 0 marked DONE.
+- Offline design export: `03_UX_Design/visual_design/static/` (gallery, 13 pages, 13 PNGs) + `export_static.js`.
+- Commit author set to `abdheshmishra` for this repo; earlier commits rewritten before first push (D-032).
+- Pushed `main` and `develop` to https://github.com/abdheshmishra/KaamKaaj (private).
+
+### Tests performed
+- `git ls-remote origin` after push → `refs/heads/main` = 7b16e51, `refs/heads/develop` = 2c61078.
+- History scanned for passwords before pushing: none found.
+
+### Decisions made
+- D-031 (.NET 9), D-032 (GitHub + author).
+
+### Open issues / blockers
+- KI-001 (.NET 9 support ending), KI-006 (shared UAT SQL Server).
+
+### Next 3 actions
+1. Owner reviews screens (canvas or `visual_design/static/index.html`) and specs.
+2. M02: ERD + detailed schema for `WorkerMarketplace_Dev`.
+3. M03: API contracts.
+
+### Git state
+- Branch: develop (tracks origin/develop) · Remote: https://github.com/abdheshmishra/KaamKaaj
+- Latest commit: this session's docs commit (see `git log -1`) · Uncommitted changes: no
+
+---
+
 ## Session 2026-11-30 (5)
 Phase / milestone: Phase 1 — UI/UX design (visual) + environment
 Status: IN PROGRESS
@@ -30,7 +61,7 @@ Status: IN PROGRESS
 3. M03: API contracts (incl. F-11 naming pass).
 
 ### Git state
-- Branch: develop · Latest commit: 71c6d15 · Uncommitted changes: yes (all Phase 1 work)
+- Branch: develop · Latest commit: 7b16e51 · Uncommitted changes: yes (all Phase 1 work)
 
 ---
 
@@ -69,7 +100,7 @@ Status: IN PROGRESS
 
 ### Git state
 - Branch: develop
-- Latest commit: 71c6d15 Phase 0: project structure and control documents
+- Latest commit: 7b16e51 Phase 0: project structure and control documents
 - Uncommitted changes: yes (all Phase 1 work)
 
 ---
@@ -104,7 +135,7 @@ Status: IN PROGRESS
 
 ### Git state
 - Branch: develop
-- Latest commit: 71c6d15 Phase 0: project structure and control documents
+- Latest commit: 7b16e51 Phase 0: project structure and control documents
 - Uncommitted changes: yes (Phase 1 drafts, decisions and doc updates)
 
 ---
@@ -114,7 +145,7 @@ Phase / milestone: Phase 1 — Requirements and UX design (M01)
 Status: IN PROGRESS
 
 ### Completed
-- Phase 0 committed on `main` as `71c6d15`; `develop` branch created; working on `develop`.
+- Phase 0 committed on `main` as `7b16e51`; `develop` branch created; working on `develop`.
 - `Documentation/01_Requirements/SRS.md` v0.1 draft: goals, scope, 7 personas, role/permission matrix,
   139 functional requirements (FR-AUTH, CUS, CAT, GEO, WRK, COM, SRC, BKF, QUO, BKS, CAN, PAY, COMM, NOT,
   REV, DSP, TRS, ADM, LOC), 26 non-functional requirements, workflows, draft booking state machine,
@@ -139,7 +170,7 @@ Status: IN PROGRESS
 
 ### Git state
 - Branch: develop
-- Latest commit: 71c6d15 Phase 0: project structure and control documents
+- Latest commit: 7b16e51 Phase 0: project structure and control documents
 - Uncommitted changes: yes (Phase 1 drafts + doc updates)
 
 ---

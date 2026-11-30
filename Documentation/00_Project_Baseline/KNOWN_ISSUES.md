@@ -22,10 +22,6 @@ Action options: (a) install SQL Server 2022 Developer Edition (preferred) + SSMS
 LocalDB (`sqllocaldb delete MSSQLLocalDB` then `sqllocaldb create MSSQLLocalDB`) with a newer LocalDB;
 or (c) SQL Server in Docker. Record the chosen instance in `07_Deployment/ENVIRONMENT_SETUP.md`.
 
-### KI-003 | 2026-11-30 | Low — Git identity
-Global `user.name` is `11616633`; `init.defaultBranch` is not set globally (repo was initialised with `main`).
-Action: set a meaningful name/email for commits if desired (`git config user.name "..."`).
-
 ### KI-004 | 2026-11-29 (updated 2026-11-30) | Risk — Remaining open business decisions
 Most were answered on 2026-11-30 (D-010…D-026). Still open (SRS §13.2): OD-01 brand, OD-03b eSewa vs Khalti,
 OD-04b visit fees / materials / VAT and invoices, OD-06b post-inspection quote rejection and provider penalties,
@@ -54,4 +50,9 @@ Concerns before using it for Phase 2:
 - Confirm with IT/DBA that using this office UAT server for this project is permitted.
 
 ## Resolved
-_None yet._
+
+### KI-003 | 2026-11-30 | Low — Git identity
+Global `user.name` is `11616633`; `init.defaultBranch` is not set globally (repo was initialised with `main`).
+Action: set a meaningful name/email for commits if desired (`git config user.name "..."`).
+Resolved 2026-11-30: repo-local author set to `abdheshmishra`; default branch `main` exists on GitHub (D-032).
+

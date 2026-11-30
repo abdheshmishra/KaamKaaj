@@ -19,8 +19,9 @@ Full truth: `PROJECT_CONTEXT.md`.
   - ERD (M02) and API contracts (M03): not started.
 
 ## Done (with evidence)
-- Phase 0 committed on `main` (`71c6d15`); `develop` branch created.
-- On `develop` (uncommitted): SRS v1.1, review checklist, user journeys, screen inventory (88), design system,
+- GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0 (`7b16e51`), `develop` = latest work.
+- Phase 0 committed on `main` (`7b16e51`); `develop` branch created.
+- On `develop` (committed `0c1f08c`, design export `2c61078`): SRS v1.1, review checklist, user journeys, screen inventory (88), design system,
   three screen-spec files (36 + 31 + 21 screens), UX_OPEN_ISSUES (UX-01…42 accepted, F-01…F-11 follow-ups),
   decisions D-010…D-029.
 - Script check: every inventory screen has exactly one spec with all 11 template fields.
@@ -30,7 +31,7 @@ Full truth: `PROJECT_CONTEXT.md`.
 - Owner review of design system and screen specs.
 - Still-open decisions: OD-01, OD-03b, OD-04b, OD-06b (before Phase 4), OD-09, OD-15; follow-ups F-01…F-11.
 - Building on .NET 9 (D-031; upgrade risk KI-001). Shared UAT SQL Server concerns remain (KI-006).
-- Nothing since Phase 0 is committed. No application code.
+- All work so far is committed and pushed to GitHub (`develop`). No application code yet.
 
 ## Next 3 actions (in order)
 1. Owner reviews the design canvas, DESIGN_SYSTEM.md and SCREEN_SPECS_*.md; apply requested changes.

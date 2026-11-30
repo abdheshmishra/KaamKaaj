@@ -30,6 +30,9 @@ Documentation/
 ## Prerequisites
 See `Documentation/07_Deployment/ENVIRONMENT_SETUP.md`.
 
+## Repository
+GitHub (private): https://github.com/abdheshmishra/KaamKaaj
+
 ## Branches
 - `main` — stable, reviewed state.
 - `develop` — integration branch; feature branches `feature/<phase>-<short-name>` merge here.
