@@ -16,7 +16,8 @@ Full truth: `PROJECT_CONTEXT.md`.
   - SRS **v1.1 APPROVED** (D-027, D-029).
   - Design system v0.2 + 88 screen specs v0.2: written, awaiting owner review.
   - Visual design: 13 key screens on a design canvas — https://claude.ai/artifact/85KLYoQ2UsyaUiyPg64gHk (backup: `03_UX_Design/visual_design/`).
-  - ERD (M02) and API contracts (M03): not started.
+  - ERD/schema (M02): v0.1 written, awaiting owner approval (`04_Database/DATABASE_SCHEMA.md`, `SCHEMA_TABLES.md`).
+  - API contracts (M03): not started.
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0 (`7b16e51`), `develop` = latest work.
@@ -35,7 +36,7 @@ Full truth: `PROJECT_CONTEXT.md`.
 
 ## Next 3 actions (in order)
 1. Owner reviews the design canvas, DESIGN_SYSTEM.md and SCREEN_SPECS_*.md; apply requested changes.
-2. M02: ERD + detailed schema (`04_Database/DATABASE_SCHEMA.md`) — approval before any migration.
+2. Owner approves the schema (DATABASE_SCHEMA §9 checklist, incl. DR-01 company capacity); then mark M02 DONE.
 3. M03: API contracts (`05_API/API_CONTRACT.md`) incl. endpoint naming pass F-11.
 
 ## Suggested first message for the next session

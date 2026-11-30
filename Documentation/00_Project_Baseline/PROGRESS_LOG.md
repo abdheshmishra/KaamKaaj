@@ -4,6 +4,37 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-11-30 (7)
+Phase / milestone: Phase 1 — M02 Database ERD and detailed schema
+Status: IN REVIEW
+
+### Completed
+- `04_Database/DATABASE_SCHEMA.md` v0.1: conventions, big-picture diagram, 6 ERD diagrams (Mermaid), how each key
+  business rule is protected, volume assumptions, design choices DB-01…DB-10, risks DR-01…DR-08, EF Core 9
+  migration plan for SQL Server 2016, approval checklist, baseline entity mapping.
+- `04_Database/SCHEMA_TABLES.md` v0.1: 76 tables in 11 SQL schemas (idn, geo, cus, cat, prv, bkg, pay, com, trs,
+  fil, ops) with columns, types, nullability, keys, CHECK/UNIQUE constraints, indexes and requirement references.
+
+### Tests performed
+- Script check: every FK target is a defined table (0 missing); 76 table headings = stated total.
+- All 7 Mermaid diagrams parsed and rendered with Mermaid 10.9.1 in headless Edge: 7/7 OK.
+
+### Decisions made
+- None approved yet. Proposals DB-01…DB-10 and DR-01 (company capacity, KI-007) await the owner.
+
+### Open issues / blockers
+- KI-007 company capacity rule. KI-006 shared SQL Server / sysadmin login. KI-001 .NET 9 support.
+
+### Next 3 actions
+1. Owner reviews and approves the schema (DATABASE_SCHEMA §9).
+2. M03: API contracts (`05_API/API_CONTRACT.md`) aligned with the approved schema, incl. F-11 naming pass.
+3. Owner review of screens/design; then Phase 1 sign-off.
+
+### Git state
+- Branch: develop · see `git log -1` · pushed to origin
+
+---
+
 ## Session 2026-11-30 (6)
 Phase / milestone: Phase 1 — housekeeping (version control)
 Status: IN PROGRESS
