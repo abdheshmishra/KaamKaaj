@@ -49,7 +49,7 @@ Concerns before using it for Phase 2:
   Ask the DBA to rotate it or issue a dedicated login.
 - Confirm with IT/DBA that using this office UAT server for this project is permitted.
 
-### KI-007 | 2026-11-30 | Needs decision — company booking capacity (DR-01)
+### KI-007 | 2026-11-30 | RESOLVED 2026-11-30 — company booking capacity (DR-01): rule accepted as FR-COM-019 (D-034)
 The SRS doesn't say how many bookings a company may hold at the same time. Proposed rule in DATABASE_SCHEMA §7:
 a company can accept a booking only if at least one active, on-duty, available member exists for that slot.
 Must be decided before Phase 4 (booking engine).

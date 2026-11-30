@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Version | 1.1 — APPROVED 2026-11-30 (v1.0 + UX gap amendments, §15, D-029) |
+| Version | 1.2 — APPROVED 2026-11-30 (v1.1 + company capacity rule FR-COM-019, D-034) |
 | Date | 2026-11-30 |
 | Phase | Phase 1 — Requirements and UX design (M01) |
 | Source baseline | `00_Project_Baseline/WorkerMarketplace_Project_Roadmap_and_Progress_Tracker.pdf` v1.0 |
@@ -593,6 +593,7 @@ provider earnings and retention.
 | 0.2 | 2026-11-30 | Recorded owner answers to OD-02…OD-18 (D-010…D-026); [PROPOSED] items accepted; added FR-AUTH-011 (age) |
 | 1.0 | 2026-11-30 | Approved by project owner after review; MVP scope frozen (D-027) |
 | 1.1 | 2026-11-30 | UX gap resolutions UX-01…UX-42 accepted (D-029); §6.3 quote/inspection rows corrected; §15 amendments added |
+| 1.2 | 2026-11-30 | FR-COM-019 company booking capacity added (D-034) |
 
 ---
 
@@ -637,6 +638,7 @@ amendment conflicts with an earlier requirement, the amendment wins. The UX-nn I
 | FR-ADM-012 | All timers (response windows, no-show grace, chat window, review window, request expiry, dispute window, 48 h follow-up, invitation expiry) are admin-configurable. Changes apply to new items only. | M | UX-37 |
 | FR-ADM-013 | First-party product events (search, provider viewed, booking started/submitted) are recorded for pilot metrics. No third-party trackers. | M | UX-40 |
 | FR-SRC-007 | Visitors can browse the catalog and provider search without logging in. Login is required to book, request quotes or chat. | M | UX-34 |
+| FR-COM-019 | A company can accept a booking only if at least one active, on-duty, available member is free for that slot; assigning a member blocks that member's slot (company booking capacity). | M | DR-01 / D-034 |
 | FR-TRS-007 | When a provider is suspended, an area disabled or a category deactivated, no new bookings are taken. Existing bookings continue unless an admin cancels them (always for safety suspensions), and customers are notified. | M | UX-23 |
 
 ### 15.2 Changed requirements

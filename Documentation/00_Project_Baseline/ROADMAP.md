@@ -58,7 +58,7 @@ Work items
 - [~] Design system v0.2 (`03_UX_Design/DESIGN_SYSTEM.md`): tokens, components, statuses, patterns, reason lists, localisation, accessibility — awaiting owner review.
 - [x] Review fixed-price and quotation flows with sample scenarios (SRS §6.4; flow gaps resolved in D-029 / SRS §15).
 - [x] Freeze MVP scope and record deferred features (D-027; SRS §12).
-- [~] M02: ERD and detailed schema — v0.1 written, IN REVIEW (`04_Database/DATABASE_SCHEMA.md` + `SCHEMA_TABLES.md`, 76 tables, 7 ERD diagrams). Owner approval (incl. DR-01 company capacity) needed before any migration.
+- [x] M02: ERD and detailed schema — APPROVED v1.0 (D-034): `04_Database/DATABASE_SCHEMA.md` + `SCHEMA_TABLES.md`, 76 tables, 7 ERD diagrams.
 - [ ] M03: API contracts (`05_API/API_CONTRACT.md`) — DTOs, status codes, policies, idempotency.
 
 Exit criteria

@@ -172,3 +172,9 @@ every commit has a plain-English title saying what changed and a body with what 
 The 5 existing commits were renamed and force-pushed to GitHub (owner approved). New commit numbers:
 7b16e51 → da68665 (project set-up), 0c1f08c → 7717ea1 (requirements and screen designs),
 2c61078 → 7972c5a (offline design pages), d07245f → ce12066 (GitHub link), 3d8af39 → 655d2dc (database design).
+
+### D-034 | 2026-11-30 | ACCEPTED — Database design approved
+Owner approved `04_Database/DATABASE_SCHEMA.md` and `SCHEMA_TABLES.md` (76 tables, 11 SQL schemas) as v1.0,
+including design choices DB-01…DB-10 and the company booking capacity rule DR-01, now SRS FR-COM-019 (SRS v1.2).
+DR-03 (dedicated database login) remains a recommendation for the owner to raise with the DBA before Phase 2.
+Next step: API contracts (M03).

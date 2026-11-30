@@ -2,9 +2,9 @@
 
 | Item | Value |
 |---|---|
-| Version | 0.1 DRAFT — 2026-11-30 |
+| Version | 1.0 — APPROVED by owner 2026-11-30 (D-034) |
 | Milestone | Phase 1 / M02 — ERD and detailed schema |
-| Status | **IN REVIEW — awaiting owner approval. No migration may be generated until approved (§9).** |
+| Status | **APPROVED.** Migrations may be generated in Phase 2, following the plan in §8. |
 | Target | SQL Server 2016 SP3 (compatibility level 130), database `WorkerMarketplace_Dev` on 192.168.9.85 (D-030) |
 | ORM | EF Core 9 (.NET 9, D-031), code-first migrations |
 | Detail | Every table and column: `SCHEMA_TABLES.md` (76 tables) |
@@ -367,12 +367,12 @@ admin queues by status + due time).
 ---
 
 ## 9. Approval checklist (owner)
-- [ ] §1 conventions (UTC, NPR decimal, nvarchar for Nepali, text statuses, no hard deletes)
-- [ ] §6 design choices DB-01 … DB-10
-- [ ] DR-01 company capacity rule (new business rule — accept, change or reject)
-- [ ] DR-03 ask the DBA for a dedicated login (or accept the risk)
-- [ ] `SCHEMA_TABLES.md` table list (76 tables) — nothing important missing
-- [ ] Approve → status becomes APPROVED, and Phase 2 may generate migrations
+- [x] §1 conventions (UTC, NPR decimal, nvarchar for Nepali, text statuses, no hard deletes)
+- [x] §6 design choices DB-01 … DB-10
+- [x] DR-01 company capacity rule — accepted as proposed (SRS FR-COM-019)
+- [~] DR-03 dedicated login — recommendation stands; owner to ask the DBA before Phase 2 (KI-006)
+- [x] `SCHEMA_TABLES.md` table list (76 tables)
+- [x] Approved 2026-11-30 → Phase 2 may generate migrations
 
 ## 11. Baseline entity mapping (PDF §4 → this design)
 | Baseline entity | Now |
@@ -406,3 +406,4 @@ admin queues by status + due time).
 |---|---|---|
 | 0.0 | 2026-11-30 | Entity inventory from baseline PDF |
 | 0.1 | 2026-11-30 | Full logical/physical design: conventions, ERDs, 76 tables, rule protection, risks, migration plan |
+| 1.0 | 2026-11-30 | Approved by owner, including DR-01 company capacity rule (D-034) |

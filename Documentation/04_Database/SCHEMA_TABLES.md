@@ -1,6 +1,6 @@
 # Schema Tables — Worker Marketplace (detailed definitions)
 
-Version 0.1 DRAFT · 2026-11-30 · Phase 1 / M02 · **Not approved — no migration may be generated from this yet.**
+Version 1.0 · 2026-11-30 · Phase 1 / M02 · **APPROVED by owner (D-034).**
 Read `DATABASE_SCHEMA.md` first for conventions, diagrams, risks and the approval checklist.
 
 **How to read a column line:** `Name` type `NULL` (only when nullable) — notes.
