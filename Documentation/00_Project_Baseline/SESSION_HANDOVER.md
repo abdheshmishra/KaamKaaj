@@ -20,9 +20,9 @@ Full truth: `PROJECT_CONTEXT.md`.
   - API contracts (M03): not started.
 
 ## Done (with evidence)
-- GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0 (`7b16e51`), `develop` = latest work.
-- Phase 0 committed on `main` (`7b16e51`); `develop` branch created.
-- On `develop` (committed `0c1f08c`, design export `2c61078`): SRS v1.1, review checklist, user journeys, screen inventory (88), design system,
+- GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0 (`da68665`), `develop` = latest work.
+- Phase 0 committed on `main` (`da68665`); `develop` branch created.
+- On `develop` (committed `7717ea1`, design export `7972c5a`): SRS v1.1, review checklist, user journeys, screen inventory (88), design system,
   three screen-spec files (36 + 31 + 21 screens), UX_OPEN_ISSUES (UX-01…42 accepted, F-01…F-11 follow-ups),
   decisions D-010…D-029.
 - Script check: every inventory screen has exactly one spec with all 11 template fields.

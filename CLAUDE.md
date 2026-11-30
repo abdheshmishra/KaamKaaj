@@ -11,6 +11,15 @@ Worker Marketplace (internal name `WorkerMarketplace`, folder `D:\KaamKaaj`).
 5. At session end update PROGRESS_LOG (newest first), ROADMAP checkboxes/status, KNOWN_ISSUES, DECISIONS
    if changed, and rewrite SESSION_HANDOVER.md.
 
+## Commit messages (owner rule)
+The owner reads commit history to understand what changed, so every commit message must be plain English:
+- **Title** (first line, under ~70 characters): says *what changed* in everyday words, e.g.
+  "Add database design: 76 tables with diagrams (waiting for approval)". No internal codes alone
+  (not "M02", "SRS v1.1", "D-031") — if a code helps, put it in brackets after the plain words.
+- **Body**: a short "What changed" list naming the files/areas and what each change means for the project,
+  then "Why" in one line, then anything not done or still waiting ("Not done yet: …").
+- One topic per commit; never mention only the commit hash when telling the owner about a commit — give the title.
+
 ## Environment notes
 - Windows; PowerShell is blocked by group policy — use Git Bash.
 - No secrets in Git: backend uses `dotnet user-secrets`, frontend `.env.local`.

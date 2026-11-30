@@ -46,7 +46,7 @@ Status: IN PROGRESS
 - Pushed `main` and `develop` to https://github.com/abdheshmishra/KaamKaaj (private).
 
 ### Tests performed
-- `git ls-remote origin` after push → `refs/heads/main` = 7b16e51, `refs/heads/develop` = 2c61078.
+- `git ls-remote origin` after push → `refs/heads/main` = da68665, `refs/heads/develop` = 7972c5a.
 - History scanned for passwords before pushing: none found.
 
 ### Decisions made
@@ -92,7 +92,7 @@ Status: IN PROGRESS
 3. M03: API contracts (incl. F-11 naming pass).
 
 ### Git state
-- Branch: develop · Latest commit: 7b16e51 · Uncommitted changes: yes (all Phase 1 work)
+- Branch: develop · Latest commit: da68665 · Uncommitted changes: yes (all Phase 1 work)
 
 ---
 
@@ -131,7 +131,7 @@ Status: IN PROGRESS
 
 ### Git state
 - Branch: develop
-- Latest commit: 7b16e51 Phase 0: project structure and control documents
+- Latest commit: da68665 Phase 0: project structure and control documents
 - Uncommitted changes: yes (all Phase 1 work)
 
 ---
@@ -166,7 +166,7 @@ Status: IN PROGRESS
 
 ### Git state
 - Branch: develop
-- Latest commit: 7b16e51 Phase 0: project structure and control documents
+- Latest commit: da68665 Phase 0: project structure and control documents
 - Uncommitted changes: yes (Phase 1 drafts, decisions and doc updates)
 
 ---
@@ -176,7 +176,7 @@ Phase / milestone: Phase 1 — Requirements and UX design (M01)
 Status: IN PROGRESS
 
 ### Completed
-- Phase 0 committed on `main` as `7b16e51`; `develop` branch created; working on `develop`.
+- Phase 0 committed on `main` as `da68665`; `develop` branch created; working on `develop`.
 - `Documentation/01_Requirements/SRS.md` v0.1 draft: goals, scope, 7 personas, role/permission matrix,
   139 functional requirements (FR-AUTH, CUS, CAT, GEO, WRK, COM, SRC, BKF, QUO, BKS, CAN, PAY, COMM, NOT,
   REV, DSP, TRS, ADM, LOC), 26 non-functional requirements, workflows, draft booking state machine,
@@ -201,7 +201,7 @@ Status: IN PROGRESS
 
 ### Git state
 - Branch: develop
-- Latest commit: 7b16e51 Phase 0: project structure and control documents
+- Latest commit: da68665 Phase 0: project structure and control documents
 - Uncommitted changes: yes (Phase 1 drafts + doc updates)
 
 ---

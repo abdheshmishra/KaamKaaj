@@ -165,3 +165,10 @@ LTS later (change `global.json` + target framework) when the PC or a CI/build se
   earlier commits were rewritten to this author before the first push, so their IDs changed:
   71c6d15 → 7b16e51 (Phase 0), cfe75c3 → 0c1f08c (Phase 1 in progress), 595e9aa → 2c61078 (design export).
 - Keep the repository private: docs name the office database server and login (not its password).
+
+### D-033 | 2026-11-30 | ACCEPTED — Plain-language commit messages; existing commits renamed
+Owner could not tell what a commit changed from titles like "M02: database ERD…". Rule added to `CLAUDE.md`:
+every commit has a plain-English title saying what changed and a body with what changed / why / not done yet.
+The 5 existing commits were renamed and force-pushed to GitHub (owner approved). New commit numbers:
+7b16e51 → da68665 (project set-up), 0c1f08c → 7717ea1 (requirements and screen designs),
+2c61078 → 7972c5a (offline design pages), d07245f → ce12066 (GitHub link), 3d8af39 → 655d2dc (database design).
