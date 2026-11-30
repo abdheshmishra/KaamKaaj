@@ -17,7 +17,8 @@ Full truth: `PROJECT_CONTEXT.md`.
   - Design system v0.2 + 88 screen specs v0.2: written, awaiting owner review.
   - Visual design: 13 key screens on a design canvas — https://claude.ai/artifact/85KLYoQ2UsyaUiyPg64gHk (backup: `03_UX_Design/visual_design/`).
   - ERD/schema (M02): v0.1 written, awaiting owner approval (`04_Database/DATABASE_SCHEMA.md`, `SCHEMA_TABLES.md`).
-  - API contracts (M03): v0.2 written and checked (274 endpoints), awaiting owner approval.
+  - API contracts (M03): APPROVED v1.0 (D-037), 274 endpoints.
+  - Remaining for Phase 1: owner sign-off on the 88 screen specs, design system and visual design.
   - Database design updated to v1.1 (77 tables) and requirements to v1.3 after the API questions (D-035, D-036).
 
 ## Done (with evidence)

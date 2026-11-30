@@ -1,6 +1,6 @@
 # API Contracts — Authentication, Catalog and Providers
 
-Version 0.2 DRAFT · 2026-11-30 · updated for D-035 (Phase 1 / M03)
+Version 1.0 · 2026-11-30 · **APPROVED by owner (D-037)** — content as v0.2 (updated for D-035)
 Rules for every endpoint: `API_CONTRACT.md` (§1–§15). Where this file and `API_CONTRACT.md` disagree, `API_CONTRACT.md` wins.
 Based on: SRS v1.3 (incl. §15 and §16 amendments), `SCHEMA_TABLES.md` v1.1 (D-034, D-035), DECISIONS up to D-035,
 `API_OPEN_QUESTIONS.md` (all answers accepted, D-035),

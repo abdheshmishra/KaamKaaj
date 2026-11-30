@@ -52,17 +52,17 @@ Exit criteria
 Goal: SRS, personas, journeys, wireframes, design system, MVP scope; then ERD and API contracts.
 
 Work items
-- [x] SRS with requirement IDs, role/permission matrix, user stories, acceptance criteria (`01_Requirements/SRS.md`) — v1.1 APPROVED (D-027, D-029). OD-01, 03b, 04b, 06b, 09, 15 tracked for later phases.
+- [x] SRS with requirement IDs, role/permission matrix, user stories, acceptance criteria (`01_Requirements/SRS.md`) — v1.3 APPROVED (D-027, D-029, D-034, D-035, D-036). OD-01, 03b, 04b, 06b, 09, 15 tracked for later phases.
 - [x] Customer, worker, company, admin and support journeys (`03_UX_Design/USER_JOURNEYS.md`).
 - [~] Screen inventory v0.2 (88 screens) + screen specifications v0.2 for all 88 (`SCREEN_SPECS_CUSTOMER.md`, `SCREEN_SPECS_PROVIDER_COMPANY.md`, `SCREEN_SPECS_ADMIN_SUPPORT.md`) — awaiting owner review. Visual wireframes only if requested (D-028).
 - [~] Design system v0.2 (`03_UX_Design/DESIGN_SYSTEM.md`): tokens, components, statuses, patterns, reason lists, localisation, accessibility — awaiting owner review.
 - [x] Review fixed-price and quotation flows with sample scenarios (SRS §6.4; flow gaps resolved in D-029 / SRS §15).
 - [x] Freeze MVP scope and record deferred features (D-027; SRS §12).
-- [x] M02: ERD and detailed schema — APPROVED v1.0 (D-034): `04_Database/DATABASE_SCHEMA.md` + `SCHEMA_TABLES.md`, 76 tables, 7 ERD diagrams.
-- [~] M03: API contracts — v0.2 written, IN REVIEW: `05_API/API_CONTRACT.md` (rules) + 3 detail files (274 endpoints, 20 SignalR events); all questions answered (D-035, D-036); every screen endpoint covered. Owner approval pending.
+- [x] M02: ERD and detailed schema — APPROVED (D-034), now v1.1 (D-035): `04_Database/DATABASE_SCHEMA.md` + `SCHEMA_TABLES.md`, 77 tables, 7 ERD diagrams.
+- [x] M03: API contracts — APPROVED v1.0 (D-037): `05_API/API_CONTRACT.md` (rules) + 3 detail files (274 endpoints, 20 SignalR events); all questions answered (D-035, D-036); every screen endpoint covered.
 
 Exit criteria
-- [x] SRS reviewed and versioned (v1.1).
+- [x] SRS reviewed and versioned (v1.3).
 - [~] Every MVP journey has screens and acceptance criteria (88 screen specs written; owner review pending).
 - [x] Booking, quote, payment and dispute rules approved (D-010…D-029; sub-items OD-04b, OD-06b tracked).
 - [x] MVP scope frozen; changes go through DECISIONS.md.

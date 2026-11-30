@@ -1,6 +1,6 @@
 # API Contracts — Bookings, Quotes and Communication
 
-Version 0.2 DRAFT · 2026-11-30 · updated for D-035
+Version 1.0 · 2026-11-30 · **APPROVED by owner (D-037)** — content as v0.2 (updated for D-035)
 
 - **Rules:** every endpoint follows `API_CONTRACT.md` (§1 basics, §3 policies, §4 errors, §6 paging, §7 idempotency,
   §8 concurrency, §9 booking actions, §10 files, §12 SignalR, §13 rate limits, §15 names). Where this file and

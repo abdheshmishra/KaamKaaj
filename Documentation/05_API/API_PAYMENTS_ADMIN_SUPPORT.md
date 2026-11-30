@@ -1,6 +1,6 @@
 # API Contracts — Payments, Admin and Support
 
-Version 0.2 DRAFT · 2026-11-30 · updated for D-035
+Version 1.0 · 2026-11-30 · **APPROVED by owner (D-037)** — content as v0.2 (updated for D-035)
 
 **Rules:** every endpoint follows `API_CONTRACT.md` (§1–§15). Where this file and `API_CONTRACT.md` disagree,
 `API_CONTRACT.md` wins. Paths are shown without the `/api/v1` prefix.

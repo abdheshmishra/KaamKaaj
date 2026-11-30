@@ -2,9 +2,9 @@
 
 | Item | Value |
 |---|---|
-| Version | 0.1 DRAFT — 2026-11-30 |
+| Version | 1.0 — APPROVED by owner 2026-11-30 (D-037) |
 | Milestone | Phase 1 / M03 — API contracts |
-| Status | IN REVIEW — all questions answered (D-035, D-036); awaiting owner approval. Controllers are not implemented until approved. |
+| Status | **APPROVED.** Phase 2 onwards implements against these contracts; any change needs a new decision entry. |
 | Based on | SRS v1.3, DATABASE_SCHEMA v1.1 (approved), screen specs v0.2, DECISIONS up to D-035; questions resolved in `API_OPEN_QUESTIONS.md` |
 | Detailed endpoints | `API_AUTH_CATALOG_PROVIDERS.md` · `API_BOOKINGS_COMMUNICATION.md` · `API_PAYMENTS_ADMIN_SUPPORT.md` |
 
@@ -214,10 +214,10 @@ The full error-code list is collected at the end of each detail file.
 | Admin searches | `POST /admin/{resource}/search` (users, providers, bookings, kyc-applications, cases, payments, reviews) |
 
 ## 16. Approval checklist (owner)
-- [ ] §1–§13 rules (formats, authentication, roles, errors, paging, idempotency, files, real-time, rate limits)
-- [ ] §15 naming decisions
-- [ ] The three detail files (endpoints, errors, test scenarios)
-- [ ] Approve → status APPROVED; Phase 2 implements against these contracts
+- [x] §1–§13 rules (formats, authentication, roles, errors, paging, idempotency, files, real-time, rate limits)
+- [x] §15 naming decisions
+- [x] The three detail files (endpoints, errors, test scenarios)
+- [x] Approved 2026-11-30 (D-037)
 
 ## 17. Change log
 | Version | Date | Change |

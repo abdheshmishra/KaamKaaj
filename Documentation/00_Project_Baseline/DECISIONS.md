@@ -191,3 +191,8 @@ statuses, settings, receipt numbers), and the three API detail files.
 G-12: an inspection fee charged because an inspection booking was cancelled after travel started is treated as a
 cancellation fee — no commission. G-13: in a dispute, cash the provider has recorded counts as paid even before the
 customer confirms it, so money back is a refund (not a price reduction). Both match the API files as written.
+
+### D-037 | 2026-11-30 | ACCEPTED — API design approved
+Owner approved the API contracts: `05_API/API_CONTRACT.md` (rules) and the three detail files (274 endpoints,
+20 SignalR events) as v1.0. Backend and app work implement against them; changes need a new decision entry.
+Follow-ups G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3) are handled in the phases named there.
