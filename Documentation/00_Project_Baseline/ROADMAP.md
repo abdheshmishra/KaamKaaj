@@ -59,7 +59,7 @@ Work items
 - [x] Review fixed-price and quotation flows with sample scenarios (SRS §6.4; flow gaps resolved in D-029 / SRS §15).
 - [x] Freeze MVP scope and record deferred features (D-027; SRS §12).
 - [x] M02: ERD and detailed schema — APPROVED v1.0 (D-034): `04_Database/DATABASE_SCHEMA.md` + `SCHEMA_TABLES.md`, 76 tables, 7 ERD diagrams.
-- [ ] M03: API contracts (`05_API/API_CONTRACT.md`) — DTOs, status codes, policies, idempotency.
+- [~] M03: API contracts — v0.2 written, IN REVIEW: `05_API/API_CONTRACT.md` (rules) + 3 detail files (274 endpoints, 20 SignalR events); all questions answered (D-035, D-036); every screen endpoint covered. Owner approval pending.
 
 Exit criteria
 - [x] SRS reviewed and versioned (v1.1).

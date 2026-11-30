@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Version | 1.2 — APPROVED 2026-11-30 (v1.1 + company capacity rule FR-COM-019, D-034) |
+| Version | 1.3 — APPROVED 2026-11-30 (v1.2 + API-work answers, §16, D-035) |
 | Date | 2026-11-30 |
 | Phase | Phase 1 — Requirements and UX design (M01) |
 | Source baseline | `00_Project_Baseline/WorkerMarketplace_Project_Roadmap_and_Progress_Tracker.pdf` v1.0 |
@@ -426,7 +426,7 @@ can be applied to individual admin staff (NFR-SEC-004).
 | WorkSubmitted | Report problem | Disputed | Customer |
 | Completed | Raise dispute within 7 days | Disputed | Customer / Provider |
 | Disputed | Resolve | Refunded if any refund, otherwise Completed; rework creates a linked follow-up booking | Admin |
-| Requested, Accepted, WorkerEnRoute, Arrived, Inspection, QuotationPending, QuotationApproved | Cancel | Cancelled | Customer / Provider / Admin (fees per D-012) |
+| Requested, Assigned, Accepted, WorkerEnRoute, Arrived, Inspection, QuotationPending, QuotationApproved | Cancel | Cancelled | Customer / Provider / Admin (fees per D-012) |
 | Completed / Cancelled | Refund approved and processed | Refunded | Admin |
 
 Not allowed (examples, each must have a test): provider → `Completed`; any party → status skip such as
@@ -594,6 +594,7 @@ provider earnings and retention.
 | 1.0 | 2026-11-30 | Approved by project owner after review; MVP scope frozen (D-027) |
 | 1.1 | 2026-11-30 | UX gap resolutions UX-01…UX-42 accepted (D-029); §6.3 quote/inspection rows corrected; §15 amendments added |
 | 1.2 | 2026-11-30 | FR-COM-019 company booking capacity added (D-034) |
+| 1.3 | 2026-11-30 | §16: 41 business answers from the API work (D-035); §6.3 cancel allowed from Assigned |
 
 ---
 
@@ -650,3 +651,55 @@ amendment conflicts with an earlier requirement, the amendment wins. The UX-nn I
 | FR-BKF-001 / FR-QUO-001 / FR-DSP-001 / FR-COMM-002 | Photo limits: booking 5, job request 5, case 5, chat 1 per message, work evidence 10. | UX-36 |
 | FR-REV-005 | Hidden reviews don't count toward the rating. Admins can unhide (audited). Provider replies are moderated the same way. | UX-28 |
 | FR-BKF-006…009 (provider side) | Provider job screens (travel, arrival code, submit work, record cash) are available on responsive web as well as mobile. | UX-42 |
+
+---
+
+## 16. v1.3 amendments (2026-11-30, D-035)
+Business answers accepted while writing the API contracts. Full wording and reasons: `05_API/API_OPEN_QUESTIONS.md`
+Part 2 (Q-nn). Where these conflict with earlier requirements, these win.
+
+| ID | Rule | From |
+|---|---|---|
+| FR-BKF-014 | Booking slots start on the hour or half hour; each service has a default duration (default 2 h); per-hour quantity lengthens the slot | Q-01 |
+| FR-BKF-015 | Maximum quantity per booking: 20 units or 12 hours; larger jobs use "Get quotes" | Q-02 |
+| FR-SRC-008 | "New provider" = fewer than 3 reviews; one of the top 5 search positions shows a randomly chosen new provider | Q-03 |
+| FR-QUO-016 | Initial quotes include a proposed date/time; the customer chooses the payment method when selecting a quote | Q-04 |
+| FR-WRK-013 | A day-off entry covers at most 30 days; company admins can add company-wide closed days | Q-05 |
+| FR-COM-020 | Company capacity counts member weekly hours and accepted-but-unassigned bookings; Requested bookings don't count | Q-06 |
+| FR-COM-021 | Assigning a member is allowed until the slot starts; a company booking still unassigned at slot start is cancelled automatically with no customer fee and recorded as a provider cancellation (penalty only after review) | Q-07 |
+| FR-COM-022 | A member with an in-progress job can be deactivated only after it finishes; company admins can deactivate other admins but not the owner | Q-08 |
+| FR-COM-023 | Members report no-shows and problems through their company admin | Q-09 |
+| FR-COM-024 | A pending invitation can be accepted in the app when the signed-in phone number matches it | Q-10 |
+| FR-QUO-017 | If the provider rejects or times out on a selected quote/inspection booking, or the customer cancels it while Requested, the job request reopens (if not expired) and the other quotes become selectable again | Q-11 |
+| FR-CAN-009 | Bookings can be cancelled from `Assigned` under the same rules as `Accepted` | Q-12 |
+| FR-COMM-004 | Phone numbers are shown in `Assigned` and hidden in `Disputed` (contact goes through the case) | Q-13 |
+| FR-BKF-016 | "Starting-from" services: after arrival the provider submits an on-site quote of at least the starting price; work starts after customer approval | Q-14 |
+| FR-QUO-018 | A provider can withdraw the main quote while `QuotationPending`; the booking returns to `Inspection` (after an inspection) or is cancelled as a provider cancellation | Q-15 |
+| FR-CAN-010 | Cancelling an inspection booking after travel started charges the inspection fee (amount OD-04b) | Q-16 |
+| FR-QUO-019 | Customers can cancel an open job request; providers can withdraw an inspection offer that wasn't selected | Q-17 |
+| FR-TRS-008 | Suspended providers can still act on existing bookings unless an admin cancels them; restricted providers are hidden from search | Q-18, Q-19 |
+| FR-AUTH-016 | Every new phone account gets the Customer role; staff sign in with work email and may hold a separate customer account on their phone | Q-20 |
+| FR-AUTH-017 | A phone number can't sign up again until the closed account is anonymised; a company owner must transfer ownership or close the company before deleting their account | Q-21 |
+| FR-CUS-005 | An address used by an active booking can still be deleted (the booking keeps its copy) | Q-22 |
+| FR-DSP-012 | Before payment, money outcomes of a dispute are a price reduction; refunds apply only to money already paid | Q-23 |
+| FR-PAY-017 | Refunds and price reductions are fault-based: provider fault → recovered from the provider's next payouts with commission reversed in proportion; platform fault → paid by the platform with no commission on the refunded part | Q-24 |
+| FR-PAY-018 | No commission on cancellation or visit fees; normal commission on inspection fees | Q-25 |
+| FR-PAY-019 | In a cash mismatch, commission uses the amount the admin accepts when resolving it | Q-26 |
+| FR-DSP-013 | A disputed booking resolved without a refund ends `Completed` (completion by admin) | Q-27 |
+| FR-PAY-020 | New or changed payout accounts are reviewed by an admin before the first payout; payouts are held meanwhile | Q-28 |
+| FR-PAY-021 | Paid cancellation fees get a receipt; receipts are numbered `RC-…` | Q-29, T-17 |
+| FR-PAY-022 | Weekly payouts every Friday, covering Friday to Thursday | Q-30 |
+| FR-PAY-023 | Admins don't record payments in the MVP; they resolve cash mismatches instead | Q-31 |
+| FR-PAY-024 | A payment is marked Failed only when the provider confirms failure and the customer abandons; otherwise it stays Pending | Q-32 |
+| FR-REV-007 | A booking can be reviewed after a dispute if it ended `Completed`, not if it was fully refunded | Q-33 |
+| FR-DSP-014 | The other party sees that a case about them exists and the messages marked for both parties; company admins see cases about their company's jobs | Q-34 |
+| FR-DSP-015 | No-show cases are resolved like disputes | Q-35 |
+| FR-TRS-009 | Admins can revoke any badge with a reason; "Skill checked" is recorded per category | Q-36 |
+| FR-CAT-011 | A service can't be activated while its category is inactive | Q-37 |
+| FR-ADM-014 | Admins can suspend a whole company (provider-level), not only individual users | Q-38 |
+| FR-NOT-006 | Chat messages send a push; the notification list shows one grouped "new messages" entry per booking | Q-39 |
+| FR-ADM-015 | Company CSV export is not in the MVP | Q-40 |
+| FR-DSP-016 | Cases allow up to 5 photos per message and 20 per case | Q-41 |
+| — | Confirmed assumptions: F-04 (member attached without status change), F-06 (members act through their company), F-07 (choosing an inspection offer closes other quotes/offers), F-10 (reviewer sees "Not shown publicly"); F-01 (staff raising a complaint for a user) is not in the MVP | B-24, C-1 |
+| FR-PAY-025 | A charged inspection fee on a cancelled inspection booking is a cancellation fee: no commission | G-12 / D-036 |
+| FR-DSP-017 | In a dispute, cash recorded by the provider counts as paid even if the customer hasn't confirmed it, so money back is a refund | G-13 / D-036 |

@@ -1,6 +1,6 @@
 # Schema Tables — Worker Marketplace (detailed definitions)
 
-Version 1.0 · 2026-11-30 · Phase 1 / M02 · **APPROVED by owner (D-034).**
+Version 1.1 · 2026-11-30 · Phase 1 / M02 · **APPROVED (D-034); v1.1 technical fixes and API decisions applied (D-035)** — changes marked `(v1.1)`.
 Read `DATABASE_SCHEMA.md` first for conventions, diagrams, risks and the approval checklist.
 
 **How to read a column line:** `Name` type `NULL` (only when nullable) — notes.
@@ -21,7 +21,7 @@ They map one-to-one to C# enums. Admin-editable lists (reasons) are lookup table
 ### idn.Users [RV]
 - `Id` bigint IDENTITY PK
 - `PublicId` uniqueidentifier — UNIQUE; exposed in APIs (generated in app, GUID v7)
-- `PhoneNumber` varchar(15) NULL — E.164 `+97798XXXXXXXX`; UNIQUE filtered `WHERE PhoneNumber IS NOT NULL` (NULL after anonymisation)
+- `PhoneNumber` varchar(15) NULL — E.164 `+97798XXXXXXXX`; UNIQUE filtered `WHERE PhoneNumber IS NOT NULL AND IsStaff = 0`, and separately UNIQUE `WHERE PhoneNumber IS NOT NULL AND IsStaff = 1` — a staff member's phone may also have a separate customer account (v1.1, T-18 / Q-20); NULL after anonymisation
 - `PhoneVerifiedAtUtc` datetime2(3) NULL
 - `FullName` nvarchar(150) NULL — NULL until A-03 completed
 - `Email` nvarchar(256) NULL — staff: required work email (CHECK: `IsStaff = 0 OR Email IS NOT NULL`); UNIQUE filtered where not null
@@ -30,6 +30,7 @@ They map one-to-one to C# enums. Admin-editable lists (reasons) are lookup table
 - `IsStaff` bit — admin/support accounts (FR-AUTH-008/014)
 - `PasswordHash` nvarchar(256) NULL — staff only (ASP.NET Core Identity v3 hash); CHECK: `IsStaff = 1 OR PasswordHash IS NULL`
 - `MustChangePassword` bit — staff set-up/reset link flow (F-03)
+- `FailedLoginCount` tinyint default 0; `LockedUntilUtc` datetime2(3) NULL — staff login lockout (v1.1)
 - `LastLoginAtUtc` datetime2(3) NULL
 - `DeletionRequestedAtUtc` datetime2(3) NULL; `AnonymisedAtUtc` datetime2(3) NULL (FR-AUTH-010/013)
 - Indexes: `IX_Users_Status`
@@ -63,6 +64,12 @@ They map one-to-one to C# enums. Admin-editable lists (reasons) are lookup table
 - `ConsumedAtUtc` datetime2(3) NULL; `InvalidatedAtUtc` datetime2(3) NULL
 - `RequestIp` varchar(45) NULL; `DeviceId` varchar(64) NULL
 - Indexes: (`PhoneNumber`, `Purpose`, `CreatedAtUtc` DESC) — rate limits and "latest active OTP" lookup
+
+### idn.StaffPasswordLinks (v1.1, T-02)
+- `Id` bigint IDENTITY PK; `UserId` FK→Users (staff only)
+- `Purpose` varchar(30) `{SetUp, Reset}`; `TokenHash` varbinary(32) UNIQUE; `ExpiresAtUtc` (24 h); `UsedAtUtc` NULL
+- `IssuedByUserId` FK→Users (holder of `staff.manage`)
+- Login lockout: `Users.FailedLoginCount` tinyint, `Users.LockedUntilUtc` datetime2(3) NULL (5 failures → 15 min)
 
 ### idn.UserSessions
 - `Id` bigint IDENTITY PK; `PublicId` uniqueidentifier UNIQUE; `UserId` bigint FK→Users
@@ -142,6 +149,9 @@ They map one-to-one to C# enums. Admin-editable lists (reasons) are lookup table
 - `MinPrice` decimal(18,2) NULL; `MaxPrice` decimal(18,2) NULL — provider rate range (D-011); CHECK `MinPrice <= MaxPrice`
 - `VisitFee` decimal(18,2) NULL; `InspectionFee` decimal(18,2) NULL — amounts still OD-04b
 - `FeeDisclosureEn` nvarchar(500) NULL; `FeeDisclosureNe` nvarchar(500) NULL
+- `WhatsIncludedEn` nvarchar(1000) NULL; `WhatsIncludedNe` nvarchar(1000) NULL (v1.1)
+- `DefaultDurationMinutes` smallint default 120 — slot length (v1.1, Q-01); per-hour quantity lengthens the slot
+- `MaxQuantity` smallint default 20 (12 for per-hour) (v1.1, Q-02)
 - `SortOrder`; `IsActive`
 - CHECK active fixed-price service has range: `IsActive = 0 OR BookingMode = 'Quotation' OR (PriceBasis IS NOT NULL AND MinPrice IS NOT NULL AND MaxPrice IS NOT NULL)` (UX-39); CHECK active needs `NameNe`
 - Index (`CategoryId`, `IsActive`, `SortOrder`)
@@ -177,7 +187,7 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - `UserId` bigint PK FK→Users
 - `LegalFullName` nvarchar(150); `DateOfBirth` date — 18+ checked at KYC (D-025); `Gender` varchar(20) NULL
 - `AddressText` nvarchar(300); `HomeWardId` int NULL FK→Wards
-- `EmergencyContactName` nvarchar(150); `EmergencyContactPhone` varchar(15)
+- `EmergencyContactName` nvarchar(150); `EmergencyContactPhone` varchar(15); `EmergencyContactRelation` nvarchar(50) NULL (v1.1)
 - `ExperienceYears` tinyint NULL
 - `IdVerifiedAtUtc` datetime2(3) NULL — set when an Approved KYC includes ID + selfie
 - `IdDocumentChangedPendingReview` bit — UX-27: provider is not bookable while this is 1
@@ -186,11 +196,12 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - `ProviderId` bigint PK FK→Providers (Type must be Company — enforced in app + trigger)
 - `LegalName` nvarchar(200); `TradeName` nvarchar(150); `RegistrationNo` varchar(50); `PanVatNo` varchar(20)
 - `OfficeAddressText` nvarchar(300); `OfficeWardId` NULL FK→Wards; `ContactPhone` varchar(15) — shown to customers on company jobs (UX-18)
-- `RepresentativeUserId` FK→Users; `RepresentativeTitle` nvarchar(100)
+- `RepresentativeUserId` FK→Users; `RepresentativeTitle` nvarchar(100); `Email` nvarchar(256) NULL (v1.1)
 - UNIQUE `RegistrationNo`; UNIQUE `PanVatNo`
 
 ### prv.CompanyMembers [RV]
 - `Id` bigint IDENTITY PK; `CompanyProviderId` FK→Providers; `UserId` FK→Users
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `MemberRole` varchar(30) `{CompanyAdmin, Member}`
 - `Status` varchar(30) `{Active, Deactivated}`; `JoinedAtUtc`; `DeactivatedAtUtc` NULL; `DeactivatedByUserId` NULL
 - `IsOnDuty` bit (UX-17); `CanBeAssigned` bit — company admins only after personal ID verification (UX-19)
@@ -198,7 +209,8 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - App rule: a user with an active membership cannot own an active Individual provider (D-016).
 
 ### prv.CompanyInvitations
-- `Id` bigint IDENTITY PK; `CompanyProviderId` FK→Providers; `PhoneNumber` varchar(15)
+- `Id` bigint IDENTITY PK; `CompanyProviderId` FK→Providers; `PhoneNumber` varchar(15); `DisplayName` nvarchar(150) NULL (v1.1)
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `TokenHash` varbinary(32) UNIQUE; `ExpiresAtUtc` (7 days, UX-20)
 - `Status` varchar(30) `{Pending, Accepted, Expired, Revoked}`; `AcceptedByUserId` NULL; `AcceptedAtUtc` NULL
 - Index (`CompanyProviderId`, `Status`)
@@ -212,6 +224,7 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - `SubmittedAtUtc` NULL; `ReviewStartedAtUtc` NULL; `ReviewedByUserId` NULL; `ReviewedAtUtc` NULL
 - `DecisionReasonCodeId` NULL FK→ops.ReasonCodes; `DecisionNote` nvarchar(1000) NULL — required for Rejected/ChangesRequested (CHECK)
 - `PreviousApplicationId` NULL FK→ProviderApplications (resubmission chain)
+- `DraftJson` nvarchar(max) NULL CHECK ISJSON — draft changes during re-review; copied to the live profile only when Approved (v1.1, T-06)
 - Index (`Status`, `SubmittedAtUtc`) — KYC queue (AD-02)
 
 ### prv.KycDocuments
@@ -219,6 +232,7 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - `DocumentType` varchar(30) `{CitizenshipFront, CitizenshipBack, NationalIdFront, NationalIdBack, Selfie, CompanyRegistration, PanVatCertificate, AuthorityLetter, SkillCertificate, PastWorkPhoto}` (D-013)
 - `FileId` FK→Files (Sensitivity = Restricted)
 - `ReviewStatus` varchar(30) `{Pending, Accepted, Rejected}`
+- `DocumentNumber` nvarchar(50) NULL; `IssueDistrictId` smallint NULL FK→geo.Districts (v1.1, T-05)
 
 ### prv.ApplicationChecks [APPEND-ONLY]
 - `Id` bigint IDENTITY PK; `ApplicationId` FK; `CheckCode` varchar(50) (e.g. `doc-type-valid, name-dob-match, selfie-match, age-18, no-duplicate`)
@@ -226,6 +240,7 @@ is a person who does jobs (an individual worker, a company member, or a company 
 
 ### prv.ProviderBadges
 - `Id` bigint IDENTITY PK; `ProviderId` FK→Providers
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `Badge` varchar(30) `{PhoneVerified, IdVerified, BusinessVerified, SkillChecked}` (FR-TRS-001)
 - `CategoryId` int NULL FK→ServiceCategories — required for SkillChecked (CHECK)
 - `GrantedByUserId` NULL (NULL = system, e.g. phone); `GrantedAtUtc`; `EvidenceNote` nvarchar(500) NULL
@@ -248,15 +263,17 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - Index (`ProviderId`, `DayOfWeek`)
 
 ### prv.DaysOff
-- `Id` bigint IDENTITY PK; `ProviderId` FK; `MemberUserId` NULL FK→Users; `LocalDate` date; `Note` nvarchar(200) NULL
+- `Id` bigint IDENTITY PK; `ProviderId` FK; `MemberUserId` NULL FK→Users (NULL on a company = company-wide closed day, Q-05); `LocalDate` date; `Note` nvarchar(200) NULL
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - UNIQUE (`ProviderId`, `MemberUserId`, `LocalDate`)
 
 ### prv.PayoutAccounts [RV]
 - `Id` bigint IDENTITY PK; `ProviderId` FK→Providers
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `Method` varchar(30) `{BankTransfer, Wallet}` (wallet depends on OD-03b)
-- `AccountHolderName` nvarchar(150); `BankOrWalletName` nvarchar(100)
+- `AccountHolderName` nvarchar(150); `BankOrWalletName` nvarchar(100); `BranchName` nvarchar(100) NULL (v1.1)
 - `AccountNumberEncrypted` varbinary(256) — encrypted in the app (key outside the database); `AccountNumberLast4` char(4)
-- `HolderNameMismatch` bit (F-05 warning); `Status` varchar(30) `{PendingReview, Active, Replaced}`
+- `HolderNameMismatch` bit (F-05 warning); `Status` varchar(30) `{PendingReview, Active, Replaced, Rejected}` — every new/changed account is reviewed before the first payout; payouts held meanwhile (v1.1, Q-28)
 - UNIQUE filtered (`ProviderId`) `WHERE Status = 'Active'`
 
 ---
@@ -267,7 +284,7 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - `Id` bigint IDENTITY PK; `PublicId` uniqueidentifier UNIQUE
 - `CustomerUserId` FK→Users; `ServiceId` int NULL FK→Services; `CategoryId` FK→ServiceCategories
 - `Description` nvarchar(2000); `AddressId` FK→cus.Addresses; `WardId` FK→Wards (snapshot for matching)
-- `PreferredFromUtc` NULL; `PreferredToUtc` NULL; `BudgetMin` decimal(18,2) NULL; `BudgetMax` decimal(18,2) NULL
+- `PreferredFromUtc` NULL; `PreferredToUtc` NULL; `PreferredTimeOfDay` varchar(30) NULL `{Morning, Afternoon, Evening, Any}` (v1.1); `BudgetMin` decimal(18,2) NULL; `BudgetMax` decimal(18,2) NULL
 - `Status` varchar(30) `{Open, QuotesReceived, Booked, Expired, Cancelled}`
 - `ExpiresAtUtc` (default +7 days, FR-QUO-011); `BookedBookingId` bigint NULL FK→Bookings
 - Index (`Status`, `ExpiresAtUtc`); Index (`CustomerUserId`, `CreatedAtUtc` DESC)
@@ -280,13 +297,14 @@ is a person who does jobs (an individual worker, a company member, or a company 
 ### bkg.InspectionOffers [RV]
 - `Id` bigint IDENTITY PK; `PublicId` UNIQUE; `JobRequestId` FK; `ProviderId` FK
 - `Fee` decimal(18,2); `TermsText` nvarchar(1000); `ValidUntilUtc`
+- `ProposedSlotStartUtc` datetime2(0); `ProposedSlotEndUtc` datetime2(0) — provider proposes the visit time (v1.1, T-05)
 - `Status` varchar(30) `{Offered, Selected, NotSelected, Withdrawn, Expired}` (UX-01)
 - UNIQUE filtered (`JobRequestId`, `ProviderId`) `WHERE Status = 'Offered'`
 
 ### bkg.Quotes — a quote "thread" (all versions from one provider for one job)
 - `Id` bigint IDENTITY PK; `PublicId` UNIQUE
 - `JobRequestId` NULL FK; `BookingId` NULL FK→Bookings — at least one set (CHECK)
-- `ProviderId` FK; `Purpose` varchar(30) `{Initial, AfterInspection, ExtraWork}`
+- `ProviderId` FK; `Purpose` varchar(30) `{Initial, AfterInspection, ExtraWork, OnSite}` — OnSite = starting-from services priced after arrival (v1.1, T-19 / Q-14)
 - `CurrentVersionNo` int
 
 ### bkg.QuoteVersions [immutable amounts]
@@ -294,6 +312,7 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - `Status` varchar(30) `{Submitted, Selected, NotSelected, Approved, Rejected, Expired, Superseded, Withdrawn}`
 - `Subtotal`, `Discount`, `Total` decimal(18,2) — calculated by the server from items; CHECK `Total = Subtotal - Discount AND Discount >= 0 AND Total >= 0`
 - `EstimatedDuration` nvarchar(50) NULL; `TermsText` nvarchar(1000) NULL
+- `ProposedSlotStartUtc` datetime2(0) NULL; `ProposedSlotEndUtc` datetime2(0) NULL — required on initial quotes so selecting a quote has a time (v1.1, Q-04)
 - `ValidUntilUtc` — default +7 days, max +30 days (UX-05, app rule)
 - `SubmittedByUserId` FK→Users; `SubmittedAtUtc`
 - `DecidedByUserId` NULL; `DecidedAtUtc` NULL; `DecisionChannel` varchar(30) NULL `{App, Web}`
@@ -323,6 +342,7 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - `CompletionMethod` varchar(30) NULL `{CustomerApp, CustomerCodeViaProvider, AdminManual}` (FR-BKF-013, D-015)
 - Cancellation: `CancelledAtUtc` NULL; `CancelledByUserId` NULL; `CancelledByRole` varchar(30) NULL; `CancelReasonCodeId` NULL; `CancelNote` nvarchar(500) NULL; `CancellationFee` decimal(18,2) NULL; `CancelPolicyCode` varchar(50) NULL; `CancelCustomerCaused` bit NULL (UX-13)
 - `HasOpenDispute` bit — blocks payout/refund (FR-DSP-003)
+- Company bookings still unassigned at slot start are cancelled by the system (no customer fee; provider cancellation) (v1.1, Q-07)
 - CHECK when Status = Cancelled → CancelledAtUtc, CancelledByRole and CancelReasonCodeId NOT NULL (FR-CAN-002)
 - Indexes: (`CustomerUserId`, `CreatedAtUtc` DESC); (`ProviderId`, `Status`, `SlotStartUtc`); (`Status`, `ResponseDueAtUtc`) filtered `WHERE Status = 'Requested'`; (`Status`, `WorkSubmittedAtUtc`) filtered `WHERE Status = 'WorkSubmitted'` (48 h follow-up job)
 
@@ -331,7 +351,9 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - `SlotStartUtc`, `SlotEndUtc` (copied from booking); `AssignedByUserId`; `AssignedAtUtc`
 - `IsActive` bit; `EndedAtUtc` NULL; `EndReason` varchar(30) NULL `{Reassigned, Cancelled, Completed}`
 - UNIQUE filtered (`BookingId`) `WHERE IsActive = 1` — one confirmed assignment (FR-BKS-003)
-- UNIQUE filtered (`ProviderId`, `SlotStartUtc`) `WHERE IsActive = 1 AND MemberUserId IS NULL` — an individual can't hold two jobs in one slot
+- `ProviderType` varchar(30) `{Individual, Company}` (copied from Providers, v1.1)
+- UNIQUE filtered (`ProviderId`, `SlotStartUtc`) `WHERE IsActive = 1 AND ProviderType = 'Individual'` — an individual can't hold two jobs in one slot
+- Company bookings get an assignment row only when a member is assigned (T-09); capacity (FR-COM-019, Q-06) is checked in the app
 - UNIQUE filtered (`MemberUserId`, `SlotStartUtc`) `WHERE IsActive = 1 AND MemberUserId IS NOT NULL` — a member can't hold two jobs in one slot
 - Plus: acceptance runs in a transaction with `sp_getapplock` on the provider (overlapping, non-grid slots) and RowVersion on the booking (concurrent accept → one wins, FR-BKF-005).
 
@@ -356,6 +378,7 @@ is a person who does jobs (an individual worker, a company member, or a company 
 
 ### bkg.ExtraWorkFlags
 - `Id` bigint IDENTITY PK; `BookingId` FK; `FlaggedByUserId` (member) FK→Users; `Note` nvarchar(1000)
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `ResolvedQuoteVersionId` NULL FK→QuoteVersions; `ResolvedAtUtc` NULL (UX-16)
 
 ---
@@ -371,6 +394,7 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - Cash: `CashRecordedAmount` NULL; `CashRecordedByUserId` NULL; `CashRecordedAtUtc` NULL; `CustomerConfirmedAmount` NULL; `CustomerConfirmedAtUtc` NULL (FR-PAY-002/016)
 - Online: `VerifiedAtUtc` NULL — set only after server-side verification with the provider (FR-PAY-003)
 - `IdempotencyKey` varchar(64) UNIQUE
+- `ReceiptNumber` varchar(20) NULL UNIQUE — `RC-` + SEQUENCE `pay.ReceiptNumberSeq`, set when Paid (incl. cancellation fees, Q-29) (v1.1, T-17)
 - UNIQUE filtered (`BookingId`, `Purpose`) `WHERE Status IN ('Pending','Paid','CashMismatch')` — one live payment per purpose
 
 ### pay.PaymentTransactions [APPEND-ONLY]
@@ -383,12 +407,13 @@ is a person who does jobs (an individual worker, a company member, or a company 
 
 ### pay.LedgerAccounts
 - `Id` int IDENTITY PK
-- `AccountType` varchar(30) `{PaymentClearing, CustomerReceivable, ProviderPayable, ProviderCashCommissionDue, PlatformCommission, RefundsPayable, CashHeldByProvider}`
+- `AccountType` varchar(30) `{PaymentClearing, CustomerReceivable, ProviderPayable, ProviderCashCommissionDue, PlatformCommission, RefundsPayable, CashHeldByProvider, PlatformBank, PlatformRefundExpense}` (v1.1)
 - `ProviderId` NULL FK→Providers (provider-specific accounts)
 - UNIQUE (`AccountType`, `ProviderId`)
 
 ### pay.LedgerEntries [APPEND-ONLY]
 - `Id` bigint IDENTITY PK; `JournalId` uniqueidentifier — groups the lines of one balanced posting
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `AccountId` FK→LedgerAccounts; `Debit` decimal(18,2) default 0; `Credit` decimal(18,2) default 0
 - CHECK `Debit >= 0 AND Credit >= 0 AND (Debit = 0 OR Credit = 0) AND Debit + Credit > 0`
 - `BookingId` NULL; `PaymentId` NULL; `RefundId` NULL; `PayoutId` NULL; `SettlementId` NULL (FKs)
@@ -401,33 +426,40 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - `BookingId` bigint PK FK→Bookings
 - `CommissionPercent` decimal(5,2); `GrossAmount`, `CommissionAmount`, `NetAmount` decimal(18,2); CHECK `NetAmount = GrossAmount - CommissionAmount`
 - `CollectionMethod` varchar(30) `{DeductedFromOnline, OwedFromCash}` (D-014)
+- Commission applies to the job price and inspection fees only — never to cancellation or visit fees (v1.1, Q-25)
 - `Status` varchar(30) `{Pending, Settled, Reversed}`
 
 ### pay.Refunds [RV]
 - `Id` bigint IDENTITY PK; `PublicId` UNIQUE; `PaymentId` FK; `BookingId` FK; `CaseId` NULL FK→trs.Cases
 - `Amount` decimal(18,2) CHECK > 0
 - `Method` varchar(30) `{ProviderReversal, ManualTransfer}` (UX-10); `ManualTransferRef` varchar(100) NULL
-- `Status` varchar(30) `{Requested, Approved, Processed, Failed}`
+- `Status` varchar(30) `{Requested, Approved, Declined, Processed, Failed}` (v1.1)
+- `FaultParty` varchar(30) `{Provider, Platform}` — who bears it; Provider → recovered from payouts and commission reversed in proportion (v1.1, Q-24)
 - `ApprovedByUserId` NULL; `ApprovedAtUtc` NULL; `ProcessedAtUtc` NULL
 - `RecoverFromProvider` bit; `ReasonCodeId` NULL; `Note` nvarchar(500) NULL
 
 ### pay.PayoutRuns [RV]
 - `Id` int IDENTITY PK; `PeriodStartUtc`; `PeriodEndUtc`; UNIQUE (`PeriodStartUtc`, `PeriodEndUtc`)
-- `Status` varchar(30) `{Draft, Approved, Paid, Cancelled}`; `ApprovedByUserId` NULL; `ApprovedAtUtc` NULL
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
+- `Status` varchar(30) `{Draft, Approved, Paid, PartlyFailed, Cancelled}`; `ApprovedByUserId` NULL; `ApprovedAtUtc` NULL
+- Weekly run every Friday covering Friday–Thursday (Q-30)
 
 ### pay.Payouts [RV]
 - `Id` bigint IDENTITY PK; `PayoutRunId` FK; `ProviderId` FK; `PayoutAccountId` FK
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `GrossPayable`, `CashCommissionDeducted`, `RefundRecoveryDeducted`, `Amount` decimal(18,2)
 - `Status` varchar(30) `{Pending, Paid, Failed, Held}`; `TransferRef` varchar(100) NULL; `PaidAtUtc` NULL
 - UNIQUE (`PayoutRunId`, `ProviderId`)
 
 ### pay.CashCommissionSettlements
 - `Id` bigint IDENTITY PK; `ProviderId` FK; `Amount` decimal(18,2) CHECK > 0
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `Method` varchar(30) `{DeductedFromPayout, BankTransfer, Wallet, CashAtOffice}` (F-02 placeholders)
 - `PayoutId` NULL FK; `Reference` varchar(100) NULL; `RecordedByUserId`; `RecordedAtUtc`
 
 ### pay.ReconciliationExceptions
 - `Id` bigint IDENTITY PK; `RunDate` date; `ProviderName` varchar(30); `ProviderTxnRef` varchar(100) NULL; `PaymentId` NULL FK
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `ExceptionType` varchar(30) `{MissingOnPlatform, MissingAtProvider, AmountMismatch, StatusMismatch, CashMismatch}`
 - `PlatformAmount` NULL; `ProviderAmount` NULL; `Status` varchar(30) `{Open, Resolved, Ignored}`; `ResolvedByUserId` NULL; `ResolutionNote` NULL
 
@@ -444,6 +476,7 @@ is a person who does jobs (an individual worker, a company member, or a company 
 
 ### com.Messages
 - `Id` bigint IDENTITY PK; `ConversationId` FK; `SenderUserId` FK→Users
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `Body` nvarchar(2000) NULL; `FileId` NULL FK→Files (1 photo per message, UX-36); CHECK body or file present
 - `ClientMessageId` uniqueidentifier — UNIQUE (`SenderUserId`, `ClientMessageId`) so retries don't duplicate
 - `SentAtUtc`; `ReportedAtUtc` NULL; `ReportedByUserId` NULL — reported messages are kept as evidence (FR-COMM-003)
@@ -451,6 +484,7 @@ is a person who does jobs (an individual worker, a company member, or a company 
 
 ### com.Notifications
 - `Id` bigint IDENTITY PK; `UserId` FK; `Type` varchar(50) (e.g. `booking.accepted`)
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `Title` nvarchar(150); `Body` nvarchar(500) — rendered in the user's language at creation (FR-NOT-004)
 - `DeepLink` varchar(300) NULL; `BookingId` NULL; `CaseId` NULL
 - `ReadAtUtc` NULL
@@ -470,6 +504,7 @@ is a person who does jobs (an individual worker, a company member, or a company 
 
 ### trs.Reviews [RV]
 - `Id` bigint IDENTITY PK; `BookingId` FK; `ReviewerUserId` FK; `ProviderId` FK; `MemberUserId` NULL (company jobs, FR-REV-006)
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `Rating` tinyint CHECK 1–5; `Comment` nvarchar(1000) NULL
 - `HiddenAtUtc` NULL; `HiddenByUserId` NULL; `HiddenReasonCodeId` NULL — hidden reviews excluded from rating (UX-28)
 - UNIQUE (`BookingId`, `ReviewerUserId`) (FR-REV-002)
@@ -487,10 +522,13 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - `Status` varchar(30) `{Open, UnderReview, AwaitingInformation, Resolved, Rejected}`
 - `AssignedToUserId` NULL; `AssignedByUserId` NULL; `AssignedAtUtc` NULL (cases.assign)
 - `FirstResponseDueAtUtc`; `ResolutionDueAtUtc` (D-023); `FirstRespondedAtUtc` NULL; `ResolvedAtUtc` NULL
+- `EscalatedAtUtc` NULL; `InfoRequestDueAtUtc` NULL (v1.1)
+- Type list also includes `NoShow` resolved like a dispute (Q-35)
 - Index (`Status`, `AssignedToUserId`); Index (`BookingId`)
 
 ### trs.CaseMessages [APPEND-ONLY]
 - `Id` bigint IDENTITY PK; `CaseId` FK; `AuthorUserId` NULL; `Visibility` varchar(30) `{Parties, Internal}`
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `Body` nvarchar(2000) NULL; `FileId` NULL FK→Files; `CreatedAtUtc`
 
 ### trs.CaseRecommendations [APPEND-ONLY]
@@ -501,11 +539,13 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - `FinalBookingStatus` varchar(30) `{Completed, Refunded, Cancelled}`; `FollowUpBookingId` NULL FK→Bookings
 
 ### trs.DisputeOutcomes — outcomes can be combined (UX-22)
-- `Id` bigint IDENTITY PK; `ResolutionId` FK; `Outcome` varchar(30) `{NoAction, PartialRefund, FullRefund, Rework, ProviderPenalty, CustomerPenalty}`
+- `Id` bigint IDENTITY PK; `ResolutionId` FK; `Outcome` varchar(30) `{NoAction, PriceReduction, PartialRefund, FullRefund, Rework, ProviderPenalty, CustomerPenalty}` — PriceReduction when nothing was paid yet (v1.1, Q-23)
+- `FaultParty` varchar(30) NULL `{Provider, Platform}` (Q-24)
 - `Amount` decimal(18,2) NULL (refunds); `RefundId` NULL FK→pay.Refunds; UNIQUE (`ResolutionId`, `Outcome`)
 
 ### trs.FraudFlags [RV]
 - `Id` bigint IDENTITY PK; `SubjectUserId` NULL; `ProviderId` NULL; `BookingId` NULL (at least one, CHECK)
+- `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `FlagType` varchar(50) (e.g. `many-cancellations, cash-mismatch, otp-failures`); `Source` varchar(30) `{Rule, Admin}`
 - `Severity` varchar(30) `{Low, Medium, High}`; `Status` varchar(30) `{Open, Dismissed, Actioned}` — never auto-penalises (FR-TRS-004)
 - `Note` nvarchar(1000) NULL; `ResolvedByUserId` NULL; `ResolvedAtUtc` NULL
@@ -542,13 +582,13 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - Replaces the baseline's separate `AdminActions` table (one audit trail).
 
 ### ops.ReasonCodes
-- `Id` int IDENTITY PK; `ListCode` varchar(50) `{customer-cancel, provider-reject, provider-cancel, problem-report, contact-support, kyc-decision, restriction, review-hide, refund, admin-cancel}`
+- `Id` int IDENTITY PK; `ListCode` varchar(50) `{customer-cancel, provider-reject, provider-cancel, problem-report, contact-support, kyc-decision, restriction, review-hide, refund, admin-cancel, quote-reject, message-report, company-member-unavailable, support-escalation}` (v1.1 adds the last four)
 - `Code` varchar(50); UNIQUE (`ListCode`, `Code`); `LabelEn` nvarchar(150); `LabelNe` nvarchar(150)
 - `RequiresText` bit; `IsCustomerCaused` bit NULL (admin-cancel list, UX-13); `IsActive`; `SortOrder`
 - Seeded from DESIGN_SYSTEM §5.7.
 
 ### ops.SystemSettings [TEMPORAL]
-- `Key` varchar(100) PK (e.g. `booking.response-window.same-day-minutes` = 30, `booking.response-window.scheduled-minutes` = 240, `otp.expiry-seconds` = 300, `otp.max-attempts` = 5, `noshow.grace-minutes` = 30, `chat.after-completion-days` = 7, `review.window-days` = 14, `jobrequest.expiry-days` = 7, `jobrequest.max-recipients` = 5, `dispute.window-days` = 7, `completion.followup-hours` = 48, `invitation.expiry-days` = 7, `company.assign-before-slot-minutes` = 120, `quote.validity-default-days` = 7, `quote.validity-max-days` = 30)
+- `Key` varchar(100) PK (e.g. `booking.response-window.same-day-minutes` = 30, `booking.response-window.scheduled-minutes` = 240, `otp.expiry-seconds` = 300, `otp.max-attempts` = 5, `noshow.grace-minutes` = 30, `chat.after-completion-days` = 7, `review.window-days` = 14, `jobrequest.expiry-days` = 7, `jobrequest.max-recipients` = 5, `dispute.window-days` = 7, `completion.followup-hours` = 48, `invitation.expiry-days` = 7, `company.assign-before-slot-minutes` = 120, `quote.validity-default-days` = 7, `quote.validity-max-days` = 30; v1.1: `otp.resend-cooldown-seconds` = 60, `provider.reapply-days` = 30, `quote.max-lines` = 50, `upload.public-link-hours` = 24, `staff.password-link-hours` = 24, `staff.password-min-length` = 12, `staff.lockout-failures` = 5, `staff.lockout-minutes` = 15, `booking.max-quantity-units` = 20, `booking.max-quantity-hours` = 12, `search.new-provider-review-threshold` = 3, `search.new-provider-slots-in-top5` = 1, `payout.weekday` = Friday, `daysoff.max-range-days` = 30, `terms.version.terms`, `terms.version.privacy`, `terms.version.provider-agreement`)
 - `Value` nvarchar(400); `ValueType` varchar(20) `{int, decimal, bool, string}`; `Description` nvarchar(300)
 - Changes apply to new items only (UX-37) — items copy the value they used (e.g. `Bookings.ResponseDueAtUtc`).
 
@@ -568,6 +608,7 @@ is a person who does jobs (an individual worker, a company member, or a company 
 ## 12. Sequences
 - `bkg.BookingNumberSeq` — bigint, START 10001 → `WM-10001`
 - `trs.CaseNumberSeq` — bigint, START 1001 → `CS-1001`
+- `pay.ReceiptNumberSeq` — bigint, START 10001 → `RC-10001` (v1.1)
 
 ## 13. Table count
-idn 11 · geo 4 · cus 2 · cat 3 · prv 14 · bkg 12 · pay 10 · com 5 · trs 9 · fil 1 · ops 5 = **76 tables**
+idn 12 · geo 4 · cus 2 · cat 3 · prv 14 · bkg 12 · pay 10 · com 5 · trs 9 · fil 1 · ops 5 = **77 tables** (v1.1 added idn.StaffPasswordLinks)

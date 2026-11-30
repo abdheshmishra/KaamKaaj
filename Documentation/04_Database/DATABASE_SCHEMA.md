@@ -2,12 +2,12 @@
 
 | Item | Value |
 |---|---|
-| Version | 1.0 — APPROVED by owner 2026-11-30 (D-034) |
+| Version | 1.1 — APPROVED (D-034); v1.1 fixes from API work applied (D-035) |
 | Milestone | Phase 1 / M02 — ERD and detailed schema |
 | Status | **APPROVED.** Migrations may be generated in Phase 2, following the plan in §8. |
 | Target | SQL Server 2016 SP3 (compatibility level 130), database `WorkerMarketplace_Dev` on 192.168.9.85 (D-030) |
 | ORM | EF Core 9 (.NET 9, D-031), code-first migrations |
-| Detail | Every table and column: `SCHEMA_TABLES.md` (76 tables) |
+| Detail | Every table and column: `SCHEMA_TABLES.md` (77 tables) |
 | Sources | SRS v1.1 (incl. §15), DECISIONS D-010…D-032, screen specs v0.2 |
 
 ---
@@ -407,3 +407,4 @@ admin queues by status + due time).
 | 0.0 | 2026-11-30 | Entity inventory from baseline PDF |
 | 0.1 | 2026-11-30 | Full logical/physical design: conventions, ERDs, 76 tables, rule protection, risks, migration plan |
 | 1.0 | 2026-11-30 | Approved by owner, including DR-01 company capacity rule (D-034) |
+| 1.1 | 2026-11-30 | API-work fixes T-01…T-17 and decisions Q-01…Q-41 (D-035): PublicIds on 16 tables, staff password links (+1 table), new columns, statuses, settings, receipt numbers, company assignment index change |

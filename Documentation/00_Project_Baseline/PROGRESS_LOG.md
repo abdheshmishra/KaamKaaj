@@ -4,6 +4,43 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-11-30 (8)
+Phase / milestone: Phase 1 — M02 approved; M03 API contracts
+Status: IN REVIEW (M03)
+
+### Completed
+- Database design approved (D-034); company booking limit added as FR-COM-019 (SRS v1.2).
+- API contracts: `05_API/API_CONTRACT.md` (rules for every endpoint) and three detail files —
+  `API_AUTH_CATALOG_PROVIDERS.md` (72), `API_BOOKINGS_COMMUNICATION.md` (62 + 1 pointer, 20 SignalR events),
+  `API_PAYMENTS_ADMIN_SUPPORT.md` (140) = 274 endpoints, each with request/response examples, errors and tests.
+- 70 questions from the API work merged into `API_OPEN_QUESTIONS.md`: 19 technical fixes + 41 business answers
+  (owner chose Q-07, Q-23/24, Q-25 explicitly and accepted the rest — D-035) + follow-ups G-01…G-13
+  (G-12, G-13 confirmed — D-036).
+- Applied: SRS v1.3 (§16, 43 new rules), database design v1.1 (77 tables; PublicIds on 16 tables; staff password
+  links; new columns, statuses, settings, receipt numbers), API files v0.2.
+
+### Tests performed
+- Every endpoint is defined once (the payment-method entry in the bookings file is a deliberate pointer).
+- All 231 endpoints referenced by the 88 screen specs are covered (same name or recorded rename): 0 unresolved.
+- Every table referenced by the API files exists in the schema.
+- Note: the work was interrupted once by a usage limit; the agents resumed and finished their files.
+
+### Decisions made
+- D-034 database approved; D-035 API answers; D-036 two money follow-ups.
+
+### Open issues / blockers
+- M03 owner approval. Follow-ups G-01…G-11 are scheduled to later phases. KI-006 database login, KI-001 .NET 9.
+
+### Next 3 actions
+1. Owner approves the API contracts → M03 DONE.
+2. Phase 1 sign-off (screens/design review) → Phase 1 DONE.
+3. Phase 2: backend foundation (solution, EF Core migrations on WorkerMarketplace_Dev, identity).
+
+### Git state
+- Branch: develop · pushed to origin after this session's commit
+
+---
+
 ## Session 2026-11-30 (7)
 Phase / milestone: Phase 1 — M02 Database ERD and detailed schema
 Status: IN REVIEW

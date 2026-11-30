@@ -178,3 +178,16 @@ Owner approved `04_Database/DATABASE_SCHEMA.md` and `SCHEMA_TABLES.md` (76 table
 including design choices DB-01…DB-10 and the company booking capacity rule DR-01, now SRS FR-COM-019 (SRS v1.2).
 DR-03 (dedicated database login) remains a recommendation for the owner to raise with the DBA before Phase 2.
 Next step: API contracts (M03).
+
+### D-035 | 2026-11-30 | ACCEPTED — Answers to the API-work questions
+Writing the API contracts raised 70 questions (`05_API/API_OPEN_QUESTIONS.md`). Owner explicitly chose:
+Q-07 (unassigned company booking cancelled automatically at slot start, no customer fee), Q-23/Q-24 (fault-based
+refunds; price reduction before payment), Q-25 (commission only on inspection fees, not cancellation/visit fees), and
+accepted all other recommendations and the 17 technical fixes as written.
+Applied to: SRS v1.3 (§16), database design v1.1 (PublicIds on 16 tables, `idn.StaffPasswordLinks`, new columns,
+statuses, settings, receipt numbers), and the three API detail files.
+
+### D-036 | 2026-11-30 | ACCEPTED — Two money follow-ups from the API work
+G-12: an inspection fee charged because an inspection booking was cancelled after travel started is treated as a
+cancellation fee — no commission. G-13: in a dispute, cash the provider has recorded counts as paid even before the
+customer confirms it, so money back is a refund (not a price reduction). Both match the API files as written.
