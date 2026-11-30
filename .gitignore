@@ -1,0 +1,62 @@
+# ---- OS / editors ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vs/
+.idea/
+*.swp
+*.user
+*.suo
+
+# ---- .NET ----
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+*.rsuser
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+appsettings.*.local.json
+appsettings.Local.json
+
+# ---- Node / web / mobile ----
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.expo/
+.expo-shared/
+web-build/
+ios/Pods/
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+
+# ---- Secrets / env (never commit) ----
+.env
+.env.*
+!.env.example
+secrets.json
+*.pfx
+*.pem
+*.key
+
+# ---- Database ----
+*.mdf
+*.ldf
+*.bak
+
+# ---- Uploads / private documents (never commit real IDs or job photos) ----
+uploads/
+storage/
+
+# ---- Claude local settings ----
+.claude/settings.local.json
