@@ -412,3 +412,7 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
   API field names stay as approved (`createdAtUtc`…), because the API sends UTC.
 - Five columns renamed to plainer names (migration 009): `StartTime`/`EndTime` (weekly hours), `OffDate` (days off),
   `ConfirmedOver18` (terms), `IdChangePendingReview` (worker profiles).
+- Code layout follows `Documentation/02_Architecture/CODING_GUIDE.md`: one class per file, ordinary services named
+  for what they do (no split `partial` classes), contracts and validators in `Contracts/` and `Validators/`
+  subfolders with namespaces that follow folders, no document codes in code comments, tests written as clear
+  arrange / act / assert steps. No behaviour, route, error code or JSON name changed.

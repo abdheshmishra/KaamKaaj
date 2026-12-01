@@ -4,6 +4,45 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (22)
+Phase / milestone: Phase 3 — code tidy before step 3.5 (owner request)
+Status: IN PROGRESS (Phase 3)
+
+### Completed
+- Owner rule recorded (D-051): code, column names and structure must read like ordinary hand-written work.
+- New `Documentation/02_Architecture/CODING_GUIDE.md` (layout, names, comments, tests).
+- Code property names now equal the database column names (`JoinedAt`, not `JoinedAtUtc`); API names unchanged.
+- Migration 009 `ClearerColumnNames` applied to dev: `StartTime`/`EndTime`, `OffDate`, `ConfirmedOver18`,
+  `IdChangePendingReview`; terms append-only trigger rebuilt.
+- Core and Infrastructure: one entity / enum / table setup per file, in feature folders.
+- Providers: the split `partial` classes replaced by single-purpose services (`ProviderApplicationService`,
+  `ApplicationStepsService`, `ApplicationSubmissionService`, `KycReviewQueueService`, `KycDetailService`,
+  `KycDecisionService`, `ProviderBadgeService`, `ProviderProfileService`, `ProviderOfferingsService`,
+  `ProviderScheduleService`) plus small helpers.
+- Sign-in, catalog, files: clearer class names (`SessionService`, `StaffSignInService`, `FirstAdminSetup`,
+  `CategoryAdminService`, `ServiceAdminService`, `PricingAdminService`, `CommissionAdminService`,
+  `PublicCatalogService`, `FileLinkSigner`), one controller per file, namespaces follow folders.
+- Document codes removed from code comments; long lines broken up; tests rewritten as clear steps (180 → 231 tests,
+  754 → 772 checks; long tests split, no check removed).
+
+### Tests performed
+- `dotnet build` → 0 warnings, 0 errors. `has-pending-model-changes` → no changes. `dotnet test` with `WM_TEST_DB` →
+  **231 passed, 0 failed, 0 skipped**. Dev database afterwards: 1 manual test user, 0 providers, 0 days off, 0 audit rows,
+  0 files.
+
+### Decisions made
+- D-051 hand-written style; columns renamed (migration 009).
+
+### Open issues / blockers
+- Unchanged: KI-009 ward list, KI-011 catalog content, KI-012 storage/scanner, KI-013 legal texts.
+
+### Next 3 actions
+1. Step 3.5: companies — members, invitations, company isolation.
+2. Step 3.6: provider search, public provider preview, Phase 3 exit check.
+3. Owner: ward list (KI-009) and catalog content (KI-011).
+
+---
+
 ## Session 2026-12-01 (21)
 Phase / milestone: Phase 3 — step 3.4 provider settings after approval
 Status: IN PROGRESS (Phase 3)

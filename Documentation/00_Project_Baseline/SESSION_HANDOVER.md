@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-01 (Phase 3 step 3.4)
+Last updated: 2026-12-01 (Phase 3 code tidy after step 3.4)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -43,6 +43,8 @@ Full truth: `PROJECT_CONTEXT.md`.
   - Step 3.3b DONE: verification queue, decisions, approval effects, labels, real provider access checks (D-049). 171 tests pass.
   - Step 3.4 DONE: provider settings after approval — profile, services, rates, areas, hours, days off, duty status;
     real affected-provider counts for admin price changes (migrations 007–008, D-050). 180 tests pass.
+  - Code tidy (owner rule D-051): code follows `02_Architecture/CODING_GUIDE.md`; code names equal column names;
+    5 columns renamed (migration 009). No behaviour change. 231 tests pass.
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
