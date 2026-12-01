@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WorkerMarketplace.Application.Abstractions;
+using WorkerMarketplace.Application.Common;
+using WorkerMarketplace.Application.Companies;
 using WorkerMarketplace.Application.Identity;
 using WorkerMarketplace.Application.Providers.Contracts;
 using WorkerMarketplace.Core.Common;
@@ -18,7 +20,8 @@ public sealed class ProviderApplicationService(
     ICurrentUser currentUser,
     IUserAccessNotifier accessNotifier,
     ApplicationLookup lookup,
-    ApplicationViewBuilder views)
+    ApplicationViewBuilder views,
+    InvitationAcceptanceService invitations)
 {
     private static readonly ApplicationStatus[] OpenStatuses =
     [
@@ -80,8 +83,8 @@ public sealed class ProviderApplicationService(
                 row.Application.Status == ApplicationStatus.Rejected ? row.Provider?.ReapplyAllowedAfter : null))
             .ToList();
 
-        // Invitations to join a company are added together with the company team feature.
-        return new MyApplications(latest, PendingInvitation: null);
+        var pendingInvitation = await invitations.FindPendingForMeAsync(ct).ConfigureAwait(false);
+        return new MyApplications(latest, pendingInvitation);
     }
 
     public async Task<ApplicationView> GetAsync(Guid applicationId, CancellationToken ct)
@@ -169,7 +172,7 @@ public sealed class ProviderApplicationService(
 
         standing.Individual.Status = ProviderStatus.Draft;
         application.ProviderId = standing.Individual.Id;
-        await GrantRoleAsync(user, RoleId.IndividualWorker, now, ct).ConfigureAwait(false);
+        await db.GrantRoleAsync(user.Id, RoleId.IndividualWorker, now, ct).ConfigureAwait(false);
     }
 
     private async Task PrepareCompanyAsync(ProviderApplication application, User user, ApplicantStanding standing,
@@ -185,7 +188,7 @@ public sealed class ProviderApplicationService(
             ? await CreateCompanyAsync(user.Id, now, ct).ConfigureAwait(false)
             : await ReopenOwnCompanyAsync(standing.Membership, user.Id, now, ct).ConfigureAwait(false);
         application.ProviderId = company.Id;
-        await GrantRoleAsync(user, RoleId.CompanyAdmin, now, ct).ConfigureAwait(false);
+        await db.GrantRoleAsync(user.Id, RoleId.CompanyAdmin, now, ct).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -260,22 +263,6 @@ public sealed class ProviderApplicationService(
             throw new AppException(ErrorKind.Conflict, ProviderErrors.ReapplyNotYetAllowed,
                     "You can apply again after the waiting period.")
                 .WithDetail("reapplyAllowedFromUtc", allowedFrom);
-        }
-    }
-
-    /// <summary>Gives the user the role, or gives it back if it was revoked.</summary>
-    private async Task GrantRoleAsync(User user, RoleId role, DateTime now, CancellationToken ct)
-    {
-        var existing = await db.Set<UserRole>()
-            .FirstOrDefaultAsync(r => r.UserId == user.Id && r.RoleId == role, ct).ConfigureAwait(false);
-        if (existing is null)
-        {
-            db.Set<UserRole>().Add(new UserRole { UserId = user.Id, RoleId = role, GrantedAt = now });
-        }
-        else if (existing.RevokedAt is not null)
-        {
-            existing.RevokedAt = null;
-            existing.GrantedAt = now;
         }
     }
 

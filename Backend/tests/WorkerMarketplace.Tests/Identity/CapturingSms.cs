@@ -23,6 +23,16 @@ public sealed partial class CapturingSms : ISmsSender
         return CodePattern().Match(lastMessage).Value;
     }
 
+    /// <summary>The token from the last company invitation link sent to this number.</summary>
+    public string LastInvitationTokenFor(string phoneE164)
+    {
+        var lastMessage = _messages.Last(m => m.Phone == phoneE164).Message;
+        return InvitationTokenPattern().Match(lastMessage).Value;
+    }
+
     [GeneratedRegex("[0-9]{6}")]
     private static partial Regex CodePattern();
+
+    [GeneratedRegex("inv_[A-Za-z0-9_-]+")]
+    private static partial Regex InvitationTokenPattern();
 }

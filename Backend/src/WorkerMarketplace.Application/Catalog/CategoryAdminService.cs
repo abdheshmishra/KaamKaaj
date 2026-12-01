@@ -221,9 +221,9 @@ public sealed class CategoryAdminService(
     private static void ApplyInput(ServiceCategory category, CategoryInput input)
     {
         category.NameEn = input.NameEn!.Trim();
-        category.NameNe = InputText.Clean(input.NameNe);
-        category.DescriptionEn = InputText.Clean(input.DescriptionEn);
-        category.DescriptionNe = InputText.Clean(input.DescriptionNe);
+        category.NameNe = InputText.TrimOrNull(input.NameNe);
+        category.DescriptionEn = InputText.TrimOrNull(input.DescriptionEn);
+        category.DescriptionNe = InputText.TrimOrNull(input.DescriptionNe);
     }
 
     private static object Snapshot(ServiceCategory category) => new

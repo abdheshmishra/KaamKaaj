@@ -416,3 +416,28 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
   for what they do (no split `partial` classes), contracts and validators in `Contracts/` and `Validators/`
   subfolders with namespaces that follow folders, no document codes in code comments, tests written as clear
   arrange / act / assert steps. No behaviour, route, error code or JSON name changed.
+
+### D-052 | 2026-12-01 | ACCEPTED — Companies: details, team and invitations (step 3.5)
+- Endpoints: `GET/PUT /company/profile`, `GET /company/members`, `POST /company/members/{id}/deactivate`,
+  `POST /company/invitations`, `POST /company/invitations/{id}/revoke`, `GET /company/invitations/{token}` (open to
+  anyone with the link, 30 per minute per IP), `POST /company/invitations/{token}/accept`,
+  `POST /me/company-invitations/{id}/accept`; `GET /provider-applications/me` now fills `pendingInvitation`.
+- New table `prv.CompanyInvitations` (migration 010): only a SHA-256 of the link token is stored; at most one pending
+  invitation per company and phone (filtered unique index); an invitation past its expiry is shown and stored as
+  `Expired` when next read.
+- Company edits: contact details, address, trade name and logo save at once (audited); a different legal name,
+  registration number or PAN/VAT answers 409 `REVIEW_REQUIRED` and saves nothing.
+- Joining: the invitee's phone must match; not an individual worker or member of another company
+  (`PROVIDER_IDENTITY_CONFLICT`); creates the membership (off duty, not assignable), the `CompanyMember` role and a
+  draft `Member` ID check. A person whose ID is already verified becomes assignable at once and gets no new check.
+- Removing a member: never the owner or oneself; the company role is taken away and every session using it is signed
+  out (refresh tokens stop working), so access ends at once. The reason goes to the audit log.
+- Isolation: another company's member or invitation answers 404 and writes `company.cross-company-denied` to the
+  audit log. Invite refusals use one generic `INVITEE_NOT_ELIGIBLE`, never naming another company.
+- SMS is sent directly through the SMS sender for now (no outbox yet). The link is
+  `Companies:InvitationLinkBaseUrl` + `/invite/{token}` (falls back to the API address while no web app exists).
+- Deferred to Phase 4 (bookings): `forBookingId` eligibility (404 for now), `MEMBER_HAS_ACTIVE_JOBS`, job counts and
+  ratings in the team list (0 / null). Deferred to the notification module: telling admins someone joined and
+  telling a removed member.
+- Tidy-up in passing: one shared `InputText.TrimOrNull` and one `BeginTransactionIfNoneAsync` (the parallel tidy had
+  left two copies of each); role grant/revoke moved to `UserRoleWriter`; badge and logo lookups shared.

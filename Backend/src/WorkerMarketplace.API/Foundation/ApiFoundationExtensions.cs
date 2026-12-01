@@ -45,6 +45,7 @@ public static class ApiFoundationExtensions
         }
 
         services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
+        services.AddApiRateLimits();
 
         return services;
     }
@@ -84,6 +85,7 @@ public static class ApiFoundationExtensions
 
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseRateLimiter();
         app.MapControllers();
 
         return app;

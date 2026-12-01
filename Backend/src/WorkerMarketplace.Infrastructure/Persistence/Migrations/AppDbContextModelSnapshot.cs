@@ -1845,6 +1845,94 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WorkerMarketplace.Core.Providers.CompanyInvitation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("AcceptedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CompanyProviderId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("DisplayName")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(15)");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<byte[]>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("varbinary(32)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AcceptedByUserId");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CompanyInvitations_PublicId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CompanyInvitations_TokenHash");
+
+                    b.HasIndex("CompanyProviderId", "PhoneNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CompanyInvitations_CompanyProviderId_PhoneNumber_Pending")
+                        .HasFilter("[Status] = 'Pending'");
+
+                    b.HasIndex("CompanyProviderId", "Status")
+                        .HasDatabaseName("IX_CompanyInvitations_CompanyProviderId_Status");
+
+                    b.HasIndex("PhoneNumber", "Status")
+                        .HasDatabaseName("IX_CompanyInvitations_PhoneNumber_Status");
+
+                    b.ToTable("CompanyInvitations", "prv", t =>
+                        {
+                            t.HasCheckConstraint("CK_CompanyInvitations_AcceptedHasUser", "[Status] <> 'Accepted' OR ([AcceptedByUserId] IS NOT NULL AND [AcceptedAt] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_CompanyInvitations_Status", "[Status] IN ('Pending', 'Accepted', 'Expired', 'Revoked')");
+                        });
+                });
+
             modelBuilder.Entity("WorkerMarketplace.Core.Providers.CompanyMember", b =>
                 {
                     b.Property<long>("Id")
@@ -2854,6 +2942,20 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.HasOne("WorkerMarketplace.Core.Providers.Provider", null)
                         .WithMany()
                         .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Providers.CompanyInvitation", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("AcceptedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Providers.Provider", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyProviderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

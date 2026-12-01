@@ -98,8 +98,9 @@ Steps (D-045, D-047): 3.1 catalog and pricing → 3.2 files and secure uploads �
       services + experience + evidence, rates within range, service areas, weekly hours, submit. Editing after approval
       DONE (3.4, D-050): profile with "why not bookable" reasons, services, rates, areas, weekly hours (own or company),
       days off, duty status. Public provider preview moves to 3.6 (with search).
-- [~] Company profile, documents, members, role-scoped access — company sign-up steps DONE (3.3a): company details (unique
-      registration/PAN), business documents, company admin membership. Members, invitations, isolation: 3.5.
+- [x] Company profile, documents, members, role-scoped access — company sign-up steps (3.3a); company details editing,
+      team list, invitations by SMS link or in-app banner, joining with an ID check, removing members, and company
+      isolation (3.5, D-052). Booking-related parts (who can take a job, members with jobs) come with Phase 4.
 - [x] Secure document upload + admin review workflow — uploads (3.2, D-046) and the verification queue, decisions, approval
       effects, skill/identity/business labels and real provider access checks (3.3b, D-049).
 - [ ] Worker search filters and verification labels.

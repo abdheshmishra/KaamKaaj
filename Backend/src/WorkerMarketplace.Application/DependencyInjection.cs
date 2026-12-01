@@ -24,6 +24,7 @@ public static class DependencyInjection
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<Providers.ProviderOptions>().Bind(configuration.GetSection(Providers.ProviderOptions.Section));
         services.AddOptions<Providers.TermsOptions>().Bind(configuration.GetSection(Providers.TermsOptions.Section));
+        services.AddOptions<Companies.CompanyOptions>().Bind(configuration.GetSection(Companies.CompanyOptions.Section));
         services.AddOptions<StaffOptions>().Bind(configuration.GetSection(StaffOptions.Section))
             .ValidateDataAnnotations().ValidateOnStart();
 
@@ -48,6 +49,7 @@ public static class DependencyInjection
         services.AddScoped<Catalog.PricingAdminService>();
         services.AddScoped<Catalog.CommissionAdminService>();
         AddProviderServices(services);
+        AddCompanyServices(services);
 
         // ASP.NET Core Identity v3 password hashing (PBKDF2), as specified for Users.PasswordHash.
         services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
@@ -74,5 +76,15 @@ public static class DependencyInjection
         services.AddScoped<Providers.ProviderOfferingsService>();
         services.AddScoped<Providers.ProviderScheduleService>();
         services.AddScoped<Abstractions.IProviderAccess, Providers.ProviderAccess>();
+    }
+
+    /// <summary>Company details, team members and invitations.</summary>
+    private static void AddCompanyServices(IServiceCollection services)
+    {
+        services.AddScoped<Companies.CurrentCompanyLookup>();
+        services.AddScoped<Companies.CompanyProfileService>();
+        services.AddScoped<Companies.CompanyTeamService>();
+        services.AddScoped<Companies.CompanyInvitationService>();
+        services.AddScoped<Companies.InvitationAcceptanceService>();
     }
 }

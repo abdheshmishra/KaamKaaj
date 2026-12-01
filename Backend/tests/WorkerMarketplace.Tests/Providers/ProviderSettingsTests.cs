@@ -416,8 +416,8 @@ public sealed class ProviderSettingsTests : IDisposable
     }
 
     /// <summary>
-    /// An approved company with a verified, assignable member. Members cannot be invited through the API yet,
-    /// so the membership is created directly in the database.
+    /// An approved company with a verified, assignable member. The membership is created directly in the
+    /// database to skip the invitation and ID check, which have their own tests.
     /// </summary>
     private async Task<CompanyAccounts> CompanyWithMemberAsync()
     {

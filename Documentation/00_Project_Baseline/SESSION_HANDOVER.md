@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-01 (Phase 3 code tidy after step 3.4)
+Last updated: 2026-12-01 (Phase 3 step 3.5)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -45,6 +45,8 @@ Full truth: `PROJECT_CONTEXT.md`.
     real affected-provider counts for admin price changes (migrations 007–008, D-050). 180 tests pass.
   - Code tidy (owner rule D-051): code follows `02_Architecture/CODING_GUIDE.md`; code names equal column names;
     5 columns renamed (migration 009). No behaviour change. 231 tests pass.
+  - Step 3.5 DONE: companies — details editing, team list, invitations (SMS link or in-app), joining with an ID
+    check, removing members, company isolation (migration 010, D-052). 245 tests pass. Booking parts wait for Phase 4 (KI-014).
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
@@ -60,9 +62,9 @@ Full truth: `PROJECT_CONTEXT.md`.
 - Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
 
 ## Next 3 actions (in order)
-1. Step 3.5: companies — members, invitations, isolation.
-2. Step 3.6: provider search, public provider preview, Phase 3 exit check.
-3. Owner: catalog content (KI-011), ward list (KI-009, needed before real providers can choose areas), optionally the real first admin.
+1. Step 3.6: provider search, public provider preview, Phase 3 exit check.
+2. Owner: catalog content (KI-011), ward list (KI-009), legal texts (KI-013), optionally the real first admin.
+3. Before launch: invitation link web address (KI-014), storage and virus scanner (KI-012).
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in D:\KaamKaaj (branch develop). Read

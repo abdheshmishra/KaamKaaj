@@ -214,6 +214,8 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - `TokenHash` varbinary(32) UNIQUE; `ExpiresAt` (7 days, UX-20)
 - `Status` varchar(30) `{Pending, Accepted, Expired, Revoked}`; `AcceptedByUserId` NULL; `AcceptedAt` NULL
 - Index (`CompanyProviderId`, `Status`)
+- (v1.3, D-052) Index (`PhoneNumber`, `Status`) for the in-app banner; UNIQUE filtered (`CompanyProviderId`,
+  `PhoneNumber`) `WHERE Status = 'Pending'`; CHECK an `Accepted` row has `AcceptedByUserId` and `AcceptedAt`
 
 ### prv.ProviderApplications [RV]  — KYC applications (one row per submission round)
 - `Id` bigint IDENTITY PK; `PublicId` uniqueidentifier UNIQUE

@@ -256,15 +256,15 @@ public sealed class ServiceAdminService(IAppDbContext db, ICurrentUser currentUs
     {
         var priceBasis = input.PriceBasis;
         service.NameEn = input.NameEn!.Trim();
-        service.NameNe = InputText.Clean(input.NameNe);
-        service.DescriptionEn = InputText.Clean(input.DescriptionEn);
-        service.DescriptionNe = InputText.Clean(input.DescriptionNe);
-        service.WhatsIncludedEn = InputText.Clean(input.WhatsIncludedEn);
-        service.WhatsIncludedNe = InputText.Clean(input.WhatsIncludedNe);
+        service.NameNe = InputText.TrimOrNull(input.NameNe);
+        service.DescriptionEn = InputText.TrimOrNull(input.DescriptionEn);
+        service.DescriptionNe = InputText.TrimOrNull(input.DescriptionNe);
+        service.WhatsIncludedEn = InputText.TrimOrNull(input.WhatsIncludedEn);
+        service.WhatsIncludedNe = InputText.TrimOrNull(input.WhatsIncludedNe);
         service.BookingMode = input.BookingMode!.Value;
         service.PriceBasis = priceBasis;
-        service.UnitNameEn = priceBasis == PriceBasis.PerUnit ? InputText.Clean(input.UnitNameEn) : null;
-        service.UnitNameNe = priceBasis == PriceBasis.PerUnit ? InputText.Clean(input.UnitNameNe) : null;
+        service.UnitNameEn = priceBasis == PriceBasis.PerUnit ? InputText.TrimOrNull(input.UnitNameEn) : null;
+        service.UnitNameNe = priceBasis == PriceBasis.PerUnit ? InputText.TrimOrNull(input.UnitNameNe) : null;
         service.MinHours = priceBasis == PriceBasis.PerHour ? input.MinHours : null;
         if (priceBasis == PriceBasis.PerHour && service.MaxQuantity == DefaultMaxQuantity)
         {

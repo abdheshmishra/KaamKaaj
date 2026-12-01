@@ -4,6 +4,43 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (23)
+Phase / milestone: Phase 3 — step 3.5 companies
+Status: IN PROGRESS (Phase 3)
+
+### Completed
+- Migration 010 `CompanyInvitations` applied to dev (`Database/Scripts/010_CompanyInvitations.sql`).
+- Company details view and editing, team list with filters, invitations (invite, resend, cancel, link preview, accept by
+  link or in-app banner), removing members, company isolation with audit of cross-company attempts (D-052).
+- New code in `Application/Companies` (`CompanyProfileService`, `CompanyTeamService`, `CompanyInvitationService`,
+  `InvitationAcceptanceService`) and `API/Companies` (3 controllers); per-IP limit on the public link preview.
+- Removed duplicate helpers left by the earlier parallel tidy.
+
+### Tests performed
+- `dotnet build` → 0 warnings. `has-pending-model-changes` → no changes. `dotnet test` with `WM_TEST_DB` → **245 passed,
+  0 failed, 0 skipped** (14 new company tests on SQL Server): details and audited edit, legal change → REVIEW_REQUIRED
+  and nothing saved, stale ETag 412; members/customers 403; invite (201, 7-day expiry, token only in the SMS, listed
+  with masked phone); same number → 409, resend cancels the old link; own number 422, individual worker → generic 409;
+  link preview (company only while pending, other signed-in number 403 without company name, unknown 404, token not in
+  logs); cancel once then 409, expired shown as Expired; accept (membership, role, draft ID check, second accept 409,
+  listed as waiting for ID check); other number 403, individual worker 409, expired 409; in-app banner and accept,
+  other person 404; removing a member (refresh 401, access refused, audit note, twice 409); self/owner 422, empty reason
+  422; company B gets 404 for company A's member and invitation, both attempts audited.
+- Dev database afterwards: 1 manual test user, 0 providers, 0 invitations, 0 members, 0 audit rows.
+
+### Decisions made
+- D-052 companies.
+
+### Open issues / blockers
+- New KI-014 (invitation link address, notifications, booking checks). Unchanged: KI-009, KI-011, KI-012, KI-013.
+
+### Next 3 actions
+1. Step 3.6: provider search, public provider preview, Phase 3 exit check.
+2. Owner: ward list (KI-009) and catalog content (KI-011).
+3. Owner: legal texts (KI-013).
+
+---
+
 ## Session 2026-12-01 (22)
 Phase / milestone: Phase 3 — code tidy before step 3.5 (owner request)
 Status: IN PROGRESS (Phase 3)

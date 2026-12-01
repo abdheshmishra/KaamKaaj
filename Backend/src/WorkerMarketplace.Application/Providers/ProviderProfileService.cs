@@ -50,8 +50,8 @@ public sealed class ProviderProfileService(
 
     private async Task<ProviderProfile> ProfileOfAsync(Provider provider, CancellationToken ct)
     {
-        var badges = await BadgesAsync(provider.Id, ct).ConfigureAwait(false);
-        var photo = await CleanPhotoAsync(provider.ProfilePhotoFileId, ct).ConfigureAwait(false);
+        var badges = await db.ActiveBadgesAsync(provider.Id, ct).ConfigureAwait(false);
+        var photo = await db.FindCleanFileAsync(provider.ProfilePhotoFileId, ct).ConfigureAwait(false);
         var openApplication = await OpenApplicationAsync(provider.Id, ct).ConfigureAwait(false);
         var bookability = await BookabilityAsync(provider, ct).ConfigureAwait(false);
 
@@ -63,22 +63,6 @@ public sealed class ProviderProfileService(
             Etag = Concurrency.ETag(provider.RowVersion),
         };
     }
-
-    private Task<List<BadgeItem>> BadgesAsync(long providerId, CancellationToken ct) =>
-        (from badge in db.Set<ProviderBadge>().AsNoTracking()
-         join category in db.Set<ServiceCategory>().AsNoTracking() on badge.CategoryId equals category.Id into categories
-         from category in categories.DefaultIfEmpty()
-         where badge.ProviderId == providerId && badge.RevokedAt == null
-         orderby badge.Id
-         select new BadgeItem(badge.PublicId, badge.Badge, category == null ? null : category.NameEn))
-        .ToListAsync(ct);
-
-    /// <summary>The photo file, only once it has passed the virus scan.</summary>
-    private async Task<StoredFile?> CleanPhotoAsync(long? fileId, CancellationToken ct) =>
-        fileId is { } id
-            ? await db.Set<StoredFile>().AsNoTracking()
-                .FirstOrDefaultAsync(f => f.Id == id && f.ScanStatus == FileScanStatus.Clean, ct).ConfigureAwait(false)
-            : null;
 
     /// <summary>The newest application of this provider that is still open (for example an ID change).</summary>
     private Task<OpenApplicationRef?> OpenApplicationAsync(long providerId, CancellationToken ct) =>

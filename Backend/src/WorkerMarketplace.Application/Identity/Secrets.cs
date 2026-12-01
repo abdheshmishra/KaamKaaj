@@ -32,6 +32,9 @@ public sealed class Secrets(IOptions<OtpOptions> otpOptions)
     /// <summary>Staff set-up / reset link token (only its SHA-256 is stored).</summary>
     public static string NewPasswordLinkToken() => "pl_" + Base64Url(RandomNumberGenerator.GetBytes(32));
 
+    /// <summary>Company invitation link token (only its SHA-256 is stored).</summary>
+    public static string NewInvitationToken() => "inv_" + Base64Url(RandomNumberGenerator.GetBytes(32));
+
     /// <summary>
     /// Staff step-1 reference: user Id + expiry, signed with the server key so it can't be forged or changed.
     /// Format: <c>ch_</c> + base64url(userId 8 bytes, expiry ticks 8 bytes, HMAC 16 bytes).

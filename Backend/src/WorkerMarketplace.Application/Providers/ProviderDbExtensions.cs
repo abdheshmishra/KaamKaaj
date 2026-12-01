@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Application.Common;
 using WorkerMarketplace.Core.Providers;
@@ -23,13 +22,6 @@ internal static class ProviderDbExtensions
             throw Concurrency.Changed();
         }
     }
-
-    /// <summary>Starts a transaction unless one is already open (tests run inside their own transaction).</summary>
-    public static async Task<IDbContextTransaction?> BeginTransactionIfNoneAsync(this IAppDbContext db,
-        CancellationToken ct) =>
-        db.Database.CurrentTransaction is null
-            ? await db.Database.BeginTransactionAsync(ct).ConfigureAwait(false)
-            : null;
 
     /// <summary>
     /// Marks the provider row as changed, so its ETag changes with any settings change and two devices editing

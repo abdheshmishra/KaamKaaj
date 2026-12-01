@@ -104,3 +104,10 @@ the visit/inspection fee amounts (still open decision OD-04b).
 Provider sign-up records which provider-agreement version was accepted. The setting `Terms:ProviderAgreementVersion` is a
 placeholder (`draft-1`); the owner must supply the real provider agreement (and customer terms/privacy texts) and their
 version labels before launch. Submit notifications to applicants and the review queue come with the notification module.
+
+### KI-014 | 2026-12-01 | Low — Company invitation pieces waiting for other modules (D-052)
+- The web address used in invitation SMS links (`Companies:InvitationLinkBaseUrl`) must be set once the web app has a
+  real address; until then links point at the API's own address.
+- Company admins are not yet notified when someone joins, and removed members are not told (notification module).
+- Removing a member does not yet check for upcoming or running jobs, and the team list shows 0 jobs and no rating
+  (bookings, Phase 4).

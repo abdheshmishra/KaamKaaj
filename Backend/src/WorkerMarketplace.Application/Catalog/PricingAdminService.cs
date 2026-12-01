@@ -149,8 +149,8 @@ public sealed class PricingAdminService(IAppDbContext db, ICurrentUser currentUs
         service.MaxPrice = request.MaxPrice;
         service.VisitFee = request.VisitFee;
         service.InspectionFee = request.InspectionFee;
-        service.FeeDisclosureEn = InputText.Clean(request.FeeDisclosureEn);
-        service.FeeDisclosureNe = InputText.Clean(request.FeeDisclosureNe);
+        service.FeeDisclosureEn = InputText.TrimOrNull(request.FeeDisclosureEn);
+        service.FeeDisclosureNe = InputText.TrimOrNull(request.FeeDisclosureNe);
     }
 
     private async Task<Service> FindServiceAsync(Guid id, CancellationToken ct) =>

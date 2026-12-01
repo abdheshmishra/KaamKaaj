@@ -4,5 +4,5 @@ namespace WorkerMarketplace.Application.Common;
 public static class InputText
 {
     /// <summary>Trims the text; empty or blank text becomes null.</summary>
-    public static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    public static string? TrimOrNull(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }
