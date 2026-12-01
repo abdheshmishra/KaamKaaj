@@ -370,3 +370,20 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
   provider's removed areas, replaced hours and replaced document links are kept as hidden history instead of deleted.
   Only technical records (expired idempotency keys) are ever removed.
 - Migration 006's Down step is not meant for real use (it would not restore the old triggers); fixes are new migrations.
+
+### D-049 | 2026-12-01 | ACCEPTED — Verification review (step 3.3b)
+- Endpoints (`Staff:kyc.review`): queue (filters, oldest first, no personal details), free-text search in the POST body,
+  detail (audited `kyc.view`), start review (one reviewer wins, the other gets 409 with who has it), checklist results
+  (append-only), approve / reject / request changes (If-Match, Idempotency-Key, reason text 10–1,000), skill check per
+  category and label revocation with a reason.
+- Approval effects: documents Accepted; person types get `IdVerifiedAtUtc` and lose the "ID change pending" pause;
+  Member / ID-change approval makes an active company membership assignable (company admins too, FR-COM-016);
+  Individual/Company → provider Approved (+ ApprovedAt, MemberSince); labels only for checks done: individuals
+  `IdVerified` (+ `PhoneVerified` when the sign-in phone is verified), companies `BusinessVerified`; re-review drafts are
+  copied to the live rows (ID change: name, address…, public name "First L."; company: details, services, rates, areas,
+  hours). Reject → first rounds get the 30-day wait (`Providers:ReapplyDays`); re-review drafts are dropped; a rejected
+  ID change leaves the old verified ID in force (bookable again).
+- Provider access is now real (`ProviderAccess`, replaces the deny-all default): approved and not suspended, not waiting
+  on an ID-document change; company admins of approved companies; members assignable only with a verified ID.
+- Not yet: the admin reason-code list (`ops.ReasonCodes`) — a reason's text is stored, its code goes to the audit entry;
+  notifications to applicants (notification module).

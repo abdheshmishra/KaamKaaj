@@ -4,6 +4,45 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (20)
+Phase / milestone: Phase 3 — step 3.3b verification review
+Status: IN PROGRESS (Phase 3)
+
+### Completed
+- `GET /admin/kyc-applications`, `POST …/search`, `GET …/{id}`, `POST …/{id}/start-review|checks|approve|reject|request-changes`,
+  `POST /admin/providers/{id}/badges`, `POST /admin/providers/{id}/badges/{badgeId}/revoke` (D-049). No database change.
+- Approval effects and real provider access checks (`ProviderAccess`).
+- Fixed during testing: the queue query used a result shape the database layer couldn't filter on.
+
+### Tests performed
+- `dotnet build` → 0 warnings. `has-pending-model-changes` → no changes. `dotnet test` with `WM_TEST_DB` → **171 passed,
+  0 failed** (10 new review tests on SQL Server): queue fields + masked phone + no DOB, search by phone last 4 and name,
+  1-char search 422, unknown status 422, DATE_RANGE_INVALID, catalog staff 403; detail (applicant, documents, services,
+  areas, allowed actions) audited, unknown 404; checks before review 409, one of two reviewers wins (409 with status),
+  unknown check 422; approval (stale ETag 412, Approved + IdVerified, documents Accepted, provider-only rule now lets the
+  worker in, second approve 409); missing selfie → KYC_DOCUMENTS_MISSING, under 18 → APPLICANT_UNDER_18; reject (short
+  reason 422, 30-day wait, applicant sees the note, no reviewer named); request changes visible to the applicant;
+  company approval → BusinessVerified, admin assignable only after own ID check (queue marks it); ID change pauses access
+  until approved, then new name and "Hari M."; skill checks (not approved 409, only SkillChecked, NotPassed recorded,
+  duplicate 409, check rows kept), revocation (reason, twice 409, other provider 404).
+- Dev database afterwards: 0 providers, 0 applications, 0 badges, 0 audit rows, 0 files.
+
+### Decisions made
+- D-049 verification review.
+
+### Open issues / blockers
+- Unchanged: KI-009 ward list (step 3.4), KI-011 catalog content, KI-012 storage/scanner, KI-013 legal texts.
+
+### Next 3 actions
+1. Step 3.4: provider settings after approval (profile, services, rates, areas, hours, days off, duty status).
+2. Step 3.5: companies — members, invitations, company isolation.
+3. Step 3.6: provider search + Phase 3 exit check.
+
+### Git state
+- Branch: develop · pushed to origin after this session's commit
+
+---
+
 ## Session 2026-12-01 (19)
 Phase / milestone: Phase 3 — owner check before 3.3b: hide-instead-of-delete and Nepal time
 Status: IN PROGRESS (Phase 3)

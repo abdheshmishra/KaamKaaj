@@ -237,7 +237,7 @@ public sealed partial class ProviderApplications(
         };
     }
 
-    private static DraftData Draft(ProviderApplication a) =>
+    internal static DraftData Draft(ProviderApplication a) =>
         a.DraftJson is null ? new DraftData() : JsonSerializer.Deserialize<DraftData>(a.DraftJson, Json) ?? new DraftData();
 
     private static void SaveDraft(ProviderApplication a, DraftData draft) => a.DraftJson = JsonSerializer.Serialize(draft, Json);
@@ -284,15 +284,15 @@ public sealed partial class ProviderApplications(
     internal sealed record DraftCompany(string LegalName, string TradeName, string RegistrationNo, string PanVatNo, string OfficeAddressText,
         int? OfficeWardId, string ContactPhone, string? Email, string RepresentativeTitle, long? LogoFileId);
 
-    private static readonly KycDocumentType[] IdTypes =
+    internal static readonly KycDocumentType[] IdTypes =
         [KycDocumentType.CitizenshipFront, KycDocumentType.CitizenshipBack, KycDocumentType.NationalIdFront, KycDocumentType.NationalIdBack, KycDocumentType.Selfie];
 
-    private static readonly KycDocumentType[] CompanyDocTypes =
+    internal static readonly KycDocumentType[] CompanyDocTypes =
         [KycDocumentType.CompanyRegistration, KycDocumentType.PanVatCertificate, KycDocumentType.AuthorityLetter];
 
     private static readonly KycDocumentType[] EvidenceTypes = [KycDocumentType.SkillCertificate, KycDocumentType.PastWorkPhoto];
 
-    private static bool IsFixedPrice(BookingMode mode) => mode is BookingMode.FixedPrice or BookingMode.Both;
+    internal static bool IsFixedPrice(BookingMode mode) => mode is BookingMode.FixedPrice or BookingMode.Both;
 
     private async Task<Ward?> WardAsync(int id, CancellationToken ct) =>
         await db.Set<Ward>().AsNoTracking().FirstOrDefaultAsync(w => w.Id == id, ct).ConfigureAwait(false);

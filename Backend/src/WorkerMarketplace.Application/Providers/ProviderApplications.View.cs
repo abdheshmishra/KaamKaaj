@@ -11,7 +11,7 @@ namespace WorkerMarketplace.Application.Providers;
 public sealed partial class ProviderApplications
 {
     /// <summary>The values an application currently has (draft over live) and what is still missing per step.</summary>
-    private sealed class Snapshot
+    internal sealed class Snapshot
     {
         public Provider? Provider { get; init; }
         public bool IsReReview { get; init; }
@@ -26,7 +26,7 @@ public sealed partial class ProviderApplications
         public Dictionary<string, List<string>> Problems { get; } = [];
     }
 
-    private async Task<Snapshot> SnapshotAsync(ProviderApplication a, CancellationToken ct)
+    internal async Task<Snapshot> SnapshotAsync(ProviderApplication a, CancellationToken ct)
     {
         var provider = a.ProviderId is { } pid
             ? await db.Set<Provider>().AsNoTracking().FirstOrDefaultAsync(p => p.Id == pid, ct).ConfigureAwait(false)

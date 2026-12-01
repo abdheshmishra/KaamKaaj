@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-01 (Phase 3 step 3.3a + D-048)
+Last updated: 2026-12-01 (Phase 3 step 3.3b)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -40,6 +40,7 @@ Full truth: `PROJECT_CONTEXT.md`.
     Real sign-ups need the ward list (KI-009) and legal texts (KI-013).
   - D-048 (owner): database stores Nepal time (columns without `Utc`; code/API stay UTC); nothing is hard-deleted —
     hidden with per-table flags. Migration 006 applied to dev; 161 tests pass.
+  - Step 3.3b DONE: verification queue, decisions, approval effects, labels, real provider access checks (D-049). 171 tests pass.
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
@@ -55,8 +56,8 @@ Full truth: `PROJECT_CONTEXT.md`.
 - Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
 
 ## Next 3 actions (in order)
-1. Step 3.3b: admin review queue, decisions, approval effects, real provider access checks.
-2. Step 3.4: provider settings after approval (needs ward list KI-009).
+1. Step 3.4: provider settings after approval (needs ward list KI-009 for real use).
+2. Step 3.5: companies — members, invitations, isolation.
 3. Owner: catalog content (KI-011), ward list (KI-009, needed for step 3.4), optionally the real first admin.
 
 ## Suggested first message for the next session

@@ -21,6 +21,7 @@ public static class DependencyInjection
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<Files.FilesOptions>().Bind(configuration.GetSection(Files.FilesOptions.Section))
             .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<Providers.ProviderOptions>().Bind(configuration.GetSection(Providers.ProviderOptions.Section));
         services.AddOptions<Providers.TermsOptions>().Bind(configuration.GetSection(Providers.TermsOptions.Section));
         services.AddOptions<StaffOptions>().Bind(configuration.GetSection(StaffOptions.Section))
             .ValidateDataAnnotations().ValidateOnStart();
@@ -38,6 +39,8 @@ public static class DependencyInjection
         services.AddScoped<Catalog.CatalogAdmin>();
         services.AddScoped<Catalog.PricingAdmin>();
         services.AddScoped<Providers.ProviderApplications>();
+        services.AddScoped<Providers.KycReview>();
+        services.AddScoped<Abstractions.IProviderAccess, Providers.ProviderAccess>();
         // ASP.NET Core Identity v3 password hashing (PBKDF2), as specified for Users.PasswordHash.
         services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
         return services;

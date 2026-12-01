@@ -98,8 +98,8 @@ Steps (D-045, D-047): 3.1 catalog and pricing → 3.2 files and secure uploads �
       services + experience + evidence, rates within range, service areas, weekly hours, submit. Editing after approval: 3.4.
 - [~] Company profile, documents, members, role-scoped access — company sign-up steps DONE (3.3a): company details (unique
       registration/PAN), business documents, company admin membership. Members, invitations, isolation: 3.5.
-- [~] Secure document upload + admin review workflow — uploads DONE (step 3.2, D-046): `POST /uploads`, signed view links,
-      content-type checks, photo metadata removal, scanning, idempotency store; admin review comes with step 3.3.
+- [x] Secure document upload + admin review workflow — uploads (3.2, D-046) and the verification queue, decisions, approval
+      effects, skill/identity/business labels and real provider access checks (3.3b, D-049).
 - [ ] Worker search filters and verification labels.
 
 Exit: admin edits catalog without code changes · unapproved providers can't accept bookings · company isolation · search returns only eligible providers.

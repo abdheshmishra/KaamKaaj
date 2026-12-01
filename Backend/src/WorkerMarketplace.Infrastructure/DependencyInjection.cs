@@ -26,7 +26,6 @@ public static class DependencyInjection
         services.AddSingleton<IClock, SystemClock>();
         services.TryAddScoped<ICurrentUser, NoCurrentUser>();
         services.TryAddScoped<IRequestContext, NoRequestContext>();
-        services.TryAddScoped<IProviderAccess, NoProviderData>();
         services.TryAddSingleton<IUserAccessNotifier, NoAccessNotifier>();
         services.AddScoped<AuditingInterceptor>();
 
