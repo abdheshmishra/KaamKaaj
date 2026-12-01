@@ -336,3 +336,20 @@ idempotency-key storage, provider/company access facts, SMS gateway (OD-15), war
   422 IDEMPOTENCY_KEY_REUSED. For uploads the comparison uses form fields and file contents (the multipart separator is
   random per attempt). The stored answer is saved right after the action (not in the same transaction).
 - Category icons: `iconUploadId` now attaches a clean `CategoryIcon` upload; the public catalog returns a 24 h icon link.
+
+### D-047 | 2026-12-01 | ACCEPTED — Provider sign-up (step 3.3a) and the 3.3 split
+- Step 3.3 is split: 3.3a = applicant side (this), 3.3b = admin review queue, decisions and what approval does.
+- Migration 005 adds the provider tables needed for sign-up: Providers, WorkerProfiles, CompanyProfiles, CompanyMembers,
+  ProviderApplications, KycDocuments, ApplicationChecks (append-only), ProviderBadges, ProviderServices (history kept),
+  ProviderServiceAreas, AvailabilityRules. A trigger keeps company details on company providers only. Days off, payout
+  accounts and invitations come with their steps. `DecisionReasonCodeId` gets its link to ops.ReasonCodes later.
+- Endpoints: start, my applications, detail, 8 step saves (any order, ETag), submit (Idempotency-Key).
+- First-time rounds write the live rows (not public until approval); re-review rounds (ID change; a new round on an
+  approved company) keep step data in `DraftJson` (T-06). Experience years are kept in `DraftJson` until submit because
+  the worker profile may not exist yet when the services step is saved.
+- Submit re-checks every step (incl. 18+, current price ranges, enabled areas). Resubmitting after "changes requested"
+  makes a new round linked to the old one, carrying its documents (rejected ones become Pending again).
+- Not yet: the provider agreement text/version (setting `Terms:ProviderAgreementVersion`, placeholder `draft-1`, KI-013);
+  notifications on submit (outbox comes with the notification module); a company member's own photo (no column until
+  the customer profile table exists); pending company invitations (3.5).
+- `Database/Tools/add_append_only_triggers.py` (moved into the repository) inserts append-only trigger SQL into a migration.

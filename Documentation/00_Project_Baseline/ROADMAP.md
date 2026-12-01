@@ -88,13 +88,16 @@ Exit criteria (checked 2026-12-01, evidence in PROGRESS_LOG session 15)
 - [x] No secrets committed (full history scan: 0 hits); logs don't expose codes, tokens or passwords (tested). No documents are stored yet.
 
 ## Phase 3 — Catalog, worker and company onboarding  (2–3 weeks) — IN PROGRESS (started 2026-12-01)
-Steps (D-045): 3.1 catalog and pricing → 3.2 files and secure uploads → 3.3 provider sign-up and identity checks →
-3.4 provider services, rates, areas, hours (needs ward list KI-009) → 3.5 companies → 3.6 search + exit check.
+Steps (D-045, D-047): 3.1 catalog and pricing → 3.2 files and secure uploads → 3.3a provider sign-up (applicant side) →
+3.3b admin review queue and approval → 3.4 provider settings after approval (needs ward list KI-009) → 3.5 companies →
+3.6 search + exit check.
 
 - [x] Categories, services, configurable pricing models (step 3.1, D-045): catalog tables (migration 003), public catalog
       (categories, services, detail, search), admin editing with activation rules, price ranges/fees, commission history.
-- [ ] Worker profile, skills, rates, availability, service areas.
-- [ ] Company profile, documents, members, role-scoped access.
+- [~] Worker profile, skills, rates, availability, service areas — sign-up steps DONE (3.3a, D-047): personal details, ID documents,
+      services + experience + evidence, rates within range, service areas, weekly hours, submit. Editing after approval: 3.4.
+- [~] Company profile, documents, members, role-scoped access — company sign-up steps DONE (3.3a): company details (unique
+      registration/PAN), business documents, company admin membership. Members, invitations, isolation: 3.5.
 - [~] Secure document upload + admin review workflow — uploads DONE (step 3.2, D-046): `POST /uploads`, signed view links,
       content-type checks, photo metadata removal, scanning, idempotency store; admin review comes with step 3.3.
 - [ ] Worker search filters and verification labels.

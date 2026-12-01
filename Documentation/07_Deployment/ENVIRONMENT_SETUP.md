@@ -63,7 +63,8 @@ Then from `Backend/`:
 From the repo root, once per PC: `dotnet tool restore` (installs the local `dotnet-ef` 9).
 From `Backend/` (build first, so EF uses the latest code):
 1. `dotnet dotnet-ef migrations add <Name> --project src/WorkerMarketplace.Infrastructure --startup-project src/WorkerMarketplace.API --output-dir Persistence/Migrations`
-2. If the migration adds append-only tables, insert their trigger SQL (see `AppendOnlyTables.cs`; a test fails if it is missing).
+2. If the migration adds append-only tables, run `python -I Database/Tools/add_append_only_triggers.py <schema.Table> ...` (from the
+   repo root) to insert their trigger SQL (lists in `AppendOnlyTables.cs`; a test fails if a trigger is missing).
 3. `dotnet dotnet-ef migrations script --idempotent --project src/WorkerMarketplace.Infrastructure --startup-project src/WorkerMarketplace.API -o ../Database/Scripts/NNN_<Name>.sql` → review the script.
 4. Apply: `sqlcmd -S 192.168.9.85 -U sanima -d WorkerMarketplace_Dev -C -b -I -i Database/Scripts/NNN_<Name>.sql`
    (password via the `SQLCMDPASSWORD` environment variable; `-I` is required for filtered indexes).

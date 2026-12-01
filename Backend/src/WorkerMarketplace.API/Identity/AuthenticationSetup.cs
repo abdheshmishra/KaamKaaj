@@ -54,6 +54,7 @@ internal static class AuthenticationSetup
             });
 
         services.AddSingleton<IUserAccessCache, UserAccessCache>();
+        services.AddSingleton<IUserAccessNotifier, UserAccessNotifier>();
         services.AddAuthorization(AccessPolicyProvider.AddNamedPolicies);
         services.AddSingleton<IAuthorizationPolicyProvider, AccessPolicyProvider>();
         services.AddScoped<IAuthorizationHandler, AccessHandler>();
@@ -169,4 +170,10 @@ internal sealed class UserAccessCache(IMemoryCache cache) : IUserAccessCache
     public void Forget(Guid userPublicId) => cache.Remove(Key(userPublicId));
 
     private static string Key(Guid id) => $"user-access:{id}";
+}
+
+/// <summary>Forgets the cached access facts of a user whose roles/status/permissions changed.</summary>
+internal sealed class UserAccessNotifier(IUserAccessCache cache) : IUserAccessNotifier
+{
+    public void Changed(Guid userPublicId) => cache.Forget(userPublicId);
 }

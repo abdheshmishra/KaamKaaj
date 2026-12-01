@@ -99,3 +99,8 @@ the visit/inspection fee amounts (still open decision OD-04b).
 2. No real virus scanner yet: development uses an EICAR-only stand-in. Choose one (e.g. ClamAV) before real users upload.
 3. Unattached uploads older than 24 h should be deleted by a clean-up job (not built yet); expired idempotency records
    likewise (they are ignored after 24 h).
+
+### KI-013 | 2026-12-01 | Medium — Legal texts and versions needed before real sign-ups
+Provider sign-up records which provider-agreement version was accepted. The setting `Terms:ProviderAgreementVersion` is a
+placeholder (`draft-1`); the owner must supply the real provider agreement (and customer terms/privacy texts) and their
+version labels before launch. Submit notifications to applicants and the review queue come with the notification module.

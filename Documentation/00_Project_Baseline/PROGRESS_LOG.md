@@ -4,6 +4,50 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (18)
+Phase / milestone: Phase 3 — step 3.3a provider sign-up (applicant side)
+Status: IN PROGRESS (Phase 3)
+
+### Completed
+- Migration 005 `Providers` + reviewed script `Database/Scripts/005_Providers.sql`, applied to dev (12 `prv` tables incl. history).
+- Endpoints (D-047): `POST /provider-applications`, `GET /provider-applications/me`, `GET /provider-applications/{id}`,
+  `PUT …/personal|documents|services|rates|areas|availability|company|company-documents`, `POST …/submit`.
+- Rules: one identity (individual vs company member), 30-day wait after rejection, 18+, emergency contact ≠ own phone,
+  public name "First L.", own uploads only, active services only, rates inside the admin range, enabled wards only,
+  30-minute hours without overlaps, unique company registration/PAN, ETags on every step, re-review drafts, resubmission
+  rounds, provider agreement version recorded.
+- Fixed during testing: the rates step showed "complete" before any service was chosen.
+
+### Tests performed
+- Script 005 applied with `sqlcmd -b`; 5 migrations, 8 triggers in dev.
+- `dotnet build` → 0 warnings. `dotnet test` with `WM_TEST_DB` → **156 passed, 0 failed** (9 new sign-up tests on SQL Server):
+  start + role + draft provider, already open; identity conflicts (company→individual, member/ID change without basis),
+  missing type 422; reapply after rejection (too soon with date → later with previous round); same key → one application;
+  full individual journey with every error case (incomplete submit, under 18, own phone, stale/missing ETag, wrong upload,
+  unknown district, no consent, inactive service, out-of-range rate with allowed range, quotation-only rate, disabled ward,
+  30-minute step, end before start, overlap, wrong agreement version, submit, locked afterwards, experience and agreement
+  stored, document number never logged); other people's applications 404, staff 403; company details/documents with PAN
+  format, duplicate PAN 409 without naming the other company, admin membership and role; ID change keeps the verified
+  name until approval; changes requested → re-upload → new linked round with history.
+- Dev database afterwards: 0 providers, 0 applications, 0 documents, 0 files, 0 wards; temporary test folders removed.
+
+### Decisions made
+- D-047 provider sign-up and the 3.3 split.
+
+### Open issues / blockers
+- KI-013 (new) legal texts/versions. KI-009 ward list (real sign-ups need it for areas). KI-011 catalog content. KI-012 storage/scanner.
+
+### Next 3 actions
+1. Step 3.3b: admin review queue (list, detail with document links, start review, checks, approve / reject / request
+   changes), approval effects (provider Approved, badges, ID verified, re-review drafts applied), real `IProviderAccess`.
+2. Step 3.4: provider settings after approval (services, rates, areas, hours, days off).
+3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013).
+
+### Git state
+- Branch: develop · pushed to origin after this session's commit
+
+---
+
 ## Session 2026-12-01 (17)
 Phase / milestone: Phase 3 — step 3.2 files and secure uploads
 Status: IN PROGRESS (Phase 3)
