@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Use cases (what the API asks the system to do). Depends only on Core. -->
+  <ItemGroup>
+    <ProjectReference Include="..\WorkerMarketplace.Core\WorkerMarketplace.Core.csproj" />
+  </ItemGroup>
+</Project>

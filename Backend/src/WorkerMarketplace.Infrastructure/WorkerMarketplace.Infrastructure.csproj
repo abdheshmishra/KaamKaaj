@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Database (EF Core / SQL Server) and outside services (SMS, payments, storage). -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WorkerMarketplace.Application\WorkerMarketplace.Application.csproj" />
+  </ItemGroup>
+</Project>

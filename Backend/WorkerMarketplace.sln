@@ -1,0 +1,57 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{125DEA00-7D75-4241-BFCC-C4D2B2DAB6C1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkerMarketplace.Core", "src\WorkerMarketplace.Core\WorkerMarketplace.Core.csproj", "{20CDDF69-153B-46A1-BA11-C8C1D991E3F1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkerMarketplace.Application", "src\WorkerMarketplace.Application\WorkerMarketplace.Application.csproj", "{5E831991-84AF-4DCD-A561-860BABB222C7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkerMarketplace.Infrastructure", "src\WorkerMarketplace.Infrastructure\WorkerMarketplace.Infrastructure.csproj", "{4A44B99A-911D-41AD-A099-631C4939DDFC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkerMarketplace.API", "src\WorkerMarketplace.API\WorkerMarketplace.API.csproj", "{37BBFDA0-9C14-436F-A8AE-49A15B9DCEDB}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{D6FFC3B2-B617-405C-A7B6-195AE46BE597}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkerMarketplace.Tests", "tests\WorkerMarketplace.Tests\WorkerMarketplace.Tests.csproj", "{4879FC44-0AC1-4A00-9606-C3FB4E461C0D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{20CDDF69-153B-46A1-BA11-C8C1D991E3F1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{20CDDF69-153B-46A1-BA11-C8C1D991E3F1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{20CDDF69-153B-46A1-BA11-C8C1D991E3F1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{20CDDF69-153B-46A1-BA11-C8C1D991E3F1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5E831991-84AF-4DCD-A561-860BABB222C7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5E831991-84AF-4DCD-A561-860BABB222C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5E831991-84AF-4DCD-A561-860BABB222C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5E831991-84AF-4DCD-A561-860BABB222C7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4A44B99A-911D-41AD-A099-631C4939DDFC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4A44B99A-911D-41AD-A099-631C4939DDFC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4A44B99A-911D-41AD-A099-631C4939DDFC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4A44B99A-911D-41AD-A099-631C4939DDFC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{37BBFDA0-9C14-436F-A8AE-49A15B9DCEDB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{37BBFDA0-9C14-436F-A8AE-49A15B9DCEDB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{37BBFDA0-9C14-436F-A8AE-49A15B9DCEDB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{37BBFDA0-9C14-436F-A8AE-49A15B9DCEDB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4879FC44-0AC1-4A00-9606-C3FB4E461C0D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4879FC44-0AC1-4A00-9606-C3FB4E461C0D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4879FC44-0AC1-4A00-9606-C3FB4E461C0D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4879FC44-0AC1-4A00-9606-C3FB4E461C0D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{20CDDF69-153B-46A1-BA11-C8C1D991E3F1} = {125DEA00-7D75-4241-BFCC-C4D2B2DAB6C1}
+		{5E831991-84AF-4DCD-A561-860BABB222C7} = {125DEA00-7D75-4241-BFCC-C4D2B2DAB6C1}
+		{4A44B99A-911D-41AD-A099-631C4939DDFC} = {125DEA00-7D75-4241-BFCC-C4D2B2DAB6C1}
+		{37BBFDA0-9C14-436F-A8AE-49A15B9DCEDB} = {125DEA00-7D75-4241-BFCC-C4D2B2DAB6C1}
+		{4879FC44-0AC1-4A00-9606-C3FB4E461C0D} = {D6FFC3B2-B617-405C-A7B6-195AE46BE597}
+	EndGlobalSection
+EndGlobal

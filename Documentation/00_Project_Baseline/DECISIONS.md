@@ -202,3 +202,14 @@ Owner signed off the screen inventory and 88 screen specs (v0.2), the design sys
 13 key screens. With the requirements (D-027…D-036), database design (D-034) and API design (D-037) already approved,
 Phase 1 is DONE. Screens are built from these files; changes need a new decision entry. Follow-ups F-01…F-11,
 G-01…G-11 and OD-01/03b/04b/06b/09/15 stay scheduled in the later phases named in their files.
+
+### D-039 | 2026-12-01 | ACCEPTED — Backend foundation: project layout and libraries
+Backend lives in `Backend/WorkerMarketplace.sln`: `src/` Core (rules, no dependencies) → Application (use cases)
+→ Infrastructure (EF Core, outside services) → API (web); `tests/WorkerMarketplace.Tests` (one test project for
+unit + API tests). Shared settings in `Directory.Build.props` (nullable on, warnings are errors, code analysis);
+all package versions in one file, `Directory.Packages.props`.
+Libraries (all common, free, open source): EF Core 9.0.15 (SQL Server, compatibility level 130); Serilog.AspNetCore 9
+(structured logs; readable in Development, JSON elsewhere); Swashbuckle 9 (Swagger UI, Development only);
+Asp.Versioning 8.1 (version in the URL, `/api/v1`); xUnit 2.9 + Microsoft.AspNetCore.Mvc.Testing (tests).
+FluentValidation (named in API_CONTRACT §5) is added with the first endpoints that validate input.
+Errors follow API_CONTRACT §4 exactly (Problem Details with `code` and `traceId`); unknown JSON fields are rejected.

@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Business rules and entities. No dependency on databases, web or other projects. -->
+</Project>

@@ -4,6 +4,46 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (10)
+Phase / milestone: Phase 2 — backend foundation (M04), step 1
+Status: IN PROGRESS (Phase 2)
+
+### Completed
+- Backend solution `Backend/WorkerMarketplace.sln` on .NET 9: Core, Application, Infrastructure, API + Tests (D-039).
+- Shared API behaviour from API_CONTRACT §1/§4/§5: Problem Details errors with `code` + `traceId`, generic 500 with
+  no internal details, empty 404/405 turned into Problem Details, unknown JSON fields rejected (400 BAD_REQUEST),
+  enums as strings, `/api/v1` URL versioning, `X-Correlation-Id` on every response and log line, security headers,
+  no `Server` header, HSTS + HTTPS redirect outside Development.
+- Serilog request logging (method, path, status, time only — no query strings or bodies).
+- Health checks: `/health/live`, `/health/ready` (database). Swagger UI in Development only.
+- EF Core 9.0.15 `AppDbContext` with SQL Server compatibility level 130 and retry on transient errors (no tables yet).
+- Dev connection string stored in `dotnet user-secrets` on this PC only (not in Git).
+
+### Tests performed
+- `dotnet build` (Backend/) → Build succeeded, 0 warnings, 0 errors (warnings are errors).
+- `dotnet test` → Passed 35, Failed 0 (error mapping unit tests + 14 in-memory API tests: health, 404, 500 without
+  leaks, business error codes, not-yours = 404, unknown/malformed JSON, version, correlation ID, security headers, Swagger).
+- Ran the API against the real dev database: `GET /health/ready` → 200 `{"status":"Healthy","checks":{"database":"Healthy"}}`;
+  `GET /api/v1/nothing` → 404 `application/problem+json` with `code` NOT_FOUND and `traceId`; `/swagger/v1/swagger.json` → 200.
+- Secret scan before commit: no password text in the repository.
+
+### Decisions made
+- D-039 backend layout and libraries.
+
+### Open issues / blockers
+- KI-008 (new): global `dotnet-ef` is v10 → use a repo-local v9 tool. KI-002 resolved for development. KI-006 still open.
+
+### Next 3 actions
+1. Migration spike: repo-local `dotnet-ef` 9, first migration with the `idn` + `geo` tables, apply to `WorkerMarketplace_Dev`
+   (export the SQL script to `Database/Scripts/` first).
+2. Identity: users, roles, permissions seed, OTP provider abstraction, login, refresh-token rotation.
+3. Policies + account-status checks; then the clean-database test for the Phase 2 exit.
+
+### Git state
+- Branch: develop · pushed to origin after this session's commit
+
+---
+
 ## Session 2026-12-01 (9)
 Phase / milestone: Phase 1 — M01 sign-off, M03 approval
 Status: DONE (Phase 1)

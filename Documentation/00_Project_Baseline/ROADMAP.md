@@ -17,7 +17,7 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 |---|---|---|---|---|
 | 0 | Project control and setup | M00 | Phase 0 | DONE |
 | 1 | Requirements and UX design (SRS, journeys, screens, ERD, API contracts) | M01, M02, M03 | Phases 1–4 | DONE |
-| 2 | Backend foundation and identity | M04 | Phase 5 | NOT STARTED |
+| 2 | Backend foundation and identity | M04 | Phase 5 | IN PROGRESS |
 | 3 | Catalog, worker and company onboarding | M05 | Phase 6 | NOT STARTED |
 | 4 | Booking and quotation engine | M06 | Phase 7 | NOT STARTED |
 | 5 | Customer web application | M07 | Phase 8 | NOT STARTED |
@@ -67,13 +67,13 @@ Exit criteria
 - [x] Booking, quote, payment and dispute rules approved (D-010…D-029; sub-items OD-04b, OD-06b tracked).
 - [x] MVP scope frozen; changes go through DECISIONS.md.
 
-## Phase 2 — Backend foundation and identity  (2–3 weeks)
-- [ ] API, Application, Core, Infrastructure, Tests projects.
+## Phase 2 — Backend foundation and identity  (2–3 weeks) — IN PROGRESS (started 2026-12-01)
+- [x] API, Application, Core, Infrastructure, Tests projects (`Backend/WorkerMarketplace.sln`, D-039).
 - [ ] SQL Server + EF Core migrations.
 - [ ] Users, roles, OTP provider abstraction, login, refresh-token rotation.
 - [ ] Policy-based authorization and account status checks.
-- [ ] Structured logging, global exception handling, health checks, API versioning, Swagger.
-- [ ] Unit/integration test foundation; seed reference roles.
+- [x] Structured logging, global exception handling, health checks, API versioning, Swagger (D-039).
+- [~] Unit/integration test foundation (done: xUnit + in-memory API tests, 35 passing); seed reference roles (not yet).
 
 Exit: migrations apply to clean DB · auth tests pass · cross-role access rejected · no secrets committed, logs don't expose OTPs/documents.
 

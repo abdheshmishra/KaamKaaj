@@ -14,7 +14,9 @@ Action: install the .NET 10 SDK (https://dotnet.microsoft.com/download), then co
 `dotnet --list-sdks`. Fallback if blocked by IT policy: use .NET 9 temporarily and record a decision.
 Note: PowerShell is blocked by group policy on this machine; commands are run in Git Bash.
 
-### KI-002 | 2026-11-30 | Blocks Phase 2 — No working local SQL Server instance (remote option: see KI-006)
+### KI-002 | 2026-11-30 | RESOLVED 2026-12-01 for development — the API uses `WorkerMarketplace_Dev` on 192.168.9.85 (KI-006 still applies); no local instance
+Evidence: `/health/ready` returned `{"status":"Healthy","checks":{"database":"Healthy"}}` against the dev database.
+Original note:
 - `sqllocaldb` exists (instances `MSSQLLocalDB` v13.1 = SQL 2016, and `ProjectModels`), but
   `sqllocaldb start MSSQLLocalDB` fails: "SQL Server process failed to start".
 - No default instance on `localhost`.
@@ -61,3 +63,8 @@ Global `user.name` is `11616633`; `init.defaultBranch` is not set globally (repo
 Action: set a meaningful name/email for commits if desired (`git config user.name "..."`).
 Resolved 2026-11-30: repo-local author set to `abdheshmishra`; default branch `main` exists on GitHub (D-032).
 
+### KI-008 | 2026-12-01 | Low — Office network blocks some NuGet hosts for curl, but `dotnet restore` works
+`curl` to `api.nuget.org` times out on this PC, but `dotnet restore` downloads packages normally (verified
+2026-12-01). If a restore ever hangs, check the network/proxy first. Also: the globally installed `dotnet-ef` is
+version 10 and needs the .NET 10 runtime, which is not installed (D-031); migrations will use a repo-local
+`dotnet-ef` 9 tool (`.config/dotnet-tools.json`) set up in the migration spike.

@@ -37,7 +37,20 @@ Development connection string (password via `dotnet user-secrets` only):
 2. **SQL Server 2022 Developer Edition** (free) + **SSMS**. Verify:
    `sqlcmd -S localhost -E -Q "SELECT @@VERSION"`.
    Development connection string goes in `dotnet user-secrets`, never in `appsettings.json`.
-3. EF Core CLI: `dotnet tool install --global dotnet-ef` (version matching EF Core 10).
+3. EF Core CLI: a repo-local `dotnet-ef` 9 tool (added in the migration spike; the global one is v10 and needs .NET 10 — KI-008).
+
+## Running the backend (Phase 2, 2026-12-01)
+One-time on each PC — store the dev connection string outside Git (replace `<secret>`):
+```
+cd Backend/src/WorkerMarketplace.API
+dotnet user-secrets set "ConnectionStrings:WorkerMarketplace" "Data Source=192.168.9.85;Initial Catalog=WorkerMarketplace_Dev;User Id=sanima;Password=<secret>;TrustServerCertificate=True;Encrypt=True"
+```
+Then from `Backend/`:
+- Build: `dotnet build` (warnings count as errors).
+- Tests: `dotnet test` (no database needed).
+- Run: `dotnet run --project src/WorkerMarketplace.API --launch-profile http` → http://localhost:5080
+  - `GET /health/live` (process up), `GET /health/ready` (database reachable), Swagger UI at `/swagger` (Development only).
+  - Every response carries `X-Correlation-Id`; errors show it as `traceId`.
 
 ## Required before Phase 5/7
 - Node 24 is fine for Vite. For Expo, check the current Expo SDK's supported Node version at that time.

@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-01
+Last updated: 2026-12-01 (Phase 2 step 1)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -18,7 +18,10 @@ Full truth: `PROJECT_CONTEXT.md`.
     (canvas https://claude.ai/artifact/85KLYoQ2UsyaUiyPg64gHk; offline copy `03_UX_Design/visual_design/static/index.html`) — D-038.
   - Database design (M02): `04_Database/DATABASE_SCHEMA.md` + `SCHEMA_TABLES.md` **v1.1**, 77 tables — D-034/D-035.
   - API design (M03): `05_API/API_CONTRACT.md` + 3 detail files **v1.0**, 274 endpoints, 20 SignalR events — D-037.
-- Phase 2 — Backend foundation and identity: **NOT STARTED** (waiting for owner go-ahead).
+- Phase 2 — Backend foundation and identity: **IN PROGRESS** (started 2026-12-01).
+  - Step 1 DONE: `Backend/WorkerMarketplace.sln` (Core, Application, Infrastructure, API, Tests) with error handling,
+    logging, correlation IDs, health checks, Swagger, `/api/v1` versioning (D-039). Build clean, 35 tests pass,
+    `/health/ready` Healthy against the dev database. How to run: `07_Deployment/ENVIRONMENT_SETUP.md`.
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
@@ -27,19 +30,18 @@ Full truth: `PROJECT_CONTEXT.md`.
 - SQL Server 192.168.9.85 (CCOMS-UAT, SQL 2016 SP3): database `WorkerMarketplace_Dev` created, still empty (KI-006).
 
 ## Not done / not verified
-- No application code yet; no tables created yet.
+- No business endpoints and no database tables yet.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-06b (before Phase 4), OD-09, OD-15; follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
 
-## Next 3 actions (in order) — Phase 2, only after owner go-ahead
-1. Create the .NET 9 solution: API, Application, Core, Infrastructure, Tests projects; logging, error handling,
-   health checks, Swagger, API versioning.
-2. Spike: one EF Core 9 migration against SQL Server 2016 on `WorkerMarketplace_Dev`; then schema migrations in the
-   order of DATABASE_SCHEMA §8. Connection string only in `dotnet user-secrets`.
-3. Identity: users, roles, OTP provider abstraction, login, refresh-token rotation, policies, account-status checks.
+## Next 3 actions (in order) — Phase 2
+1. Migration spike: repo-local `dotnet-ef` 9 (global one is v10, KI-008); first migration with `idn` + `geo` tables;
+   export SQL to `Database/Scripts/`, review, apply to `WorkerMarketplace_Dev`. Then the other modules in DATABASE_SCHEMA §8 order.
+2. Identity: users, roles, permissions seed, OTP provider abstraction, login, refresh-token rotation.
+3. Policies + account-status checks; clean-database test (Phase 2 exit).
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in D:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then start Phase 2 step 1 only."
+then continue with the next unfinished Phase 2 task only."

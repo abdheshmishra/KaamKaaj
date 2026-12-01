@@ -1,0 +1,17 @@
+<Project>
+  <!-- Settings shared by every backend project. -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CS1591: missing XML comments are not errors. CA1848/CA1873: plain ILogger calls are fine for now. -->
+    <NoWarn>$(NoWarn);CS1591;CA1848;CA1873</NoWarn>
+    <RootNamespace>$(MSBuildProjectName)</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+</Project>
