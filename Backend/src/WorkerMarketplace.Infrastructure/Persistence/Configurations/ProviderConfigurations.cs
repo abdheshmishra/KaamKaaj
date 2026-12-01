@@ -256,3 +256,22 @@ internal sealed class AvailabilityRuleConfiguration : IEntityTypeConfiguration<A
         b.HasIndex(x => new { x.ProviderId, x.DayOfWeek }).HasDatabaseName("IX_AvailabilityRules_ProviderId_DayOfWeek");
     }
 }
+
+internal sealed class DayOffConfiguration : IEntityTypeConfiguration<DayOff>
+{
+    public void Configure(EntityTypeBuilder<DayOff> b)
+    {
+        b.ToTable("DaysOff", Prv.Schema);
+        b.HasKey(x => x.Id);
+        b.Property(x => x.PublicId).ValueGeneratedNever();
+        b.HasIndex(x => x.PublicId).IsUnique().HasDatabaseName("UX_DaysOff_PublicId");
+        b.HasOne<Provider>().WithMany().HasForeignKey(x => x.ProviderId);
+        b.HasOne<User>().WithMany().HasForeignKey(x => x.MemberUserId);
+        b.Property(x => x.Note).HasMaxLength(200);
+        b.Property(x => x.IsActive).HasDefaultValue(true);
+        // One row per person (or company) and date; removed rows are hidden and re-used when the date is added again.
+        // No filter: rows without a member (individuals, company closed days) must be unique too.
+        b.HasIndex(x => new { x.ProviderId, x.MemberUserId, x.LocalDate }).IsUnique().HasDatabaseName("UX_DaysOff_ProviderId_MemberUserId_LocalDate")
+            .HasFilter(null);
+    }
+}

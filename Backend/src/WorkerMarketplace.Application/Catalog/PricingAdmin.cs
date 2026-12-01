@@ -6,13 +6,14 @@ using WorkerMarketplace.Application.Operations;
 using WorkerMarketplace.Core.Catalog;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Core.Identity;
+using WorkerMarketplace.Core.Providers;
 
 namespace WorkerMarketplace.Application.Catalog;
 
 /// <summary>
 /// Price ranges, fees (pricing staff) and commission per category (API_PAYMENTS_ADMIN_SUPPORT §6, D-011, D-014,
 /// FR-CAT-004…009). Changes apply to new bookings only; bookings keep their own copy.
-/// Provider rates don't exist until Phase 3 step 4, so "affected providers" is always 0 for now.
+/// A narrower range marks providers' rates outside it OutOfRange (not bookable for that service until they update it).
 /// </summary>
 public sealed class PricingAdmin(IAppDbContext db, IClock clock, ICurrentUser currentUser, AuditTrail audit)
 {
@@ -32,9 +33,13 @@ public sealed class PricingAdmin(IAppDbContext db, IClock clock, ICurrentUser cu
         }
 
         var rows = await query.OrderBy(x => x.c.SortOrder).ThenBy(x => x.s.SortOrder).ToListAsync(ct).ConfigureAwait(false);
+        var counts = await db.Set<ProviderService>().AsNoTracking().Where(r => r.IsActive && r.Rate != null)
+            .GroupBy(r => r.ServiceId)
+            .Select(g => new { g.Key, WithRates = g.Count(), OutOfRange = g.Count(r => r.RateStatus == RateStatus.OutOfRange) })
+            .ToDictionaryAsync(x => x.Key, ct).ConfigureAwait(false);
         return new PricingRuleList(rows.Select(x => new PricingRule(x.s.PublicId, x.s.NameEn, x.c.NameEn, x.s.BookingMode,
             x.s.PriceBasis, x.s.MinPrice, x.s.MaxPrice, x.s.VisitFee, x.s.InspectionFee, x.s.FeeDisclosureEn, x.s.FeeDisclosureNe,
-            ProvidersWithRates: 0, InactiveRates: 0,
+            counts.TryGetValue(x.s.Id, out var n) ? n.WithRates : 0, counts.TryGetValue(x.s.Id, out var o) ? o.OutOfRange : 0,
             x.s.UpdatedAtUtc is { } at ? new ChangedBy(x.ChangedByName, at) : null,
             Concurrency.ETag(x.s.RowVersion))).ToList(), FeeNote);
     }
@@ -43,9 +48,19 @@ public sealed class PricingAdmin(IAppDbContext db, IClock clock, ICurrentUser cu
     public async Task<PricePreview> PreviewAsync(Guid serviceId, PricePreviewRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
-        _ = await FindServiceAsync(serviceId, ct).ConfigureAwait(false);
-        return new PricePreview(AffectedProviderCount: 0, AffectedProviders: [], ExistingBookingsKeepPrice: true);
+        var service = await FindServiceAsync(serviceId, ct).ConfigureAwait(false);
+        var affected = await AffectedAsync(service.Id, request.MinPrice, request.MaxPrice, ct).ConfigureAwait(false);
+        return new PricePreview(affected.Count, affected, ExistingBookingsKeepPrice: true);
     }
+
+    /// <summary>Providers whose active rate for the service would fall outside the range (display names only).</summary>
+    private Task<List<AffectedProvider>> AffectedAsync(int serviceId, decimal? min, decimal? max, CancellationToken ct) =>
+        (from r in db.Set<ProviderService>().AsNoTracking()
+         join p in db.Set<Provider>().AsNoTracking() on r.ProviderId equals p.Id
+         where r.ServiceId == serviceId && r.IsActive && r.Rate != null && r.RateStatus == RateStatus.Active
+               && min != null && (r.Rate < min || r.Rate > max)
+         orderby p.DisplayName
+         select new AffectedProvider(p.PublicId, p.DisplayName, r.Rate!.Value)).ToListAsync(ct);
 
     public async Task<PricingUpdateResult> UpdateAsync(Guid serviceId, PricingUpdateRequest request, string? ifMatch,
         CancellationToken ct)
@@ -61,7 +76,8 @@ public sealed class PricingAdmin(IAppDbContext db, IClock clock, ICurrentUser cu
         }
 
         // Someone changed provider rates since the preview → the admin must look again (UX-14).
-        const int affectedNow = 0;
+        var affected = await AffectedAsync(service.Id, request.MinPrice, request.MaxPrice, ct).ConfigureAwait(false);
+        var affectedNow = affected.Count;
         if (request.ExpectedAffectedProviderCount != affectedNow)
         {
             throw new AppException(ErrorKind.Conflict, PreviewOutdated, "The number of affected providers changed. Preview again.")
@@ -78,6 +94,17 @@ public sealed class PricingAdmin(IAppDbContext db, IClock clock, ICurrentUser cu
         audit.Add("pricing.update", "Service", service.PublicId.ToString(), currentUser.UserId, currentUser.Role ?? "Staff",
             after: new { service.MinPrice, service.MaxPrice, service.VisitFee, service.InspectionFee }, note: request.Reason?.Text,
             before: before);
+        // Rates outside the new range stop being bookable for this service until the provider updates them (FR-CAT-009).
+        var outside = affected.Select(x => x.ProviderPublicId).ToList();
+        var rows = await (from r in db.Set<ProviderService>()
+                          join p in db.Set<Provider>() on r.ProviderId equals p.Id
+                          where r.ServiceId == service.Id && outside.Contains(p.PublicId)
+                          select r).ToListAsync(ct).ConfigureAwait(false);
+        foreach (var row in rows)
+        {
+            row.RateStatus = RateStatus.OutOfRange;
+        }
+
         try
         {
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
@@ -87,7 +114,7 @@ public sealed class PricingAdmin(IAppDbContext db, IClock clock, ICurrentUser cu
             throw Concurrency.Changed();
         }
 
-        return new PricingUpdateResult(service.PublicId, service.MinPrice, service.MaxPrice, RatesMadeInactive: 0,
+        return new PricingUpdateResult(service.PublicId, service.MinPrice, service.MaxPrice, RatesMadeInactive: rows.Count,
             Concurrency.ETag(service.RowVersion));
     }
 

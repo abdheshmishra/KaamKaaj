@@ -95,7 +95,9 @@ Steps (D-045, D-047): 3.1 catalog and pricing → 3.2 files and secure uploads �
 - [x] Categories, services, configurable pricing models (step 3.1, D-045): catalog tables (migration 003), public catalog
       (categories, services, detail, search), admin editing with activation rules, price ranges/fees, commission history.
 - [~] Worker profile, skills, rates, availability, service areas — sign-up steps DONE (3.3a, D-047): personal details, ID documents,
-      services + experience + evidence, rates within range, service areas, weekly hours, submit. Editing after approval: 3.4.
+      services + experience + evidence, rates within range, service areas, weekly hours, submit. Editing after approval
+      DONE (3.4, D-050): profile with "why not bookable" reasons, services, rates, areas, weekly hours (own or company),
+      days off, duty status. Public provider preview moves to 3.6 (with search).
 - [~] Company profile, documents, members, role-scoped access — company sign-up steps DONE (3.3a): company details (unique
       registration/PAN), business documents, company admin membership. Members, invitations, isolation: 3.5.
 - [x] Secure document upload + admin review workflow — uploads (3.2, D-046) and the verification queue, decisions, approval

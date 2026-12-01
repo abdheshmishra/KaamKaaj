@@ -4,6 +4,42 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (21)
+Phase / milestone: Phase 3 — step 3.4 provider settings after approval
+Status: IN PROGRESS (Phase 3)
+
+### Completed
+- Migrations 007 `DaysOff` and 008 `DaysOffUniqueForAll` applied to dev (`Database/Scripts/007_…`, `008_…`).
+- `GET/PUT /provider/profile`, `GET/PUT /provider/services`, `PUT /provider/rates`, `GET/PUT /provider/areas`,
+  `GET/PUT /provider/availability`, `GET/POST /provider/days-off`, `DELETE /provider/days-off/{id}`,
+  `GET/PUT /provider/duty-status` (D-050). Weekly-hours checks shared with sign-up (`WeeklyHours`).
+- Admin price-range preview and change now count and mark real provider rates.
+- Fixed during testing: the days-off unique index was created with an automatic filter that let individuals add the
+  same date twice (migration 008).
+
+### Tests performed
+- `dotnet build` → 0 warnings. `has-pending-model-changes` → no changes. `dotnet test` with `WM_TEST_DB` → **180 passed,
+  0 failed** (9 new settings tests on SQL Server): profile reasons and duty (stale ETag 412); applicants get
+  PROVIDER_NOT_APPROVED, customers 403; bio too long 422, unknown field 400, photo removal; services need rates inside the
+  range, removed service kept hidden; admin narrowing a range (PREVIEW_OUTDATED, rate OutOfRange, worker fixes it);
+  areas (disabled ward refused, held ward kept, empty list 422); weekly hours (overlap refused, empty week allowed, 412 on
+  stale edit, NoHours reason); days off (30-day limit, past date, company scope 403 for individuals, remove/hide, re-add
+  re-uses the row); company member own hours/days off/duty, company closed days for the admin only.
+- Dev database afterwards: 0 providers, 0 provider services, 0 days off; 1 manual test user.
+
+### Decisions made
+- D-050 provider settings.
+
+### Open issues / blockers
+- Unchanged: KI-009 ward list (real use of areas), KI-011 catalog content, KI-012 storage/scanner, KI-013 legal texts.
+
+### Next 3 actions
+1. Step 3.5: companies — members, invitations, company isolation.
+2. Step 3.6: provider search, public provider preview, Phase 3 exit check.
+3. Owner: ward list (KI-009) and catalog content (KI-011).
+
+---
+
 ## Session 2026-12-01 (20)
 Phase / milestone: Phase 3 — step 3.3b verification review
 Status: IN PROGRESS (Phase 3)

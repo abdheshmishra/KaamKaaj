@@ -229,3 +229,19 @@ public sealed class AvailabilityRule : AuditedEntity
     /// <summary>False once replaced by newer weekly hours; the row is kept as history (D-048).</summary>
     public bool IsActive { get; set; } = true;
 }
+
+/// <summary>prv.DaysOff — a worker's day off, or a company-wide closed day (MemberUserId null on a company, Q-05).</summary>
+public sealed class DayOff : AuditedEntity
+{
+    public long Id { get; set; }
+    public Guid PublicId { get; set; } = Guid.CreateVersion7();
+    public long ProviderId { get; set; }
+
+    /// <summary>Set for a company member's (or company admin's) own day off; null for individuals and company closed days.</summary>
+    public long? MemberUserId { get; set; }
+    public DateOnly LocalDate { get; set; }
+    public string? Note { get; set; }
+
+    /// <summary>False once removed; the row is kept as history (D-048).</summary>
+    public bool IsActive { get; set; } = true;
+}

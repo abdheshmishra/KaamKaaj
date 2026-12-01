@@ -6,6 +6,8 @@ Never edit a script or migration after it has been applied; make a new migration
 
 | # | Script | What it creates | Applied to dev |
 |---|---|---|---|
+| 008 | `008_DaysOffUniqueForAll.sql` | Rebuilds the days-off unique index without the automatic "member not empty" filter, so an individual or company also gets one row per date | 2026-12-01 |
+| 007 | `007_DaysOff.sql` | `prv.DaysOff`: days off per provider, member or whole company (one row per date, hidden with `IsActive` instead of deleted) | 2026-12-01 |
 | 001 | `001_IdentityAndLocations.sql` | Schemas `idn` and `geo`: 12 identity tables (users, roles, permissions, OTP codes, sessions, refresh tokens, terms, devices, preferences) and 4 location tables (wards keep history); 12 check rules; 4 append-only triggers; 6 roles and 25 staff permissions | 2026-12-01 |
 | 006 | `006_NepalTimeAndKeepHistory.sql` | D-048: existing times converted to Nepal time, 192 columns renamed without `Utc`, Nepal-time defaults, 14 indexes renamed, append-only triggers rebuilt; `IsActive` on provider service areas, weekly hours, KYC documents | 2026-12-01 |
 | 005 | `005_Providers.sql` | Schema `prv`: 11 provider tables + ProviderServices history; append-only trigger on ApplicationChecks; company-only trigger on CompanyProfiles; unique registration/PAN, one individual provider per person, one active company per person | 2026-12-01 |

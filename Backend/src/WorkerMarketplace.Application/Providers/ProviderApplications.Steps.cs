@@ -278,62 +278,17 @@ public sealed partial class ProviderApplications
     {
         ArgumentNullException.ThrowIfNull(input);
         var (a, reReview) = await OpenForEditAsync(applicationId, Steps.Availability, ifMatch, ct).ConfigureAwait(false);
-        var days = new List<DayView>();
-        var rules = new List<AvailabilityRule>();
-        for (var d = 0; d < input.Weekly!.Count; d++)
+        var parsed = WeeklyHours.Parse(input.Weekly!, allowEmptyWeek: false);
+        var days = parsed.Days;
+        var rules = parsed.Ranges.Select(x => new AvailabilityRule
         {
-            var day = input.Weekly[d];
-            var ranges = new List<(TimeOnly Start, TimeOnly End)>();
-            for (var r = 0; r < (day.Ranges?.Count ?? 0); r++)
-            {
-                var field = $"weekly[{d}].ranges[{r}]";
-                var start = AvailabilityInputValidator.ParseTime(day.Ranges![r].Start);
-                var end = AvailabilityInputValidator.ParseTime(day.Ranges[r].End);
-                if (start is null || end is null)
-                {
-                    throw Field(field, "INVALID_FORMAT");
-                }
-
-                if (start.Value.Minute % 30 != 0 || end.Value.Minute % 30 != 0)
-                {
-                    throw Field(field, "TIME_STEP", "Use 30-minute steps (e.g. 09:00, 09:30).");
-                }
-
-                if (start >= end)
-                {
-                    throw Field(field, "END_BEFORE_START");
-                }
-
-                if (ranges.Any(x => start < x.End && x.Start < end))
-                {
-                    throw Field(field, "RANGE_OVERLAP");
-                }
-
-                ranges.Add((start.Value, end.Value));
-            }
-
-            if (days.Any(x => x.DayOfWeek == day.DayOfWeek))
-            {
-                throw Field($"weekly[{d}].dayOfWeek", "INVALID_FORMAT", "Each day may appear once.");
-            }
-
-            var ordered = ranges.OrderBy(x => x.Start).ToList();
-            days.Add(new DayView(day.DayOfWeek!.Value, ordered.Select(x => new RangeView(x.Start.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture), x.End.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture))).ToList()));
-            rules.AddRange(ordered.Select(x => new AvailabilityRule
-            {
-                ProviderId = a.ProviderId ?? 0, DayOfWeek = (byte)day.DayOfWeek.Value, StartLocalTime = x.Start, EndLocalTime = x.End,
-            }));
-        }
-
-        if (rules.Count == 0)
-        {
-            throw Field("weekly", "REQUIRED", "Add at least one working period in the week.");
-        }
+            ProviderId = a.ProviderId ?? 0, DayOfWeek = x.Day, StartLocalTime = x.Start, EndLocalTime = x.End,
+        }).ToList();
 
         if (reReview)
         {
             var draft = Draft(a);
-            draft.Weekly = days.OrderBy(x => x.DayOfWeek).ToList();
+            draft.Weekly = days;
             SaveDraft(a, draft);
         }
         else
@@ -345,6 +300,7 @@ public sealed partial class ProviderApplications
             {
                 old.IsActive = false; // saved together with the new hours
             }
+
             db.Set<AvailabilityRule>().AddRange(rules);
         }
 

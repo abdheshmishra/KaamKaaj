@@ -387,3 +387,18 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
   on an ID-document change; company admins of approved companies; members assignable only with a verified ID.
 - Not yet: the admin reason-code list (`ops.ReasonCodes`) — a reason's text is stored, its code goes to the audit entry;
   notifications to applicants (notification module).
+
+### D-050 | 2026-12-01 | ACCEPTED — Provider settings after approval (step 3.4)
+- Endpoints under `/api/v1/provider`: profile (bio, photo; shows labels and a "bookability" list of reasons such as
+  OffDuty, NoActiveRates, NoAreas, NoHours, IdChangePending), services and experience, rates, service areas, weekly
+  hours (`scope=Provider` for the individual or company, `Self` for a member; a member without own hours follows the
+  company), days off (own, or company closed days for company admins; up to 30 days per entry, not in the past) and
+  duty status (individual or per member). Every edit needs If-Match; adding days off needs an Idempotency-Key.
+- New table `prv.DaysOff` (migrations 007, 008), one row per date. Removing a day off **hides** it (`IsActive = 0`)
+  and adding it again re-uses the row. This replaces the API design's "row deleted" wording, following D-048.
+- Admin price-range changes now use real provider rates: the preview names the providers whose rates fall outside the
+  new range; saving requires the previewed count (PREVIEW_OUTDATED if it changed) and marks those rates OutOfRange until
+  the provider fixes them. New services or areas must be inside the range / enabled; an area the admin later switched off
+  may be kept.
+- Deferred: public provider preview (step 3.6, with search); `overlappingBookingCount` is always 0 until bookings exist
+  (Phase 4).

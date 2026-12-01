@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-01 (Phase 3 step 3.3b)
+Last updated: 2026-12-01 (Phase 3 step 3.4)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -41,6 +41,8 @@ Full truth: `PROJECT_CONTEXT.md`.
   - D-048 (owner): database stores Nepal time (columns without `Utc`; code/API stay UTC); nothing is hard-deleted —
     hidden with per-table flags. Migration 006 applied to dev; 161 tests pass.
   - Step 3.3b DONE: verification queue, decisions, approval effects, labels, real provider access checks (D-049). 171 tests pass.
+  - Step 3.4 DONE: provider settings after approval — profile, services, rates, areas, hours, days off, duty status;
+    real affected-provider counts for admin price changes (migrations 007–008, D-050). 180 tests pass.
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
@@ -56,9 +58,9 @@ Full truth: `PROJECT_CONTEXT.md`.
 - Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
 
 ## Next 3 actions (in order)
-1. Step 3.4: provider settings after approval (needs ward list KI-009 for real use).
-2. Step 3.5: companies — members, invitations, isolation.
-3. Owner: catalog content (KI-011), ward list (KI-009, needed for step 3.4), optionally the real first admin.
+1. Step 3.5: companies — members, invitations, isolation.
+2. Step 3.6: provider search, public provider preview, Phase 3 exit check.
+3. Owner: catalog content (KI-011), ward list (KI-009, needed before real providers can choose areas), optionally the real first admin.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in D:\KaamKaaj (branch develop). Read
