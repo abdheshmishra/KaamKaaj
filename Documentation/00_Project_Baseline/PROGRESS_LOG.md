@@ -4,6 +4,41 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (24)
+Phase / milestone: Phase 3 — step 3.6 provider search + Phase 3 exit check
+Status: ALL PHASE 3 STEPS DONE; exit check passed on the dev database; clean-database rebuild waiting for approval
+
+### Completed
+- Provider search with filters and ordering, bookable times for a service, public provider profile, a provider's free
+  times, the provider's own public preview, and the area picker (D-053). New code in `Application/Discovery`,
+  `Application/Geography`, `API/Discovery`. No database change.
+- "Can customers book this provider now" moved into `ProviderBookability` (shared); companies show
+  `NoAssignableMembers`. One shared `LocalText.Pick` for English/Nepali text.
+
+### Tests performed
+- `dotnet build` → 0 warnings, 0 errors. `has-pending-model-changes` → no changes. `dotnet test` with `WM_TEST_DB` →
+  **262 passed, 0 failed, 0 skipped** (17 new: 10 search, 7 public pages).
+- Phase 3 exit criteria mapped to tests (ROADMAP): catalog editing (CatalogTests), unapproved providers refused
+  (AccessRulesTests, ProviderSettingsTests, ProviderSearchTests), company isolation (CompanyTests), search lists only
+  eligible providers (ProviderSearchTests). Dev database has migrations 001–010; afterwards 1 manual test user, 0
+  providers, 0 invitations, 0 audit rows, 0 files, 0 wards. Git history scan for the database password: 0 hits.
+- Not done: rebuilding a throwaway database from zero with scripts 001–010 (as in the Phase 2 exit check) — needs the
+  owner's approval for the shared server.
+
+### Decisions made
+- D-053 provider search and public pages.
+
+### Open issues / blockers
+- New KI-015 (search pieces waiting for bookings, reviews, events). Unchanged: KI-009, KI-011, KI-012, KI-013, KI-014.
+
+### Next 3 actions
+1. With the owner's approval: rebuild a throwaway database from zero, run all tests on it, delete it; then sign off
+   Phase 3.
+2. Phase 4: booking and quotation engine (after sign-off).
+3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013).
+
+---
+
 ## Session 2026-12-01 (23)
 Phase / milestone: Phase 3 — step 3.5 companies
 Status: IN PROGRESS (Phase 3)

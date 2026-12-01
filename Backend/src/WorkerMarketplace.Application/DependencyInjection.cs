@@ -24,6 +24,7 @@ public static class DependencyInjection
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<Providers.ProviderOptions>().Bind(configuration.GetSection(Providers.ProviderOptions.Section));
         services.AddOptions<Providers.TermsOptions>().Bind(configuration.GetSection(Providers.TermsOptions.Section));
+        services.AddOptions<Discovery.DiscoveryOptions>().Bind(configuration.GetSection(Discovery.DiscoveryOptions.Section));
         services.AddOptions<Companies.CompanyOptions>().Bind(configuration.GetSection(Companies.CompanyOptions.Section));
         services.AddOptions<StaffOptions>().Bind(configuration.GetSection(StaffOptions.Section))
             .ValidateDataAnnotations().ValidateOnStart();
@@ -50,6 +51,7 @@ public static class DependencyInjection
         services.AddScoped<Catalog.CommissionAdminService>();
         AddProviderServices(services);
         AddCompanyServices(services);
+        AddDiscoveryServices(services);
 
         // ASP.NET Core Identity v3 password hashing (PBKDF2), as specified for Users.PasswordHash.
         services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
@@ -72,6 +74,7 @@ public static class DependencyInjection
         services.AddScoped<Providers.KycDecisionService>();
         services.AddScoped<Providers.ProviderBadgeService>();
         services.AddScoped<Providers.CurrentProviderLookup>();
+        services.AddScoped<Providers.ProviderBookability>();
         services.AddScoped<Providers.ProviderProfileService>();
         services.AddScoped<Providers.ProviderOfferingsService>();
         services.AddScoped<Providers.ProviderScheduleService>();
@@ -86,5 +89,16 @@ public static class DependencyInjection
         services.AddScoped<Companies.CompanyTeamService>();
         services.AddScoped<Companies.CompanyInvitationService>();
         services.AddScoped<Companies.InvitationAcceptanceService>();
+    }
+
+    /// <summary>Provider search, bookable times, public profiles and the area picker.</summary>
+    private static void AddDiscoveryServices(IServiceCollection services)
+    {
+        services.AddScoped<Discovery.BookingRequestChecks>();
+        services.AddScoped<Discovery.EligibleProviderFinder>();
+        services.AddScoped<Discovery.ProviderSearchService>();
+        services.AddScoped<Discovery.ServiceSlotsService>();
+        services.AddScoped<Discovery.PublicProviderService>();
+        services.AddScoped<Geography.GeoAreasService>();
     }
 }

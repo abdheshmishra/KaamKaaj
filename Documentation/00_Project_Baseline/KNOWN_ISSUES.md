@@ -111,3 +111,9 @@ version labels before launch. Submit notifications to applicants and the review 
 - Company admins are not yet notified when someone joins, and removed members are not told (notification module).
 - Removing a member does not yet check for upcoming or running jobs, and the team list shows 0 jobs and no rating
   (bookings, Phase 4).
+
+### KI-015 | 2026-12-01 | Low — Search pieces waiting for other modules (D-053)
+- Booked or held times are not yet taken out of search, slots and free times (bookings, Phase 4).
+- `GET /providers/{id}/reviews` is not built yet (reviews module); ratings come from the provider's stored totals.
+- Search and profile-view events (`ops.ProductEvents`) are not recorded yet.
+- Search settings live in configuration until `ops.SystemSettings` exists.

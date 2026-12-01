@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Application.Catalog.Contracts;
+using WorkerMarketplace.Application.Common;
 using WorkerMarketplace.Application.Files;
 using WorkerMarketplace.Application.Files.Contracts;
 using WorkerMarketplace.Core.Catalog;
@@ -29,9 +30,9 @@ public sealed class PublicCatalogService(IAppDbContext db, FileService files)
         var items = rows
             .Select(x => new CategoryItem(
                 x.category.PublicId,
-                Text(language, x.category.NameEn, x.category.NameNe)!,
+                LocalText.Pick(language, x.category.NameEn, x.category.NameNe)!,
                 x.category.NameEn,
-                Text(language, x.category.DescriptionEn, x.category.DescriptionNe),
+                LocalText.Pick(language, x.category.DescriptionEn, x.category.DescriptionNe),
                 IconLink(x.icon),
                 x.category.SortOrder))
             .ToList();
@@ -61,18 +62,18 @@ public sealed class PublicCatalogService(IAppDbContext db, FileService files)
             .ToListAsync(ct)
             .ConfigureAwait(false);
 
-        var categoryRef = new CategoryRef(category.PublicId, Text(language, category.NameEn, category.NameNe)!,
-            Text(language, category.DescriptionEn, category.DescriptionNe));
+        var categoryRef = new CategoryRef(category.PublicId, LocalText.Pick(language, category.NameEn, category.NameNe)!,
+            LocalText.Pick(language, category.DescriptionEn, category.DescriptionNe));
         var items = services
             .Select(s => new ServiceItem(
                 s.PublicId,
-                Text(language, s.NameEn, s.NameNe)!,
-                Text(language, s.DescriptionEn, s.DescriptionNe),
+                LocalText.Pick(language, s.NameEn, s.NameNe)!,
+                LocalText.Pick(language, s.DescriptionEn, s.DescriptionNe),
                 s.BookingMode,
                 s.PriceBasis,
                 s.MinPrice,
                 s.MaxPrice,
-                Text(language, s.UnitNameEn, s.UnitNameNe),
+                LocalText.Pick(language, s.UnitNameEn, s.UnitNameNe),
                 s.MinHours))
             .ToList();
         return new CategoryServices(categoryRef, items);
@@ -91,21 +92,21 @@ public sealed class PublicCatalogService(IAppDbContext db, FileService files)
         var (s, c) = (row.service, row.category);
         return new ServiceDetail(
             s.PublicId,
-            Text(language, s.NameEn, s.NameNe)!,
-            new CategoryRef(c.PublicId, Text(language, c.NameEn, c.NameNe)!),
-            Text(language, s.DescriptionEn, s.DescriptionNe),
-            Text(language, s.WhatsIncludedEn, s.WhatsIncludedNe),
+            LocalText.Pick(language, s.NameEn, s.NameNe)!,
+            new CategoryRef(c.PublicId, LocalText.Pick(language, c.NameEn, c.NameNe)!),
+            LocalText.Pick(language, s.DescriptionEn, s.DescriptionNe),
+            LocalText.Pick(language, s.WhatsIncludedEn, s.WhatsIncludedNe),
             s.BookingMode,
             s.PriceBasis,
             s.MinPrice,
             s.MaxPrice,
-            Text(language, s.UnitNameEn, s.UnitNameNe),
+            LocalText.Pick(language, s.UnitNameEn, s.UnitNameNe),
             s.MinHours,
             s.DefaultDurationMinutes,
             s.MaxQuantity,
             s.VisitFee,
             s.InspectionFee,
-            Text(language, s.FeeDisclosureEn, s.FeeDisclosureNe),
+            LocalText.Pick(language, s.FeeDisclosureEn, s.FeeDisclosureNe),
             IsActive: s.IsActive && c.IsActive);
     }
 
@@ -135,13 +136,13 @@ public sealed class PublicCatalogService(IAppDbContext db, FileService files)
             .ConfigureAwait(false);
 
         var categoryItems = categories
-            .Select(c => new SearchCategory(c.PublicId, Text(language, c.NameEn, c.NameNe)!))
+            .Select(c => new SearchCategory(c.PublicId, LocalText.Pick(language, c.NameEn, c.NameNe)!))
             .ToList();
         var serviceItems = services
             .Select(x => new SearchService(
                 x.service.PublicId,
-                Text(language, x.service.NameEn, x.service.NameNe)!,
-                Text(language, x.category.NameEn, x.category.NameNe)!,
+                LocalText.Pick(language, x.service.NameEn, x.service.NameNe)!,
+                LocalText.Pick(language, x.category.NameEn, x.category.NameNe)!,
                 x.service.BookingMode,
                 x.service.PriceBasis,
                 x.service.MinPrice,
@@ -149,10 +150,6 @@ public sealed class PublicCatalogService(IAppDbContext db, FileService files)
             .ToList();
         return new CatalogSearchResult(categoryItems, serviceItems);
     }
-
-    /// <summary>Nepali when asked for and present; otherwise English.</summary>
-    public static string? Text(string language, string? english, string? nepali) =>
-        language == "ne" && !string.IsNullOrWhiteSpace(nepali) ? nepali : english;
 
     /// <summary>A link to the icon, or null when there is none or it has not passed the safety check.</summary>
     private FileLink? IconLink(StoredFile? icon) =>

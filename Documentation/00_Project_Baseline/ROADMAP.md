@@ -87,7 +87,7 @@ Exit criteria (checked 2026-12-01, evidence in PROGRESS_LOG session 15)
 - [x] Cross-role access rejected — AccessRulesTests (customer vs provider/staff, revoked roles/permissions, suspended/restricted).
 - [x] No secrets committed (full history scan: 0 hits); logs don't expose codes, tokens or passwords (tested). No documents are stored yet.
 
-## Phase 3 — Catalog, worker and company onboarding  (2–3 weeks) — IN PROGRESS (started 2026-12-01)
+## Phase 3 — Catalog, worker and company onboarding  (2–3 weeks) — ALL STEPS DONE; exit check passed on the dev database, clean-database rebuild waiting for approval (started 2026-12-01)
 Steps (D-045, D-047): 3.1 catalog and pricing → 3.2 files and secure uploads → 3.3a provider sign-up (applicant side) →
 3.3b admin review queue and approval → 3.4 provider settings after approval (needs ward list KI-009) → 3.5 companies →
 3.6 search + exit check.
@@ -103,9 +103,24 @@ Steps (D-045, D-047): 3.1 catalog and pricing → 3.2 files and secure uploads �
       isolation (3.5, D-052). Booking-related parts (who can take a job, members with jobs) come with Phase 4.
 - [x] Secure document upload + admin review workflow — uploads (3.2, D-046) and the verification queue, decisions, approval
       effects, skill/identity/business labels and real provider access checks (3.3b, D-049).
-- [ ] Worker search filters and verification labels.
+- [x] Worker search filters and verification labels — provider search (only providers who can really do the job at the
+      chosen time), filters, recommended order with a top-5 place for new providers, bookable times, public profile,
+      a provider's free times, the provider's own preview, area picker (3.6, D-053).
 
 Exit: admin edits catalog without code changes · unapproved providers can't accept bookings · company isolation · search returns only eligible providers.
+
+Exit criteria (checked 2026-12-01 on the dev database, evidence in PROGRESS_LOG session 24)
+- [x] Admin edits catalog without code changes — CatalogTests (21 tests: categories, services, price ranges, commission,
+      activation rules, history and audit).
+- [x] Unapproved providers can't accept bookings — provider-only pages refuse them (`PROVIDER_NOT_APPROVED`, AccessRulesTests,
+      ProviderSettingsTests) and search never lists them (ProviderSearchTests). Booking acceptance itself is Phase 4.
+- [x] Company isolation — CompanyTests (another company's member or invitation → 404 and an audit entry; members and
+      customers can't use company admin pages).
+- [x] Search returns only eligible providers — ProviderSearchTests (off duty, day off, outside hours, other ward,
+      restricted or suspended, ID change pending, rate out of range, unapproved, company without a free checked member).
+- [x] All 262 tests pass against the dev database; no pending model changes; no secrets in Git history (0 hits).
+- [ ] Migrations apply to a clean database (scripts 001–010 and `dotnet ef database update` on a throwaway database) —
+      needs the owner's approval to create and delete a temporary database on the shared server.
 
 ## Phase 4 — Booking and quotation engine  (2–4 weeks)
 - [ ] Fixed-price booking creation and acceptance.

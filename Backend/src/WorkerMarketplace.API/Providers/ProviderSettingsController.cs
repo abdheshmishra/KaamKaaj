@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using WorkerMarketplace.API.Foundation;
 using WorkerMarketplace.API.Identity;
 using WorkerMarketplace.API.Identity.Access;
+using WorkerMarketplace.Application.Discovery;
+using WorkerMarketplace.Application.Discovery.Contracts;
 using WorkerMarketplace.Application.Providers;
 using WorkerMarketplace.Application.Providers.Contracts;
 using WorkerMarketplace.Core.Common;
@@ -21,8 +23,15 @@ public sealed class ProviderSettingsController(
     ProviderProfileService profiles,
     ProviderOfferingsService offerings,
     ProviderScheduleService schedule,
+    PublicProviderService publicProfiles,
     IAuthorizationService authorization) : ProviderControllerBase
 {
+    /// <summary>The caller's profile exactly as customers see it, with whether it is listed and why not bookable.</summary>
+    [HttpGet("public-preview")]
+    [Authorize(Policy = AccessPolicies.Provider)]
+    public async Task<ActionResult<PublicProviderProfile>> PublicPreview(CancellationToken ct) =>
+        Ok(await publicProfiles.PreviewMineAsync(RequestLanguage.Of(HttpContext), ct).ConfigureAwait(false));
+
     [HttpGet("profile")]
     [Authorize(Policy = AccessPolicies.Provider)]
     public async Task<ActionResult<ProviderProfile>> Profile(CancellationToken ct)

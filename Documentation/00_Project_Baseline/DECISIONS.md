@@ -441,3 +441,24 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
   telling a removed member.
 - Tidy-up in passing: one shared `InputText.TrimOrNull` and one `BeginTransactionIfNoneAsync` (the parallel tidy had
   left two copies of each); role grant/revoke moved to `UserRoleWriter`; badge and logo lookups shared.
+
+### D-053 | 2026-12-01 | ACCEPTED — Provider search and public pages (step 3.6)
+- Endpoints (no sign-in): `GET /providers/search`, `GET /providers/{id}`, `GET /providers/{id}/availability`,
+  `GET /catalog/services/{id}/slots`, `GET /geo/areas`; signed-in provider: `GET /provider/public-preview`.
+  Search, slots and free times are limited to 60 requests a minute per IP address.
+- Who is listed: approved provider, owner's account active, the service offered with an active in-range rate, the
+  ward covered and enabled, the time inside weekly hours and not a day off; individuals on duty and not waiting for an
+  ID change; companies need at least one member on duty, assignable, ID checked, account active, free at that time
+  (own hours, or the company's when the member has none; no member day off; no company closed day).
+- Times start on the hour or half hour, Kathmandu time; slot length = the service's usual duration, longer for
+  per-hour jobs. Customers can pick today and the next 13 days.
+- Order: recommended = soonest free time → rating (only with 3+ reviews) → completed jobs; one of the top 5 places
+  goes to a new provider when none is there (the cursor keeps a seed so pages agree). Also `rating` and `price`.
+  The badge filter needs all chosen labels; a skill label counts only for the service's category.
+- The bookability check moved into `ProviderBookability`, shared by the provider's own profile and the public profile;
+  companies now also show `NoAssignableMembers` when no member can take jobs.
+- Settings in a new "Discovery" section (review threshold 3, one new provider in the top 5, 14 days ahead, 12 hours
+  maximum per-hour job, response windows 30 / 240 minutes) — the approved design keeps these in `ops.SystemSettings`,
+  which does not exist yet.
+- Not yet (see KI-015): booking clashes (Phase 4), public reviews (reviews module), search/profile view events
+  (`ops.ProductEvents`).
