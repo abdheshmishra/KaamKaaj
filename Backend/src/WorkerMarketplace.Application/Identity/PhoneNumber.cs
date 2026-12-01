@@ -3,7 +3,7 @@ using System.Text;
 namespace WorkerMarketplace.Application.Identity;
 
 /// <summary>
-/// Nepal mobile numbers (API_CONTRACT §1): accepts <c>98XXXXXXXX</c>, <c>97XXXXXXXX</c>, <c>977…</c> or <c>+977…</c>,
+/// Nepal mobile numbers: accepts <c>98XXXXXXXX</c>, <c>97XXXXXXXX</c>, <c>977…</c> or <c>+977…</c>,
 /// with spaces/dashes and Devanagari digits; stores E.164 <c>+97798XXXXXXXX</c>.
 /// </summary>
 public static class PhoneNumber
@@ -17,20 +17,20 @@ public static class PhoneNumber
         }
 
         var digits = new StringBuilder(input.Length);
-        foreach (var c in input.Trim())
+        foreach (var character in input.Trim())
         {
-            if (c is ' ' or '-' or '(' or ')')
+            if (character is ' ' or '-' or '(' or ')')
             {
                 continue;
             }
 
-            if (c is >= '०' and <= '९') // Devanagari ० to ९
+            if (character is >= '०' and <= '९') // Devanagari ० to ९
             {
-                digits.Append((char)('0' + (c - '०')));
+                digits.Append((char)('0' + (character - '०')));
             }
-            else if (char.IsAsciiDigit(c) || (c == '+' && digits.Length == 0))
+            else if (char.IsAsciiDigit(character) || (character == '+' && digits.Length == 0))
             {
-                digits.Append(c);
+                digits.Append(character);
             }
             else
             {
@@ -48,8 +48,9 @@ public static class PhoneNumber
             text = text[3..];
         }
 
-        if (text.Length != 10 || !(text.StartsWith("97", StringComparison.Ordinal) || text.StartsWith("98", StringComparison.Ordinal))
-            || !text.All(char.IsAsciiDigit))
+        var isMobilePrefix = text.StartsWith("97", StringComparison.Ordinal)
+                             || text.StartsWith("98", StringComparison.Ordinal);
+        if (text.Length != 10 || !isMobilePrefix || !text.All(char.IsAsciiDigit))
         {
             return false;
         }

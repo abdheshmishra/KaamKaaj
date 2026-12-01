@@ -6,7 +6,7 @@ namespace WorkerMarketplace.API.Foundation;
 /// <summary>
 /// Gives every request a reference ID. Apps may send <c>X-Correlation-Id</c>; otherwise the W3C trace ID is used.
 /// The ID is returned in the response header, attached to every log line, and shown as <c>traceId</c> in errors,
-/// so support can find the log entry from the reference a user reads out (API_CONTRACT §4).
+/// so support can find the log entry from the reference a user reads out.
 /// </summary>
 internal sealed class CorrelationIdMiddleware(RequestDelegate next)
 {

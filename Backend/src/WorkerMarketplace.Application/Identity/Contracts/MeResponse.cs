@@ -1,0 +1,28 @@
+using WorkerMarketplace.Core.Identity;
+
+namespace WorkerMarketplace.Application.Identity;
+
+/// <summary>
+/// Answer to GET /auth/me: who the caller is and what they can do. Booking, payment, case and provider details are
+/// added when those modules exist.
+/// </summary>
+public sealed record MeResponse(
+    Guid UserId,
+    string? Phone,
+    string? FullName,
+    string PreferredLanguage,
+    UserStatus Status,
+    bool IsStaff,
+    bool ProfileComplete,
+    TermsStatus Terms,
+    object? Restriction,
+    IReadOnlyList<RoleSummary> Roles,
+    RoleId ActiveRole,
+    IReadOnlyList<object> Outstanding,
+    IReadOnlyList<object> DeletionBlockers,
+    bool CanRequestDeletion,
+    IReadOnlyList<string> Permissions,
+    bool MustChangePassword);
+
+/// <summary>Whether the user still has to accept the terms and confirm their age.</summary>
+public sealed record TermsStatus(bool AcceptanceRequired, bool AgeConfirmed18);

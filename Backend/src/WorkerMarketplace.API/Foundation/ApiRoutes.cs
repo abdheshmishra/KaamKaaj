@@ -1,6 +1,6 @@
 namespace WorkerMarketplace.API.Foundation;
 
-/// <summary>Route building blocks (API_CONTRACT §1: version in the path, e.g. <c>/api/v1/bookings</c>).</summary>
+/// <summary>Route building blocks. The API version is part of the path, e.g. <c>/api/v1/bookings</c>.</summary>
 public static class ApiRoutes
 {
     /// <summary>Prefix for every controller route: <c>[Route(ApiRoutes.Prefix + "/bookings")]</c>.</summary>

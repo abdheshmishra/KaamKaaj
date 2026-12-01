@@ -2,16 +2,17 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi.Models;
 using Serilog;
 using Serilog.Events;
-using WorkerMarketplace.Core.Common;
+using WorkerMarketplace.API.Identity;
 using WorkerMarketplace.Infrastructure;
 
 namespace WorkerMarketplace.API.Foundation;
 
-/// <summary>Cross-cutting API setup shared by every module (API_CONTRACT §1, §4, §5).</summary>
+/// <summary>
+/// Cross-cutting API setup shared by every module: errors, JSON, versioning, logging and health checks.
+/// </summary>
 public static class ApiFoundationExtensions
 {
     public static IServiceCollection AddApiFoundation(this IServiceCollection services, IHostEnvironment environment)
@@ -22,29 +23,16 @@ public static class ApiFoundationExtensions
         services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsDefaults.Apply);
         services.AddExceptionHandler<ApiExceptionHandler>();
 
-        // JSON: camelCase, enums as strings, unknown properties rejected (API_CONTRACT §1, §5).
+        // JSON: camelCase, enums as strings, unknown properties rejected.
         services.ConfigureHttpJsonOptions(options => ConfigureJson(options.SerializerOptions));
-        services.AddControllers(options => options.Conventions.Add(new WorkerMarketplace.API.Identity.RequireSignInByDefault()))
+        services.AddControllers(options => options.Conventions.Add(new RequireSignInByDefault()))
             .AddJsonOptions(options => ConfigureJson(options.JsonSerializerOptions))
             .ConfigureApiBehaviorOptions(options =>
                 options.InvalidModelStateResponseFactory = ProblemDetailsDefaults.InvalidModelState);
 
-        // Versioning: version in the URL path (/api/v1/...).
-        services.AddApiVersioning(options =>
-            {
-                options.DefaultApiVersion = new ApiVersion(1, 0);
-                options.AssumeDefaultVersionWhenUnspecified = false;
-                options.ReportApiVersions = true;
-                options.ApiVersionReader = new UrlSegmentApiVersionReader();
-            })
-            .AddMvc()
-            .AddApiExplorer(options =>
-            {
-                options.GroupNameFormat = "'v'VVV";
-                options.SubstituteApiVersionInUrl = true;
-            });
+        AddVersioning(services);
 
-        // Swagger UI is only switched on in Development (API_CONTRACT §1).
+        // Swagger UI is only switched on in Development.
         if (environment.IsDevelopment())
         {
             services.AddEndpointsApiExplorer();
@@ -52,7 +40,7 @@ public static class ApiFoundationExtensions
             {
                 Title = "Worker Marketplace API",
                 Version = "v1",
-                Description = "Contract: Documentation/05_API (approved v1.0, D-037).",
+                Description = "Contract: Documentation/05_API (approved v1.0).",
             }));
         }
 
@@ -69,20 +57,22 @@ public static class ApiFoundationExtensions
         app.UseMiddleware<SecurityHeadersMiddleware>();
         app.UseMiddleware<IdempotencyBuffering>();
         // One line per request: method, path, status, time. No query string or body; secret path parts are hidden.
-        app.UseSerilogRequestLogging(options => options.GetMessageTemplateProperties = (context, path, elapsed, status) =>
-        [
-            new LogEventProperty("RequestMethod", new ScalarValue(context.Request.Method)),
-            new LogEventProperty("RequestPath", new ScalarValue(LogRedaction.Path(path))),
-            new LogEventProperty("StatusCode", new ScalarValue(status)),
-            new LogEventProperty("Elapsed", new ScalarValue(elapsed)),
-        ]);
+        app.UseSerilogRequestLogging(options =>
+            options.GetMessageTemplateProperties = (context, path, elapsed, status) =>
+            [
+                new LogEventProperty("RequestMethod", new ScalarValue(context.Request.Method)),
+                new LogEventProperty("RequestPath", new ScalarValue(LogRedaction.Path(path))),
+                new LogEventProperty("StatusCode", new ScalarValue(status)),
+                new LogEventProperty("Elapsed", new ScalarValue(elapsed)),
+            ]);
         app.UseExceptionHandler();
         app.UseStatusCodePages(); // empty 404/405/415 responses become Problem Details too
 
         if (app.Environment.IsDevelopment())
         {
             app.UseSwagger();
-            app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Worker Marketplace API v1"));
+            app.UseSwaggerUI(options =>
+                options.SwaggerEndpoint("/swagger/v1/swagger.json", "Worker Marketplace API v1"));
         }
         else
         {
@@ -90,7 +80,34 @@ public static class ApiFoundationExtensions
             app.UseHttpsRedirection();
         }
 
-        // Health checks live outside /api (API_CONTRACT §1).
+        MapHealthChecks(app);
+
+        app.UseAuthentication();
+        app.UseAuthorization();
+        app.MapControllers();
+
+        return app;
+    }
+
+    /// <summary>Version in the URL path (/api/v1/...).</summary>
+    private static void AddVersioning(IServiceCollection services) =>
+        services.AddApiVersioning(options =>
+            {
+                options.DefaultApiVersion = new ApiVersion(1, 0);
+                options.AssumeDefaultVersionWhenUnspecified = false;
+                options.ReportApiVersions = true;
+                options.ApiVersionReader = new UrlSegmentApiVersionReader();
+            })
+            .AddMvc()
+            .AddApiExplorer(options =>
+            {
+                options.GroupNameFormat = "'v'VVV";
+                options.SubstituteApiVersionInUrl = true;
+            });
+
+    /// <summary>Health checks live outside /api.</summary>
+    private static void MapHealthChecks(WebApplication app)
+    {
         app.MapHealthChecks(ApiRoutes.HealthLive, new HealthCheckOptions
         {
             Predicate = _ => false, // "the process is up" - no dependencies checked
@@ -101,12 +118,6 @@ public static class ApiFoundationExtensions
             Predicate = check => check.Tags.Contains(HealthTags.Ready),
             ResponseWriter = HealthResponseWriter.WriteAsync,
         }).AllowAnonymous();
-
-        app.UseAuthentication();
-        app.UseAuthorization();
-        app.MapControllers();
-
-        return app;
     }
 
     private static void ConfigureJson(JsonSerializerOptions options)
@@ -115,59 +126,4 @@ public static class ApiFoundationExtensions
         options.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
         options.Converters.Add(new JsonStringEnumConverter());
     }
-}
-
-/// <summary>Problem Details rules used by both the exception handler and MVC.</summary>
-internal static class ProblemDetailsDefaults
-{
-    public const string TypeBaseUri = "https://errors.workermarketplace.example/";
-
-    public static void Apply(ProblemDetailsContext context)
-    {
-        var problem = context.ProblemDetails;
-        var status = problem.Status ?? context.HttpContext.Response.StatusCode;
-
-        if (!problem.Extensions.TryGetValue("code", out var code) || code is not string)
-        {
-            code = CodeForStatus(status);
-            problem.Extensions["code"] = code;
-        }
-
-        problem.Type = TypeBaseUri + code;
-        problem.Extensions["traceId"] = CorrelationIdMiddleware.GetTraceId(context.HttpContext);
-        problem.Extensions.Remove("requestId"); // keep one reference value only
-    }
-
-    public static IActionResult InvalidModelState(ActionContext context)
-    {
-        // Malformed JSON, wrong types or unknown properties: 400 BAD_REQUEST (API_CONTRACT §4, §5).
-        var problem = new ValidationProblemDetails(context.ModelState)
-        {
-            Status = StatusCodes.Status400BadRequest,
-            Title = "The request could not be read.",
-        };
-        problem.Extensions["code"] = ErrorCodes.BadRequest;
-        return new BadRequestObjectResult(problem)
-        {
-            ContentTypes = { "application/problem+json" },
-        };
-    }
-
-    public static string CodeForStatus(int status) => status switch
-    {
-        StatusCodes.Status400BadRequest => ErrorCodes.BadRequest,
-        StatusCodes.Status401Unauthorized => ErrorCodes.Unauthenticated,
-        StatusCodes.Status403Forbidden => ErrorCodes.Forbidden,
-        StatusCodes.Status404NotFound => ErrorCodes.NotFound,
-        StatusCodes.Status405MethodNotAllowed => ErrorCodes.MethodNotAllowed,
-        StatusCodes.Status409Conflict => ErrorCodes.ConcurrencyConflict,
-        StatusCodes.Status412PreconditionFailed => ErrorCodes.PreconditionFailed,
-        StatusCodes.Status413PayloadTooLarge => ErrorCodes.FileTooLarge,
-        StatusCodes.Status415UnsupportedMediaType => ErrorCodes.UnsupportedFileType,
-        StatusCodes.Status422UnprocessableEntity => ErrorCodes.ValidationFailed,
-        StatusCodes.Status428PreconditionRequired => ErrorCodes.PreconditionRequired,
-        StatusCodes.Status429TooManyRequests => ErrorCodes.RateLimited,
-        StatusCodes.Status503ServiceUnavailable => ErrorCodes.ServiceUnavailable,
-        _ => ErrorCodes.InternalError,
-    };
 }

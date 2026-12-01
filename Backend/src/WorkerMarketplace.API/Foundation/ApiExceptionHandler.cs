@@ -5,8 +5,8 @@ using WorkerMarketplace.Core.Common;
 namespace WorkerMarketplace.API.Foundation;
 
 /// <summary>
-/// Turns exceptions into Problem Details (API_CONTRACT §4). Known <see cref="AppException"/>s keep their code and
-/// user-safe message; anything else becomes a generic 500 INTERNAL_ERROR - no stack traces, SQL or secrets leave the API.
+/// Turns exceptions into Problem Details. Known <see cref="AppException"/>s keep their code and user-safe message;
+/// anything else becomes a generic 500 INTERNAL_ERROR - no stack traces, SQL or secrets leave the API.
 /// </summary>
 internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails, ILogger<ApiExceptionHandler> logger)
     : IExceptionHandler
@@ -32,8 +32,9 @@ internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails,
 
                 if (app.RetryAfter is { } wait)
                 {
+                    var seconds = (int)Math.Ceiling(wait.TotalSeconds);
                     httpContext.Response.Headers.RetryAfter =
-                        ((int)Math.Ceiling(wait.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                        seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 }
 
                 logger.LogInformation("Request ended with {ErrorCode} ({Status})", app.Code, problem.Status);

@@ -1,11 +1,13 @@
 using System.Security.Cryptography;
+using Microsoft.EntityFrameworkCore;
+using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Core.Common;
 
 namespace WorkerMarketplace.Application.Common;
 
 /// <summary>
-/// "Edit only if nobody else changed it" (API_CONTRACT §8). Responses carry an <c>ETag</c> (the row version, base64);
-/// edits must send it back in <c>If-Match</c>. Missing → 428 PRECONDITION_REQUIRED; different → 412 PRECONDITION_FAILED.
+/// "Edit only if nobody else changed it". Responses carry an <c>ETag</c> (the row version, base64); edits must send it
+/// back in <c>If-Match</c>. Missing → 428 PRECONDITION_REQUIRED; different → 412 PRECONDITION_FAILED.
 /// </summary>
 public static class Concurrency
 {
@@ -14,7 +16,10 @@ public static class Concurrency
     /// <summary>One ETag for a whole ordered list (used by reorder): changes when any item changes.</summary>
     public static string ListETag(IEnumerable<(long Id, byte[] RowVersion)> items)
     {
-        var bytes = items.OrderBy(i => i.Id).SelectMany(i => BitConverter.GetBytes(i.Id).Concat(i.RowVersion)).ToArray();
+        var bytes = items
+            .OrderBy(item => item.Id)
+            .SelectMany(item => BitConverter.GetBytes(item.Id).Concat(item.RowVersion))
+            .ToArray();
         return "L" + Convert.ToBase64String(SHA256.HashData(bytes)[..12]);
     }
 
@@ -40,15 +45,28 @@ public static class Concurrency
     /// <summary>Accepts <c>"abc"</c>, <c>W/"abc"</c> or <c>abc</c>.</summary>
     public static string Normalise(string value)
     {
-        var v = value.Trim();
-        if (v.StartsWith("W/", StringComparison.Ordinal))
+        var trimmed = value.Trim();
+        if (trimmed.StartsWith("W/", StringComparison.Ordinal))
         {
-            v = v[2..];
+            trimmed = trimmed[2..];
         }
 
-        return v.Trim('"');
+        return trimmed.Trim('"');
+    }
+
+    /// <summary>
+    /// Saves the changes. If someone saved the same row between our ETag check and this save, the answer is 412.
+    /// </summary>
+    public static async Task SaveChangesOrFailIfChangedAsync(this IAppDbContext db, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        try
+        {
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw Changed();
+        }
     }
 }
-
-/// <summary>Reason block required on sensitive admin actions (API_PAYMENTS_ADMIN_SUPPORT §0): text 10–1,000 characters.</summary>
-public sealed record ReasonBlock(string? Code, string? Text);

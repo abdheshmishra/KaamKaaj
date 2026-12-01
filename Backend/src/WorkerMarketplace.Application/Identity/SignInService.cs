@@ -1,8 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using WorkerMarketplace.Application.Abstractions;
+using WorkerMarketplace.Application.Common;
 using WorkerMarketplace.Application.Operations;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Core.Identity;
@@ -10,16 +9,20 @@ using WorkerMarketplace.Core.Identity;
 namespace WorkerMarketplace.Application.Identity;
 
 /// <summary>
-/// Verify code and sign in (phone and staff), refresh, logout and "who am I" (FR-AUTH-001/002/004/005/006/014/016).
-/// Access tokens last 15 minutes; refresh tokens rotate on every use, and reusing an old one ends the whole session.
-/// Staff sessions end 12 hours after sign-in, however often they refresh.
+/// Checks a one-time code and signs the person in: customers and providers by phone (a new number gets a new
+/// customer account), staff after their password step. Staff sessions end a fixed time after sign-in.
 /// </summary>
 public sealed class SignInService(
-    IAppDbContext db, IClock clock, Secrets secrets, IAccessTokenIssuer tokens, AuditTrail audit, IProviderAccess providers,
-    IOptions<AuthOptions> authOptions, IOptions<StaffOptions> staffOptions, ILogger<SignInService> logger)
+    IAppDbContext db,
+    IClock clock,
+    Secrets secrets,
+    OtpVerifier otpVerifier,
+    SessionTokenFactory sessionTokens,
+    AuditTrail audit,
+    IOptions<AuthOptions> authOptions,
+    IOptions<StaffOptions> staffOptions)
 {
-    private static readonly RoleId[] ProviderRoles = [RoleId.IndividualWorker, RoleId.CompanyAdmin, RoleId.CompanyMember];
-    private static readonly RoleId[] StaffRoles = [RoleId.Admin, RoleId.SupportAgent];
+    private const string StaffLoginAction = "auth.staff-login";
 
     /// <summary>POST /auth/verify-otp: phone sign-in (<c>Login</c>) or staff step 2 (<c>StaffLogin</c>).</summary>
     public Task<AuthResult> VerifyLoginCodeAsync(VerifyOtpRequest request, CancellationToken cancellationToken)
@@ -27,114 +30,82 @@ public sealed class SignInService(
         ArgumentNullException.ThrowIfNull(request);
         if (request.App is not { } app || request.Code is null)
         {
-            throw new AppException(ErrorKind.BusinessRule, ErrorCodes.ValidationFailed, "Please check the highlighted fields.");
+            throw FieldsInvalid();
         }
 
         // The admin website is for staff only, and staff sign in only there.
         var isStaffPurpose = request.Purpose == OtpPurpose.StaffLogin;
         if (isStaffPurpose != (app == ClientApp.AdminWeb))
         {
-            throw new AppException(ErrorKind.Forbidden, ErrorCodes.Forbidden,
-                isStaffPurpose ? "Staff sign in on the admin website." : "Please use the staff sign-in.");
+            var message = isStaffPurpose ? "Staff sign in on the admin website." : "Please use the staff sign-in.";
+            throw new AppException(ErrorKind.Forbidden, ErrorCodes.Forbidden, message);
         }
 
+        var code = Secrets.NormaliseDigits(request.Code);
         return isStaffPurpose
-            ? VerifyStaffCodeAsync(request, Secrets.NormaliseDigits(request.Code), cancellationToken)
-            : VerifyPhoneCodeAsync(request, app, Secrets.NormaliseDigits(request.Code), cancellationToken);
+            ? VerifyStaffCodeAsync(request, code, cancellationToken)
+            : VerifyPhoneCodeAsync(request, app, code, cancellationToken);
     }
+
+    /// <summary>
+    /// Customer apps start as Customer; provider apps start in the provider role if the user has one.
+    /// </summary>
+    internal static RoleId InitialRole(ClientApp app, IReadOnlyCollection<RoleId> roles) => app switch
+    {
+        ClientApp.ProviderApp or ClientApp.ProviderWeb =>
+            AccountRules.ProviderRoles.FirstOrDefault(roles.Contains, RoleId.Customer),
+        _ => RoleId.Customer,
+    };
 
     private async Task<AuthResult> VerifyPhoneCodeAsync(VerifyOtpRequest request, ClientApp app, string code,
         CancellationToken cancellationToken)
     {
         if (!PhoneNumber.TryNormalise(request.Phone, out var phone))
         {
-            throw new AppException(ErrorKind.BusinessRule, ErrorCodes.ValidationFailed, "Please check the highlighted fields.");
+            throw FieldsInvalid();
         }
 
         var now = clock.UtcNow.UtcDateTime;
-        var otp = await LatestCodeAsync(phone, OtpPurpose.Login, null, cancellationToken).ConfigureAwait(false);
-        await CheckCodeAsync(otp, OtpPurpose.Login, phone, code, now, cancellationToken).ConfigureAwait(false);
+        var latest = await otpVerifier.FindLatestAsync(phone, OtpPurpose.Login, null, cancellationToken)
+            .ConfigureAwait(false);
+        var otp = await otpVerifier.CheckAsync(latest, OtpPurpose.Login, phone, code, now, cancellationToken)
+            .ConfigureAwait(false);
 
         var strategy = db.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async ct =>
         {
-            await using var transaction = await BeginAsync(ct).ConfigureAwait(false);
-            await ConsumeAsync(otp, now, ct).ConfigureAwait(false);
+            await using var transaction = await db.BeginTransactionIfNoneAsync(ct).ConfigureAwait(false);
+            await otpVerifier.ConsumeAsync(otp, now, ct).ConfigureAwait(false);
 
-            var users = db.Set<User>();
-            var user = await users.FirstOrDefaultAsync(u => u.PhoneNumber == phone && !u.IsStaff, ct).ConfigureAwait(false);
-            var isNewUser = user is null;
-            if (user is null)
-            {
-                // Every new phone account starts as a customer (FR-AUTH-016).
-                user = new User { PhoneNumber = phone, PhoneVerifiedAt = now, LastLoginAt = now, Status = UserStatus.PendingProfile };
-                users.Add(user);
-                await db.SaveChangesAsync(ct).ConfigureAwait(false);
-                db.Set<UserRole>().Add(new UserRole { UserId = user.Id, RoleId = RoleId.Customer, GrantedAt = now });
-                db.Set<NotificationPreference>().Add(new NotificationPreference { UserId = user.Id, MarketingOptIn = false });
-            }
-            else
-            {
-                if (user.Status is UserStatus.Deactivated or UserStatus.Anonymised)
-                {
-                    throw IdentityErrors.Deactivated();
-                }
-
-                user.PhoneVerifiedAt ??= now;
-                user.LastLoginAt = now;
-            }
-
-            await db.SaveChangesAsync(ct).ConfigureAwait(false);
-
-            var roles = await ActiveRolesAsync(user.Id, ct).ConfigureAwait(false);
+            var (user, isNewUser) = await FindOrCreatePhoneUserAsync(phone, now, ct).ConfigureAwait(false);
+            var roles = await db.ActiveRolesAsync(user.Id, ct).ConfigureAwait(false);
             var activeRole = InitialRole(app, roles);
+            var refreshExpires = now.AddDays(authOptions.Value.RefreshTokenDays);
             var (session, refreshToken, refreshRow) = await OpenSessionAsync(user, activeRole, app, request,
-                now.AddDays(authOptions.Value.RefreshTokenDays), now, ct).ConfigureAwait(false);
+                refreshExpires, now, ct).ConfigureAwait(false);
 
-            if (transaction is not null)
-            {
-                await transaction.CommitAsync(ct).ConfigureAwait(false);
-            }
+            await transaction.CommitIfStartedAsync(ct).ConfigureAwait(false);
 
-            var bundle = Bundle(user, session, activeRole, [], refreshToken, refreshRow) with
+            var bundle = sessionTokens.CreateBundle(user, session, activeRole, [], refreshToken, refreshRow) with
             {
                 IsNewUser = isNewUser,
-                RoleChoiceSuggested = app is ClientApp.CustomerWeb or ClientApp.ProviderWeb
-                                      && roles.Contains(RoleId.Customer) && roles.Any(ProviderRoles.Contains),
-                User = new UserSummary(user.PublicId, user.Status, IsProfileComplete(user),
-                    roles.Select(r => new RoleSummary(r)).ToList(), activeRole),
+                RoleChoiceSuggested = SuggestsRoleChoice(app, roles),
+                User = SummaryOf(user, roles, activeRole),
             };
             return new AuthResult(bundle, refreshToken, app);
         }, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Staff step 2: the code sent to the staff member's phone after the password check (FR-AUTH-014).</summary>
-    private async Task<AuthResult> VerifyStaffCodeAsync(VerifyOtpRequest request, string code, CancellationToken cancellationToken)
+    /// <summary>Staff step 2: the code sent to the staff member's phone after the password check.</summary>
+    private async Task<AuthResult> VerifyStaffCodeAsync(VerifyOtpRequest request, string code,
+        CancellationToken cancellationToken)
     {
         var now = clock.UtcNow.UtcDateTime;
-        var userId = secrets.ReadChallenge(request.ChallengeId, now) ?? throw IdentityErrors.ChallengeInvalid();
-        var user = await db.Set<User>().FirstOrDefaultAsync(u => u.Id == userId && u.IsStaff, cancellationToken)
-            .ConfigureAwait(false);
-        if (user is null || user.Status != UserStatus.Active || user.PhoneNumber is null || user.MustChangePassword)
-        {
-            throw IdentityErrors.ChallengeInvalid();
-        }
+        var user = await FindChallengedStaffAsync(request.ChallengeId, now, cancellationToken).ConfigureAwait(false);
+        var otp = await CheckStaffCodeAsync(user, code, now, cancellationToken).ConfigureAwait(false);
 
-        var entityId = user.PublicId.ToString();
-        var otp = await LatestCodeAsync(user.PhoneNumber, OtpPurpose.StaffLogin, user.Id, cancellationToken).ConfigureAwait(false);
-        try
-        {
-            await CheckCodeAsync(otp, OtpPurpose.StaffLogin, user.PhoneNumber, code, now, cancellationToken).ConfigureAwait(false);
-        }
-        catch (AppException ex)
-        {
-            await audit.RecordNowAsync("auth.staff-login", "User", entityId, user.Id, "Staff",
-                new { result = "Failure", reason = ex.Code }, CancellationToken.None).ConfigureAwait(false);
-            throw;
-        }
-
-        var roles = await ActiveRolesAsync(user.Id, cancellationToken).ConfigureAwait(false);
-        var staffRole = StaffRoles.FirstOrDefault(roles.Contains);
+        var roles = await db.ActiveRolesAsync(user.Id, cancellationToken).ConfigureAwait(false);
+        var staffRole = AccountRules.StaffRoles.FirstOrDefault(roles.Contains);
         if (staffRole == default)
         {
             throw new AppException(ErrorKind.Forbidden, ErrorCodes.Forbidden, "This account has no staff role.");
@@ -143,372 +114,140 @@ public sealed class SignInService(
         var strategy = db.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async ct =>
         {
-            await using var transaction = await BeginAsync(ct).ConfigureAwait(false);
-            await ConsumeAsync(otp, now, ct).ConfigureAwait(false);
+            await using var transaction = await db.BeginTransactionIfNoneAsync(ct).ConfigureAwait(false);
+            await otpVerifier.ConsumeAsync(otp, now, ct).ConfigureAwait(false);
 
             user.LastLoginAt = now;
-            var permissions = await PermissionsAsync(user.Id, ct).ConfigureAwait(false);
-            var (session, refreshToken, refreshRow) = await OpenSessionAsync(user, staffRole, ClientApp.AdminWeb, request,
-                now.AddHours(staffOptions.Value.SessionHours), now, ct).ConfigureAwait(false);
-            audit.Add("auth.staff-login", "User", entityId, user.Id, staffRole.ToString(),
+            var permissions = await db.StaffPermissionCodesAsync(user.Id, ct).ConfigureAwait(false);
+            var sessionEnds = now.AddHours(staffOptions.Value.SessionHours);
+            var (session, refreshToken, refreshRow) = await OpenSessionAsync(user, staffRole, ClientApp.AdminWeb,
+                request, sessionEnds, now, ct).ConfigureAwait(false);
+            audit.Add(StaffLoginAction, "User", user.PublicId.ToString(), user.Id, staffRole.ToString(),
                 new { result = "Success", session = session.PublicId });
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
 
-            if (transaction is not null)
-            {
-                await transaction.CommitAsync(ct).ConfigureAwait(false);
-            }
+            await transaction.CommitIfStartedAsync(ct).ConfigureAwait(false);
 
-            var bundle = Bundle(user, session, staffRole, permissions, refreshToken, refreshRow) with
+            var tokens = sessionTokens.CreateBundle(user, session, staffRole, permissions, refreshToken, refreshRow);
+            var bundle = tokens with
             {
                 IsNewUser = false,
                 RoleChoiceSuggested = false,
-                User = new UserSummary(user.PublicId, user.Status, IsProfileComplete(user),
-                    roles.Select(r => new RoleSummary(r)).ToList(), staffRole),
+                User = SummaryOf(user, roles, staffRole),
             };
             return new AuthResult(bundle, refreshToken, ClientApp.AdminWeb);
         }, cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<AuthResult> RefreshAsync(string? refreshToken, CancellationToken cancellationToken)
-    {
-        if (string.IsNullOrWhiteSpace(refreshToken))
-        {
-            throw IdentityErrors.SignInRequired();
-        }
-
-        var now = clock.UtcNow.UtcDateTime;
-        var hash = Secrets.HashToken(refreshToken);
-        var refreshTokens = db.Set<RefreshToken>();
-        var current = await refreshTokens.AsNoTracking().FirstOrDefaultAsync(t => t.TokenHash == hash, cancellationToken)
-            .ConfigureAwait(false) ?? throw IdentityErrors.SignInRequired();
-
-        if (current.UsedAt is not null)
-        {
-            await EndFamilyAfterReuseAsync(current, now).ConfigureAwait(false);
-            throw IdentityErrors.SignInRequired();
-        }
-
-        var session = await db.Set<UserSession>().FirstAsync(s => s.Id == current.SessionId, cancellationToken)
-            .ConfigureAwait(false);
-        var user = await db.Set<User>().AsNoTracking().FirstAsync(u => u.Id == current.UserId, cancellationToken)
-            .ConfigureAwait(false);
-        if (current.RevokedAt is not null || current.ExpiresAt <= now || session.RevokedAt is not null
-            || user.Status is UserStatus.Deactivated or UserStatus.Anonymised)
-        {
-            throw IdentityErrors.SignInRequired();
-        }
-
-        // Customers/providers: 30 more days from now. Staff: the session's original end time stays (no extension).
-        var expires = user.IsStaff ? current.ExpiresAt : now.AddDays(authOptions.Value.RefreshTokenDays);
-        // Permissions are read again, so a change applies at the next refresh.
-        var permissions = user.IsStaff ? await PermissionsAsync(user.Id, cancellationToken).ConfigureAwait(false) : [];
-
-        var strategy = db.Database.CreateExecutionStrategy();
-        return await strategy.ExecuteAsync(async ct =>
-        {
-            await using var transaction = await BeginAsync(ct).ConfigureAwait(false);
-
-            // Only one request can use a refresh token; a second one is treated as reuse.
-            var used = await refreshTokens
-                .Where(t => t.Id == current.Id && t.UsedAt == null && t.RevokedAt == null)
-                .ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAt, now), ct).ConfigureAwait(false);
-            if (used == 0)
-            {
-                throw IdentityErrors.SignInRequired();
-            }
-
-            var (newToken, newRow) = NewRefreshToken(session, current.FamilyId, expires);
-            refreshTokens.Add(newRow);
-            session.LastSeenAt = now;
-            await db.SaveChangesAsync(ct).ConfigureAwait(false);
-            await refreshTokens.Where(t => t.Id == current.Id)
-                .ExecuteUpdateAsync(s => s.SetProperty(t => t.ReplacedByTokenId, newRow.Id), ct).ConfigureAwait(false);
-
-            if (transaction is not null)
-            {
-                await transaction.CommitAsync(ct).ConfigureAwait(false);
-            }
-
-            return new AuthResult(Bundle(user, session, session.ActiveRoleId, permissions, newToken, newRow), newToken, session.App);
-        }, cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>Signs out one session: the session and all its refresh tokens stop working; push to that device stops.</summary>
-    public async Task LogoutAsync(Guid sessionPublicId, long userId, string reason, CancellationToken cancellationToken)
-    {
-        var now = clock.UtcNow.UtcDateTime;
-        var session = await db.Set<UserSession>()
-            .FirstOrDefaultAsync(s => s.PublicId == sessionPublicId && s.UserId == userId, cancellationToken)
-            .ConfigureAwait(false);
-        if (session is null || session.RevokedAt is not null)
-        {
-            return; // already signed out: nothing to do
-        }
-
-        session.RevokedAt = now;
-        session.RevokedReason = reason;
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        await db.Set<RefreshToken>().Where(t => t.SessionId == session.Id && t.RevokedAt == null)
-            .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), cancellationToken).ConfigureAwait(false);
-        await db.Set<DeviceToken>().Where(d => d.SessionId == session.Id && d.DisabledAt == null)
-            .ExecuteUpdateAsync(s => s.SetProperty(d => d.DisabledAt, now), cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// PUT /auth/me/active-role (FR-AUTH-006, D-016, D-019): same session, new tokens, refresh token rotated in the same
-    /// family. The role must be held, usable and allowed in this app (customer app ↔ provider roles is a hand-off).
-    /// </summary>
-    public async Task<AuthResult> SwitchActiveRoleAsync(long userId, Guid sessionPublicId, RoleId role,
-        CancellationToken cancellationToken)
-    {
-        var now = clock.UtcNow.UtcDateTime;
-        var session = await db.Set<UserSession>()
-            .FirstOrDefaultAsync(s => s.PublicId == sessionPublicId && s.UserId == userId && s.RevokedAt == null, cancellationToken)
-            .ConfigureAwait(false) ?? throw IdentityErrors.SignInRequired();
-        var user = await db.Set<User>().AsNoTracking().FirstAsync(u => u.Id == userId, cancellationToken).ConfigureAwait(false);
-        var roles = await ActiveRolesAsync(userId, cancellationToken).ConfigureAwait(false);
-
-        var allowedInApp = session.App switch
-        {
-            ClientApp.CustomerApp => role == RoleId.Customer,
-            ClientApp.ProviderApp => ProviderRoles.Contains(role),
-            ClientApp.CustomerWeb or ClientApp.ProviderWeb => role == RoleId.Customer || ProviderRoles.Contains(role),
-            _ => false, // staff sessions don't switch roles
-        };
-        var usable = roles.Contains(role) && !StaffRoles.Contains(role)
-                     && (role != RoleId.CompanyMember
-                         || await providers.HasActiveMembershipAsync(userId, cancellationToken).ConfigureAwait(false));
-        if (!allowedInApp || !usable)
-        {
-            throw new AppException(ErrorKind.Forbidden, ErrorCodes.Forbidden, "This role is no longer available.");
-        }
-
-        var strategy = db.Database.CreateExecutionStrategy();
-        return await strategy.ExecuteAsync(async ct =>
-        {
-            await using var transaction = await BeginAsync(ct).ConfigureAwait(false);
-            var refreshTokens = db.Set<RefreshToken>();
-            var current = await refreshTokens.AsNoTracking()
-                .Where(t => t.SessionId == session.Id && t.UsedAt == null && t.RevokedAt == null && t.ExpiresAt > now)
-                .OrderByDescending(t => t.Id).FirstOrDefaultAsync(ct).ConfigureAwait(false)
-                ?? throw IdentityErrors.SignInRequired();
-            var used = await refreshTokens.Where(t => t.Id == current.Id && t.UsedAt == null)
-                .ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAt, now), ct).ConfigureAwait(false);
-            if (used == 0)
-            {
-                throw IdentityErrors.SignInRequired();
-            }
-
-            session.ActiveRoleId = role;
-            session.LastSeenAt = now;
-            var (newToken, newRow) = NewRefreshToken(session, current.FamilyId, now.AddDays(authOptions.Value.RefreshTokenDays));
-            refreshTokens.Add(newRow);
-            await db.SaveChangesAsync(ct).ConfigureAwait(false);
-            await refreshTokens.Where(t => t.Id == current.Id)
-                .ExecuteUpdateAsync(s => s.SetProperty(t => t.ReplacedByTokenId, newRow.Id), ct).ConfigureAwait(false);
-
-            if (transaction is not null)
-            {
-                await transaction.CommitAsync(ct).ConfigureAwait(false);
-            }
-
-            var bundle = Bundle(user, session, role, [], newToken, newRow) with { ActiveRole = role };
-            return new AuthResult(bundle, newToken, session.App);
-        }, cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>GET /auth/sessions: my sessions that are still signed in.</summary>
-    public async Task<SessionList> ListSessionsAsync(long userId, Guid currentSessionPublicId, CancellationToken cancellationToken)
-    {
-        var sessions = await db.Set<UserSession>().AsNoTracking()
-            .Where(s => s.UserId == userId && s.RevokedAt == null)
-            .OrderByDescending(s => s.LastSeenAt)
-            .ToListAsync(cancellationToken).ConfigureAwait(false);
-        return new SessionList(sessions.Select(s => new SessionItem(s.PublicId, s.App, s.DeviceName, s.Platform,
-            s.ActiveRoleId, s.CreatedAt, s.LastSeenAt, s.PublicId == currentSessionPublicId)).ToList());
-    }
-
-    /// <summary>POST /auth/sessions/{id}/revoke: sign out one of my devices. Another user's session → 404.</summary>
-    public async Task RevokeSessionAsync(long userId, Guid sessionPublicId, CancellationToken cancellationToken)
-    {
-        var exists = await db.Set<UserSession>().AnyAsync(s => s.PublicId == sessionPublicId && s.UserId == userId, cancellationToken)
-            .ConfigureAwait(false);
-        if (!exists)
-        {
-            throw AppException.NotFound();
-        }
-
-        await LogoutAsync(sessionPublicId, userId, "UserRevoked", cancellationToken).ConfigureAwait(false);
-    }
-
-    public async Task<MeResponse> GetMeAsync(long userId, Guid sessionPublicId, CancellationToken cancellationToken)
-    {
-        var user = await db.Set<User>().AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, cancellationToken)
-            .ConfigureAwait(false) ?? throw IdentityErrors.SignInRequired();
-        var session = await db.Set<UserSession>().AsNoTracking()
-            .FirstOrDefaultAsync(s => s.PublicId == sessionPublicId && s.UserId == userId, cancellationToken)
-            .ConfigureAwait(false) ?? throw IdentityErrors.SignInRequired();
-        var roles = await ActiveRolesAsync(userId, cancellationToken).ConfigureAwait(false);
-        var ageConfirmed = await db.Set<TermsAcceptance>().AsNoTracking()
-            .AnyAsync(t => t.UserId == userId && t.ConfirmedOver18, cancellationToken).ConfigureAwait(false);
-        var permissions = user.IsStaff ? await PermissionsAsync(userId, cancellationToken).ConfigureAwait(false) : [];
-
-        return new MeResponse(
-            user.PublicId, user.PhoneNumber, user.FullName, user.PreferredLanguage, user.Status, user.IsStaff,
-            IsProfileComplete(user),
-            new TermsStatus(AcceptanceRequired: !user.IsStaff && !ageConfirmed, AgeConfirmed18: ageConfirmed),
-            Restriction: null,
-            roles.Select(r => new RoleSummary(r)).ToList(), session.ActiveRoleId,
-            Outstanding: [], DeletionBlockers: [], CanRequestDeletion: false,
-            permissions, user.MustChangePassword);
-    }
-
-    // ---------- shared steps ----------
-
-    private Task<OtpRequest?> LatestCodeAsync(string phone, OtpPurpose purpose, long? userId, CancellationToken ct) =>
-        db.Set<OtpRequest>().AsNoTracking()
-            .Where(x => x.PhoneNumber == phone && x.Purpose == purpose && (userId == null || x.UserId == userId))
-            .OrderByDescending(x => x.Id)
-            .FirstOrDefaultAsync(ct);
-
-    /// <summary>Expired / used / cancelled → OTP_EXPIRED; wrong → counts an attempt (locks after 5).</summary>
-    private async Task CheckCodeAsync(OtpRequest? otp, OtpPurpose purpose, string phone, string code, DateTime now,
+    /// <summary>Finds the account for this phone, or creates a new customer account for a new number.</summary>
+    private async Task<(User User, bool IsNew)> FindOrCreatePhoneUserAsync(string phone, DateTime now,
         CancellationToken ct)
     {
-        if (otp is null)
+        var user = await db.Set<User>()
+            .FirstOrDefaultAsync(u => u.PhoneNumber == phone && !u.IsStaff, ct)
+            .ConfigureAwait(false);
+        if (user is null)
         {
-            throw IdentityErrors.NoMatchingCode();
+            var created = await CreateCustomerAsync(phone, now, ct).ConfigureAwait(false);
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
+            return (created, true);
         }
 
-        if (otp.ConsumedAt is not null || otp.InvalidatedAt is not null || otp.ExpiresAt <= now)
+        if (user.Status is UserStatus.Deactivated or UserStatus.Anonymised)
         {
-            throw IdentityErrors.CodeExpired();
+            throw IdentityErrors.Deactivated();
         }
 
-        if (!secrets.OtpMatches(otp.CodeHash, purpose, phone, code))
-        {
-            await RecordWrongAttemptAsync(otp, now, ct).ConfigureAwait(false);
-        }
+        user.PhoneVerifiedAt ??= now;
+        user.LastLoginAt = now;
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return (user, false);
     }
 
-    /// <summary>Single use: only one request can consume the code.</summary>
-    private async Task ConsumeAsync(OtpRequest? otp, DateTime now, CancellationToken ct)
+    /// <summary>Every new phone account starts as a customer, with marketing messages switched off.</summary>
+    private async Task<User> CreateCustomerAsync(string phone, DateTime now, CancellationToken ct)
     {
-        var consumed = await db.Set<OtpRequest>()
-            .Where(x => x.Id == otp!.Id && x.ConsumedAt == null && x.InvalidatedAt == null && x.ExpiresAt > now)
-            .ExecuteUpdateAsync(s => s.SetProperty(x => x.ConsumedAt, now), ct).ConfigureAwait(false);
-        if (consumed == 0)
+        var user = new User
         {
-            throw IdentityErrors.CodeExpired();
+            PhoneNumber = phone,
+            PhoneVerifiedAt = now,
+            LastLoginAt = now,
+            Status = UserStatus.PendingProfile,
+        };
+        db.Set<User>().Add(user);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+
+        db.Set<UserRole>().Add(new UserRole { UserId = user.Id, RoleId = RoleId.Customer, GrantedAt = now });
+        db.Set<NotificationPreference>().Add(new NotificationPreference { UserId = user.Id, MarketingOptIn = false });
+        return user;
+    }
+
+    /// <summary>The staff member behind a step-1 challenge, if they may still sign in.</summary>
+    private async Task<User> FindChallengedStaffAsync(string? challengeId, DateTime now, CancellationToken ct)
+    {
+        var userId = secrets.ReadChallenge(challengeId, now) ?? throw IdentityErrors.ChallengeInvalid();
+        var user = await db.Set<User>()
+            .FirstOrDefaultAsync(u => u.Id == userId && u.IsStaff, ct)
+            .ConfigureAwait(false);
+        if (user is null || user.Status != UserStatus.Active || user.PhoneNumber is null || user.MustChangePassword)
+        {
+            throw IdentityErrors.ChallengeInvalid();
+        }
+
+        return user;
+    }
+
+    /// <summary>Checks the staff code; every failed attempt is written to the audit log.</summary>
+    private async Task<OtpRequest> CheckStaffCodeAsync(User user, string code, DateTime now, CancellationToken ct)
+    {
+        var phone = user.PhoneNumber!;
+        var latest = await otpVerifier.FindLatestAsync(phone, OtpPurpose.StaffLogin, user.Id, ct).ConfigureAwait(false);
+        try
+        {
+            return await otpVerifier.CheckAsync(latest, OtpPurpose.StaffLogin, phone, code, now, ct)
+                .ConfigureAwait(false);
+        }
+        catch (AppException ex)
+        {
+            await audit.RecordNowAsync(StaffLoginAction, "User", user.PublicId.ToString(), user.Id, "Staff",
+                new { result = "Failure", reason = ex.Code }, CancellationToken.None).ConfigureAwait(false);
+            throw;
         }
     }
 
     private async Task<(UserSession Session, string RefreshToken, RefreshToken Row)> OpenSessionAsync(User user,
-        RoleId activeRole, ClientApp app, VerifyOtpRequest request, DateTime refreshExpires, DateTime now, CancellationToken ct)
+        RoleId activeRole, ClientApp app, VerifyOtpRequest request, DateTime refreshExpires, DateTime now,
+        CancellationToken ct)
     {
         var session = new UserSession
         {
-            UserId = user.Id, ActiveRoleId = activeRole, App = app, DeviceName = request.DeviceName,
-            Platform = request.Platform, LastSeenAt = now,
+            UserId = user.Id,
+            ActiveRoleId = activeRole,
+            App = app,
+            DeviceName = request.DeviceName,
+            Platform = request.Platform,
+            LastSeenAt = now,
         };
         db.Set<UserSession>().Add(session);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
 
-        var (refreshToken, refreshRow) = NewRefreshToken(session, Guid.CreateVersion7(), refreshExpires);
+        var (refreshToken, refreshRow) = SessionTokenFactory.NewRefreshToken(session, Guid.CreateVersion7(),
+            refreshExpires);
         db.Set<RefreshToken>().Add(refreshRow);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return (session, refreshToken, refreshRow);
     }
 
-    private TokenBundle Bundle(User user, UserSession session, RoleId activeRole, IReadOnlyList<string> permissions,
-        string refreshToken, RefreshToken refreshRow)
-    {
-        var access = tokens.Issue(new AccessTokenRequest(user.PublicId, session.PublicId, activeRole,
-            user.PreferredLanguage, permissions));
-        return new TokenBundle
-        {
-            AccessToken = access.Token,
-            AccessTokenExpiresAtUtc = access.ExpiresAtUtc,
-            RefreshToken = refreshToken,
-            RefreshTokenExpiresAtUtc = refreshRow.ExpiresAt,
-            SessionId = session.PublicId,
-        };
-    }
+    /// <summary>On the websites, someone with both customer and provider roles is offered the choice.</summary>
+    private static bool SuggestsRoleChoice(ClientApp app, List<RoleId> roles) =>
+        app is ClientApp.CustomerWeb or ClientApp.ProviderWeb
+        && roles.Contains(RoleId.Customer)
+        && roles.Any(AccountRules.ProviderRoles.Contains);
 
-    /// <summary>Starts a transaction unless the caller already has one (tests run everything in one).</summary>
-    private async Task<IDbContextTransaction?> BeginAsync(CancellationToken ct) =>
-        db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct).ConfigureAwait(false) : null;
+    private static UserSummary SummaryOf(User user, List<RoleId> roles, RoleId activeRole) =>
+        new(user.PublicId, user.Status, AccountRules.IsProfileComplete(user),
+            roles.Select(role => new RoleSummary(role)).ToList(), activeRole);
 
-    private async Task RecordWrongAttemptAsync(OtpRequest otp, DateTime now, CancellationToken ct)
-    {
-        var otps = db.Set<OtpRequest>();
-        await otps.Where(x => x.Id == otp.Id && x.ConsumedAt == null && x.InvalidatedAt == null)
-            .ExecuteUpdateAsync(s => s.SetProperty(x => x.AttemptCount, x => (byte)(x.AttemptCount + 1)), ct)
-            .ConfigureAwait(false);
-
-        var attempts = otp.AttemptCount + 1;
-        if (attempts >= otp.MaxAttempts)
-        {
-            await otps.Where(x => x.Id == otp.Id && x.InvalidatedAt == null)
-                .ExecuteUpdateAsync(s => s.SetProperty(x => x.InvalidatedAt, now), ct).ConfigureAwait(false);
-            throw IdentityErrors.TooManyAttempts();
-        }
-
-        throw IdentityErrors.WrongCode(otp.MaxAttempts - attempts);
-    }
-
-    private async Task EndFamilyAfterReuseAsync(RefreshToken reused, DateTime now)
-    {
-        // Reuse of an already-rotated token means it may have been stolen: end the whole session (FR-AUTH-004).
-        logger.LogWarning("Refresh token reuse detected; session {SessionId} ended", reused.SessionId);
-        await db.Set<RefreshToken>().Where(t => t.FamilyId == reused.FamilyId && t.RevokedAt == null)
-            .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), CancellationToken.None).ConfigureAwait(false);
-        await db.Set<UserSession>().Where(s => s.Id == reused.SessionId && s.RevokedAt == null)
-            .ExecuteUpdateAsync(s => s
-                .SetProperty(x => x.RevokedAt, now)
-                .SetProperty(x => x.RevokedReason, "TokenReuse"), CancellationToken.None).ConfigureAwait(false);
-    }
-
-    private async Task<List<RoleId>> ActiveRolesAsync(long userId, CancellationToken ct)
-    {
-        var stored = await db.Set<UserRole>().AsNoTracking()
-            .Where(r => r.UserId == userId && r.RevokedAt == null)
-            .Select(r => r.RoleId).ToListAsync(ct).ConfigureAwait(false);
-        // Include roles added in this unit of work but not yet saved.
-        var pending = db.Set<UserRole>().Local.Where(r => r.UserId == userId && r.RevokedAt == null).Select(r => r.RoleId);
-        return stored.Concat(pending).Distinct().Order().ToList();
-    }
-
-    /// <summary>Current (not revoked) staff permission codes.</summary>
-    private Task<List<string>> PermissionsAsync(long userId, CancellationToken ct) =>
-        (from sp in db.Set<StaffPermission>()
-         join p in db.Set<Permission>() on sp.PermissionId equals p.Id
-         where sp.UserId == userId && sp.RevokedAt == null
-         orderby p.Code
-         select p.Code).ToListAsync(ct);
-
-    /// <summary>Customer apps start as Customer; provider apps start in the provider role if the user has one (D-019).</summary>
-    internal static RoleId InitialRole(ClientApp app, IReadOnlyCollection<RoleId> roles) => app switch
-    {
-        ClientApp.ProviderApp or ClientApp.ProviderWeb => ProviderRoles.FirstOrDefault(roles.Contains, RoleId.Customer),
-        _ => RoleId.Customer,
-    };
-
-    private static bool IsProfileComplete(User user) => user.Status != UserStatus.PendingProfile && user.FullName is not null;
-
-    private static (string Token, RefreshToken Row) NewRefreshToken(UserSession session, Guid familyId, DateTime expiresAtUtc)
-    {
-        var token = Secrets.NewRefreshToken();
-        var row = new RefreshToken
-        {
-            SessionId = session.Id,
-            UserId = session.UserId,
-            TokenHash = Secrets.HashToken(token),
-            FamilyId = familyId,
-            // Stored with millisecond precision (datetime2(3)); round now so every response shows the same value.
-            ExpiresAt = new DateTime(expiresAtUtc.Ticks - (expiresAtUtc.Ticks % TimeSpan.TicksPerMillisecond), DateTimeKind.Utc),
-        };
-        return (token, row);
-    }
+    private static AppException FieldsInvalid() =>
+        new(ErrorKind.BusinessRule, ErrorCodes.ValidationFailed, "Please check the highlighted fields.");
 }

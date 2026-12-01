@@ -10,12 +10,16 @@ using WorkerMarketplace.Core.Identity;
 
 namespace WorkerMarketplace.API.Identity;
 
-/// <summary>Phone sign-in for customers and providers, and staff sign-in (API_AUTH_CATALOG_PROVIDERS §1).</summary>
+/// <summary>Phone sign-in for customers and providers, staff sign-in, and managing signed-in sessions.</summary>
 [ApiController]
 [ApiVersion(1)]
 [Route(ApiRoutes.Prefix + "/auth")]
 [Produces("application/json")]
-public sealed class AuthController(OtpSender otpSender, SignInService signIn) : ControllerBase
+public sealed class AuthController(
+    OtpSender otpSender,
+    SignInService signIn,
+    SessionService sessions,
+    AccountSummaryService accountSummary) : ControllerBase
 {
     internal const string RefreshCookieName = "rt";
     internal const string RefreshCookiePath = "/api/v1/auth";
@@ -24,8 +28,8 @@ public sealed class AuthController(OtpSender otpSender, SignInService signIn) : 
     [HttpPost("send-otp")]
     [AllowAnonymous]
     [ProducesResponseType<SendOtpResponse>(StatusCodes.Status202Accepted)]
-    public async Task<IActionResult> SendOtp(SendOtpRequest request, [FromServices] IValidator<SendOtpRequest> validator,
-        CancellationToken ct)
+    public async Task<IActionResult> SendOtp(SendOtpRequest request,
+        [FromServices] IValidator<SendOtpRequest> validator, CancellationToken ct)
     {
         await validator.ValidateOrThrowAsync(request, ct).ConfigureAwait(false);
         var result = request.Purpose == OtpPurpose.StaffLogin
@@ -39,29 +43,31 @@ public sealed class AuthController(OtpSender otpSender, SignInService signIn) : 
     [AllowAnonymous]
     [ProducesResponseType<StaffChallengeResponse>(StatusCodes.Status200OK)]
     public async Task<ActionResult<StaffChallengeResponse>> StaffLogin(StaffLoginRequest request,
-        [FromServices] IValidator<StaffLoginRequest> validator, [FromServices] StaffAccess staff, CancellationToken ct)
+        [FromServices] IValidator<StaffLoginRequest> validator, [FromServices] StaffSignInService staffSignIn,
+        CancellationToken ct)
     {
         await validator.ValidateOrThrowAsync(request, ct).ConfigureAwait(false);
-        return Ok(await staff.CheckPasswordAsync(request, ClientIp(), ct).ConfigureAwait(false));
+        return Ok(await staffSignIn.CheckPasswordAsync(request, ClientIp(), ct).ConfigureAwait(false));
     }
 
     /// <summary>Check a staff set-up / reset link before showing the "choose a password" form.</summary>
     [HttpGet("staff/password-links/{token}")]
     [AllowAnonymous]
     [ProducesResponseType<PasswordLinkInfo>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<PasswordLinkInfo>> CheckPasswordLink(string token, [FromServices] StaffAccess staff,
-        CancellationToken ct) =>
-        Ok(await staff.CheckLinkAsync(token, ct).ConfigureAwait(false));
+    public async Task<ActionResult<PasswordLinkInfo>> CheckPasswordLink(string token,
+        [FromServices] StaffPasswordLinkService passwordLinks, CancellationToken ct) =>
+        Ok(await passwordLinks.CheckLinkAsync(token, ct).ConfigureAwait(false));
 
     /// <summary>Set a staff password from a link. Does not sign in; ends the staff member's other sessions.</summary>
     [HttpPost("staff/password")]
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> SetStaffPassword(SetStaffPasswordRequest request,
-        [FromServices] IValidator<SetStaffPasswordRequest> validator, [FromServices] StaffAccess staff, CancellationToken ct)
+        [FromServices] IValidator<SetStaffPasswordRequest> validator,
+        [FromServices] StaffPasswordLinkService passwordLinks, CancellationToken ct)
     {
         await validator.ValidateOrThrowAsync(request, ct).ConfigureAwait(false);
-        await staff.SetPasswordAsync(request, ct).ConfigureAwait(false);
+        await passwordLinks.SetPasswordAsync(request, ct).ConfigureAwait(false);
         return NoContent();
     }
 
@@ -77,7 +83,9 @@ public sealed class AuthController(OtpSender otpSender, SignInService signIn) : 
         return Ok(Deliver(result));
     }
 
-    /// <summary>Swap a refresh token for new tokens. Mobile sends it in the body; web uses the HttpOnly cookie.</summary>
+    /// <summary>
+    /// Swap a refresh token for new tokens. Mobile sends it in the body; web uses the HttpOnly cookie.
+    /// </summary>
     [HttpPost("refresh")]
     [AllowAnonymous]
     [ProducesResponseType<TokenBundle>(StatusCodes.Status200OK)]
@@ -91,7 +99,7 @@ public sealed class AuthController(OtpSender otpSender, SignInService signIn) : 
         }
 
         var token = request?.RefreshToken ?? Request.Cookies[RefreshCookieName];
-        var result = await signIn.RefreshAsync(token, ct).ConfigureAwait(false);
+        var result = await sessions.RefreshAsync(token, ct).ConfigureAwait(false);
         return Ok(Deliver(result));
     }
 
@@ -104,10 +112,10 @@ public sealed class AuthController(OtpSender otpSender, SignInService signIn) : 
     {
         if (currentUser.UserId is { } userId && CurrentSessionId() is { } sessionId)
         {
-            await signIn.LogoutAsync(sessionId, userId, "Logout", ct).ConfigureAwait(false);
+            await sessions.LogoutAsync(sessionId, userId, "Logout", ct).ConfigureAwait(false);
         }
 
-        Response.Cookies.Delete(RefreshCookieName, new CookieOptions { Path = RefreshCookiePath, Secure = true, HttpOnly = true, SameSite = SameSiteMode.Strict });
+        Response.Cookies.Delete(RefreshCookieName, RefreshCookieOptions(expires: null));
         return NoContent();
     }
 
@@ -118,12 +126,8 @@ public sealed class AuthController(OtpSender otpSender, SignInService signIn) : 
     [ProducesResponseType<MeResponse>(StatusCodes.Status200OK)]
     public async Task<ActionResult<MeResponse>> Me([FromServices] ICurrentUser currentUser, CancellationToken ct)
     {
-        if (currentUser.UserId is not { } userId || CurrentSessionId() is not { } sessionId)
-        {
-            throw IdentityErrors.SignInRequired();
-        }
-
-        return Ok(await signIn.GetMeAsync(userId, sessionId, ct).ConfigureAwait(false));
+        var (userId, sessionId) = SignedIn(currentUser);
+        return Ok(await accountSummary.GetMeAsync(userId, sessionId, ct).ConfigureAwait(false));
     }
 
     /// <summary>Switch the active role (e.g. customer ↔ worker on the website). Same session, new tokens.</summary>
@@ -131,11 +135,13 @@ public sealed class AuthController(OtpSender otpSender, SignInService signIn) : 
     [Authorize]
     [ProducesResponseType<TokenBundle>(StatusCodes.Status200OK)]
     public async Task<ActionResult<TokenBundle>> SwitchActiveRole(SwitchRoleRequest request,
-        [FromServices] IValidator<SwitchRoleRequest> validator, [FromServices] ICurrentUser currentUser, CancellationToken ct)
+        [FromServices] IValidator<SwitchRoleRequest> validator, [FromServices] ICurrentUser currentUser,
+        CancellationToken ct)
     {
         await validator.ValidateOrThrowAsync(request, ct).ConfigureAwait(false);
         var (userId, sessionId) = SignedIn(currentUser);
-        var result = await signIn.SwitchActiveRoleAsync(userId, sessionId, request.Role!.Value, ct).ConfigureAwait(false);
+        var result = await sessions.SwitchActiveRoleAsync(userId, sessionId, request.Role!.Value, ct)
+            .ConfigureAwait(false);
         return Ok(Deliver(result));
     }
 
@@ -146,7 +152,7 @@ public sealed class AuthController(OtpSender otpSender, SignInService signIn) : 
     public async Task<ActionResult<SessionList>> Sessions([FromServices] ICurrentUser currentUser, CancellationToken ct)
     {
         var (userId, sessionId) = SignedIn(currentUser);
-        return Ok(await signIn.ListSessionsAsync(userId, sessionId, ct).ConfigureAwait(false));
+        return Ok(await sessions.ListSessionsAsync(userId, sessionId, ct).ConfigureAwait(false));
     }
 
     /// <summary>Sign out another of my devices (or this one).</summary>
@@ -154,19 +160,29 @@ public sealed class AuthController(OtpSender otpSender, SignInService signIn) : 
     [Authorize]
     [RequireIdempotencyKey]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<IActionResult> RevokeSession(Guid sessionId, [FromServices] ICurrentUser currentUser, CancellationToken ct)
+    public async Task<IActionResult> RevokeSession(Guid sessionId, [FromServices] ICurrentUser currentUser,
+        CancellationToken ct)
     {
         var (userId, _) = SignedIn(currentUser);
-        await signIn.RevokeSessionAsync(userId, sessionId, ct).ConfigureAwait(false);
+        await sessions.RevokeSessionAsync(userId, sessionId, ct).ConfigureAwait(false);
         return NoContent();
     }
+
+    private static CookieOptions RefreshCookieOptions(DateTimeOffset? expires) => new()
+    {
+        HttpOnly = true,
+        Secure = true,
+        SameSite = SameSiteMode.Strict,
+        Path = RefreshCookiePath,
+        Expires = expires,
+    };
 
     private (long UserId, Guid SessionId) SignedIn(ICurrentUser currentUser) =>
         currentUser.UserId is { } userId && CurrentSessionId() is { } sessionId
             ? (userId, sessionId)
             : throw IdentityErrors.SignInRequired();
 
-    /// <summary>Mobile apps get the refresh token in the body; web apps get an HttpOnly cookie instead (API_CONTRACT §2).</summary>
+    /// <summary>Mobile apps get the refresh token in the body; web apps get an HttpOnly cookie instead.</summary>
     private TokenBundle Deliver(AuthResult result)
     {
         if (!result.IsWebApp)
@@ -174,18 +190,13 @@ public sealed class AuthController(OtpSender otpSender, SignInService signIn) : 
             return result.Tokens;
         }
 
-        Response.Cookies.Append(RefreshCookieName, result.RefreshToken, new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = true,
-            SameSite = SameSiteMode.Strict,
-            Path = RefreshCookiePath,
-            Expires = new DateTimeOffset(result.Tokens.RefreshTokenExpiresAtUtc, TimeSpan.Zero),
-        });
+        var expires = new DateTimeOffset(result.Tokens.RefreshTokenExpiresAtUtc, TimeSpan.Zero);
+        Response.Cookies.Append(RefreshCookieName, result.RefreshToken, RefreshCookieOptions(expires));
         return result.Tokens with { RefreshToken = null };
     }
 
     private string? ClientIp() => HttpContext.Connection.RemoteIpAddress?.ToString();
 
-    private Guid? CurrentSessionId() => Guid.TryParse(User.FindFirst(AuthClaims.Session)?.Value, out var id) ? id : null;
+    private Guid? CurrentSessionId() =>
+        Guid.TryParse(User.FindFirst(AuthClaims.Session)?.Value, out var id) ? id : null;
 }

@@ -264,8 +264,8 @@ public sealed class StaffFlowTests : IDisposable
         var phone = AuthApiFactory.RandomPhone();
         var email = $"first-{Guid.NewGuid():N}@example.com";
 
-        StaffBootstrap.FirstAdminResult? result = null;
-        await WithServiceAsync<StaffBootstrap>(async b => result = await b.CreateFirstAdminAsync("First Admin", email, phone, default));
+        FirstAdminResult? result = null;
+        await WithServiceAsync<FirstAdminSetup>(async b => result = await b.CreateFirstAdminAsync("First Admin", email, phone, default));
 
         Assert.NotNull(result);
         Assert.Equal(HttpStatusCode.NoContent,
@@ -275,7 +275,7 @@ public sealed class StaffFlowTests : IDisposable
         var jwt = new JsonWebToken(signedIn.GetProperty("accessToken").GetString());
         Assert.Equal(25, jwt.Claims.Count(c => c.Type == "perm"));
 
-        await WithServiceAsync<StaffBootstrap>(async b =>
+        await WithServiceAsync<FirstAdminSetup>(async b =>
             await Assert.ThrowsAsync<InvalidOperationException>(() =>
                 b.CreateFirstAdminAsync("Second", $"second-{Guid.NewGuid():N}@example.com", AuthApiFactory.RandomPhone(), default)));
     }

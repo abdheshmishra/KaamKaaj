@@ -37,12 +37,12 @@ public sealed class StaffUnitTests
     [Theory]
     [InlineData("+9779812345612", "+977 98XX-XXX-X12")]
     [InlineData("bad", "+977 XXXX-XXX-XXX")]
-    public void Phone_is_masked(string phone, string expected) => Assert.Equal(expected, StaffAccess.MaskPhone(phone));
+    public void Phone_is_masked(string phone, string expected) => Assert.Equal(expected, StaffSignInService.MaskPhone(phone));
 
     [Theory]
     [InlineData("anita.k@ops.example.com", "an•••@ops.example.com")]
     [InlineData("a@x.com", "a•••@x.com")]
-    public void Email_is_masked(string email, string expected) => Assert.Equal(expected, StaffAccess.MaskEmail(email));
+    public void Email_is_masked(string email, string expected) => Assert.Equal(expected, StaffPasswordLinkService.MaskEmail(email));
 
     [Theory]
     [InlineData("/api/v1/auth/staff/password-links/pl_secret123", "/api/v1/auth/staff/password-links/{token}")]

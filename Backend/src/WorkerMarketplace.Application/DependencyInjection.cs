@@ -30,15 +30,24 @@ public static class DependencyInjection
 
         services.AddSingleton<Secrets>();
         services.AddScoped<OtpSender>();
+        services.AddScoped<OtpVerifier>();
+        services.AddScoped<SessionTokenFactory>();
         services.AddScoped<SignInService>();
-        services.AddScoped<StaffAccess>();
-        services.AddScoped<StaffBootstrap>();
+        services.AddScoped<SessionService>();
+        services.AddScoped<AccountSummaryService>();
+        services.AddScoped<StaffSignInService>();
+        services.AddScoped<StaffPasswordLinkService>();
+        services.AddScoped<FirstAdminSetup>();
         services.AddScoped<AuditTrail>();
+        services.AddSingleton<Files.FileLinkSigner>();
         services.AddScoped<Files.FileService>();
-        services.AddScoped<Catalog.PublicCatalog>();
-        services.AddScoped<Catalog.CatalogAdmin>();
-        services.AddScoped<Catalog.PricingAdmin>();
+        services.AddScoped<Catalog.PublicCatalogService>();
+        services.AddScoped<Catalog.CategoryAdminService>();
+        services.AddScoped<Catalog.ServiceAdminService>();
+        services.AddScoped<Catalog.PricingAdminService>();
+        services.AddScoped<Catalog.CommissionAdminService>();
         AddProviderServices(services);
+
         // ASP.NET Core Identity v3 password hashing (PBKDF2), as specified for Users.PasswordHash.
         services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
         return services;

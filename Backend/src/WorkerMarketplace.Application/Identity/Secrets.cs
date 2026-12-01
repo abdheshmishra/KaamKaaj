@@ -8,7 +8,7 @@ namespace WorkerMarketplace.Application.Identity;
 
 /// <summary>
 /// Creates and checks secrets. Codes and tokens are never stored: only an HMAC (codes, keyed by a server secret and
-/// bound to phone + purpose) or a SHA-256 hash (random 256-bit refresh tokens) is kept (DATABASE_SCHEMA §1 "Secrets").
+/// bound to phone + purpose) or a SHA-256 hash (random 256-bit refresh tokens) is kept.
 /// </summary>
 public sealed class Secrets(IOptions<OtpOptions> otpOptions)
 {
@@ -80,15 +80,15 @@ public sealed class Secrets(IOptions<OtpOptions> otpOptions)
 
     public static byte[] HashToken(string token) => SHA256.HashData(Encoding.UTF8.GetBytes(token));
 
-    /// <summary>Converts Devanagari digits to ASCII so either digit set is accepted (API_AUTH §1).</summary>
+    /// <summary>Converts Devanagari digits to ASCII so either digit set is accepted.</summary>
     public static string NormaliseDigits(string code)
     {
         var chars = code.Trim().ToCharArray();
-        for (var i = 0; i < chars.Length; i++)
+        for (var index = 0; index < chars.Length; index++)
         {
-            if (chars[i] is >= '०' and <= '९')
+            if (chars[index] is >= '०' and <= '९')
             {
-                chars[i] = (char)('0' + (chars[i] - '०'));
+                chars[index] = (char)('0' + (chars[index] - '०'));
             }
         }
 

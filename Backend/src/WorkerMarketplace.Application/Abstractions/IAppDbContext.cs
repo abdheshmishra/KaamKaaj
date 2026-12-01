@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 namespace WorkerMarketplace.Application.Abstractions;
 
 /// <summary>
-/// The database as seen by use cases (D-041). Implemented by the Infrastructure <c>AppDbContext</c>;
+/// The database as seen by use cases. Implemented by the Infrastructure <c>AppDbContext</c>;
 /// Application code never references SQL Server directly.
 /// </summary>
 public interface IAppDbContext
@@ -15,7 +15,8 @@ public interface IAppDbContext
 
     DatabaseFacade Database { get; }
 
-    Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry<TEntity> Entry<TEntity>(TEntity entity) where TEntity : class;
+    Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry<TEntity> Entry<TEntity>(TEntity entity)
+        where TEntity : class;
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

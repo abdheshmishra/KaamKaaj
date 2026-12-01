@@ -11,7 +11,7 @@ using WorkerMarketplace.Core.Files;
 
 namespace WorkerMarketplace.API.Files;
 
-/// <summary>Uploads and signed file links (API_CONTRACT §10, API_AUTH_CATALOG_PROVIDERS §5).</summary>
+/// <summary>Uploads and signed file links.</summary>
 [ApiController]
 [ApiVersion(1)]
 [Route(ApiRoutes.Prefix)]
@@ -19,7 +19,9 @@ public sealed class FilesController(FileService files) : ControllerBase
 {
     private const long MaxRequestBytes = 11 * 1024 * 1024; // 10 MB PDF + form overhead
 
-    /// <summary>Upload a file (multipart: <c>file</c>, <c>purpose</c>). Attach it later by its <c>uploadId</c>.</summary>
+    /// <summary>
+    /// Upload a file (multipart: <c>file</c>, <c>purpose</c>). Attach it later by its <c>uploadId</c>.
+    /// </summary>
     [HttpPost("uploads")]
     [Authorize]
     [RequireIdempotencyKey]
@@ -30,19 +32,22 @@ public sealed class FilesController(FileService files) : ControllerBase
     public async Task<ActionResult<UploadResult>> Upload(IFormFile? file, [FromForm] string? purpose,
         [FromServices] ICurrentUser currentUser, CancellationToken ct)
     {
-        if (!Enum.TryParse<FilePurpose>(purpose, ignoreCase: false, out var parsed) || !Enum.IsDefined(parsed))
+        if (!Enum.TryParse<FilePurpose>(purpose, ignoreCase: false, out var parsedPurpose)
+            || !Enum.IsDefined(parsedPurpose))
         {
-            throw Invalid("purpose", "INVALID_FORMAT");
+            throw FieldInvalid("purpose", "INVALID_FORMAT");
         }
 
         if (file is null || file.Length == 0)
         {
-            throw Invalid("file", "REQUIRED");
+            throw FieldInvalid("file", "REQUIRED");
         }
 
-        if (parsed == FilePurpose.CategoryIcon && !User.HasClaim(AccessClaims.CurrentPermission, "catalog.manage"))
+        if (parsedPurpose == FilePurpose.CategoryIcon
+            && !User.HasClaim(AccessClaims.CurrentPermission, "catalog.manage"))
         {
-            throw new AppException(ErrorKind.Forbidden, ErrorCodes.Forbidden, "Only catalog staff can upload category icons.");
+            throw new AppException(ErrorKind.Forbidden, ErrorCodes.Forbidden,
+                "Only catalog staff can upload category icons.");
         }
 
         if (file.Length > FilesOptions.MaxPdfBytes)
@@ -50,26 +55,21 @@ public sealed class FilesController(FileService files) : ControllerBase
             throw new AppException(ErrorKind.PayloadTooLarge, FileService.FileTooLarge, "This file is too large.");
         }
 
-        byte[] content;
-        await using (var stream = file.OpenReadStream())
-        {
-            using var memory = new MemoryStream((int)file.Length);
-            await stream.CopyToAsync(memory, ct).ConfigureAwait(false);
-            content = memory.ToArray();
-        }
-
-        var result = await files.UploadAsync(parsed, file.FileName, content, currentUser.UserId!.Value, ct).ConfigureAwait(false);
+        var content = await ReadAllBytesAsync(file, ct).ConfigureAwait(false);
+        var result = await files.UploadAsync(parsedPurpose, file.FileName, content, currentUser.UserId!.Value, ct)
+            .ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, result);
     }
 
     /// <summary>Short-lived signed link to view a file the caller may see (public images: anyone).</summary>
     [HttpGet("files/{fileId:guid}/view-link")]
     [AllowAnonymous]
-    public async Task<ActionResult<FileLink>> ViewLink(Guid fileId, [FromServices] ICurrentUser currentUser, CancellationToken ct)
+    public async Task<ActionResult<FileLink>> ViewLink(Guid fileId, [FromServices] ICurrentUser currentUser,
+        CancellationToken ct)
     {
-        var permissions = User.FindAll(AccessClaims.CurrentPermission).Select(c => c.Value).ToHashSet();
-        var link = await files.ViewLinkAsync(fileId, new FileViewer(currentUser.UserId, currentUser.Role, permissions), ct)
-            .ConfigureAwait(false);
+        var permissions = User.FindAll(AccessClaims.CurrentPermission).Select(claim => claim.Value).ToHashSet();
+        var viewer = new FileViewer(currentUser.UserId, currentUser.Role, permissions);
+        var link = await files.ViewLinkAsync(fileId, viewer, ct).ConfigureAwait(false);
         return Ok(new { url = link.Url, expiresAtUtc = link.ExpiresAtUtc });
     }
 
@@ -104,16 +104,15 @@ public sealed class FilesController(FileService files) : ControllerBase
         return File(stream, file.ContentType);
     }
 
-    private static AppException Invalid(string field, string code) =>
+    private static async Task<byte[]> ReadAllBytesAsync(IFormFile file, CancellationToken ct)
+    {
+        await using var stream = file.OpenReadStream();
+        using var memory = new MemoryStream((int)file.Length);
+        await stream.CopyToAsync(memory, ct).ConfigureAwait(false);
+        return memory.ToArray();
+    }
+
+    private static AppException FieldInvalid(string field, string code) =>
         new(ErrorKind.BusinessRule, ErrorCodes.ValidationFailed, "Please check the highlighted fields.",
             new Dictionary<string, string[]> { [field] = [code] });
-}
-
-/// <summary>Public base address of the API for file links: <c>Api:PublicBaseUrl</c> if set, else the current request's host.</summary>
-internal sealed class HttpPublicBaseUrl(IHttpContextAccessor accessor, IConfiguration configuration) : IPublicBaseUrl
-{
-    public string BaseUrl =>
-        configuration["Api:PublicBaseUrl"] is { Length: > 0 } configured
-            ? configured
-            : accessor.HttpContext is { } context ? $"{context.Request.Scheme}://{context.Request.Host}" : "";
 }
