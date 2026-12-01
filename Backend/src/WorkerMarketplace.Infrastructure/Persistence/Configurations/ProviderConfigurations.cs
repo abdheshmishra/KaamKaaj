@@ -139,7 +139,7 @@ internal sealed class ProviderApplicationConfiguration : IEntityTypeConfiguratio
         b.Property(x => x.CurrentStep).IsCode(30);
         b.Property(x => x.DecisionNote).HasMaxLength(1000);
         b.Property(x => x.RowVersion).IsRowVersion();
-        b.HasIndex(x => new { x.Status, x.SubmittedAtUtc }).HasDatabaseName("IX_ProviderApplications_Status_SubmittedAt");
+        b.HasIndex(x => new { x.Status, x.SubmittedAt }).HasDatabaseName("IX_ProviderApplications_Status_SubmittedAt");
         b.HasIndex(x => new { x.ApplicantUserId, x.Type }).HasDatabaseName("IX_ProviderApplications_ApplicantUserId_Type");
     }
 }
@@ -245,13 +245,13 @@ internal sealed class AvailabilityRuleConfiguration : IEntityTypeConfiguration<A
         b.ToTable("AvailabilityRules", Prv.Schema, t =>
         {
             t.HasCheck(nameof(AvailabilityRule.DayOfWeek), "[DayOfWeek] BETWEEN 0 AND 6");
-            t.HasCheckConstraint("CK_AvailabilityRules_StartBeforeEnd", "[StartLocalTime] < [EndLocalTime]");
+            t.HasCheckConstraint("CK_AvailabilityRules_StartBeforeEnd", "[StartTime] < [EndTime]");
         });
         b.HasKey(x => x.Id);
         b.HasOne<Provider>().WithMany().HasForeignKey(x => x.ProviderId);
         b.HasOne<User>().WithMany().HasForeignKey(x => x.MemberUserId);
-        b.Property(x => x.StartLocalTime).HasColumnType("time(0)");
-        b.Property(x => x.EndLocalTime).HasColumnType("time(0)");
+        b.Property(x => x.StartTime).HasColumnType("time(0)");
+        b.Property(x => x.EndTime).HasColumnType("time(0)");
         b.Property(x => x.IsActive).HasDefaultValue(true);
         b.HasIndex(x => new { x.ProviderId, x.DayOfWeek }).HasDatabaseName("IX_AvailabilityRules_ProviderId_DayOfWeek");
     }
@@ -271,7 +271,7 @@ internal sealed class DayOffConfiguration : IEntityTypeConfiguration<DayOff>
         b.Property(x => x.IsActive).HasDefaultValue(true);
         // One row per person (or company) and date; removed rows are hidden and re-used when the date is added again.
         // No filter: rows without a member (individuals, company closed days) must be unique too.
-        b.HasIndex(x => new { x.ProviderId, x.MemberUserId, x.LocalDate }).IsUnique().HasDatabaseName("UX_DaysOff_ProviderId_MemberUserId_LocalDate")
+        b.HasIndex(x => new { x.ProviderId, x.MemberUserId, x.OffDate }).IsUnique().HasDatabaseName("UX_DaysOff_ProviderId_MemberUserId_OffDate")
             .HasFilter(null);
     }
 }

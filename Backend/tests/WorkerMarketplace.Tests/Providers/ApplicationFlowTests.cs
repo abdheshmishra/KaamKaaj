@@ -87,7 +87,7 @@ public sealed class ApplicationFlowTests : IDisposable
             app.DecisionNote = "Documents did not match.";
             var provider = await db.Set<Provider>().SingleAsync(p => p.Id == app.ProviderId);
             provider.Status = ProviderStatus.Rejected;
-            provider.ReapplyAllowedAfterUtc = _factory.Clock.UtcNow.UtcDateTime.AddDays(20);
+            provider.ReapplyAllowedAfter = _factory.Clock.UtcNow.UtcDateTime.AddDays(20);
             await db.SaveChangesAsync();
         });
 
@@ -283,7 +283,7 @@ public sealed class ApplicationFlowTests : IDisposable
             {
                 UserId = user.UserId, LegalFullName = "Hari Prasad Thapa", DateOfBirth = new DateOnly(1990, 1, 1), AddressText = "Kupondole",
                 HomeWardId = data.EnabledWard, EmergencyContactName = "Sita", EmergencyContactPhone = "+9779851098765",
-                IdVerifiedAtUtc = DateTime.UtcNow,
+                IdVerifiedAt = DateTime.UtcNow,
             });
             await db.SaveChangesAsync();
         });
@@ -313,7 +313,7 @@ public sealed class ApplicationFlowTests : IDisposable
             var app = await db.Set<ProviderApplication>().SingleAsync(a => a.PublicId == id);
             app.Status = ApplicationStatus.ChangesRequested;
             app.DecisionNote = "Back side is blurred.";
-            app.ReviewedAtUtc = DateTime.UtcNow;
+            app.ReviewedAt = DateTime.UtcNow;
             var back = await db.Set<KycDocument>().SingleAsync(d => d.ApplicationId == app.Id && d.DocumentType == KycDocumentType.CitizenshipBack);
             back.ReviewStatus = KycReviewStatus.Rejected;
             await db.SaveChangesAsync();

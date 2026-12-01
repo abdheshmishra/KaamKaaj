@@ -29,7 +29,7 @@ public sealed class CatalogAdmin(IAppDbContext db, ICurrentUser currentUser, Aud
             .Select(g => new { g.Key, Total = g.Count(), Active = g.Count(s => s.IsActive) })
             .ToDictionaryAsync(x => x.Key, ct).ConfigureAwait(false);
         var commission = includeCommission
-            ? await db.Set<CommissionRule>().AsNoTracking().Where(r => r.EffectiveToUtc == null)
+            ? await db.Set<CommissionRule>().AsNoTracking().Where(r => r.EffectiveTo == null)
                 .ToDictionaryAsync(r => r.CategoryId, r => (decimal?)r.CommissionPercent, ct).ConfigureAwait(false)
             : [];
 

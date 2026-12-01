@@ -6,6 +6,7 @@ Never edit a script or migration after it has been applied; make a new migration
 
 | # | Script | What it creates | Applied to dev |
 |---|---|---|---|
+| 009 | `009_ClearerColumnNames.sql` | Renames 5 columns to plainer names: `AvailabilityRules.StartLocalTime/EndLocalTime` → `StartTime/EndTime`, `DaysOff.LocalDate` → `OffDate`, `TermsAcceptances.AgeConfirmed18` → `ConfirmedOver18`, `WorkerProfiles.IdDocumentChangedPendingReview` → `IdChangePendingReview`; rebuilds the terms append-only trigger | 2026-12-01 |
 | 008 | `008_DaysOffUniqueForAll.sql` | Rebuilds the days-off unique index without the automatic "member not empty" filter, so an individual or company also gets one row per date | 2026-12-01 |
 | 007 | `007_DaysOff.sql` | `prv.DaysOff`: days off per provider, member or whole company (one row per date, hidden with `IsActive` instead of deleted) | 2026-12-01 |
 | 001 | `001_IdentityAndLocations.sql` | Schemas `idn` and `geo`: 12 identity tables (users, roles, permissions, OTP codes, sessions, refresh tokens, terms, devices, preferences) and 4 location tables (wards keep history); 12 check rules; 4 append-only triggers; 6 roles and 25 staff permissions | 2026-12-01 |

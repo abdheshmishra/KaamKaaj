@@ -48,6 +48,6 @@ public sealed class StoredFile : AuditedEntity
     public FileSensitivity Sensitivity { get; set; }
     public long UploadedByUserId { get; set; }
     public FileScanStatus ScanStatus { get; set; } = FileScanStatus.Pending;
-    public DateTime? RetentionUntilUtc { get; set; }
-    public DateTime? DeletedAtUtc { get; set; }
+    public DateTime? RetentionUntil { get; set; }
+    public DateTime? DeletedAt { get; set; }
 }

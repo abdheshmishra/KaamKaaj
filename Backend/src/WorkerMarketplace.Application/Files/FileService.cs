@@ -96,8 +96,8 @@ public sealed class FileService(
     {
         var file = await db.Set<StoredFile>().FirstOrDefaultAsync(f => f.PublicId == uploadId, ct).ConfigureAwait(false);
         var expiredBefore = clock.UtcNow.UtcDateTime.AddHours(-options.Value.UnattachedUploadHours);
-        if (file is null || file.DeletedAtUtc is not null || file.Purpose != purpose
-            || (file.Id != alreadyAttachedFileId && (file.UploadedByUserId != userId || file.CreatedAtUtc < expiredBefore)))
+        if (file is null || file.DeletedAt is not null || file.Purpose != purpose
+            || (file.Id != alreadyAttachedFileId && (file.UploadedByUserId != userId || file.CreatedAt < expiredBefore)))
         {
             throw Invalid(field, UploadInvalid, "That upload can't be used here. Please upload the file again.");
         }
@@ -115,7 +115,7 @@ public sealed class FileService(
     {
         ArgumentNullException.ThrowIfNull(viewer);
         var file = await db.Set<StoredFile>().AsNoTracking().FirstOrDefaultAsync(f => f.PublicId == fileId, ct).ConfigureAwait(false);
-        if (file is null || file.DeletedAtUtc is not null || file.ScanStatus == FileScanStatus.Rejected || !MayView(file, viewer))
+        if (file is null || file.DeletedAt is not null || file.ScanStatus == FileScanStatus.Rejected || !MayView(file, viewer))
         {
             throw AppException.NotFound();
         }
@@ -154,7 +154,7 @@ public sealed class FileService(
     }
 
     /// <summary>Opens the file behind a signed link; null when the link is forged, expired or the file is gone.</summary>
-    public async Task<(StoredFile File, Stream Content, DateTime ExpiresAtUtc)?> OpenSignedAsync(string token, CancellationToken ct)
+    public async Task<(StoredFile File, Stream Content, DateTime ExpiresAt)?> OpenSignedAsync(string token, CancellationToken ct)
     {
         if (ReadToken(token) is not var (fileId, expires) || expires <= clock.UtcNow.UtcDateTime)
         {
@@ -162,7 +162,7 @@ public sealed class FileService(
         }
 
         var file = await db.Set<StoredFile>().AsNoTracking().FirstOrDefaultAsync(f => f.PublicId == fileId, ct).ConfigureAwait(false);
-        if (file is null || file.DeletedAtUtc is not null || file.ScanStatus != FileScanStatus.Clean)
+        if (file is null || file.DeletedAt is not null || file.ScanStatus != FileScanStatus.Clean)
         {
             return null;
         }
@@ -190,7 +190,7 @@ public sealed class FileService(
         return Base64Url([.. payload, .. Mac(payload)]);
     }
 
-    private (Guid FileId, DateTime ExpiresAtUtc)? ReadToken(string token)
+    private (Guid FileId, DateTime ExpiresAt)? ReadToken(string token)
     {
         if (string.IsNullOrEmpty(token) || token.Length > 64)
         {

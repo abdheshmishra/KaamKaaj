@@ -40,7 +40,7 @@ public sealed class ProviderAccess(IAppDbContext db) : IProviderAccess
                       join p in db.Set<Provider>() on m.CompanyProviderId equals p.Id
                       join w in db.Set<WorkerProfile>() on m.UserId equals w.UserId
                       where m.UserId == userId && m.Status == MemberStatus.Active && m.CanBeAssigned && p.Status == ProviderStatus.Approved
-                            && w.IdVerifiedAtUtc != null && !w.IdDocumentChangedPendingReview
+                            && w.IdVerifiedAt != null && !w.IdChangePendingReview
                       select m.Id).AnyAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -48,6 +48,6 @@ public sealed class ProviderAccess(IAppDbContext db) : IProviderAccess
         (from p in db.Set<Provider>()
          join w in db.Set<WorkerProfile>() on p.OwnerUserId equals w.UserId
          where p.OwnerUserId == userId && p.Type == ProviderType.Individual && p.Status == ProviderStatus.Approved
-               && !w.IdDocumentChangedPendingReview
+               && !w.IdChangePendingReview
          select p.Id).AnyAsync(ct);
 }

@@ -30,7 +30,7 @@ internal static class SetupCommands
             Console.WriteLine($"First admin created: {email} (user {result.UserId}).");
             Console.WriteLine();
             Console.WriteLine("Give this set-up token to the admin privately. It works once, until "
-                              + $"{result.ExpiresAtUtc:yyyy-MM-dd HH:mm} UTC:");
+                              + $"{result.ExpiresAt:yyyy-MM-dd HH:mm} UTC:");
             Console.WriteLine($"  {result.SetUpToken}");
             Console.WriteLine();
             Console.WriteLine("They choose a password with POST /api/v1/auth/staff/password { token, newPassword }, then sign in with");

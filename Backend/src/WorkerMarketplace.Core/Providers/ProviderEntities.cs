@@ -50,8 +50,8 @@ public sealed class Provider : AuditedEntity
     public string DisplayName { get; set; } = "";
     public ProviderStatus Status { get; set; } = ProviderStatus.Draft;
     public bool IsOnDuty { get; set; }
-    public DateTime? ApprovedAtUtc { get; set; }
-    public DateTime? ReapplyAllowedAfterUtc { get; set; }
+    public DateTime? ApprovedAt { get; set; }
+    public DateTime? ReapplyAllowedAfter { get; set; }
     public decimal? RatingAverage { get; set; }
     public int RatingCount { get; set; }
     public int CompletedJobCount { get; set; }
@@ -77,10 +77,10 @@ public sealed class WorkerProfile : AuditedEntity
     public byte? ExperienceYears { get; set; }
 
     /// <summary>Set when an approved KYC round included ID + selfie.</summary>
-    public DateTime? IdVerifiedAtUtc { get; set; }
+    public DateTime? IdVerifiedAt { get; set; }
 
     /// <summary>UX-27: not bookable while a changed ID document waits for review.</summary>
-    public bool IdDocumentChangedPendingReview { get; set; }
+    public bool IdChangePendingReview { get; set; }
     public byte[] RowVersion { get; set; } = [];
 }
 
@@ -112,8 +112,8 @@ public sealed class CompanyMember : AuditedEntity
     public long UserId { get; set; }
     public MemberRole MemberRole { get; set; }
     public MemberStatus Status { get; set; } = MemberStatus.Active;
-    public DateTime JoinedAtUtc { get; set; }
-    public DateTime? DeactivatedAtUtc { get; set; }
+    public DateTime JoinedAt { get; set; }
+    public DateTime? DeactivatedAt { get; set; }
     public long? DeactivatedByUserId { get; set; }
     public bool IsOnDuty { get; set; }
 
@@ -133,10 +133,10 @@ public sealed class ProviderApplication : AuditedEntity
     public long? CompanyProviderId { get; set; }
     public ApplicationStatus Status { get; set; } = ApplicationStatus.Draft;
     public string? CurrentStep { get; set; }
-    public DateTime? SubmittedAtUtc { get; set; }
-    public DateTime? ReviewStartedAtUtc { get; set; }
+    public DateTime? SubmittedAt { get; set; }
+    public DateTime? ReviewStartedAt { get; set; }
     public long? ReviewedByUserId { get; set; }
-    public DateTime? ReviewedAtUtc { get; set; }
+    public DateTime? ReviewedAt { get; set; }
 
     /// <summary>Link to ops.ReasonCodes; the foreign key is added when that table is created (D-047).</summary>
     public int? DecisionReasonCodeId { get; set; }
@@ -172,7 +172,7 @@ public sealed class ApplicationCheck : CreationAuditedEntity
     public string CheckCode { get; set; } = "";
     public bool Passed { get; set; }
     public long CheckedByUserId { get; set; }
-    public DateTime CheckedAtUtc { get; set; }
+    public DateTime CheckedAt { get; set; }
     public string? Note { get; set; }
 }
 
@@ -185,9 +185,9 @@ public sealed class ProviderBadge : AuditedEntity
     public BadgeType Badge { get; set; }
     public int? CategoryId { get; set; }
     public long? GrantedByUserId { get; set; }
-    public DateTime GrantedAtUtc { get; set; }
+    public DateTime GrantedAt { get; set; }
     public string? EvidenceNote { get; set; }
-    public DateTime? RevokedAtUtc { get; set; }
+    public DateTime? RevokedAt { get; set; }
     public long? RevokedByUserId { get; set; }
 }
 
@@ -223,8 +223,8 @@ public sealed class AvailabilityRule : AuditedEntity
 
     /// <summary>0 = Sunday … 6 = Saturday.</summary>
     public byte DayOfWeek { get; set; }
-    public TimeOnly StartLocalTime { get; set; }
-    public TimeOnly EndLocalTime { get; set; }
+    public TimeOnly StartTime { get; set; }
+    public TimeOnly EndTime { get; set; }
 
     /// <summary>False once replaced by newer weekly hours; the row is kept as history (D-048).</summary>
     public bool IsActive { get; set; } = true;
@@ -239,7 +239,7 @@ public sealed class DayOff : AuditedEntity
 
     /// <summary>Set for a company member's (or company admin's) own day off; null for individuals and company closed days.</summary>
     public long? MemberUserId { get; set; }
-    public DateOnly LocalDate { get; set; }
+    public DateOnly OffDate { get; set; }
     public string? Note { get; set; }
 
     /// <summary>False once removed; the row is kept as history (D-048).</summary>

@@ -53,7 +53,7 @@ public sealed partial class ProviderSettings(IAppDbContext db, IClock clock, ICu
         var badges = await (from b in db.Set<ProviderBadge>().AsNoTracking()
                             join c in db.Set<ServiceCategory>().AsNoTracking() on b.CategoryId equals c.Id into cs
                             from c in cs.DefaultIfEmpty()
-                            where b.ProviderId == p.Id && b.RevokedAtUtc == null
+                            where b.ProviderId == p.Id && b.RevokedAt == null
                             orderby b.Id
                             select new BadgeItem(b.PublicId, b.Badge, c == null ? null : c.NameEn)).ToListAsync(ct).ConfigureAwait(false);
         var photo = p.ProfilePhotoFileId is { } fid
@@ -83,7 +83,7 @@ public sealed partial class ProviderSettings(IAppDbContext db, IClock clock, ICu
                 reasons.Add("OffDuty");
             }
 
-            if (await db.Set<WorkerProfile>().AnyAsync(w => w.UserId == p.OwnerUserId && w.IdDocumentChangedPendingReview, ct).ConfigureAwait(false))
+            if (await db.Set<WorkerProfile>().AnyAsync(w => w.UserId == p.OwnerUserId && w.IdChangePendingReview, ct).ConfigureAwait(false))
             {
                 reasons.Add("IdChangePending");
             }

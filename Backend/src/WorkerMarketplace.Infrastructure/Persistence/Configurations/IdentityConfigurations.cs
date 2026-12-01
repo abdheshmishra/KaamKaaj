@@ -134,7 +134,7 @@ internal sealed class PermissionConfiguration : IEntityTypeConfiguration<Permiss
             Id = (short)(i + 1),
             Code = p.Code,
             Description = p.Description,
-            CreatedAtUtc = ModelHelpers.SeedTimeUtc,
+            CreatedAt = ModelHelpers.SeedTimeUtc,
         }));
     }
 }
@@ -170,7 +170,7 @@ internal sealed class OtpRequestConfiguration : IEntityTypeConfiguration<OtpRequ
         b.Property(x => x.RequestIp).IsCode(45);
         b.Property(x => x.DeviceId).IsCode(64);
         // Rate limits and "latest active code" lookup.
-        b.HasIndex(x => new { x.PhoneNumber, x.Purpose, x.CreatedAtUtc })
+        b.HasIndex(x => new { x.PhoneNumber, x.Purpose, x.CreatedAt })
             .IsDescending(false, false, true)
             .HasDatabaseName("IX_OtpRequests_PhoneNumber_Purpose_CreatedAt");
     }
@@ -205,7 +205,7 @@ internal sealed class UserSessionConfiguration : IEntityTypeConfiguration<UserSe
         b.Property(x => x.DeviceName).HasMaxLength(100);
         b.Property(x => x.Platform).IsCode(20);
         b.Property(x => x.RevokedReason).IsCode(30);
-        b.HasIndex(x => new { x.UserId, x.RevokedAtUtc }).HasDatabaseName("IX_UserSessions_UserId_RevokedAt");
+        b.HasIndex(x => new { x.UserId, x.RevokedAt }).HasDatabaseName("IX_UserSessions_UserId_RevokedAt");
     }
 }
 

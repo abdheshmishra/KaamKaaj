@@ -129,8 +129,8 @@ public sealed class KycReviewTests : IDisposable
         {
             var provider = await db.Set<Provider>().SingleAsync(p => p.OwnerUserId == user.UserId);
             Assert.Equal(ProviderStatus.Approved, provider.Status);
-            Assert.NotNull(provider.ApprovedAtUtc);
-            Assert.NotNull((await db.Set<WorkerProfile>().SingleAsync(w => w.UserId == user.UserId)).IdVerifiedAtUtc);
+            Assert.NotNull(provider.ApprovedAt);
+            Assert.NotNull((await db.Set<WorkerProfile>().SingleAsync(w => w.UserId == user.UserId)).IdVerifiedAt);
             Assert.True(await db.Set<KycDocument>().AllAsync(d => d.OwnerUserId != user.UserId || d.ReviewStatus == KycReviewStatus.Accepted));
         });
 
@@ -230,7 +230,7 @@ public sealed class KycReviewTests : IDisposable
         await _factory.WithDbAsync(async db =>
         {
             Assert.True((await db.Set<CompanyMember>().SingleAsync(m => m.UserId == owner.UserId)).CanBeAssigned);
-            Assert.NotNull((await db.Set<WorkerProfile>().SingleAsync(w => w.UserId == owner.UserId)).IdVerifiedAtUtc);
+            Assert.NotNull((await db.Set<WorkerProfile>().SingleAsync(w => w.UserId == owner.UserId)).IdVerifiedAt);
         });
     }
 

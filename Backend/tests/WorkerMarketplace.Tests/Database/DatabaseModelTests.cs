@@ -107,9 +107,9 @@ public sealed class DatabaseModelTests : IDisposable
             .Where(p => !p.IsShadowProperty() && p.GetColumnName().EndsWith("Utc", StringComparison.Ordinal))
             .Select(p => p.DeclaringType.DisplayName() + "." + p.GetColumnName()).ToList();
         Assert.Empty(utcNamed);
-        Assert.Equal("CreatedAt", Model.FindEntityType(typeof(Core.Identity.User))!.FindProperty("CreatedAtUtc")!.GetColumnName());
+        Assert.Equal("CreatedAt", Model.FindEntityType(typeof(Core.Identity.User))!.FindProperty("CreatedAt")!.GetColumnName());
         Assert.Equal("DATEADD(MINUTE, 345, SYSUTCDATETIME())",
-            Model.FindEntityType(typeof(Core.Identity.User))!.FindProperty("CreatedAtUtc")!.GetDefaultValueSql());
+            Model.FindEntityType(typeof(Core.Identity.User))!.FindProperty("CreatedAt")!.GetDefaultValueSql());
     }
 
     [Theory]

@@ -86,6 +86,6 @@ public sealed class CommissionRule : CreationAuditedEntity
     public int Id { get; set; }
     public int CategoryId { get; set; }
     public decimal CommissionPercent { get; set; }
-    public DateTime EffectiveFromUtc { get; set; }
-    public DateTime? EffectiveToUtc { get; set; }
+    public DateTime EffectiveFrom { get; set; }
+    public DateTime? EffectiveTo { get; set; }
 }

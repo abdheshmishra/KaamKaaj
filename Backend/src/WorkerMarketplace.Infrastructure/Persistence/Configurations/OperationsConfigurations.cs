@@ -21,7 +21,7 @@ internal sealed class IdempotencyRecordConfiguration : IEntityTypeConfiguration<
         b.Property(x => x.IdempotencyKey).IsCode(64);
         b.Property(x => x.Endpoint).IsCode(200);
         b.Property(x => x.RequestHash).HasColumnType("varbinary(32)");
-        b.HasIndex(x => x.ExpiresAtUtc).HasDatabaseName("IX_IdempotencyRecords_ExpiresAt"); // clean-up of old keys
+        b.HasIndex(x => x.ExpiresAt).HasDatabaseName("IX_IdempotencyRecords_ExpiresAt"); // clean-up of old keys
     }
 }
 
@@ -43,8 +43,8 @@ internal sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
         b.Property(x => x.Note).HasMaxLength(1000);
         b.Property(x => x.IpAddress).IsCode(45);
         b.Property(x => x.CorrelationId).IsCode(64);
-        b.HasIndex(x => new { x.EntityType, x.EntityId, x.OccurredAtUtc }).HasDatabaseName("IX_AuditLogs_EntityType_EntityId_OccurredAt");
-        b.HasIndex(x => new { x.ActorUserId, x.OccurredAtUtc }).HasDatabaseName("IX_AuditLogs_ActorUserId_OccurredAt");
-        b.HasIndex(x => new { x.Action, x.OccurredAtUtc }).HasDatabaseName("IX_AuditLogs_Action_OccurredAt");
+        b.HasIndex(x => new { x.EntityType, x.EntityId, x.OccurredAt }).HasDatabaseName("IX_AuditLogs_EntityType_EntityId_OccurredAt");
+        b.HasIndex(x => new { x.ActorUserId, x.OccurredAt }).HasDatabaseName("IX_AuditLogs_ActorUserId_OccurredAt");
+        b.HasIndex(x => new { x.Action, x.OccurredAt }).HasDatabaseName("IX_AuditLogs_Action_OccurredAt");
     }
 }

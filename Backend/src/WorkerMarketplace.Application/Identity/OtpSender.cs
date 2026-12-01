@@ -62,8 +62,8 @@ public sealed class OtpSender(
 
         // Only the newest code works: earlier unused codes for this phone + purpose stop working.
         await otps.Where(x => x.PhoneNumber == phone && x.Purpose == purpose
-                              && x.ConsumedAtUtc == null && x.InvalidatedAtUtc == null)
-            .ExecuteUpdateAsync(s => s.SetProperty(x => x.InvalidatedAtUtc, now), cancellationToken)
+                              && x.ConsumedAt == null && x.InvalidatedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.InvalidatedAt, now), cancellationToken)
             .ConfigureAwait(false);
 
         var code = Secrets.NewOtpCode();
@@ -73,7 +73,7 @@ public sealed class OtpSender(
             UserId = userId,
             Purpose = purpose,
             CodeHash = secrets.HashOtp(purpose, phone, code),
-            ExpiresAtUtc = now.AddSeconds(o.ExpirySeconds),
+            ExpiresAt = now.AddSeconds(o.ExpirySeconds),
             MaxAttempts = (byte)o.MaxAttempts,
             RequestIp = ipAddress is { Length: <= 45 } ? ipAddress : null,
             DeviceId = deviceId,
@@ -93,12 +93,12 @@ public sealed class OtpSender(
             // The code is never logged; only that sending failed.
             logger.LogError(ex, "SMS sending failed for OTP request {OtpRequestId}", row.Id);
             await otps.Where(x => x.Id == row.Id)
-                .ExecuteUpdateAsync(s => s.SetProperty(x => x.InvalidatedAtUtc, now), CancellationToken.None)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.InvalidatedAt, now), CancellationToken.None)
                 .ConfigureAwait(false);
             throw IdentityErrors.SmsUnavailable();
         }
 
-        return new SendOtpResponse(row.ExpiresAtUtc, now.AddSeconds(o.ResendCooldownSeconds), OtpOptions.CodeLength);
+        return new SendOtpResponse(row.ExpiresAt, now.AddSeconds(o.ResendCooldownSeconds), OtpOptions.CodeLength);
     }
 
     private static async Task CheckLimitsAsync(DbSet<OtpRequest> otps, string phone, OtpPurpose purpose,
@@ -106,7 +106,7 @@ public sealed class OtpSender(
     {
         // 1 per 60 s for the same phone + purpose.
         var latest = await otps.Where(x => x.PhoneNumber == phone && x.Purpose == purpose)
-            .OrderByDescending(x => x.Id).Select(x => (DateTime?)x.CreatedAtUtc)
+            .OrderByDescending(x => x.Id).Select(x => (DateTime?)x.CreatedAt)
             .FirstOrDefaultAsync(ct).ConfigureAwait(false);
         if (latest is { } last && last > now.AddSeconds(-o.ResendCooldownSeconds))
         {
@@ -114,17 +114,17 @@ public sealed class OtpSender(
         }
 
         var hourAgo = now.AddHours(-1);
-        await LimitAsync(otps.Where(x => x.PhoneNumber == phone && x.CreatedAtUtc > hourAgo), o.MaxPerPhonePerHour, now, ct)
+        await LimitAsync(otps.Where(x => x.PhoneNumber == phone && x.CreatedAt > hourAgo), o.MaxPerPhonePerHour, now, ct)
             .ConfigureAwait(false);
         if (!string.IsNullOrEmpty(ipAddress))
         {
-            await LimitAsync(otps.Where(x => x.RequestIp == ipAddress && x.CreatedAtUtc > hourAgo), o.MaxPerIpPerHour, now, ct)
+            await LimitAsync(otps.Where(x => x.RequestIp == ipAddress && x.CreatedAt > hourAgo), o.MaxPerIpPerHour, now, ct)
                 .ConfigureAwait(false);
         }
 
         if (!string.IsNullOrEmpty(deviceId))
         {
-            await LimitAsync(otps.Where(x => x.DeviceId == deviceId && x.CreatedAtUtc > hourAgo), o.MaxPerDevicePerHour, now, ct)
+            await LimitAsync(otps.Where(x => x.DeviceId == deviceId && x.CreatedAt > hourAgo), o.MaxPerDevicePerHour, now, ct)
                 .ConfigureAwait(false);
         }
     }
@@ -132,7 +132,7 @@ public sealed class OtpSender(
     /// <summary>At most <paramref name="max"/> rows in the last hour; Retry-After = when the oldest counted one ages out.</summary>
     private static async Task LimitAsync(IQueryable<OtpRequest> lastHour, int max, DateTime now, CancellationToken ct)
     {
-        var times = await lastHour.OrderByDescending(x => x.CreatedAtUtc).Select(x => x.CreatedAtUtc)
+        var times = await lastHour.OrderByDescending(x => x.CreatedAt).Select(x => x.CreatedAt)
             .Take(max).ToListAsync(ct).ConfigureAwait(false);
         if (times.Count >= max)
         {

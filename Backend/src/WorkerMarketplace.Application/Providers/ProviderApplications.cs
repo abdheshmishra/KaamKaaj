@@ -124,7 +124,7 @@ public sealed partial class ProviderApplications(
                         db.Set<CompanyMember>().Add(new CompanyMember
                         {
                             CompanyProviderId = company.Id, UserId = userId, MemberRole = MemberRole.CompanyAdmin,
-                            Status = MemberStatus.Active, JoinedAtUtc = now, CanBeAssigned = false,
+                            Status = MemberStatus.Active, JoinedAt = now, CanBeAssigned = false,
                         });
                     }
 
@@ -133,7 +133,7 @@ public sealed partial class ProviderApplications(
                     break;
 
                 case ApplicationType.Member:
-                    if (membership is null || worker?.IdVerifiedAtUtc is not null)
+                    if (membership is null || worker?.IdVerifiedAt is not null)
                     {
                         throw Conflict(IdentityConflict, "This check is for company members whose ID isn't verified yet.");
                     }
@@ -142,7 +142,7 @@ public sealed partial class ProviderApplications(
                     break;
 
                 case ApplicationType.IdChange:
-                    if (worker?.IdVerifiedAtUtc is null)
+                    if (worker?.IdVerifiedAt is null)
                     {
                         throw Conflict(IdentityConflict, "Only people with a verified ID can request an ID change.");
                     }
@@ -174,8 +174,8 @@ public sealed partial class ProviderApplications(
                           orderby a.Id descending
                           select new { a, p }).ToListAsync(ct).ConfigureAwait(false);
         var latest = rows.GroupBy(x => x.a.Type).Select(g => g.First())
-            .Select(x => new ApplicationSummary(x.a.PublicId, x.a.Type, x.a.Status, x.a.CurrentStep, x.a.SubmittedAtUtc,
-                x.a.Status == ApplicationStatus.Rejected ? x.p?.ReapplyAllowedAfterUtc : null)).ToList();
+            .Select(x => new ApplicationSummary(x.a.PublicId, x.a.Type, x.a.Status, x.a.CurrentStep, x.a.SubmittedAt,
+                x.a.Status == ApplicationStatus.Rejected ? x.p?.ReapplyAllowedAfter : null)).ToList();
         // Invitations arrive with the company step (3.5).
         return new MyApplications(latest, PendingInvitation: null);
     }
@@ -199,7 +199,7 @@ public sealed partial class ProviderApplications(
 
     private static void CheckReapply(Provider? provider, DateTime now)
     {
-        if (provider is { Status: ProviderStatus.Rejected, ReapplyAllowedAfterUtc: { } allowed } && allowed > now)
+        if (provider is { Status: ProviderStatus.Rejected, ReapplyAllowedAfter: { } allowed } && allowed > now)
         {
             throw new AppException(ErrorKind.Conflict, ReapplyNotYetAllowed, "You can apply again after the waiting period.")
                 .WithDetail("reapplyAllowedFromUtc", allowed);
@@ -211,12 +211,12 @@ public sealed partial class ProviderApplications(
         var existing = await db.Set<UserRole>().FirstOrDefaultAsync(r => r.UserId == user.Id && r.RoleId == role, ct).ConfigureAwait(false);
         if (existing is null)
         {
-            db.Set<UserRole>().Add(new UserRole { UserId = user.Id, RoleId = role, GrantedAtUtc = now });
+            db.Set<UserRole>().Add(new UserRole { UserId = user.Id, RoleId = role, GrantedAt = now });
         }
-        else if (existing.RevokedAtUtc is not null)
+        else if (existing.RevokedAt is not null)
         {
-            existing.RevokedAtUtc = null;
-            existing.GrantedAtUtc = now;
+            existing.RevokedAt = null;
+            existing.GrantedAt = now;
         }
     }
 
@@ -245,7 +245,7 @@ public sealed partial class ProviderApplications(
     private async Task<bool> IsReReviewAsync(ProviderApplication a, CancellationToken ct) =>
         a.Type == ApplicationType.IdChange
         || (a.Type == ApplicationType.Company && a.ProviderId is { } pid
-            && await db.Set<Provider>().AnyAsync(p => p.Id == pid && p.ApprovedAtUtc != null, ct).ConfigureAwait(false));
+            && await db.Set<Provider>().AnyAsync(p => p.Id == pid && p.ApprovedAt != null, ct).ConfigureAwait(false));
 
     internal static string[] StepsFor(ApplicationType type) => type switch
     {

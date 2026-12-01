@@ -18,5 +18,5 @@ public sealed class IdempotencyRecord : AuditedEntity
     public byte[] RequestHash { get; set; } = [];
     public short ResponseStatus { get; set; }
     public string? ResponseBodyJson { get; set; }
-    public DateTime ExpiresAtUtc { get; set; }
+    public DateTime ExpiresAt { get; set; }
 }

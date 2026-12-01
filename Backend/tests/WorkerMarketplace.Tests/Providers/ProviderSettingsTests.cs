@@ -249,9 +249,9 @@ public sealed class ProviderSettingsTests : IDisposable
             db.Add(new WorkerProfile
             {
                 UserId = memberUser.UserId, LegalFullName = "Mina Gurung", DateOfBirth = new DateOnly(1995, 1, 1), AddressText = "Patan",
-                EmergencyContactName = "Ram", EmergencyContactPhone = "+9779851000001", IdVerifiedAtUtc = DateTime.UtcNow,
+                EmergencyContactName = "Ram", EmergencyContactPhone = "+9779851000001", IdVerifiedAt = DateTime.UtcNow,
             });
-            db.Add(new CompanyMember { CompanyProviderId = company.Id, UserId = memberUser.UserId, MemberRole = MemberRole.Member, JoinedAtUtc = DateTime.UtcNow, CanBeAssigned = true });
+            db.Add(new CompanyMember { CompanyProviderId = company.Id, UserId = memberUser.UserId, MemberRole = MemberRole.Member, JoinedAt = DateTime.UtcNow, CanBeAssigned = true });
             await db.SaveChangesAsync();
         });
         var member = await TestAccounts.AddSessionAsync(_factory, memberUser, ClientApp.ProviderApp, RoleId.CompanyMember);

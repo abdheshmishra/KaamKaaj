@@ -69,7 +69,7 @@ public sealed partial class ProviderApplications
 
             var claimed = await db.Set<ProviderApplication>()
                 .Where(x => x.Id == round.Id && (x.Status == ApplicationStatus.Draft || x.Id != a.Id))
-                .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, ApplicationStatus.Submitted).SetProperty(x => x.SubmittedAtUtc, now), token)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, ApplicationStatus.Submitted).SetProperty(x => x.SubmittedAt, now), token)
                 .ConfigureAwait(false);
             if (claimed == 0)
             {
@@ -95,16 +95,16 @@ public sealed partial class ProviderApplications
             // A changed ID document pauses bookability until the review (UX-27); a name-only fix doesn't.
             if (a.Type is ApplicationType.IdChange or ApplicationType.Member
                 && snapshot.Documents.Any(d => IdTypes.Contains(d.DocumentType))
-                && await db.Set<WorkerProfile>().FirstOrDefaultAsync(w => w.UserId == a.ApplicantUserId && w.IdVerifiedAtUtc != null, token)
+                && await db.Set<WorkerProfile>().FirstOrDefaultAsync(w => w.UserId == a.ApplicantUserId && w.IdVerifiedAt != null, token)
                     .ConfigureAwait(false) is { } verified)
             {
-                verified.IdDocumentChangedPendingReview = true;
+                verified.IdChangePendingReview = true;
             }
 
             db.Set<TermsAcceptance>().Add(new TermsAcceptance
             {
                 UserId = a.ApplicantUserId, DocumentType = TermsDocumentType.ProviderAgreement, DocumentVersion = currentTerms,
-                AgeConfirmed18 = true, AcceptedAtUtc = now,
+                ConfirmedOver18 = true, AcceptedAt = now,
             });
             audit.Add("kyc.submit", "ProviderApplication", round.PublicId.ToString(), Me, Actor,
                 after: new { type = a.Type.ToString(), resubmission = round.Id != a.Id });

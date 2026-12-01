@@ -37,7 +37,7 @@ public sealed class StaffAccess(
         }
 
         var entityId = user.PublicId.ToString();
-        if (user.LockedUntilUtc is { } lockedUntil && lockedUntil > now)
+        if (user.LockedUntil is { } lockedUntil && lockedUntil > now)
         {
             await audit.RecordNowAsync("auth.staff-password-check", "User", entityId, user.Id, "Staff",
                 new { result = "Locked" }, cancellationToken).ConfigureAwait(false);
@@ -62,7 +62,7 @@ public sealed class StaffAccess(
                 user.FailedLoginCount++;
                 if (user.FailedLoginCount >= o.LockoutFailures)
                 {
-                    user.LockedUntilUtc = now.AddMinutes(o.LockoutMinutes);
+                    user.LockedUntil = now.AddMinutes(o.LockoutMinutes);
                     user.FailedLoginCount = 0;
                     result = "Lockout";
                 }
@@ -82,7 +82,7 @@ public sealed class StaffAccess(
         }
 
         user.FailedLoginCount = 0;
-        user.LockedUntilUtc = null;
+        user.LockedUntil = null;
         audit.Add("auth.staff-password-check", "User", entityId, user.Id, "Staff", new { result = "Success" });
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
@@ -96,7 +96,7 @@ public sealed class StaffAccess(
     public async Task<PasswordLinkInfo> CheckLinkAsync(string? token, CancellationToken cancellationToken)
     {
         var (link, user) = await FindUsableLinkAsync(token, cancellationToken).ConfigureAwait(false);
-        return new PasswordLinkInfo(link.Purpose, MaskEmail(user.Email!), link.ExpiresAtUtc, staffOptions.Value.PasswordMinLength);
+        return new PasswordLinkInfo(link.Purpose, MaskEmail(user.Email!), link.ExpiresAt, staffOptions.Value.PasswordMinLength);
     }
 
     /// <summary>Sets the password from a link. Never signs anyone in; ends all the staff member's sessions.</summary>
@@ -115,29 +115,29 @@ public sealed class StaffAccess(
 
             // Single use, even if two requests arrive together.
             var used = await db.Set<StaffPasswordLink>()
-                .Where(l => l.Id == link.Id && l.UsedAtUtc == null)
-                .ExecuteUpdateAsync(s => s.SetProperty(l => l.UsedAtUtc, now), ct).ConfigureAwait(false);
+                .Where(l => l.Id == link.Id && l.UsedAt == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(l => l.UsedAt, now), ct).ConfigureAwait(false);
             if (used == 0)
             {
                 throw IdentityErrors.LinkInvalid();
             }
 
             await db.Set<StaffPasswordLink>()
-                .Where(l => l.UserId == user.Id && l.UsedAtUtc == null)
-                .ExecuteUpdateAsync(s => s.SetProperty(l => l.UsedAtUtc, now), ct).ConfigureAwait(false);
+                .Where(l => l.UserId == user.Id && l.UsedAt == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(l => l.UsedAt, now), ct).ConfigureAwait(false);
 
             user.PasswordHash = passwordHasher.HashPassword(user, request.NewPassword!);
             user.MustChangePassword = false;
             user.FailedLoginCount = 0;
-            user.LockedUntilUtc = null;
+            user.LockedUntil = null;
 
             var sessionIds = await db.Set<UserSession>()
-                .Where(s => s.UserId == user.Id && s.RevokedAtUtc == null).Select(s => s.Id).ToListAsync(ct).ConfigureAwait(false);
+                .Where(s => s.UserId == user.Id && s.RevokedAt == null).Select(s => s.Id).ToListAsync(ct).ConfigureAwait(false);
             await db.Set<UserSession>().Where(s => sessionIds.Contains(s.Id))
-                .ExecuteUpdateAsync(s => s.SetProperty(x => x.RevokedAtUtc, now).SetProperty(x => x.RevokedReason, "PasswordReset"), ct)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.RevokedAt, now).SetProperty(x => x.RevokedReason, "PasswordReset"), ct)
                 .ConfigureAwait(false);
-            await db.Set<RefreshToken>().Where(t => sessionIds.Contains(t.SessionId) && t.RevokedAtUtc == null)
-                .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAtUtc, now), ct).ConfigureAwait(false);
+            await db.Set<RefreshToken>().Where(t => sessionIds.Contains(t.SessionId) && t.RevokedAt == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), ct).ConfigureAwait(false);
 
             // The password itself is never written to the audit entry.
             audit.Add("staff.password-set", "User", user.PublicId.ToString(), user.Id, "Staff",
@@ -163,7 +163,7 @@ public sealed class StaffAccess(
         var hash = Secrets.HashToken(token);
         var link = await db.Set<StaffPasswordLink>().AsNoTracking().FirstOrDefaultAsync(l => l.TokenHash == hash, ct)
             .ConfigureAwait(false);
-        if (link is null || link.UsedAtUtc is not null || link.ExpiresAtUtc <= now)
+        if (link is null || link.UsedAt is not null || link.ExpiresAt <= now)
         {
             throw IdentityErrors.LinkInvalid();
         }

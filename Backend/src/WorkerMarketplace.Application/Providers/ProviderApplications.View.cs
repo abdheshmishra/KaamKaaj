@@ -74,8 +74,8 @@ public sealed partial class ProviderApplications
             weekly = draft.Weekly ?? (await db.Set<AvailabilityRule>().AsNoTracking()
                     .Where(r => r.ProviderId == provider.Id && r.MemberUserId == null && r.IsActive).ToListAsync(ct).ConfigureAwait(false))
                 .GroupBy(r => (int)r.DayOfWeek).OrderBy(g => g.Key)
-                .Select(g => new DayView(g.Key, g.OrderBy(r => r.StartLocalTime)
-                    .Select(r => new RangeView(r.StartLocalTime.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture), r.EndLocalTime.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture))).ToList()))
+                .Select(g => new DayView(g.Key, g.OrderBy(r => r.StartTime)
+                    .Select(r => new RangeView(r.StartTime.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture), r.EndTime.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture))).ToList()))
                 .ToList();
 
             if (company is null && provider.Type == ProviderType.Company)
@@ -251,12 +251,12 @@ public sealed partial class ProviderApplications
         })).ToList();
 
         var decision = a.Status is ApplicationStatus.ChangesRequested or ApplicationStatus.Rejected or ApplicationStatus.Approved
-                       && a.ReviewedAtUtc is not null
-            ? new ApplicationDecision(a.Status, Reason: null, a.DecisionNote, a.ReviewedAtUtc) // reviewer is never named
+                       && a.ReviewedAt is not null
+            ? new ApplicationDecision(a.Status, Reason: null, a.DecisionNote, a.ReviewedAt) // reviewer is never named
             : null;
 
         return new ApplicationView(a.PublicId, a.Type, a.Status, a.CurrentStep, s.Provider?.PublicId, company?.PublicId, previous, steps,
-            a.SubmittedAtUtc, decision, a.Status == ApplicationStatus.Rejected ? s.Provider?.ReapplyAllowedAfterUtc : null, data,
+            a.SubmittedAt, decision, a.Status == ApplicationStatus.Rejected ? s.Provider?.ReapplyAllowedAfter : null, data,
             s.IsReReview, await HistoryAsync(a, ct).ConfigureAwait(false))
         {
             Etag = Concurrency.ETag(a.RowVersion),
@@ -276,7 +276,7 @@ public sealed partial class ProviderApplications
                 break;
             }
 
-            history.Add(new ApplicationHistoryItem(round.PublicId, round.Status, round.SubmittedAtUtc, round.ReviewedAtUtc, round.DecisionNote));
+            history.Add(new ApplicationHistoryItem(round.PublicId, round.Status, round.SubmittedAt, round.ReviewedAt, round.DecisionNote));
             previousId = round.PreviousApplicationId;
         }
 

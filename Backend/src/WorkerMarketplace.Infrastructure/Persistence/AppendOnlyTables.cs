@@ -25,7 +25,7 @@ public static class AppendOnlyTables
             ["Id", "SessionId", "UserId", "TokenHash", "FamilyId", "ExpiresAt", "CreatedAt", "CreatedByUserId"],
             ["UsedAt", "ReplacedByTokenId", "RevokedAt"]),
         new("idn", "TermsAcceptances",
-            ["Id", "UserId", "DocumentType", "DocumentVersion", "AgeConfirmed18", "AcceptedAt", "IpAddress",
+            ["Id", "UserId", "DocumentType", "DocumentVersion", "ConfirmedOver18", "AcceptedAt", "IpAddress",
              "CreatedAt", "CreatedByUserId"],
             []),
         new("cat", "CommissionRules",

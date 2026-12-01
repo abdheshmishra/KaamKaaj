@@ -16,7 +16,7 @@ public sealed class StaffBootstrap(IAppDbContext db, IClock clock, AuditTrail au
 {
     public const string SystemEmail = "system@workermarketplace.invalid";
 
-    public sealed record FirstAdminResult(Guid UserId, string SetUpToken, DateTime ExpiresAtUtc);
+    public sealed record FirstAdminResult(Guid UserId, string SetUpToken, DateTime ExpiresAt);
 
     public async Task<FirstAdminResult> CreateFirstAdminAsync(string fullName, string email, string phone,
         CancellationToken cancellationToken)
@@ -43,7 +43,7 @@ public sealed class StaffBootstrap(IAppDbContext db, IClock clock, AuditTrail au
             .ConfigureAwait(false);
         var managerExists = await (from sp in db.Set<StaffPermission>()
                                    join u in db.Set<User>() on sp.UserId equals u.Id
-                                   where sp.PermissionId == staffManage.Id && sp.RevokedAtUtc == null
+                                   where sp.PermissionId == staffManage.Id && sp.RevokedAt == null
                                          && u.Status == UserStatus.Active && u.Email != SystemEmail
                                    select sp.Id).AnyAsync(cancellationToken).ConfigureAwait(false);
         if (managerExists)
@@ -80,13 +80,13 @@ public sealed class StaffBootstrap(IAppDbContext db, IClock clock, AuditTrail au
             users.Add(admin);
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
 
-            db.Set<UserRole>().Add(new UserRole { UserId = admin.Id, RoleId = RoleId.Admin, GrantedAtUtc = now, CreatedByUserId = system.Id });
+            db.Set<UserRole>().Add(new UserRole { UserId = admin.Id, RoleId = RoleId.Admin, GrantedAt = now, CreatedByUserId = system.Id });
             var permissionIds = await db.Set<Permission>().Select(p => p.Id).ToListAsync(ct).ConfigureAwait(false);
             foreach (var permissionId in permissionIds)
             {
                 db.Set<StaffPermission>().Add(new StaffPermission
                 {
-                    UserId = admin.Id, PermissionId = permissionId, GrantedByUserId = system.Id, GrantedAtUtc = now,
+                    UserId = admin.Id, PermissionId = permissionId, GrantedByUserId = system.Id, GrantedAt = now,
                 });
             }
 
@@ -95,7 +95,7 @@ public sealed class StaffBootstrap(IAppDbContext db, IClock clock, AuditTrail au
             db.Set<StaffPasswordLink>().Add(new StaffPasswordLink
             {
                 UserId = admin.Id, Purpose = StaffPasswordLinkPurpose.SetUp, TokenHash = Secrets.HashToken(token),
-                ExpiresAtUtc = expires, IssuedByUserId = system.Id,
+                ExpiresAt = expires, IssuedByUserId = system.Id,
             });
             audit.Add("staff.bootstrap", "User", admin.PublicId.ToString(), system.Id, "System",
                 new { role = "Admin", permissions = permissionIds.Count });

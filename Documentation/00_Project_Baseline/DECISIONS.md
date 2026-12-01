@@ -402,3 +402,13 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
   may be kept.
 - Deferred: public provider preview (step 3.6, with search); `overlappingBookingCount` is always 0 until bookings exist
   (Phase 4).
+
+### D-051 | 2026-12-01 | ACCEPTED — Code and names written in an ordinary, hand-written style (owner)
+- Owner's rule: code, database column names, backend and frontend structure and design must look like careful
+  hand-written work, so the owner can follow, debug and change it later.
+- Names in code match the database: entity properties use the column names (`CreatedAt`, `ApprovedAt`, `JoinedAt`…);
+  the old automatic rule that dropped a `Utc` ending from property names is removed. In C# these values are always UTC;
+  the database stores Nepal time (D-048) and the conversion happens in one place (`AppDbContext.ConfigureConventions`).
+  API field names stay as approved (`createdAtUtc`…), because the API sends UTC.
+- Five columns renamed to plainer names (migration 009): `StartTime`/`EndTime` (weekly hours), `OffDate` (days off),
+  `ConfirmedOver18` (terms), `IdChangePendingReview` (worker profiles).

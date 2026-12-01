@@ -6,8 +6,8 @@ using WorkerMarketplace.Core.Common;
 namespace WorkerMarketplace.Infrastructure.Persistence;
 
 /// <summary>
-/// Fills the standard columns on save: CreatedAtUtc/CreatedByUserId for new rows,
-/// UpdatedAtUtc/UpdatedByUserId for changed rows (DATABASE_SCHEMA §1).
+/// Fills the standard columns on save: CreatedAt/CreatedByUserId for new rows,
+/// UpdatedAt/UpdatedByUserId for changed rows (DATABASE_SCHEMA §1).
 /// </summary>
 internal sealed class AuditingInterceptor(IClock clock, ICurrentUser currentUser) : SaveChangesInterceptor
 {
@@ -38,15 +38,15 @@ internal sealed class AuditingInterceptor(IClock clock, ICurrentUser currentUser
         {
             if (entry.State == EntityState.Added)
             {
-                entry.Entity.CreatedAtUtc = now;
+                entry.Entity.CreatedAt = now;
                 entry.Entity.CreatedByUserId ??= userId;
             }
             else if (entry.State == EntityState.Modified && entry.Entity is IAudited audited)
             {
-                audited.UpdatedAtUtc = now;
+                audited.UpdatedAt = now;
                 audited.UpdatedByUserId = userId;
                 // Creation details never change after insert.
-                entry.Property(nameof(ICreationAudited.CreatedAtUtc)).IsModified = false;
+                entry.Property(nameof(ICreationAudited.CreatedAt)).IsModified = false;
                 entry.Property(nameof(ICreationAudited.CreatedByUserId)).IsModified = false;
             }
         }

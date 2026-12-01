@@ -156,12 +156,12 @@ internal sealed class UserAccessCache(IMemoryCache cache) : IUserAccessCache
                 return null;
             }
 
-            var roles = await db.Set<UserRole>().AsNoTracking().Where(r => r.UserId == user.Id && r.RevokedAtUtc == null)
+            var roles = await db.Set<UserRole>().AsNoTracking().Where(r => r.UserId == user.Id && r.RevokedAt == null)
                 .Select(r => r.RoleId).ToListAsync(cancellationToken).ConfigureAwait(false);
             var permissions = user.IsStaff
                 ? await (from sp in db.Set<StaffPermission>()
                          join p in db.Set<Permission>() on sp.PermissionId equals p.Id
-                         where sp.UserId == user.Id && sp.RevokedAtUtc == null
+                         where sp.UserId == user.Id && sp.RevokedAt == null
                          select p.Code).ToListAsync(cancellationToken).ConfigureAwait(false)
                 : [];
             return new UserAccess(user.Id, user.Status, user.IsStaff, roles, permissions);

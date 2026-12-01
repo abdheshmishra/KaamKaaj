@@ -282,7 +282,7 @@ public sealed partial class ProviderApplications
         var days = parsed.Days;
         var rules = parsed.Ranges.Select(x => new AvailabilityRule
         {
-            ProviderId = a.ProviderId ?? 0, DayOfWeek = x.Day, StartLocalTime = x.Start, EndLocalTime = x.End,
+            ProviderId = a.ProviderId ?? 0, DayOfWeek = x.Day, StartTime = x.Start, EndTime = x.End,
         }).ToList();
 
         if (reReview)

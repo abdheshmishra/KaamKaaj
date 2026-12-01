@@ -29,23 +29,23 @@ public sealed class DevDatabaseTests
         var otp = new OtpRequest
         {
             PhoneNumber = user.PhoneNumber, UserId = user.Id, Purpose = OtpPurpose.Login,
-            CodeHash = new byte[32], ExpiresAtUtc = clock.UtcNow.UtcDateTime.AddMinutes(5),
+            CodeHash = new byte[32], ExpiresAt = clock.UtcNow.UtcDateTime.AddMinutes(5),
         };
         db.Add(otp);
         await db.SaveChangesAsync();
 
         // Standard columns and concurrency token are filled.
-        Assert.Equal(clock.UtcNow.UtcDateTime, user.CreatedAtUtc);
+        Assert.Equal(clock.UtcNow.UtcDateTime, user.CreatedAt);
         Assert.NotEmpty(user.RowVersion);
 
         // Allowed change on an append-only table works through EF (trigger declared, no OUTPUT clause problem).
         otp.AttemptCount = 1;
         await db.SaveChangesAsync();
 
-        // Ordinary update stamps UpdatedAtUtc.
+        // Ordinary update stamps UpdatedAt.
         user.FullName = "Test User";
         await db.SaveChangesAsync();
-        Assert.Equal(clock.UtcNow.UtcDateTime, user.UpdatedAtUtc);
+        Assert.Equal(clock.UtcNow.UtcDateTime, user.UpdatedAt);
 
         // Protected change is refused by the database.
         otp.CodeHash = new byte[32].Select(_ => (byte)1).ToArray();
@@ -72,11 +72,11 @@ public sealed class DevDatabaseTests
         // In code: still UTC.
         db.ChangeTracker.Clear();
         var reloaded = await db.Set<User>().AsNoTracking().SingleAsync(u => u.Id == user.Id);
-        Assert.Equal(utcNow.UtcDateTime, reloaded.CreatedAtUtc);
-        Assert.Equal(DateTimeKind.Utc, reloaded.CreatedAtUtc.Kind);
+        Assert.Equal(utcNow.UtcDateTime, reloaded.CreatedAt);
+        Assert.Equal(DateTimeKind.Utc, reloaded.CreatedAt.Kind);
 
         // Comparisons in queries use the same conversion.
-        Assert.True(await db.Set<User>().AnyAsync(u => u.Id == user.Id && u.CreatedAtUtc == utcNow.UtcDateTime));
+        Assert.True(await db.Set<User>().AnyAsync(u => u.Id == user.Id && u.CreatedAt == utcNow.UtcDateTime));
         await transaction.RollbackAsync();
     }
 
@@ -85,7 +85,7 @@ public sealed class DevDatabaseTests
     {
         await using var db = CreateContext(new FixedClock(DateTimeOffset.UtcNow));
         var seeded = await db.Set<Permission>().AsNoTracking().FirstAsync();
-        Assert.Equal(DateTimeKind.Utc, seeded.CreatedAtUtc.Kind);
+        Assert.Equal(DateTimeKind.Utc, seeded.CreatedAt.Kind);
     }
 
     private static AppDbContext CreateContext(IClock clock) =>

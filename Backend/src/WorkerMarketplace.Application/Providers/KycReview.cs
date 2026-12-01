@@ -69,7 +69,7 @@ public sealed partial class KycReview(
         select new Row
         {
             A = a, U = u, WorkerName = w == null ? null : w.LegalFullName,
-            PendingIdChange = w == null ? null : w.IdDocumentChangedPendingReview, P = p,
+            PendingIdChange = w == null ? null : w.IdChangePendingReview, P = p,
             OwnTrade = own == null ? null : own.TradeName, MemberTrade = mem == null ? null : mem.TradeName,
             RegistrationNo = own == null ? null : own.RegistrationNo, Reviewer = r == null ? null : r.FullName,
             Docs = db.Set<KycDocument>().Count(d => d.ApplicationId == a.Id && d.IsActive),
@@ -87,18 +87,18 @@ public sealed partial class KycReview(
         if (q.From is { } from)
         {
             var start = ToUtc(from);
-            rows = rows.Where(x => x.A.SubmittedAtUtc >= start);
+            rows = rows.Where(x => x.A.SubmittedAt >= start);
         }
 
         if (q.To is { } to)
         {
             var end = ToUtc(to.AddDays(1));
-            rows = rows.Where(x => x.A.SubmittedAtUtc < end);
+            rows = rows.Where(x => x.A.SubmittedAt < end);
         }
 
         if (q.Rereview is { } rereview)
         {
-            rows = rows.Where(x => (x.A.Type == ApplicationType.IdChange || (x.A.Type == ApplicationType.Company && x.P!.ApprovedAtUtc != null)) == rereview);
+            rows = rows.Where(x => (x.A.Type == ApplicationType.IdChange || (x.A.Type == ApplicationType.Company && x.P!.ApprovedAt != null)) == rereview);
         }
 
         if (q.IdChanged == true)
@@ -139,8 +139,8 @@ public sealed partial class KycReview(
     private async Task<KycQueue> PageAsync(IQueryable<Row> rows, int page, int pageSize, bool descending, CancellationToken ct)
     {
         var total = await rows.CountAsync(ct).ConfigureAwait(false);
-        var ordered = descending ? rows.OrderByDescending(x => x.A.SubmittedAtUtc).ThenByDescending(x => x.A.Id)
-            : rows.OrderBy(x => x.A.SubmittedAtUtc).ThenBy(x => x.A.Id);
+        var ordered = descending ? rows.OrderByDescending(x => x.A.SubmittedAt).ThenByDescending(x => x.A.Id)
+            : rows.OrderBy(x => x.A.SubmittedAt).ThenBy(x => x.A.Id);
         var items = await ordered.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct).ConfigureAwait(false);
 
         var memberApplicants = items.Where(x => x.A.Type == ApplicationType.Member).Select(x => x.A.ApplicantUserId).ToList();
@@ -151,8 +151,8 @@ public sealed partial class KycReview(
         return new KycQueue(items.Select(x => new KycQueueItem(x.A.PublicId, x.A.Type,
             x.A.Type == ApplicationType.Member && adminChecks.Contains(x.A.ApplicantUserId),
             x.A.Type == ApplicationType.Company ? x.U.FullName : x.WorkerName ?? x.U.FullName,
-            x.OwnTrade ?? x.MemberTrade, MaskPhone(x.U.PhoneNumber), x.A.Status, x.A.SubmittedAtUtc,
-            x.A.Type == ApplicationType.IdChange || (x.A.Type == ApplicationType.Company && x.P?.ApprovedAtUtc != null),
+            x.OwnTrade ?? x.MemberTrade, MaskPhone(x.U.PhoneNumber), x.A.Status, x.A.SubmittedAt,
+            x.A.Type == ApplicationType.IdChange || (x.A.Type == ApplicationType.Company && x.P?.ApprovedAt != null),
             x.A.Type == ApplicationType.IdChange ? x.PendingIdChange != true : null, x.Reviewer, x.Docs)).ToList(),
             page, pageSize, total);
     }
@@ -182,7 +182,7 @@ public sealed partial class KycReview(
         {
             var age = Age(p.DateOfBirth);
             applicant = new KycApplicant(p.LegalFullName, p.DateOfBirth, age, age < 18, p.AddressText, MaskPhone(p.EmergencyContactPhone),
-                MaskPhone(user.PhoneNumber), user.PhoneVerifiedAtUtc is not null);
+                MaskPhone(user.PhoneNumber), user.PhoneVerifiedAt is not null);
         }
 
         var fileIds = s.Documents.Select(d => d.FileId).ToList();
@@ -195,24 +195,24 @@ public sealed partial class KycReview(
                             join u in db.Set<User>().AsNoTracking() on c.CheckedByUserId equals u.Id
                             where c.ApplicationId == a.Id
                             orderby c.Id
-                            select new KycCheckItem(c.CheckCode, c.Passed, u.FullName, c.CheckedAtUtc, c.Note)).ToListAsync(ct).ConfigureAwait(false);
+                            select new KycCheckItem(c.CheckCode, c.Passed, u.FullName, c.CheckedAt, c.Note)).ToListAsync(ct).ConfigureAwait(false);
         var skillBadges = s.Provider is null ? [] : await (from b in db.Set<ProviderBadge>().AsNoTracking()
                                                           join c in db.Set<ServiceCategory>().AsNoTracking() on b.CategoryId equals c.Id
-                                                          where b.ProviderId == s.Provider.Id && b.Badge == BadgeType.SkillChecked && b.RevokedAtUtc == null
+                                                          where b.ProviderId == s.Provider.Id && b.Badge == BadgeType.SkillChecked && b.RevokedAt == null
                                                           select c.NameEn).ToListAsync(ct).ConfigureAwait(false);
 
         var history = new List<HistoryEntry>();
-        if (a.SubmittedAtUtc is { } submitted)
+        if (a.SubmittedAt is { } submitted)
         {
             history.Add(new HistoryEntry("Submitted", submitted));
         }
 
-        if (a.ReviewStartedAtUtc is { } started)
+        if (a.ReviewStartedAt is { } started)
         {
             history.Add(new HistoryEntry("UnderReview", started));
         }
 
-        if (a.ReviewedAtUtc is { } reviewed && a.Status is ApplicationStatus.Approved or ApplicationStatus.Rejected or ApplicationStatus.ChangesRequested)
+        if (a.ReviewedAt is { } reviewed && a.Status is ApplicationStatus.Approved or ApplicationStatus.Rejected or ApplicationStatus.ChangesRequested)
         {
             history.Add(new HistoryEntry(a.Status.ToString(), reviewed));
         }
@@ -220,7 +220,7 @@ public sealed partial class KycReview(
         return new KycDetail(a.PublicId, a.Type, a.Status, reviewer, applicant,
             s.Company is { } c2 ? new KycCompany(c2.LegalName, c2.TradeName, c2.RegistrationNo, c2.PanVatNo, c2.OfficeAddressText, c2.ContactPhone, c2.Email, c2.RepresentativeTitle) : null,
             s.Documents.Where(d => files.ContainsKey(d.FileId)).Select(d => new KycDocumentItem(files[d.FileId].PublicId, d.DocumentType,
-                files[d.FileId].CreatedAtUtc, files[d.FileId].ContentType, files[d.FileId].SizeBytes, d.ReviewStatus)).ToList(),
+                files[d.FileId].CreatedAt, files[d.FileId].ContentType, files[d.FileId].SizeBytes, d.ReviewStatus)).ToList(),
             MissingSlots(a.Type, s.Documents),
             s.Services.Select(x => new KycServiceItem(x.NameEn, s.Rates.TryGetValue(x.Id, out var r) ? r.Rate : null, x.MinPrice, x.MaxPrice)).ToList(),
             wards.Select(w => $"{w.NameEn}, Ward {w.WardNo}").ToList(),

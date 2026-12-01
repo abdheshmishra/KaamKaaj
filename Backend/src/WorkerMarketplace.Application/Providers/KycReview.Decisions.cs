@@ -18,7 +18,7 @@ public sealed partial class KycReview
         var taken = await db.Set<ProviderApplication>()
             .Where(x => x.Id == a.Id && x.Status == ApplicationStatus.Submitted)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, ApplicationStatus.UnderReview)
-                .SetProperty(x => x.ReviewStartedAtUtc, now).SetProperty(x => x.ReviewedByUserId, me), ct).ConfigureAwait(false);
+                .SetProperty(x => x.ReviewStartedAt, now).SetProperty(x => x.ReviewedByUserId, me), ct).ConfigureAwait(false);
         if (taken == 0)
         {
             await db.Entry(a).ReloadAsync(ct).ConfigureAwait(false);
@@ -53,7 +53,7 @@ public sealed partial class KycReview
         db.Set<ApplicationCheck>().Add(new ApplicationCheck
         {
             ApplicationId = a.Id, CheckCode = request.CheckCode!, Passed = request.Passed!.Value, CheckedByUserId = Me,
-            CheckedAtUtc = now, Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim(),
+            CheckedAt = now, Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim(),
         });
         audit.Add("kyc.check", "ProviderApplication", a.PublicId.ToString(), Me, Actor, after: new { request.CheckCode, request.Passed });
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
@@ -94,7 +94,7 @@ public sealed partial class KycReview
         {
             await using var transaction = await BeginAsync(token).ConfigureAwait(false);
             a.Status = ApplicationStatus.Approved;
-            a.ReviewedAtUtc = now;
+            a.ReviewedAt = now;
             a.ReviewedByUserId = Me;
             a.DecisionNote = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim();
             foreach (var document in await db.Set<KycDocument>().Where(d => d.ApplicationId == a.Id && d.IsActive).ToListAsync(token).ConfigureAwait(false))
@@ -125,8 +125,8 @@ public sealed partial class KycReview
                     }
                 }
 
-                worker!.IdVerifiedAtUtc = now;
-                worker.IdDocumentChangedPendingReview = false; // bookable again (UX-27)
+                worker!.IdVerifiedAt = now;
+                worker.IdChangePendingReview = false; // bookable again (UX-27)
             }
 
             if (a.Type is ApplicationType.Member or ApplicationType.IdChange)
@@ -148,15 +148,15 @@ public sealed partial class KycReview
                 }
 
                 provider.Status = ProviderStatus.Approved;
-                provider.ApprovedAtUtc ??= now;
+                provider.ApprovedAt ??= now;
                 provider.MemberSince ??= TodayInNepal;
-                provider.ReapplyAllowedAfterUtc = null;
+                provider.ReapplyAllowedAfter = null;
 
                 // Labels only for checks actually done (FR-TRS-001).
                 if (a.Type == ApplicationType.Individual)
                 {
                     await GrantAsync(provider, BadgeType.IdVerified, null, null, now, badges, token).ConfigureAwait(false);
-                    if (applicant.PhoneVerifiedAtUtc is not null)
+                    if (applicant.PhoneVerifiedAt is not null)
                     {
                         await GrantAsync(provider, BadgeType.PhoneVerified, null, null, now, badges, token).ConfigureAwait(false);
                     }
@@ -190,13 +190,13 @@ public sealed partial class KycReview
         var now = Now;
         a.Status = ApplicationStatus.Rejected;
         a.DecisionNote = request.Reason!.Text!.Trim();
-        a.ReviewedAtUtc = now;
+        a.ReviewedAt = now;
         a.ReviewedByUserId = Me;
         DateTime? reapply = null;
         if (!reReview && await FirstRoundProviderAsync(a, ct).ConfigureAwait(false) is { } provider)
         {
             provider.Status = ProviderStatus.Rejected;
-            provider.ReapplyAllowedAfterUtc = reapply = now.AddDays(options.Value.ReapplyDays);
+            provider.ReapplyAllowedAfter = reapply = now.AddDays(options.Value.ReapplyDays);
         }
 
         if (reReview)
@@ -208,7 +208,7 @@ public sealed partial class KycReview
         if (a.Type is ApplicationType.IdChange or ApplicationType.Member
             && await db.Set<WorkerProfile>().FirstOrDefaultAsync(w => w.UserId == a.ApplicantUserId, ct).ConfigureAwait(false) is { } worker)
         {
-            worker.IdDocumentChangedPendingReview = false;
+            worker.IdChangePendingReview = false;
         }
 
         audit.Add("kyc.reject", "ProviderApplication", a.PublicId.ToString(), Me, Actor, after: new { reasonCode = request.Reason.Code }, note: a.DecisionNote);
@@ -224,7 +224,7 @@ public sealed partial class KycReview
         var (a, reReview) = await OpenDecisionAsync(applicationId, ifMatch, ct).ConfigureAwait(false);
         a.Status = ApplicationStatus.ChangesRequested;
         a.DecisionNote = request.Reason!.Text!.Trim();
-        a.ReviewedAtUtc = Now;
+        a.ReviewedAt = Now;
         a.ReviewedByUserId = Me;
         if (!reReview && await FirstRoundProviderAsync(a, ct).ConfigureAwait(false) is { } provider)
         {
@@ -261,7 +261,7 @@ public sealed partial class KycReview
 
         var passed = request.Outcome == "Passed";
         if (passed && await db.Set<ProviderBadge>().AnyAsync(b => b.ProviderId == provider.Id && b.Badge == BadgeType.SkillChecked
-                && b.CategoryId == category.Id && b.RevokedAtUtc == null, ct).ConfigureAwait(false))
+                && b.CategoryId == category.Id && b.RevokedAt == null, ct).ConfigureAwait(false))
         {
             throw new AppException(ErrorKind.Conflict, ErrorCodes.AlreadyInState, "This provider already has the skill label for this category.");
         }
@@ -275,7 +275,7 @@ public sealed partial class KycReview
         {
             db.Set<ApplicationCheck>().Add(new ApplicationCheck
             {
-                ApplicationId = appId, CheckCode = "skill-check:" + category.Id, Passed = passed, CheckedByUserId = Me, CheckedAtUtc = now,
+                ApplicationId = appId, CheckCode = "skill-check:" + category.Id, Passed = passed, CheckedByUserId = Me, CheckedAt = now,
                 Note = $"{request.CheckType} on {request.CheckedOn:yyyy-MM-dd}" + (string.IsNullOrWhiteSpace(request.EvidenceNote) ? "" : ": " + request.EvidenceNote.Trim()),
             });
         }
@@ -285,7 +285,7 @@ public sealed partial class KycReview
         {
             badge = new ProviderBadge
             {
-                ProviderId = provider.Id, Badge = BadgeType.SkillChecked, CategoryId = category.Id, GrantedByUserId = Me, GrantedAtUtc = now,
+                ProviderId = provider.Id, Badge = BadgeType.SkillChecked, CategoryId = category.Id, GrantedByUserId = Me, GrantedAt = now,
                 EvidenceNote = request.EvidenceNote?.Trim(),
             };
             db.Set<ProviderBadge>().Add(badge);
@@ -294,7 +294,7 @@ public sealed partial class KycReview
         audit.Add(passed ? "badge.grant" : "skill-check.not-passed", "Provider", provider.PublicId.ToString(), Me, Actor,
             after: new { badge = "SkillChecked", category = category.NameEn, request.CheckType });
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
-        return new BadgeResult(badge?.PublicId, passed ? "SkillChecked" : null, category.NameEn, badge?.GrantedAtUtc, passed, true);
+        return new BadgeResult(badge?.PublicId, passed ? "SkillChecked" : null, category.NameEn, badge?.GrantedAt, passed, true);
     }
 
     /// <summary>Removes any label with a reason (FR-TRS-009). The provider's status is not changed.</summary>
@@ -305,16 +305,16 @@ public sealed partial class KycReview
                            join p in db.Set<Provider>() on b.ProviderId equals p.Id
                            where b.PublicId == badgeId && p.PublicId == providerId
                            select b).FirstOrDefaultAsync(ct).ConfigureAwait(false) ?? throw AppException.NotFound();
-        if (badge.RevokedAtUtc is not null)
+        if (badge.RevokedAt is not null)
         {
             throw new AppException(ErrorKind.Conflict, ErrorCodes.AlreadyInState, "This label was already removed.");
         }
 
-        badge.RevokedAtUtc = Now;
+        badge.RevokedAt = Now;
         badge.RevokedByUserId = Me;
         audit.Add("badge.revoke", "Provider", providerId.ToString(), Me, Actor, after: new { badge = badge.Badge.ToString() }, note: request.Reason!.Text);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
-        return new RevokeBadgeResult(badge.PublicId, badge.Badge, badge.RevokedAtUtc.Value);
+        return new RevokeBadgeResult(badge.PublicId, badge.Badge, badge.RevokedAt.Value);
     }
 
     // ---------- helpers ----------
@@ -330,24 +330,24 @@ public sealed partial class KycReview
 
         var reReview = a.Type == ApplicationType.IdChange
                        || (a.Type == ApplicationType.Company && a.ProviderId is { } pid
-                           && await db.Set<Provider>().AnyAsync(p => p.Id == pid && p.ApprovedAtUtc != null, ct).ConfigureAwait(false));
+                           && await db.Set<Provider>().AnyAsync(p => p.Id == pid && p.ApprovedAt != null, ct).ConfigureAwait(false));
         return (a, reReview);
     }
 
     /// <summary>The individual/company provider whose status follows this round (first rounds only, never an approved one).</summary>
     private async Task<Provider?> FirstRoundProviderAsync(ProviderApplication a, CancellationToken ct) =>
         a.Type is ApplicationType.Individual or ApplicationType.Company && a.ProviderId is { } pid
-            ? await db.Set<Provider>().FirstOrDefaultAsync(p => p.Id == pid && p.ApprovedAtUtc == null, ct).ConfigureAwait(false)
+            ? await db.Set<Provider>().FirstOrDefaultAsync(p => p.Id == pid && p.ApprovedAt == null, ct).ConfigureAwait(false)
             : null;
 
     private async Task GrantAsync(Provider provider, BadgeType badge, int? categoryId, long? grantedBy, DateTime now, List<string> granted, CancellationToken ct)
     {
-        if (!await db.Set<ProviderBadge>().AnyAsync(b => b.ProviderId == provider.Id && b.Badge == badge && b.CategoryId == categoryId && b.RevokedAtUtc == null, ct)
+        if (!await db.Set<ProviderBadge>().AnyAsync(b => b.ProviderId == provider.Id && b.Badge == badge && b.CategoryId == categoryId && b.RevokedAt == null, ct)
                 .ConfigureAwait(false))
         {
             db.Set<ProviderBadge>().Add(new ProviderBadge
             {
-                ProviderId = provider.Id, Badge = badge, CategoryId = categoryId, GrantedByUserId = grantedBy, GrantedAtUtc = now,
+                ProviderId = provider.Id, Badge = badge, CategoryId = categoryId, GrantedByUserId = grantedBy, GrantedAt = now,
             });
             granted.Add(badge.ToString());
         }
@@ -427,8 +427,8 @@ public sealed partial class KycReview
                     db.Set<AvailabilityRule>().Add(new AvailabilityRule
                     {
                         ProviderId = provider.Id, DayOfWeek = (byte)day.DayOfWeek,
-                        StartLocalTime = TimeOnly.Parse(range.Start, System.Globalization.CultureInfo.InvariantCulture),
-                        EndLocalTime = TimeOnly.Parse(range.End, System.Globalization.CultureInfo.InvariantCulture),
+                        StartTime = TimeOnly.Parse(range.Start, System.Globalization.CultureInfo.InvariantCulture),
+                        EndTime = TimeOnly.Parse(range.End, System.Globalization.CultureInfo.InvariantCulture),
                     });
                 }
             }

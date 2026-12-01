@@ -40,7 +40,7 @@ public sealed class PricingAdmin(IAppDbContext db, IClock clock, ICurrentUser cu
         return new PricingRuleList(rows.Select(x => new PricingRule(x.s.PublicId, x.s.NameEn, x.c.NameEn, x.s.BookingMode,
             x.s.PriceBasis, x.s.MinPrice, x.s.MaxPrice, x.s.VisitFee, x.s.InspectionFee, x.s.FeeDisclosureEn, x.s.FeeDisclosureNe,
             counts.TryGetValue(x.s.Id, out var n) ? n.WithRates : 0, counts.TryGetValue(x.s.Id, out var o) ? o.OutOfRange : 0,
-            x.s.UpdatedAtUtc is { } at ? new ChangedBy(x.ChangedByName, at) : null,
+            x.s.UpdatedAt is { } at ? new ChangedBy(x.ChangedByName, at) : null,
             Concurrency.ETag(x.s.RowVersion))).ToList(), FeeNote);
     }
 
@@ -123,7 +123,7 @@ public sealed class PricingAdmin(IAppDbContext db, IClock clock, ICurrentUser cu
     public async Task<CommissionList> CommissionAsync(CancellationToken ct)
     {
         var rows = await (from c in db.Set<ServiceCategory>().AsNoTracking()
-                          join r in db.Set<CommissionRule>().AsNoTracking().Where(r => r.EffectiveToUtc == null)
+                          join r in db.Set<CommissionRule>().AsNoTracking().Where(r => r.EffectiveTo == null)
                               on c.Id equals r.CategoryId into rules
                           from r in rules.DefaultIfEmpty()
                           join u in db.Set<User>().AsNoTracking() on r.CreatedByUserId equals u.Id into users
@@ -131,7 +131,7 @@ public sealed class PricingAdmin(IAppDbContext db, IClock clock, ICurrentUser cu
                           orderby c.SortOrder
                           select new { c, r, Name = u == null ? null : u.FullName }).ToListAsync(ct).ConfigureAwait(false);
         return new CommissionList(rows.Select(x => new CommissionItem(x.c.PublicId, x.c.NameEn, x.r?.CommissionPercent,
-            x.r?.EffectiveFromUtc, x.Name, x.r is null ? null : RuleETag(x.r.Id))).ToList());
+            x.r?.EffectiveFrom, x.Name, x.r is null ? null : RuleETag(x.r.Id))).ToList());
     }
 
     /// <summary>
@@ -153,7 +153,7 @@ public sealed class PricingAdmin(IAppDbContext db, IClock clock, ICurrentUser cu
                 ? await db.Database.BeginTransactionAsync(token).ConfigureAwait(false)
                 : null;
             var rules = db.Set<CommissionRule>();
-            var current = await rules.AsNoTracking().FirstOrDefaultAsync(r => r.CategoryId == category.Id && r.EffectiveToUtc == null, token)
+            var current = await rules.AsNoTracking().FirstOrDefaultAsync(r => r.CategoryId == category.Id && r.EffectiveTo == null, token)
                 .ConfigureAwait(false);
             if (current is null)
             {
@@ -169,8 +169,8 @@ public sealed class PricingAdmin(IAppDbContext db, IClock clock, ICurrentUser cu
             {
                 Concurrency.Require(ifMatch, RuleETag(current.Id));
                 // Only the end time may change on an existing rule; a parallel change makes this update find nothing.
-                var ended = await rules.Where(r => r.Id == current.Id && r.EffectiveToUtc == null)
-                    .ExecuteUpdateAsync(s => s.SetProperty(r => r.EffectiveToUtc, now), token).ConfigureAwait(false);
+                var ended = await rules.Where(r => r.Id == current.Id && r.EffectiveTo == null)
+                    .ExecuteUpdateAsync(s => s.SetProperty(r => r.EffectiveTo, now), token).ConfigureAwait(false);
                 if (ended == 0)
                 {
                     throw Concurrency.Changed();
@@ -179,7 +179,7 @@ public sealed class PricingAdmin(IAppDbContext db, IClock clock, ICurrentUser cu
 
             rules.Add(new CommissionRule
             {
-                CategoryId = category.Id, CommissionPercent = request.CommissionPercent!.Value, EffectiveFromUtc = now,
+                CategoryId = category.Id, CommissionPercent = request.CommissionPercent!.Value, EffectiveFrom = now,
             });
             audit.Add("commission.change", "ServiceCategory", category.PublicId.ToString(), currentUser.UserId,
                 currentUser.Role ?? "Staff", after: new { request.CommissionPercent },
@@ -210,8 +210,8 @@ public sealed class PricingAdmin(IAppDbContext db, IClock clock, ICurrentUser cu
                           join u in db.Set<User>().AsNoTracking() on r.CreatedByUserId equals u.Id into users
                           from u in users.DefaultIfEmpty()
                           where r.CategoryId == category.Id
-                          orderby r.EffectiveFromUtc descending, r.Id descending
-                          select new CommissionVersion(r.CommissionPercent, r.EffectiveFromUtc, r.EffectiveToUtc,
+                          orderby r.EffectiveFrom descending, r.Id descending
+                          select new CommissionVersion(r.CommissionPercent, r.EffectiveFrom, r.EffectiveTo,
                               u == null ? null : u.FullName)).ToListAsync(ct).ConfigureAwait(false);
         return new CommissionHistory(rows);
     }

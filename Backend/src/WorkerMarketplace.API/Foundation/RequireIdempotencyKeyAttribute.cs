@@ -63,7 +63,7 @@ public sealed class RequireIdempotencyKeyAttribute : Attribute, IAsyncActionFilt
 
         var stored = await records.AsNoTracking().FirstOrDefaultAsync(r => r.UserId == userId && r.IdempotencyKey == key)
             .ConfigureAwait(false);
-        if (stored is not null && stored.ExpiresAtUtc <= now)
+        if (stored is not null && stored.ExpiresAt <= now)
         {
             await records.Where(r => r.UserId == userId && r.IdempotencyKey == key).ExecuteDeleteAsync().ConfigureAwait(false);
             stored = null;
@@ -90,7 +90,7 @@ public sealed class RequireIdempotencyKeyAttribute : Attribute, IAsyncActionFilt
         records.Add(new IdempotencyRecord
         {
             UserId = userId, IdempotencyKey = key, Endpoint = endpoint, RequestHash = hash,
-            ResponseStatus = (short)status, ResponseBodyJson = body, ExpiresAtUtc = now.Add(KeepFor),
+            ResponseStatus = (short)status, ResponseBodyJson = body, ExpiresAt = now.Add(KeepFor),
         });
         try
         {

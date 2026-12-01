@@ -133,7 +133,7 @@ public sealed class AuthFlowTests : IDisposable
         await _factory.WithDbAsync(async db =>
         {
             var row = await db.Set<User>().SingleAsync(u => u.PhoneNumber == "+977" + phone);
-            Assert.NotNull(row.PhoneVerifiedAtUtc);
+            Assert.NotNull(row.PhoneVerifiedAt);
             Assert.True(await db.Set<NotificationPreference>().AnyAsync(n => n.UserId == row.Id && !n.MarketingOptIn));
             // Only hashes are stored.
             var stored = await db.Set<RefreshToken>().SingleAsync(t => t.UserId == row.Id);
@@ -149,7 +149,7 @@ public sealed class AuthFlowTests : IDisposable
         await _factory.WithDbAsync(async db =>
         {
             var user = await db.Set<User>().SingleAsync(u => u.PhoneNumber == "+977" + phone);
-            db.Add(new UserRole { UserId = user.Id, RoleId = RoleId.IndividualWorker, GrantedAtUtc = DateTime.UtcNow });
+            db.Add(new UserRole { UserId = user.Id, RoleId = RoleId.IndividualWorker, GrantedAt = DateTime.UtcNow });
             await db.SaveChangesAsync();
         });
         _factory.Clock.Advance(TimeSpan.FromMinutes(2));

@@ -21,8 +21,8 @@ public sealed partial class ProviderSettings
 
         var (providerId, memberUserId) = await DaysOffOwnerAsync(company, ct).ConfigureAwait(false);
         var items = await db.Set<DayOff>().AsNoTracking()
-            .Where(d => d.ProviderId == providerId && d.MemberUserId == memberUserId && d.IsActive && d.LocalDate >= start && d.LocalDate <= end)
-            .OrderBy(d => d.LocalDate).Select(d => new DayOffItem(d.PublicId, d.LocalDate, d.Note)).ToListAsync(ct).ConfigureAwait(false);
+            .Where(d => d.ProviderId == providerId && d.MemberUserId == memberUserId && d.IsActive && d.OffDate >= start && d.OffDate <= end)
+            .OrderBy(d => d.OffDate).Select(d => new DayOffItem(d.PublicId, d.OffDate, d.Note)).ToListAsync(ct).ConfigureAwait(false);
         return new DaysOffList(items);
     }
 
@@ -44,16 +44,16 @@ public sealed partial class ProviderSettings
 
         var (providerId, memberUserId) = await DaysOffOwnerAsync(input.Scope == "Company", ct).ConfigureAwait(false);
         var existing = await db.Set<DayOff>()
-            .Where(d => d.ProviderId == providerId && d.MemberUserId == memberUserId && d.LocalDate >= from && d.LocalDate <= to)
+            .Where(d => d.ProviderId == providerId && d.MemberUserId == memberUserId && d.OffDate >= from && d.OffDate <= to)
             .ToListAsync(ct).ConfigureAwait(false);
         var note = Clean(input.Note);
         var result = new List<DayOff>();
         for (var date = from; date <= to; date = date.AddDays(1))
         {
-            var row = existing.FirstOrDefault(d => d.LocalDate == date);
+            var row = existing.FirstOrDefault(d => d.OffDate == date);
             if (row is null)
             {
-                row = new DayOff { ProviderId = providerId, MemberUserId = memberUserId, LocalDate = date, Note = note };
+                row = new DayOff { ProviderId = providerId, MemberUserId = memberUserId, OffDate = date, Note = note };
                 db.Set<DayOff>().Add(row);
             }
             else if (!row.IsActive)
@@ -67,7 +67,7 @@ public sealed partial class ProviderSettings
 
         await SaveAsync(ct).ConfigureAwait(false);
         // Accepted jobs on these days are not cancelled (FR-COM-014); bookings arrive in Phase 4, so the count is 0 for now.
-        return new DaysOffAdded(result.Select(d => new DayOffItem(d.PublicId, d.LocalDate, d.Note)).ToList(), OverlappingBookingCount: 0);
+        return new DaysOffAdded(result.Select(d => new DayOffItem(d.PublicId, d.OffDate, d.Note)).ToList(), OverlappingBookingCount: 0);
     }
 
     /// <summary>

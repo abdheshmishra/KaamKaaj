@@ -45,7 +45,7 @@ public sealed class PublicCatalog(IAppDbContext db, FileService files)
                           select new { c, f }).ToListAsync(ct).ConfigureAwait(false);
         return new CategoryList(rows.Select(x => new CategoryItem(x.c.PublicId, Text(language, x.c.NameEn, x.c.NameNe)!, x.c.NameEn,
             Text(language, x.c.DescriptionEn, x.c.DescriptionNe),
-            x.f is { ScanStatus: FileScanStatus.Clean, DeletedAtUtc: null } ? files.Link(x.f) : null, x.c.SortOrder)).ToList());
+            x.f is { ScanStatus: FileScanStatus.Clean, DeletedAt: null } ? files.Link(x.f) : null, x.c.SortOrder)).ToList());
     }
 
     public async Task<CategoryServices> ServicesAsync(Guid categoryId, BookingMode? bookingMode, string language, CancellationToken ct)

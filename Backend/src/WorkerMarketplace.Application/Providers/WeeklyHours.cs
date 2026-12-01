@@ -68,7 +68,7 @@ internal static class WeeklyHours
     /// <summary>Stored rules → the API shape, grouped by day.</summary>
     public static List<DayView> ToDays(IEnumerable<AvailabilityRule> rules) =>
         rules.GroupBy(r => (int)r.DayOfWeek).OrderBy(g => g.Key)
-            .Select(g => new DayView(g.Key, g.OrderBy(r => r.StartLocalTime).Select(r => new RangeView(Text(r.StartLocalTime), Text(r.EndLocalTime))).ToList()))
+            .Select(g => new DayView(g.Key, g.OrderBy(r => r.StartTime).Select(r => new RangeView(Text(r.StartTime), Text(r.EndTime))).ToList()))
             .ToList();
 
     private static string Text(TimeOnly t) => t.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);

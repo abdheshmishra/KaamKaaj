@@ -1,6 +1,6 @@
 # Schema Tables — Worker Marketplace (detailed definitions)
 
-Version 1.1 · 2026-11-30 · Phase 1 / M02 · **APPROVED (D-034); v1.1 technical fixes and API decisions applied (D-035); v1.2 (D-048): stored times are Nepal time and column names have no `Utc` ending** — changes marked `(v1.1)`.
+Version 1.1 · 2026-11-30 · Phase 1 / M02 · **APPROVED (D-034); v1.1 technical fixes and API decisions applied (D-035); v1.2 (D-048): stored times are Nepal time and column names have no `Utc` ending; v1.3 (D-051): 5 columns renamed to plainer names** — changes marked `(v1.1)`.
 Read `DATABASE_SCHEMA.md` first for conventions, diagrams, risks and the approval checklist.
 
 **How to read a column line:** `Name` type `NULL` (only when nullable) — notes.
@@ -88,7 +88,7 @@ They map one-to-one to C# enums. Admin-editable lists (reasons) are lookup table
 ### idn.TermsAcceptances [APPEND-ONLY]
 - `Id` bigint IDENTITY PK; `UserId` FK→Users
 - `DocumentType` varchar(30) `{Terms, Privacy, ProviderAgreement}`; `DocumentVersion` varchar(20)
-- `AgeConfirmed18` bit (FR-AUTH-011/015); `AcceptedAt`; `IpAddress` varchar(45) NULL
+- `ConfirmedOver18` bit (FR-AUTH-011/015); `AcceptedAt`; `IpAddress` varchar(45) NULL
 
 ### idn.DeviceTokens
 - `Id` bigint IDENTITY PK; `UserId` FK→Users; `SessionId` NULL FK→UserSessions
@@ -190,7 +190,7 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - `EmergencyContactName` nvarchar(150); `EmergencyContactPhone` varchar(15); `EmergencyContactRelation` nvarchar(50) NULL (v1.1)
 - `ExperienceYears` tinyint NULL
 - `IdVerifiedAt` datetime2(3) NULL — set when an Approved KYC includes ID + selfie
-- `IdDocumentChangedPendingReview` bit — UX-27: provider is not bookable while this is 1
+- `IdChangePendingReview` bit — UX-27: provider is not bookable while this is 1
 
 ### prv.CompanyProfiles [RV]
 - `ProviderId` bigint PK FK→Providers (Type must be Company — enforced in app + trigger)
@@ -261,13 +261,13 @@ is a person who does jobs (an individual worker, a company member, or a company 
 ### prv.AvailabilityRules
 - `Id` bigint IDENTITY PK; `ProviderId` FK→Providers; `MemberUserId` bigint NULL FK→Users (member-level hours, UX-17)
 - `IsActive` bit (v1.2 — replaced hours are hidden, not deleted)
-- `DayOfWeek` tinyint CHECK 0–6; `StartLocalTime` time(0); `EndLocalTime` time(0) — Asia/Kathmandu local time; CHECK Start < End
+- `DayOfWeek` tinyint CHECK 0–6; `StartTime` time(0); `EndTime` time(0) — Asia/Kathmandu local time; CHECK Start < End
 - Index (`ProviderId`, `DayOfWeek`)
 
 ### prv.DaysOff
-- `Id` bigint IDENTITY PK; `ProviderId` FK; `MemberUserId` NULL FK→Users (NULL on a company = company-wide closed day, Q-05); `LocalDate` date; `Note` nvarchar(200) NULL
+- `Id` bigint IDENTITY PK; `ProviderId` FK; `MemberUserId` NULL FK→Users (NULL on a company = company-wide closed day, Q-05); `OffDate` date; `Note` nvarchar(200) NULL
 - `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
-- UNIQUE (`ProviderId`, `MemberUserId`, `LocalDate`)
+- UNIQUE (`ProviderId`, `MemberUserId`, `OffDate`)
 
 ### prv.PayoutAccounts [RV]
 - `Id` bigint IDENTITY PK; `ProviderId` FK→Providers

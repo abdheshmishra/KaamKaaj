@@ -85,7 +85,7 @@ internal sealed class ServiceCategoryConfiguration : IEntityTypeConfiguration<Se
         b.HasData(Cat.SeedCategories.Select((c, i) => new ServiceCategory
         {
             Id = i + 1, PublicId = c.PublicId, NameEn = c.NameEn, SortOrder = i + 1, IsActive = false,
-            CreatedAtUtc = ModelHelpers.SeedTimeUtc,
+            CreatedAt = ModelHelpers.SeedTimeUtc,
         }));
     }
 }

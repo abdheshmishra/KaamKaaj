@@ -16,7 +16,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     {
         ArgumentNullException.ThrowIfNull(configurationBuilder);
 
-        // Stored times are Nepal time, datetime2(3) (D-048). Code works in UTC; conversion happens here, at the boundary.
+        // Every date-time column (CreatedAt, ApprovedAt, ...) is stored in Nepal time as datetime2(3).
+        // In C# the same properties always hold UTC values; this converter switches between the two when reading and saving.
+        // SQL Server's own history columns (ValidFromUtc / ValidToUtc on temporal tables) are left in UTC, as SQL Server requires.
         configurationBuilder.Properties<DateTime>().HaveColumnType("datetime2(3)").HaveConversion<NepalTimeConverter>();
         configurationBuilder.Properties<DateTime?>().HaveColumnType("datetime2(3)").HaveConversion<NullableNepalTimeConverter>();
     }
@@ -37,15 +39,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             // Standard columns: CreatedAt defaults to the current Nepal time.
             if (typeof(ICreationAudited).IsAssignableFrom(entity.ClrType))
             {
-                entity.FindProperty(nameof(ICreationAudited.CreatedAtUtc))!.SetDefaultValueSql(NepalTime.NowSql);
-            }
-
-            // Columns hold Nepal time, so their names drop the "Utc" ending (CreatedAtUtc → CreatedAt). SQL Server's own
-            // history columns (ValidFromUtc/ValidToUtc, hidden shadow properties) stay UTC by SQL Server's rule.
-            foreach (var property in entity.GetProperties().Where(p => !p.IsShadowProperty()
-                         && (p.ClrType == typeof(DateTime) || p.ClrType == typeof(DateTime?)) && p.Name.EndsWith("Utc", StringComparison.Ordinal)))
-            {
-                property.SetColumnName(property.Name[..^3]);
+                entity.FindProperty(nameof(ICreationAudited.CreatedAt))!.SetDefaultValueSql(NepalTime.NowSql);
             }
         }
 

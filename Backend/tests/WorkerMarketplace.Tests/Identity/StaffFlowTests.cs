@@ -191,7 +191,7 @@ public sealed class StaffFlowTests : IDisposable
         await _factory.WithDbAsync(async db =>
         {
             var user = await db.Set<User>().SingleAsync(u => u.Id == staff.UserId);
-            user.LockedUntilUtc = _factory.Clock.UtcNow.UtcDateTime.AddMinutes(10);
+            user.LockedUntil = _factory.Clock.UtcNow.UtcDateTime.AddMinutes(10);
             await db.SaveChangesAsync();
         });
         var token = await IssueLinkAsync(staff.UserId, StaffPasswordLinkPurpose.Reset);
@@ -306,11 +306,11 @@ public sealed class StaffFlowTests : IDisposable
 
             db.AddRange(granter, user);
             await db.SaveChangesAsync();
-            db.Add(new UserRole { UserId = user.Id, RoleId = RoleId.Admin, GrantedAtUtc = DateTime.UtcNow });
+            db.Add(new UserRole { UserId = user.Id, RoleId = RoleId.Admin, GrantedAt = DateTime.UtcNow });
             foreach (var code in permissions ?? ["dashboard.view"])
             {
                 var permissionId = await db.Set<Permission>().Where(p => p.Code == code).Select(p => p.Id).SingleAsync();
-                db.Add(new StaffPermission { UserId = user.Id, PermissionId = permissionId, GrantedByUserId = granter.Id, GrantedAtUtc = DateTime.UtcNow });
+                db.Add(new StaffPermission { UserId = user.Id, PermissionId = permissionId, GrantedByUserId = granter.Id, GrantedAt = DateTime.UtcNow });
             }
 
             await db.SaveChangesAsync();
@@ -330,7 +330,7 @@ public sealed class StaffFlowTests : IDisposable
             db.Add(new StaffPasswordLink
             {
                 UserId = userId, Purpose = purpose, TokenHash = Secrets.HashToken(token),
-                ExpiresAtUtc = _factory.Clock.UtcNow.UtcDateTime.AddHours(24), IssuedByUserId = issuer.Id,
+                ExpiresAt = _factory.Clock.UtcNow.UtcDateTime.AddHours(24), IssuedByUserId = issuer.Id,
             });
             await db.SaveChangesAsync();
         });

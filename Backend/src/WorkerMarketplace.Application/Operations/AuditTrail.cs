@@ -18,7 +18,7 @@ public sealed class AuditTrail(IAppDbContext db, IClock clock, IRequestContext r
     {
         db.Set<AuditLog>().Add(new AuditLog
         {
-            OccurredAtUtc = clock.UtcNow.UtcDateTime,
+            OccurredAt = clock.UtcNow.UtcDateTime,
             ActorUserId = actorUserId,
             ActorRole = actorRole,
             Action = action,

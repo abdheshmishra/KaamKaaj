@@ -82,7 +82,7 @@ public sealed class AccessRulesTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(user, "customer"));
 
         await _factory.WithDbAsync(db => db.Set<UserRole>().Where(r => r.UserId == user.UserId)
-            .ExecuteUpdateAsync(s => s.SetProperty(r => r.RevokedAtUtc, DateTime.UtcNow)));
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.RevokedAt, DateTime.UtcNow)));
         Forget(user);
 
         Assert.Equal("FORBIDDEN", await CodeAsync(user, "customer"));
@@ -138,7 +138,7 @@ public sealed class AccessRulesTests : IDisposable
 
         // Removing the permission works on the next request, even though the old token still lists it.
         await _factory.WithDbAsync(db => db.Set<StaffPermission>().Where(p => p.UserId == kyc.UserId)
-            .ExecuteUpdateAsync(s => s.SetProperty(p => p.RevokedAtUtc, DateTime.UtcNow)));
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.RevokedAt, DateTime.UtcNow)));
         Forget(kyc);
         Assert.Equal("FORBIDDEN", await CodeAsync(kyc, "staff-kyc"));
     }
@@ -226,13 +226,13 @@ public sealed class AccessRulesTests : IDisposable
             await db.SaveChangesAsync();
             foreach (var role in roles)
             {
-                db.Add(new UserRole { UserId = user.Id, RoleId = role, GrantedAtUtc = DateTime.UtcNow });
+                db.Add(new UserRole { UserId = user.Id, RoleId = role, GrantedAt = DateTime.UtcNow });
             }
 
             foreach (var code in staffPermissions ?? [])
             {
                 var permissionId = await db.Set<Permission>().Where(p => p.Code == code).Select(p => p.Id).SingleAsync();
-                db.Add(new StaffPermission { UserId = user.Id, PermissionId = permissionId, GrantedByUserId = granter.Id, GrantedAtUtc = DateTime.UtcNow });
+                db.Add(new StaffPermission { UserId = user.Id, PermissionId = permissionId, GrantedByUserId = granter.Id, GrantedAt = DateTime.UtcNow });
             }
 
             await db.SaveChangesAsync();
@@ -248,13 +248,13 @@ public sealed class AccessRulesTests : IDisposable
         UserSession? session = null;
         await _factory.WithDbAsync(async db =>
         {
-            session = new UserSession { UserId = user.UserId, ActiveRoleId = activeRole, App = app, LastSeenAtUtc = DateTime.UtcNow };
+            session = new UserSession { UserId = user.UserId, ActiveRoleId = activeRole, App = app, LastSeenAt = DateTime.UtcNow };
             db.Add(session);
             await db.SaveChangesAsync();
             db.Add(new RefreshToken
             {
                 SessionId = session.Id, UserId = user.UserId, TokenHash = Secrets.HashToken(refresh),
-                FamilyId = Guid.CreateVersion7(), ExpiresAtUtc = _factory.Clock.UtcNow.UtcDateTime.AddDays(30),
+                FamilyId = Guid.CreateVersion7(), ExpiresAt = _factory.Clock.UtcNow.UtcDateTime.AddDays(30),
             });
             await db.SaveChangesAsync();
         });

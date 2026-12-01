@@ -32,13 +32,13 @@ public static class TestAccounts
             await db.SaveChangesAsync();
             foreach (var role in roles)
             {
-                db.Add(new UserRole { UserId = user.Id, RoleId = role, GrantedAtUtc = DateTime.UtcNow });
+                db.Add(new UserRole { UserId = user.Id, RoleId = role, GrantedAt = DateTime.UtcNow });
             }
 
             foreach (var code in staffPermissions ?? [])
             {
                 var permissionId = await db.Set<Permission>().Where(p => p.Code == code).Select(p => p.Id).SingleAsync();
-                db.Add(new StaffPermission { UserId = user.Id, PermissionId = permissionId, GrantedByUserId = granter.Id, GrantedAtUtc = DateTime.UtcNow });
+                db.Add(new StaffPermission { UserId = user.Id, PermissionId = permissionId, GrantedByUserId = granter.Id, GrantedAt = DateTime.UtcNow });
             }
 
             await db.SaveChangesAsync();
@@ -61,13 +61,13 @@ public static class TestAccounts
         UserSession? session = null;
         await factory.WithDbAsync(async db =>
         {
-            session = new UserSession { UserId = user.UserId, ActiveRoleId = activeRole, App = app, LastSeenAtUtc = DateTime.UtcNow };
+            session = new UserSession { UserId = user.UserId, ActiveRoleId = activeRole, App = app, LastSeenAt = DateTime.UtcNow };
             db.Add(session);
             await db.SaveChangesAsync();
             db.Add(new RefreshToken
             {
                 SessionId = session.Id, UserId = user.UserId, TokenHash = Secrets.HashToken(refresh),
-                FamilyId = Guid.CreateVersion7(), ExpiresAtUtc = factory.Clock.UtcNow.UtcDateTime.AddDays(30),
+                FamilyId = Guid.CreateVersion7(), ExpiresAt = factory.Clock.UtcNow.UtcDateTime.AddDays(30),
             });
             await db.SaveChangesAsync();
         });

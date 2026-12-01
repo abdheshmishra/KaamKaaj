@@ -6,29 +6,29 @@ namespace WorkerMarketplace.Core.Common;
 /// </summary>
 public interface ICreationAudited
 {
-    DateTime CreatedAtUtc { get; set; }
+    DateTime CreatedAt { get; set; }
     long? CreatedByUserId { get; set; }
 }
 
 /// <summary>Rows that also record who last changed them and when.</summary>
 public interface IAudited : ICreationAudited
 {
-    DateTime? UpdatedAtUtc { get; set; }
+    DateTime? UpdatedAt { get; set; }
     long? UpdatedByUserId { get; set; }
 }
 
 /// <summary>Base for ordinary tables: all four standard columns.</summary>
 public abstract class AuditedEntity : IAudited
 {
-    public DateTime CreatedAtUtc { get; set; }
+    public DateTime CreatedAt { get; set; }
     public long? CreatedByUserId { get; set; }
-    public DateTime? UpdatedAtUtc { get; set; }
+    public DateTime? UpdatedAt { get; set; }
     public long? UpdatedByUserId { get; set; }
 }
 
 /// <summary>Base for append-only tables: created columns only; the database rejects changes.</summary>
 public abstract class CreationAuditedEntity : ICreationAudited
 {
-    public DateTime CreatedAtUtc { get; set; }
+    public DateTime CreatedAt { get; set; }
     public long? CreatedByUserId { get; set; }
 }

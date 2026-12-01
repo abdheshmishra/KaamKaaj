@@ -67,10 +67,10 @@ public sealed class SignInService(
             if (user is null)
             {
                 // Every new phone account starts as a customer (FR-AUTH-016).
-                user = new User { PhoneNumber = phone, PhoneVerifiedAtUtc = now, LastLoginAtUtc = now, Status = UserStatus.PendingProfile };
+                user = new User { PhoneNumber = phone, PhoneVerifiedAt = now, LastLoginAt = now, Status = UserStatus.PendingProfile };
                 users.Add(user);
                 await db.SaveChangesAsync(ct).ConfigureAwait(false);
-                db.Set<UserRole>().Add(new UserRole { UserId = user.Id, RoleId = RoleId.Customer, GrantedAtUtc = now });
+                db.Set<UserRole>().Add(new UserRole { UserId = user.Id, RoleId = RoleId.Customer, GrantedAt = now });
                 db.Set<NotificationPreference>().Add(new NotificationPreference { UserId = user.Id, MarketingOptIn = false });
             }
             else
@@ -80,8 +80,8 @@ public sealed class SignInService(
                     throw IdentityErrors.Deactivated();
                 }
 
-                user.PhoneVerifiedAtUtc ??= now;
-                user.LastLoginAtUtc = now;
+                user.PhoneVerifiedAt ??= now;
+                user.LastLoginAt = now;
             }
 
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
@@ -146,7 +146,7 @@ public sealed class SignInService(
             await using var transaction = await BeginAsync(ct).ConfigureAwait(false);
             await ConsumeAsync(otp, now, ct).ConfigureAwait(false);
 
-            user.LastLoginAtUtc = now;
+            user.LastLoginAt = now;
             var permissions = await PermissionsAsync(user.Id, ct).ConfigureAwait(false);
             var (session, refreshToken, refreshRow) = await OpenSessionAsync(user, staffRole, ClientApp.AdminWeb, request,
                 now.AddHours(staffOptions.Value.SessionHours), now, ct).ConfigureAwait(false);
@@ -183,7 +183,7 @@ public sealed class SignInService(
         var current = await refreshTokens.AsNoTracking().FirstOrDefaultAsync(t => t.TokenHash == hash, cancellationToken)
             .ConfigureAwait(false) ?? throw IdentityErrors.SignInRequired();
 
-        if (current.UsedAtUtc is not null)
+        if (current.UsedAt is not null)
         {
             await EndFamilyAfterReuseAsync(current, now).ConfigureAwait(false);
             throw IdentityErrors.SignInRequired();
@@ -193,14 +193,14 @@ public sealed class SignInService(
             .ConfigureAwait(false);
         var user = await db.Set<User>().AsNoTracking().FirstAsync(u => u.Id == current.UserId, cancellationToken)
             .ConfigureAwait(false);
-        if (current.RevokedAtUtc is not null || current.ExpiresAtUtc <= now || session.RevokedAtUtc is not null
+        if (current.RevokedAt is not null || current.ExpiresAt <= now || session.RevokedAt is not null
             || user.Status is UserStatus.Deactivated or UserStatus.Anonymised)
         {
             throw IdentityErrors.SignInRequired();
         }
 
         // Customers/providers: 30 more days from now. Staff: the session's original end time stays (no extension).
-        var expires = user.IsStaff ? current.ExpiresAtUtc : now.AddDays(authOptions.Value.RefreshTokenDays);
+        var expires = user.IsStaff ? current.ExpiresAt : now.AddDays(authOptions.Value.RefreshTokenDays);
         // Permissions are read again, so a change applies at the next refresh.
         var permissions = user.IsStaff ? await PermissionsAsync(user.Id, cancellationToken).ConfigureAwait(false) : [];
 
@@ -211,8 +211,8 @@ public sealed class SignInService(
 
             // Only one request can use a refresh token; a second one is treated as reuse.
             var used = await refreshTokens
-                .Where(t => t.Id == current.Id && t.UsedAtUtc == null && t.RevokedAtUtc == null)
-                .ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAtUtc, now), ct).ConfigureAwait(false);
+                .Where(t => t.Id == current.Id && t.UsedAt == null && t.RevokedAt == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAt, now), ct).ConfigureAwait(false);
             if (used == 0)
             {
                 throw IdentityErrors.SignInRequired();
@@ -220,7 +220,7 @@ public sealed class SignInService(
 
             var (newToken, newRow) = NewRefreshToken(session, current.FamilyId, expires);
             refreshTokens.Add(newRow);
-            session.LastSeenAtUtc = now;
+            session.LastSeenAt = now;
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
             await refreshTokens.Where(t => t.Id == current.Id)
                 .ExecuteUpdateAsync(s => s.SetProperty(t => t.ReplacedByTokenId, newRow.Id), ct).ConfigureAwait(false);
@@ -241,18 +241,18 @@ public sealed class SignInService(
         var session = await db.Set<UserSession>()
             .FirstOrDefaultAsync(s => s.PublicId == sessionPublicId && s.UserId == userId, cancellationToken)
             .ConfigureAwait(false);
-        if (session is null || session.RevokedAtUtc is not null)
+        if (session is null || session.RevokedAt is not null)
         {
             return; // already signed out: nothing to do
         }
 
-        session.RevokedAtUtc = now;
+        session.RevokedAt = now;
         session.RevokedReason = reason;
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        await db.Set<RefreshToken>().Where(t => t.SessionId == session.Id && t.RevokedAtUtc == null)
-            .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAtUtc, now), cancellationToken).ConfigureAwait(false);
-        await db.Set<DeviceToken>().Where(d => d.SessionId == session.Id && d.DisabledAtUtc == null)
-            .ExecuteUpdateAsync(s => s.SetProperty(d => d.DisabledAtUtc, now), cancellationToken).ConfigureAwait(false);
+        await db.Set<RefreshToken>().Where(t => t.SessionId == session.Id && t.RevokedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), cancellationToken).ConfigureAwait(false);
+        await db.Set<DeviceToken>().Where(d => d.SessionId == session.Id && d.DisabledAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.DisabledAt, now), cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -264,7 +264,7 @@ public sealed class SignInService(
     {
         var now = clock.UtcNow.UtcDateTime;
         var session = await db.Set<UserSession>()
-            .FirstOrDefaultAsync(s => s.PublicId == sessionPublicId && s.UserId == userId && s.RevokedAtUtc == null, cancellationToken)
+            .FirstOrDefaultAsync(s => s.PublicId == sessionPublicId && s.UserId == userId && s.RevokedAt == null, cancellationToken)
             .ConfigureAwait(false) ?? throw IdentityErrors.SignInRequired();
         var user = await db.Set<User>().AsNoTracking().FirstAsync(u => u.Id == userId, cancellationToken).ConfigureAwait(false);
         var roles = await ActiveRolesAsync(userId, cancellationToken).ConfigureAwait(false);
@@ -290,18 +290,18 @@ public sealed class SignInService(
             await using var transaction = await BeginAsync(ct).ConfigureAwait(false);
             var refreshTokens = db.Set<RefreshToken>();
             var current = await refreshTokens.AsNoTracking()
-                .Where(t => t.SessionId == session.Id && t.UsedAtUtc == null && t.RevokedAtUtc == null && t.ExpiresAtUtc > now)
+                .Where(t => t.SessionId == session.Id && t.UsedAt == null && t.RevokedAt == null && t.ExpiresAt > now)
                 .OrderByDescending(t => t.Id).FirstOrDefaultAsync(ct).ConfigureAwait(false)
                 ?? throw IdentityErrors.SignInRequired();
-            var used = await refreshTokens.Where(t => t.Id == current.Id && t.UsedAtUtc == null)
-                .ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAtUtc, now), ct).ConfigureAwait(false);
+            var used = await refreshTokens.Where(t => t.Id == current.Id && t.UsedAt == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAt, now), ct).ConfigureAwait(false);
             if (used == 0)
             {
                 throw IdentityErrors.SignInRequired();
             }
 
             session.ActiveRoleId = role;
-            session.LastSeenAtUtc = now;
+            session.LastSeenAt = now;
             var (newToken, newRow) = NewRefreshToken(session, current.FamilyId, now.AddDays(authOptions.Value.RefreshTokenDays));
             refreshTokens.Add(newRow);
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
@@ -322,11 +322,11 @@ public sealed class SignInService(
     public async Task<SessionList> ListSessionsAsync(long userId, Guid currentSessionPublicId, CancellationToken cancellationToken)
     {
         var sessions = await db.Set<UserSession>().AsNoTracking()
-            .Where(s => s.UserId == userId && s.RevokedAtUtc == null)
-            .OrderByDescending(s => s.LastSeenAtUtc)
+            .Where(s => s.UserId == userId && s.RevokedAt == null)
+            .OrderByDescending(s => s.LastSeenAt)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         return new SessionList(sessions.Select(s => new SessionItem(s.PublicId, s.App, s.DeviceName, s.Platform,
-            s.ActiveRoleId, s.CreatedAtUtc, s.LastSeenAtUtc, s.PublicId == currentSessionPublicId)).ToList());
+            s.ActiveRoleId, s.CreatedAt, s.LastSeenAt, s.PublicId == currentSessionPublicId)).ToList());
     }
 
     /// <summary>POST /auth/sessions/{id}/revoke: sign out one of my devices. Another user's session → 404.</summary>
@@ -351,7 +351,7 @@ public sealed class SignInService(
             .ConfigureAwait(false) ?? throw IdentityErrors.SignInRequired();
         var roles = await ActiveRolesAsync(userId, cancellationToken).ConfigureAwait(false);
         var ageConfirmed = await db.Set<TermsAcceptance>().AsNoTracking()
-            .AnyAsync(t => t.UserId == userId && t.AgeConfirmed18, cancellationToken).ConfigureAwait(false);
+            .AnyAsync(t => t.UserId == userId && t.ConfirmedOver18, cancellationToken).ConfigureAwait(false);
         var permissions = user.IsStaff ? await PermissionsAsync(userId, cancellationToken).ConfigureAwait(false) : [];
 
         return new MeResponse(
@@ -381,7 +381,7 @@ public sealed class SignInService(
             throw IdentityErrors.NoMatchingCode();
         }
 
-        if (otp.ConsumedAtUtc is not null || otp.InvalidatedAtUtc is not null || otp.ExpiresAtUtc <= now)
+        if (otp.ConsumedAt is not null || otp.InvalidatedAt is not null || otp.ExpiresAt <= now)
         {
             throw IdentityErrors.CodeExpired();
         }
@@ -396,8 +396,8 @@ public sealed class SignInService(
     private async Task ConsumeAsync(OtpRequest? otp, DateTime now, CancellationToken ct)
     {
         var consumed = await db.Set<OtpRequest>()
-            .Where(x => x.Id == otp!.Id && x.ConsumedAtUtc == null && x.InvalidatedAtUtc == null && x.ExpiresAtUtc > now)
-            .ExecuteUpdateAsync(s => s.SetProperty(x => x.ConsumedAtUtc, now), ct).ConfigureAwait(false);
+            .Where(x => x.Id == otp!.Id && x.ConsumedAt == null && x.InvalidatedAt == null && x.ExpiresAt > now)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.ConsumedAt, now), ct).ConfigureAwait(false);
         if (consumed == 0)
         {
             throw IdentityErrors.CodeExpired();
@@ -410,7 +410,7 @@ public sealed class SignInService(
         var session = new UserSession
         {
             UserId = user.Id, ActiveRoleId = activeRole, App = app, DeviceName = request.DeviceName,
-            Platform = request.Platform, LastSeenAtUtc = now,
+            Platform = request.Platform, LastSeenAt = now,
         };
         db.Set<UserSession>().Add(session);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
@@ -431,7 +431,7 @@ public sealed class SignInService(
             AccessToken = access.Token,
             AccessTokenExpiresAtUtc = access.ExpiresAtUtc,
             RefreshToken = refreshToken,
-            RefreshTokenExpiresAtUtc = refreshRow.ExpiresAtUtc,
+            RefreshTokenExpiresAtUtc = refreshRow.ExpiresAt,
             SessionId = session.PublicId,
         };
     }
@@ -443,15 +443,15 @@ public sealed class SignInService(
     private async Task RecordWrongAttemptAsync(OtpRequest otp, DateTime now, CancellationToken ct)
     {
         var otps = db.Set<OtpRequest>();
-        await otps.Where(x => x.Id == otp.Id && x.ConsumedAtUtc == null && x.InvalidatedAtUtc == null)
+        await otps.Where(x => x.Id == otp.Id && x.ConsumedAt == null && x.InvalidatedAt == null)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.AttemptCount, x => (byte)(x.AttemptCount + 1)), ct)
             .ConfigureAwait(false);
 
         var attempts = otp.AttemptCount + 1;
         if (attempts >= otp.MaxAttempts)
         {
-            await otps.Where(x => x.Id == otp.Id && x.InvalidatedAtUtc == null)
-                .ExecuteUpdateAsync(s => s.SetProperty(x => x.InvalidatedAtUtc, now), ct).ConfigureAwait(false);
+            await otps.Where(x => x.Id == otp.Id && x.InvalidatedAt == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.InvalidatedAt, now), ct).ConfigureAwait(false);
             throw IdentityErrors.TooManyAttempts();
         }
 
@@ -462,21 +462,21 @@ public sealed class SignInService(
     {
         // Reuse of an already-rotated token means it may have been stolen: end the whole session (FR-AUTH-004).
         logger.LogWarning("Refresh token reuse detected; session {SessionId} ended", reused.SessionId);
-        await db.Set<RefreshToken>().Where(t => t.FamilyId == reused.FamilyId && t.RevokedAtUtc == null)
-            .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAtUtc, now), CancellationToken.None).ConfigureAwait(false);
-        await db.Set<UserSession>().Where(s => s.Id == reused.SessionId && s.RevokedAtUtc == null)
+        await db.Set<RefreshToken>().Where(t => t.FamilyId == reused.FamilyId && t.RevokedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), CancellationToken.None).ConfigureAwait(false);
+        await db.Set<UserSession>().Where(s => s.Id == reused.SessionId && s.RevokedAt == null)
             .ExecuteUpdateAsync(s => s
-                .SetProperty(x => x.RevokedAtUtc, now)
+                .SetProperty(x => x.RevokedAt, now)
                 .SetProperty(x => x.RevokedReason, "TokenReuse"), CancellationToken.None).ConfigureAwait(false);
     }
 
     private async Task<List<RoleId>> ActiveRolesAsync(long userId, CancellationToken ct)
     {
         var stored = await db.Set<UserRole>().AsNoTracking()
-            .Where(r => r.UserId == userId && r.RevokedAtUtc == null)
+            .Where(r => r.UserId == userId && r.RevokedAt == null)
             .Select(r => r.RoleId).ToListAsync(ct).ConfigureAwait(false);
         // Include roles added in this unit of work but not yet saved.
-        var pending = db.Set<UserRole>().Local.Where(r => r.UserId == userId && r.RevokedAtUtc == null).Select(r => r.RoleId);
+        var pending = db.Set<UserRole>().Local.Where(r => r.UserId == userId && r.RevokedAt == null).Select(r => r.RoleId);
         return stored.Concat(pending).Distinct().Order().ToList();
     }
 
@@ -484,7 +484,7 @@ public sealed class SignInService(
     private Task<List<string>> PermissionsAsync(long userId, CancellationToken ct) =>
         (from sp in db.Set<StaffPermission>()
          join p in db.Set<Permission>() on sp.PermissionId equals p.Id
-         where sp.UserId == userId && sp.RevokedAtUtc == null
+         where sp.UserId == userId && sp.RevokedAt == null
          orderby p.Code
          select p.Code).ToListAsync(ct);
 
@@ -507,7 +507,7 @@ public sealed class SignInService(
             TokenHash = Secrets.HashToken(token),
             FamilyId = familyId,
             // Stored with millisecond precision (datetime2(3)); round now so every response shows the same value.
-            ExpiresAtUtc = new DateTime(expiresAtUtc.Ticks - (expiresAtUtc.Ticks % TimeSpan.TicksPerMillisecond), DateTimeKind.Utc),
+            ExpiresAt = new DateTime(expiresAtUtc.Ticks - (expiresAtUtc.Ticks % TimeSpan.TicksPerMillisecond), DateTimeKind.Utc),
         };
         return (token, row);
     }

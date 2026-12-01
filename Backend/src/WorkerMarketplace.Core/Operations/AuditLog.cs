@@ -9,7 +9,7 @@ namespace WorkerMarketplace.Core.Operations;
 public sealed class AuditLog : CreationAuditedEntity
 {
     public long Id { get; set; }
-    public DateTime OccurredAtUtc { get; set; }
+    public DateTime OccurredAt { get; set; }
     public long? ActorUserId { get; set; }
     public string ActorRole { get; set; } = "";
 

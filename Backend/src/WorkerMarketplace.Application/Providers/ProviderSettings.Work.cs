@@ -147,7 +147,7 @@ public sealed partial class ProviderSettings
         var rows = await (from ps in db.Set<ProviderService>().AsNoTracking()
                           join s in db.Set<Service>().AsNoTracking() on ps.ServiceId equals s.Id
                           join c in db.Set<ServiceCategory>().AsNoTracking() on s.CategoryId equals c.Id
-                          join r in db.Set<CommissionRule>().AsNoTracking().Where(r => r.EffectiveToUtc == null) on c.Id equals r.CategoryId into rs
+                          join r in db.Set<CommissionRule>().AsNoTracking().Where(r => r.EffectiveTo == null) on c.Id equals r.CategoryId into rs
                           from r in rs.DefaultIfEmpty()
                           where ps.ProviderId == provider.Id && ps.IsActive
                           orderby c.SortOrder, s.SortOrder
@@ -261,7 +261,7 @@ public sealed partial class ProviderSettings
 
         db.Set<AvailabilityRule>().AddRange(parsed.Ranges.Select(x => new AvailabilityRule
         {
-            ProviderId = provider.Id, MemberUserId = memberUserId, DayOfWeek = x.Day, StartLocalTime = x.Start, EndLocalTime = x.End,
+            ProviderId = provider.Id, MemberUserId = memberUserId, DayOfWeek = x.Day, StartTime = x.Start, EndTime = x.End,
         }));
         if (membership is not null)
         {
