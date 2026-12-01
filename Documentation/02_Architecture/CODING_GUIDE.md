@@ -10,8 +10,8 @@ Backend/
   src/
     WorkerMarketplace.Core/            Entities and enums. No database or web code.
       Providers/
-        Entities/Provider.cs           One entity per file.
-        Enums/ProviderStatus.cs        One enum per file.
+        Provider.cs                    One entity per file.
+        ProviderStatus.cs              One enum per file.
     WorkerMarketplace.Application/     Business rules. One service class per file.
       Providers/
         ProviderProfileService.cs      Service: does the work for one area of a feature.
