@@ -47,7 +47,7 @@ public class AppException : Exception
         return this;
     }
 
-    /// <summary>Not found, or not yours: both look the same to the caller (API_CONTRACT §3).</summary>
+    /// <summary>Not found, or not yours: both look the same to the caller.</summary>
     public static AppException NotFound() =>
         new(ErrorKind.NotFound, ErrorCodes.NotFound, "We couldn't find that.");
 }

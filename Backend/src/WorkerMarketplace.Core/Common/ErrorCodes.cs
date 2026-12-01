@@ -1,8 +1,7 @@
 namespace WorkerMarketplace.Core.Common;
 
 /// <summary>
-/// Stable error codes that apps branch on (API_CONTRACT §4). Module-specific codes are added next to
-/// their modules as they are built.
+/// Stable error codes that apps branch on. Codes that belong to one feature live next to that feature.
 /// </summary>
 public static class ErrorCodes
 {

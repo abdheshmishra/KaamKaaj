@@ -1,5 +1,5 @@
 """
-Adds append-only trigger SQL to the newest EF Core migration (D-040).
+Adds append-only trigger SQL to the newest EF Core migration.
 
 Usage (from the repository root, after `dotnet dotnet-ef migrations add <Name> ...`):
     python -I Database/Tools/add_append_only_triggers.py prv.ApplicationChecks [schema.Table ...]
@@ -44,7 +44,7 @@ def main(names):
     if len(selected) != len(names):
         sys.exit("Unknown table(s): %s" % (set(names) - {d[0] + "." + d[1] for d in selected}))
 
-    up = ("\n            // Append-only tables: a trigger rejects DELETE and changes to protected columns (DATABASE_SCHEMA §1).\n"
+    up = ("\n            // Append-only tables: a trigger rejects DELETE and changes to protected columns.\n"
           "            // Frozen SQL text (wrapped in EXEC so the idempotent script is valid); never edit after applying.\n")
     down = ""
     for schema, table, protected, changeable in selected:

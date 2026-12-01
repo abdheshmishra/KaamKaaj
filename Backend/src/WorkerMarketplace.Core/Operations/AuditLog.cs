@@ -3,7 +3,7 @@ using WorkerMarketplace.Core.Common;
 namespace WorkerMarketplace.Core.Operations;
 
 /// <summary>
-/// ops.AuditLogs — one permanent trail of sensitive actions (SCHEMA_TABLES §11). Append-only: rows can never be
+/// ops.AuditLogs — one permanent trail of sensitive actions. Append-only: rows can never be
 /// changed or deleted. Never put passwords, codes, tokens or document contents in the JSON columns.
 /// </summary>
 public sealed class AuditLog : CreationAuditedEntity
@@ -20,7 +20,7 @@ public sealed class AuditLog : CreationAuditedEntity
     public string? BeforeJson { get; set; }
     public string? AfterJson { get; set; }
 
-    /// <summary>Link to ops.ReasonCodes; the foreign key is added when that table is created (D-042).</summary>
+    /// <summary>Link to ops.ReasonCodes; the foreign key is added when that table is created.</summary>
     public short? ReasonCodeId { get; set; }
     public string? Note { get; set; }
     public string? IpAddress { get; set; }

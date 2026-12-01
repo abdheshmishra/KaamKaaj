@@ -6,9 +6,9 @@ using WorkerMarketplace.Core.Common;
 namespace WorkerMarketplace.Infrastructure.Persistence;
 
 /// <summary>
-/// The single database context for the modular monolith. Each module keeps its table mappings
-/// (<see cref="IEntityTypeConfiguration{TEntity}"/>) in <c>Persistence/Configurations</c>; they are picked up
-/// automatically (DATABASE_SCHEMA §8).
+/// The single database context for the whole application. Table mappings
+/// (<see cref="IEntityTypeConfiguration{TEntity}"/>) live in <c>Persistence/Configurations</c>, one folder per
+/// feature, and are picked up automatically.
 /// </summary>
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options), IAppDbContext
 {
@@ -17,10 +17,15 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         ArgumentNullException.ThrowIfNull(configurationBuilder);
 
         // Every date-time column (CreatedAt, ApprovedAt, ...) is stored in Nepal time as datetime2(3).
-        // In C# the same properties always hold UTC values; this converter switches between the two when reading and saving.
-        // SQL Server's own history columns (ValidFromUtc / ValidToUtc on temporal tables) are left in UTC, as SQL Server requires.
-        configurationBuilder.Properties<DateTime>().HaveColumnType("datetime2(3)").HaveConversion<NepalTimeConverter>();
-        configurationBuilder.Properties<DateTime?>().HaveColumnType("datetime2(3)").HaveConversion<NullableNepalTimeConverter>();
+        // In C# the same properties always hold UTC values; the converters switch between the two when reading and
+        // saving. SQL Server's own history columns (ValidFromUtc / ValidToUtc on temporal tables) stay in UTC, as
+        // SQL Server requires.
+        configurationBuilder.Properties<DateTime>()
+            .HaveColumnType("datetime2(3)")
+            .HaveConversion<NepalTimeConverter>();
+        configurationBuilder.Properties<DateTime?>()
+            .HaveColumnType("datetime2(3)")
+            .HaveConversion<NullableNepalTimeConverter>();
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -36,7 +41,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
                 foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
             }
 
-            // Standard columns: CreatedAt defaults to the current Nepal time.
+            // CreatedAt defaults to the current Nepal time.
             if (typeof(ICreationAudited).IsAssignableFrom(entity.ClrType))
             {
                 entity.FindProperty(nameof(ICreationAudited.CreatedAt))!.SetDefaultValueSql(NepalTime.NowSql);
@@ -47,27 +52,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     }
 
     private sealed class NepalTimeConverter() : ValueConverter<DateTime, DateTime>(
-        v => NepalTime.FromUtc(v),
-        v => NepalTime.ToUtc(v));
+        value => NepalTime.FromUtc(value),
+        value => NepalTime.ToUtc(value));
 
     private sealed class NullableNepalTimeConverter() : ValueConverter<DateTime?, DateTime?>(
-        v => v.HasValue ? NepalTime.FromUtc(v.Value) : v,
-        v => v.HasValue ? NepalTime.ToUtc(v.Value) : v);
-}
-
-/// <summary>
-/// Nepal Standard Time is a fixed UTC+05:45 (no daylight saving). The database stores Nepal time (D-048); code and the API
-/// use UTC.
-/// </summary>
-public static class NepalTime
-{
-    public static readonly TimeSpan Offset = new(5, 45, 0);
-
-    /// <summary>SQL default for "now" in Nepal time.</summary>
-    public const string NowSql = "DATEADD(MINUTE, 345, SYSUTCDATETIME())";
-
-    public static DateTime FromUtc(DateTime utc) =>
-        DateTime.SpecifyKind((utc.Kind == DateTimeKind.Utc ? utc : utc.ToUniversalTime()) + Offset, DateTimeKind.Unspecified);
-
-    public static DateTime ToUtc(DateTime nepal) => DateTime.SpecifyKind(nepal - Offset, DateTimeKind.Utc);
+        value => value.HasValue ? NepalTime.FromUtc(value.Value) : value,
+        value => value.HasValue ? NepalTime.ToUtc(value.Value) : value);
 }

@@ -7,7 +7,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence;
 
 /// <summary>
 /// Fills the standard columns on save: CreatedAt/CreatedByUserId for new rows,
-/// UpdatedAt/UpdatedByUserId for changed rows (DATABASE_SCHEMA §1).
+/// UpdatedAt/UpdatedByUserId for changed rows.
 /// </summary>
 internal sealed class AuditingInterceptor(IClock clock, ICurrentUser currentUser) : SaveChangesInterceptor
 {
@@ -45,6 +45,7 @@ internal sealed class AuditingInterceptor(IClock clock, ICurrentUser currentUser
             {
                 audited.UpdatedAt = now;
                 audited.UpdatedByUserId = userId;
+
                 // Creation details never change after insert.
                 entry.Property(nameof(ICreationAudited.CreatedAt)).IsModified = false;
                 entry.Property(nameof(ICreationAudited.CreatedByUserId)).IsModified = false;

@@ -1,9 +1,9 @@
 namespace WorkerMarketplace.Infrastructure.Persistence;
 
 /// <summary>
-/// Tables whose rows must never be deleted and (apart from a few named columns) never changed
-/// (DATABASE_SCHEMA §1 "Append-only"). A database trigger enforces it, so even a bug or a manual SQL
-/// statement can't rewrite history. Corrections are new rows.
+/// Tables whose rows must never be deleted and (apart from a few named columns) never changed.
+/// A database trigger enforces it, so even a bug or a manual SQL statement can't rewrite history.
+/// Corrections are new rows.
 /// </summary>
 public static class AppendOnlyTables
 {
@@ -32,7 +32,8 @@ public static class AppendOnlyTables
             ["Id", "CategoryId", "CommissionPercent", "EffectiveFrom", "CreatedAt", "CreatedByUserId"],
             ["EffectiveTo"]),
         new("prv", "ApplicationChecks",
-            ["Id", "ApplicationId", "CheckCode", "Passed", "CheckedByUserId", "CheckedAt", "Note", "CreatedAt", "CreatedByUserId"],
+            ["Id", "ApplicationId", "CheckCode", "Passed", "CheckedByUserId", "CheckedAt", "Note", "CreatedAt",
+             "CreatedByUserId"],
             []),
         new("ops", "AuditLogs",
             ["Id", "OccurredAt", "ActorUserId", "ActorRole", "Action", "EntityType", "EntityId", "BeforeJson",
@@ -41,35 +42,40 @@ public static class AppendOnlyTables
     ];
 
     public static Definition Get(string schema, string table) =>
-        All.Single(d => d.Schema == schema && d.Table == table);
+        All.Single(definition => definition.Schema == schema && definition.Table == table);
 
     /// <summary>SQL that creates the trigger (used by migrations).</summary>
-    public static string CreateTriggerSql(Definition d)
+    public static string CreateTriggerSql(Definition definition)
     {
-        ArgumentNullException.ThrowIfNull(d);
-        var protectedCheck = string.Join(" OR ", d.ProtectedColumns.Select(c => "UPDATE([" + c + "])"));
-        var message = d.ChangeableColumns.Length == 0
-            ? d.Schema + "." + d.Table + " is append-only: rows cannot be changed."
-            : d.Schema + "." + d.Table + " is append-only: only " + string.Join(", ", d.ChangeableColumns) + " can change.";
+        ArgumentNullException.ThrowIfNull(definition);
+        var tableName = definition.Schema + "." + definition.Table;
+        var qualifiedTable = "[" + definition.Schema + "].[" + definition.Table + "]";
+        var qualifiedTrigger = "[" + definition.Schema + "].[" + definition.TriggerName + "]";
+        var protectedColumnsChanged = string.Join(
+            " OR ",
+            definition.ProtectedColumns.Select(column => "UPDATE([" + column + "])"));
+        var message = definition.ChangeableColumns.Length == 0
+            ? tableName + " is append-only: rows cannot be changed."
+            : tableName + " is append-only: only " + string.Join(", ", definition.ChangeableColumns) + " can change.";
 
         string[] lines =
         [
-            "CREATE TRIGGER [" + d.Schema + "].[" + d.TriggerName + "] ON [" + d.Schema + "].[" + d.Table + "] AFTER UPDATE, DELETE AS",
+            "CREATE TRIGGER " + qualifiedTrigger + " ON " + qualifiedTable + " AFTER UPDATE, DELETE AS",
             "BEGIN",
             "    SET NOCOUNT ON;",
             "    IF NOT EXISTS (SELECT 1 FROM deleted) RETURN;",
             "    IF NOT EXISTS (SELECT 1 FROM inserted)",
-            "        THROW 51000, '" + d.Schema + "." + d.Table + " is append-only: rows cannot be deleted.', 1;",
-            "    IF " + protectedCheck,
+            "        THROW 51000, '" + tableName + " is append-only: rows cannot be deleted.', 1;",
+            "    IF " + protectedColumnsChanged,
             "        THROW 51001, '" + message + "', 1;",
             "END",
         ];
         return string.Join("\n", lines) + "\n";
     }
 
-    public static string DropTriggerSql(Definition d)
+    public static string DropTriggerSql(Definition definition)
     {
-        ArgumentNullException.ThrowIfNull(d);
-        return $"DROP TRIGGER IF EXISTS [{d.Schema}].[{d.TriggerName}];";
+        ArgumentNullException.ThrowIfNull(definition);
+        return $"DROP TRIGGER IF EXISTS [{definition.Schema}].[{definition.TriggerName}];";
     }
 }

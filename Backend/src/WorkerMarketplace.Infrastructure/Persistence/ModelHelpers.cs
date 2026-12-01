@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace WorkerMarketplace.Infrastructure.Persistence;
 
-/// <summary>Small helpers that apply the DATABASE_SCHEMA §1 conventions consistently.</summary>
+/// <summary>Small helpers that apply the database column conventions the same way everywhere.</summary>
 internal static class ModelHelpers
 {
     /// <summary>Fixed timestamp for seeded rows, so migrations don't change on every build.</summary>
@@ -18,7 +18,7 @@ internal static class ModelHelpers
 
     /// <summary>SQL for <c>[Column] IN ('A', 'B')</c> - used in CHECK constraints.</summary>
     public static string InList(string column, IEnumerable<string> values) =>
-        $"[{column}] IN ({string.Join(", ", values.Select(v => $"'{v}'"))})";
+        $"[{column}] IN ({string.Join(", ", values.Select(value => $"'{value}'"))})";
 
     public static string EnumCheck<TEnum>(string column) where TEnum : struct, Enum =>
         InList(column, Enum.GetNames<TEnum>());
@@ -27,8 +27,9 @@ internal static class ModelHelpers
     public static void HasEnumCheck<TEnum>(this TableBuilder table, string column, bool nullable = false)
         where TEnum : struct, Enum
     {
-        var sql = EnumCheck<TEnum>(column);
-        table.HasCheckConstraint($"CK_{table.Name}_{column}", nullable ? $"[{column}] IS NULL OR {sql}" : sql);
+        var allowedValues = EnumCheck<TEnum>(column);
+        var condition = nullable ? $"[{column}] IS NULL OR {allowedValues}" : allowedValues;
+        table.HasCheckConstraint($"CK_{table.Name}_{column}", condition);
     }
 
     public static void HasCheck(this TableBuilder table, string column, string sql) =>

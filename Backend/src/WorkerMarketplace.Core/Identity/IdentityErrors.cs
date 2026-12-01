@@ -2,13 +2,14 @@ using WorkerMarketplace.Core.Common;
 
 namespace WorkerMarketplace.Core.Identity;
 
-/// <summary>Sign-in error codes and their user-facing messages (API_AUTH_CATALOG_PROVIDERS §1).</summary>
+/// <summary>Sign-in error codes and their user-facing messages.</summary>
 public static class IdentityErrors
 {
     public const string OtpInvalid = "OTP_INVALID";
     public const string OtpExpired = "OTP_EXPIRED";
     public const string OtpAttemptsExceeded = "OTP_ATTEMPTS_EXCEEDED";
     public const string AccountDeactivated = "ACCOUNT_DEACTIVATED";
+    public const string InvalidCredentials = "INVALID_CREDENTIALS";
 
     public static AppException WrongCode(int attemptsRemaining) =>
         new AppException(ErrorKind.BusinessRule, OtpInvalid, "That code is not correct.")
@@ -35,8 +36,6 @@ public static class IdentityErrors
             RetryAfter = retryAfter < TimeSpan.FromSeconds(1) ? TimeSpan.FromSeconds(1) : retryAfter,
         };
 
-    public const string InvalidCredentials = "INVALID_CREDENTIALS";
-
     /// <summary>One answer for every staff step-1 failure, so nobody can learn which emails exist.</summary>
     public static AppException WrongEmailOrPassword() =>
         new(ErrorKind.BusinessRule, InvalidCredentials, "Email or password is incorrect.");
@@ -52,7 +51,8 @@ public static class IdentityErrors
             "This link is invalid or has expired. Ask an administrator to send a new one.");
 
     public static AppException ChallengeInvalid() =>
-        new(ErrorKind.NotFound, ErrorCodes.NotFound, "Your sign-in step has expired. Please enter your email and password again.");
+        new(ErrorKind.NotFound, ErrorCodes.NotFound,
+            "Your sign-in step has expired. Please enter your email and password again.");
 
     public static AppException SmsUnavailable() =>
         new(ErrorKind.ServiceUnavailable, ErrorCodes.ServiceUnavailable,
