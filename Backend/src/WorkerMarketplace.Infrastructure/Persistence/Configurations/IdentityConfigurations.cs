@@ -151,7 +151,7 @@ internal sealed class StaffPermissionConfiguration : IEntityTypeConfiguration<St
         b.HasOne<User>().WithMany().HasForeignKey(x => x.GrantedByUserId);
         b.HasIndex(x => new { x.UserId, x.PermissionId }).IsUnique()
             .HasDatabaseName("UX_StaffPermissions_UserId_PermissionId_Active")
-            .HasFilter("[RevokedAtUtc] IS NULL");
+            .HasFilter("[RevokedAt] IS NULL");
     }
 }
 
@@ -172,7 +172,7 @@ internal sealed class OtpRequestConfiguration : IEntityTypeConfiguration<OtpRequ
         // Rate limits and "latest active code" lookup.
         b.HasIndex(x => new { x.PhoneNumber, x.Purpose, x.CreatedAtUtc })
             .IsDescending(false, false, true)
-            .HasDatabaseName("IX_OtpRequests_PhoneNumber_Purpose_CreatedAtUtc");
+            .HasDatabaseName("IX_OtpRequests_PhoneNumber_Purpose_CreatedAt");
     }
 }
 
@@ -205,7 +205,7 @@ internal sealed class UserSessionConfiguration : IEntityTypeConfiguration<UserSe
         b.Property(x => x.DeviceName).HasMaxLength(100);
         b.Property(x => x.Platform).IsCode(20);
         b.Property(x => x.RevokedReason).IsCode(30);
-        b.HasIndex(x => new { x.UserId, x.RevokedAtUtc }).HasDatabaseName("IX_UserSessions_UserId_RevokedAtUtc");
+        b.HasIndex(x => new { x.UserId, x.RevokedAtUtc }).HasDatabaseName("IX_UserSessions_UserId_RevokedAt");
     }
 }
 

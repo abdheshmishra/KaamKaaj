@@ -260,7 +260,11 @@ public sealed partial class ProviderApplications
         {
             var providerId = a.ProviderId!.Value;
             var current = await db.Set<ProviderServiceArea>().Where(w => w.ProviderId == providerId).ToListAsync(ct).ConfigureAwait(false);
-            db.Set<ProviderServiceArea>().RemoveRange(current.Where(c => !ids.Contains(c.WardId)));
+            foreach (var row in current)
+            {
+                row.IsActive = ids.Contains(row.WardId); // removed wards are hidden, not deleted (D-048)
+            }
+
             foreach (var id in ids.Where(id => current.All(c => c.WardId != id)))
             {
                 db.Set<ProviderServiceArea>().Add(new ProviderServiceArea { ProviderId = providerId, WardId = id });
@@ -335,8 +339,12 @@ public sealed partial class ProviderApplications
         else
         {
             var providerId = a.ProviderId!.Value;
-            db.Set<AvailabilityRule>().RemoveRange(await db.Set<AvailabilityRule>()
-                .Where(r => r.ProviderId == providerId && r.MemberUserId == null).ToListAsync(ct).ConfigureAwait(false));
+            // Old hours are kept as history, hidden (D-048).
+            foreach (var old in await db.Set<AvailabilityRule>()
+                         .Where(r => r.ProviderId == providerId && r.MemberUserId == null && r.IsActive).ToListAsync(ct).ConfigureAwait(false))
+            {
+                old.IsActive = false; // saved together with the new hours
+            }
             db.Set<AvailabilityRule>().AddRange(rules);
         }
 
@@ -480,9 +488,12 @@ public sealed partial class ProviderApplications
     private async Task ReplaceDocumentsAsync(ProviderApplication a, KycDocumentType[] types,
         IEnumerable<(KycDocumentType Type, StoredFile File, string? Number, short? District)> documents, CancellationToken ct)
     {
-        var old = await db.Set<KycDocument>().Where(d => d.ApplicationId == a.Id && types.Contains(d.DocumentType)).ToListAsync(ct)
-            .ConfigureAwait(false);
-        db.Set<KycDocument>().RemoveRange(old);
+        var old = await db.Set<KycDocument>().Where(d => d.ApplicationId == a.Id && d.IsActive && types.Contains(d.DocumentType))
+            .ToListAsync(ct).ConfigureAwait(false);
+        foreach (var document in old)
+        {
+            document.IsActive = false; // replaced documents stay as history, hidden (D-048)
+        }
         foreach (var (type, file, number, district) in documents)
         {
             db.Set<KycDocument>().Add(new KycDocument

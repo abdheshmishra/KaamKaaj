@@ -39,7 +39,7 @@ public sealed partial class ProviderApplications
             worker.Gender, a.Type == ApplicationType.Individual ? provider?.ProfilePhotoFileId : null, worker.AddressText,
             worker.HomeWardId, worker.EmergencyContactName, worker.EmergencyContactPhone, worker.EmergencyContactRelation));
 
-        var documents = await db.Set<KycDocument>().AsNoTracking().Where(d => d.ApplicationId == a.Id).OrderBy(d => d.Id)
+        var documents = await db.Set<KycDocument>().AsNoTracking().Where(d => d.ApplicationId == a.Id && d.IsActive).OrderBy(d => d.Id)
             .ToListAsync(ct).ConfigureAwait(false);
 
         List<Service> services = [];
@@ -69,10 +69,10 @@ public sealed partial class ProviderApplications
                 }
             }
 
-            wards = draft.WardIds ?? await db.Set<ProviderServiceArea>().AsNoTracking().Where(w => w.ProviderId == provider.Id)
+            wards = draft.WardIds ?? await db.Set<ProviderServiceArea>().AsNoTracking().Where(w => w.ProviderId == provider.Id && w.IsActive)
                 .Select(w => w.WardId).OrderBy(w => w).ToListAsync(ct).ConfigureAwait(false);
             weekly = draft.Weekly ?? (await db.Set<AvailabilityRule>().AsNoTracking()
-                    .Where(r => r.ProviderId == provider.Id && r.MemberUserId == null).ToListAsync(ct).ConfigureAwait(false))
+                    .Where(r => r.ProviderId == provider.Id && r.MemberUserId == null && r.IsActive).ToListAsync(ct).ConfigureAwait(false))
                 .GroupBy(r => (int)r.DayOfWeek).OrderBy(g => g.Key)
                 .Select(g => new DayView(g.Key, g.OrderBy(r => r.StartLocalTime)
                     .Select(r => new RangeView(r.StartLocalTime.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture), r.EndLocalTime.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture))).ToList()))

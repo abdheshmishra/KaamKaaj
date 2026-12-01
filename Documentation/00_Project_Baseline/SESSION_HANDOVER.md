@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-01 (Phase 3 step 3.3a)
+Last updated: 2026-12-01 (Phase 3 step 3.3a + D-048)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -38,6 +38,8 @@ Full truth: `PROJECT_CONTEXT.md`.
     D-046). 147 tests pass. New user-secret `Files:LinkSigningKey` (set on this PC). Storage/scanner choice open (KI-012).
   - Step 3.3a DONE: provider sign-up, applicant side (migration 005, 12 endpoints, D-047). 156 tests pass.
     Real sign-ups need the ward list (KI-009) and legal texts (KI-013).
+  - D-048 (owner): database stores Nepal time (columns without `Utc`; code/API stay UTC); nothing is hard-deleted —
+    hidden with per-table flags. Migration 006 applied to dev; 161 tests pass.
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.

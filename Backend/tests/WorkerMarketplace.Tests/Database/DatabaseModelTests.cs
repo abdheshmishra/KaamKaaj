@@ -75,7 +75,7 @@ public sealed class DatabaseModelTests : IDisposable
 
             Assert.Equal(columns, listed);
             Assert.Empty(definition.ProtectedColumns.Intersect(definition.ChangeableColumns));
-            Assert.DoesNotContain(columns, c => c is "UpdatedAtUtc" or "UpdatedByUserId");
+            Assert.DoesNotContain(columns, c => c is "UpdatedAt" or "UpdatedByUserId");
             // EF must know about the trigger, otherwise its INSERT/UPDATE SQL fails on SQL Server.
             Assert.Contains(entity.GetDeclaredTriggers(), t => t.GetDatabaseName() == definition.TriggerName);
         }
@@ -98,6 +98,29 @@ public sealed class DatabaseModelTests : IDisposable
     {
         Assert.Equal(6, Model.FindEntityType(typeof(Core.Identity.Role))!.GetSeedData().Count());
         Assert.Equal(25, Model.FindEntityType(typeof(Core.Identity.Permission))!.GetSeedData().Count());
+    }
+
+    [Fact]
+    public void Stored_time_columns_have_no_Utc_ending_because_they_hold_Nepal_time()
+    {
+        var utcNamed = Model.GetEntityTypes().SelectMany(e => e.GetProperties())
+            .Where(p => !p.IsShadowProperty() && p.GetColumnName().EndsWith("Utc", StringComparison.Ordinal))
+            .Select(p => p.DeclaringType.DisplayName() + "." + p.GetColumnName()).ToList();
+        Assert.Empty(utcNamed);
+        Assert.Equal("CreatedAt", Model.FindEntityType(typeof(Core.Identity.User))!.FindProperty("CreatedAtUtc")!.GetColumnName());
+        Assert.Equal("DATEADD(MINUTE, 345, SYSUTCDATETIME())",
+            Model.FindEntityType(typeof(Core.Identity.User))!.FindProperty("CreatedAtUtc")!.GetDefaultValueSql());
+    }
+
+    [Theory]
+    [InlineData("2026-12-01T06:30:00Z", "2026-12-01T12:15:00")]
+    [InlineData("2026-12-31T20:00:00Z", "2027-01-01T01:45:00")]
+    public void Nepal_time_is_UTC_plus_5_45(string utc, string nepal)
+    {
+        var u = DateTime.Parse(utc, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal);
+        var n = DateTime.Parse(nepal, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(n, NepalTime.FromUtc(u));
+        Assert.Equal(u, NepalTime.ToUtc(n));
     }
 
     [Fact]

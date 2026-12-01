@@ -353,3 +353,20 @@ idempotency-key storage, provider/company access facts, SMS gateway (OD-15), war
   notifications on submit (outbox comes with the notification module); a company member's own photo (no column until
   the customer profile table exists); pending company invitations (3.5).
 - `Database/Tools/add_append_only_triggers.py` (moved into the repository) inserts append-only trigger SQL into a migration.
+
+### D-048 | 2026-12-01 | ACCEPTED (owner) — Stored times in Nepal time; hide instead of delete everywhere
+Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database design v1.2).
+- **Nepal time in the database.** Every stored date-time (created, updated, expiry, decision times…) is saved in Nepal
+  time (UTC+05:45, fixed — Nepal has no daylight saving). Column names drop the `Utc` ending (`CreatedAtUtc` → `CreatedAt`);
+  new rows default to `DATEADD(MINUTE, 345, SYSUTCDATETIME())`. Existing rows were converted by migration 006.
+- **Code and API stay UTC.** Inside the application times are UTC; EF Core converts at the database boundary, so
+  payment/SMS/sign-in logic works on one clock. The API still sends ISO 8601 UTC (`…Z`), as the approved API design says;
+  apps show Nepal time (D-024). C# property names keep `Utc` because in code they are UTC.
+- **Exception:** SQL Server's own history-period columns (`ValidFromUtc` / `ValidToUtc`, hidden, in temporal tables) must
+  stay UTC by SQL Server's rule. Dates of birth and weekly hours were already local (date / time) and are unchanged.
+- **Hide instead of delete** (owner chose per-table flags over a uniform DEL_FLG): users (Status), roles and staff
+  permissions (RevokedAt), wards (IsEnabled), company members (Status), categories/services (IsActive), files (DeletedAt),
+  badges (RevokedAt). Migration 006 adds `IsActive` to provider service areas, weekly hours and KYC documents, so a
+  provider's removed areas, replaced hours and replaced document links are kept as hidden history instead of deleted.
+  Only technical records (expired idempotency keys) are ever removed.
+- Migration 006's Down step is not meant for real use (it would not restore the old triggers); fixes are new migrations.

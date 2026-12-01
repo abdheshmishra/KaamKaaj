@@ -71,7 +71,8 @@ QuotationPending, QuotationApproved, InProgress, WorkSubmitted, Completed, Dispu
 
 ## Engineering conventions
 - BIGINT identity keys internally; public GUID/ULID for exposed resources.
-- `decimal` for money (never float/double). UTC storage; display in `Asia/Kathmandu`.
+- `decimal` for money (never float/double). Times stored in Nepal time (D-048); code and API use UTC; display in `Asia/Kathmandu`.
+- Never hard-delete business data: hide it with the table's flag (Status / IsActive / IsEnabled / RevokedAt / DeletedAt).
 - FKs, unique/check constraints and indexes intentionally; rowversion for booking/availability/financial rows.
 - API: request/response DTOs, server validation, consistent error envelope, pagination, policy auth,
   idempotency for payment/booking ops, OpenAPI.

@@ -338,6 +338,44 @@ public sealed class ApplicationFlowTests : IDisposable
         Assert.Equal("ChangesRequested", resubmitted.GetProperty("history")[0].GetProperty("status").GetString());
     }
 
+    [DatabaseFact]
+    public async Task Changes_hide_old_areas_hours_and_documents_instead_of_deleting()
+    {
+        var data = await ProviderTestData.CreateAsync(_factory);
+        var user = await Customer();
+        var (id, etag) = await CompleteIndividualAsync(user, data);
+
+        etag = await StepOk(user, id, "areas", new { wardIds = new[] { data.SecondWard } }, etag);
+        etag = await StepOk(user, id, "availability", Week("08:00", "12:00"), etag);
+        var view = await Json(await Put(user, id, "documents", new
+        {
+            idDocumentKind = "NationalId", frontUploadId = await UploadAsync(user, TestImages.JpegWithGps(), "KycDocument"),
+            backUploadId = await UploadAsync(user, TestImages.JpegWithGps(), "KycDocument"), selfieUploadId = await UploadAsync(user, TestImages.JpegWithGps(), "KycDocument"),
+            documentNumber = "NID-123", issueDistrictId = data.DistrictId, consentGiven = true,
+        }, etag));
+
+        // The application shows only the current values...
+        Assert.Equal([data.SecondWard], view.GetProperty("data").GetProperty("wardIds").EnumerateArray().Select(w => w.GetInt32()));
+        Assert.Equal("08:00", view.GetProperty("data").GetProperty("weekly")[0].GetProperty("ranges")[0].GetProperty("start").GetString());
+        Assert.Equal(3, view.GetProperty("data").GetProperty("documents").GetArrayLength());
+
+        // ...while the old rows are still in the database, hidden (IsActive = 0).
+        await _factory.WithDbAsync(async db =>
+        {
+            var provider = await db.Set<Provider>().SingleAsync(p => p.OwnerUserId == user.UserId);
+            Assert.False((await db.Set<ProviderServiceArea>().SingleAsync(a => a.ProviderId == provider.Id && a.WardId == data.EnabledWard)).IsActive);
+            Assert.Equal(1, await db.Set<AvailabilityRule>().CountAsync(r => r.ProviderId == provider.Id && !r.IsActive));
+            var app = await db.Set<ProviderApplication>().SingleAsync(a => a.PublicId == id);
+            Assert.Equal(3, await db.Set<KycDocument>().CountAsync(d => d.ApplicationId == app.Id && !d.IsActive));
+            Assert.Equal(3, await db.Set<KycDocument>().CountAsync(d => d.ApplicationId == app.Id && d.IsActive));
+        });
+
+        // Adding a ward back re-uses (re-shows) its old row.
+        await StepOk(user, id, "areas", new { wardIds = new[] { data.EnabledWard, data.SecondWard } }, view.GetProperty("_etag").GetString());
+        await _factory.WithDbAsync(async db =>
+            Assert.True((await db.Set<ProviderServiceArea>().SingleAsync(a => a.WardId == data.EnabledWard)).IsActive));
+    }
+
     // ---------- helpers ----------
 
     private async Task<(Guid Id, string Etag)> CompleteIndividualAsync(TestAccount user, ProviderTestData data)

@@ -4,6 +4,44 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (19)
+Phase / milestone: Phase 3 — owner check before 3.3b: hide-instead-of-delete and Nepal time
+Status: IN PROGRESS (Phase 3)
+
+### Completed
+- Owner question 1 (keep data, hide with a flag): confirmed the existing per-table flags; owner chose to keep them
+  (no uniform DEL_FLG). Found and fixed 3 places that still deleted rows (provider service areas, weekly hours, replaced
+  KYC document links) — now hidden with `IsActive = 0`.
+- Owner question 2 (created/updated in Nepal time): owner chose to store Nepal time (D-048). All stored date-times are
+  Nepal time, column names without `Utc`, Nepal-time defaults; code and API stay UTC (automatic conversion).
+- Migration 006 + reviewed script `Database/Scripts/006_NepalTimeAndKeepHistory.sql`, applied to dev (one transaction).
+- Database design documents updated to v1.2.
+
+### Tests performed
+- Before/after on dev: the existing user's created time 2026-12-01 04:44:20 (UTC) → 10:29:20 (Nepal); permission seed
+  00:00 → 05:45; default is `dateadd(minute,(345),sysutcdatetime())`; 8 triggers; 6 migrations; only SQL Server's
+  history-period columns still end in `Utc`; renames carried into history tables.
+- `has-pending-model-changes` → no changes. `dotnet test` with `WM_TEST_DB` → **161 passed, 0 failed** (5 new: Nepal
+  time stored 12:15 for 06:30 UTC and read back as UTC, queries compare correctly, no `Utc` column names, +5:45 across
+  midnight/new year, removed areas / replaced hours / replaced documents kept hidden and re-shown when re-added).
+- Dev database afterwards: 0 providers, 0 files, 6 categories, 1 user (earlier manual test customer).
+
+### Decisions made
+- D-048 Nepal time in the database; hide instead of delete everywhere.
+
+### Open issues / blockers
+- Unchanged: KI-009 ward list, KI-011 catalog content, KI-012 storage/scanner, KI-013 legal texts.
+
+### Next 3 actions
+1. Step 3.3b: admin review queue, decisions, approval effects, real provider access checks.
+2. Step 3.4: provider settings after approval (needs ward list KI-009).
+3. Owner: ward list, catalog content, legal texts.
+
+### Git state
+- Branch: develop · pushed to origin after this session's commit
+
+---
+
 ## Session 2026-12-01 (18)
 Phase / milestone: Phase 3 — step 3.3a provider sign-up (applicant side)
 Status: IN PROGRESS (Phase 3)

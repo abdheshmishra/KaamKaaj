@@ -20,7 +20,7 @@
 | Keys | `Id bigint IDENTITY` (small reference tables: `smallint`/`int`). Exposed resources also have `PublicId uniqueidentifier` (GUID v7 from .NET 9 `Guid.CreateVersion7()`), UNIQUE | Internal joins stay small and fast; APIs never expose sequential IDs (no guessing other people's records) |
 | Human references | `Bookings.BookingNumber` `WM-10001`, `Cases.CaseNumber` `CS-1001` from SQL SEQUENCEs | Short codes customers and support can read over the phone |
 | Money | `decimal(18,2)`, NPR, never float. Percent `decimal(5,2)` | Exact arithmetic |
-| Time | `datetime2(3)` in **UTC**, column names end `Utc`. Weekly availability uses local `time(0)` in Asia/Kathmandu. Display converts to Kathmandu time (BS + AD in Nepali mode, D-024) | One clock in storage; no daylight-saving issues in Nepal, but clear anyway |
+| Time | `datetime2(3)` in **Nepal time** (UTC+05:45, D-048, v1.2); column names have no `Utc` ending (`CreatedAt`). The application works in UTC and converts at the database boundary; the API sends UTC. Weekly availability uses local `time(0)`. SQL Server history-period columns (`ValidFromUtc/ValidToUtc`) stay UTC | Owner's choice: readable times in SSMS and reports; one clock inside the code |
 | Text | `nvarchar` for anything a person types or reads (Nepali Devanagari). `varchar` only for codes, phone numbers, statuses | Nepali stored correctly; codes stay compact |
 | Statuses/types | `varchar(30)` + `CHECK` with the allowed values, mapped to C# enums (EF value converter to string) | Readable in SSMS and reports; still constrained |
 | Admin-editable lists | Lookup tables (`ops.ReasonCodes`, `cat.*`, `geo.Wards.IsEnabled`, `ops.SystemSettings`) | Changes without a code release (FR-CAT-001, UX-37) |
@@ -29,7 +29,7 @@
 | Append-only | Status history, quote items, ledger entries, payment transactions, audit logs, OTP/terms records: a trigger rejects UPDATE/DELETE; corrections are new rows | FR-BKS-002, FR-PAY-007, NFR-SEC-004 |
 | History of settings | SQL Server **temporal tables** for catalog, provider rates, wards and settings | Free "what was the price/range on date X" for disputes and audits |
 | JSON | `nvarchar(max)` + `CHECK (ISJSON(col) = 1)` — only for payloads, audit snapshots and event props | SQL 2016 has no JSON type |
-| Deletes | No hard deletes of business records. Users are **anonymised** (`Users.Status = Anonymised`, phone/name cleared) while bookings and ledger stay (FR-AUTH-010) | Financial and dispute history must survive |
+| Deletes | No hard deletes of business records; things are hidden with a per-table flag (Status, IsActive, IsEnabled, RevokedAt, DeletedAt — D-048). Users are **anonymised** (`Users.Status = Anonymised`, phone/name cleared) while bookings and ledger stay (FR-AUTH-010) | Financial and dispute history must survive |
 | Secrets | OTPs and refresh tokens stored as hashes only. Arrival/completion codes stored encrypted + hashed (§6, DB-06). Payout account numbers encrypted in the app | A database leak doesn't expose usable codes or account numbers |
 | Files | Database stores metadata and a private storage key only (`fil.Files`); bytes live in private object storage | NFR-SEC-005 |
 | Naming | Tables plural PascalCase, columns PascalCase, FKs `<Entity>Id`, indexes `IX_<Table>_<Cols>`, unique `UX_…`, checks `CK_…` | Predictable |
@@ -408,3 +408,4 @@ admin queues by status + due time).
 | 0.1 | 2026-11-30 | Full logical/physical design: conventions, ERDs, 76 tables, rule protection, risks, migration plan |
 | 1.0 | 2026-11-30 | Approved by owner, including DR-01 company capacity rule (D-034) |
 | 1.1 | 2026-11-30 | API-work fixes T-01…T-17 and decisions Q-01…Q-41 (D-035): PublicIds on 16 tables, staff password links (+1 table), new columns, statuses, settings, receipt numbers, company assignment index change |
+| 1.2 | 2026-12-01 | D-048: stored times in Nepal time, `Utc` dropped from column names; `IsActive` added to provider service areas, weekly hours and KYC documents (hide instead of delete) |

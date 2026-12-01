@@ -159,6 +159,9 @@ public sealed class KycDocument : AuditedEntity
     public KycReviewStatus ReviewStatus { get; set; } = KycReviewStatus.Pending;
     public string? DocumentNumber { get; set; }
     public short? IssueDistrictId { get; set; }
+
+    /// <summary>False once replaced by a newer upload in the same step; the row is kept as history (D-048).</summary>
+    public bool IsActive { get; set; } = true;
 }
 
 /// <summary>prv.ApplicationChecks — reviewer checklist results (append-only).</summary>
@@ -204,6 +207,9 @@ public sealed class ProviderServiceArea : AuditedEntity
 {
     public long ProviderId { get; set; }
     public int WardId { get; set; }
+
+    /// <summary>False when the provider stops serving this ward; the row is kept as history (D-048).</summary>
+    public bool IsActive { get; set; } = true;
 }
 
 /// <summary>prv.AvailabilityRules — weekly hours in Kathmandu local time.</summary>
@@ -219,4 +225,7 @@ public sealed class AvailabilityRule : AuditedEntity
     public byte DayOfWeek { get; set; }
     public TimeOnly StartLocalTime { get; set; }
     public TimeOnly EndLocalTime { get; set; }
+
+    /// <summary>False once replaced by newer weekly hours; the row is kept as history (D-048).</summary>
+    public bool IsActive { get; set; } = true;
 }

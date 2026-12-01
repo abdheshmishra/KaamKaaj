@@ -146,6 +146,6 @@ internal sealed class CommissionRuleConfiguration : IEntityTypeConfiguration<Com
         b.Property(x => x.CommissionPercent).HasPrecision(5, 2);
         // One current rule per category.
         b.HasIndex(x => x.CategoryId).IsUnique().HasDatabaseName("UX_CommissionRules_CategoryId_Current")
-            .HasFilter("[EffectiveToUtc] IS NULL");
+            .HasFilter("[EffectiveTo] IS NULL");
     }
 }

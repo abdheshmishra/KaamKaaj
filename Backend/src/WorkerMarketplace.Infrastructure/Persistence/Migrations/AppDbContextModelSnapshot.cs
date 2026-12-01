@@ -40,23 +40,26 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("EffectiveFromUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("EffectiveFrom");
 
                     b.Property<DateTime?>("EffectiveToUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("EffectiveTo");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId")
                         .IsUnique()
                         .HasDatabaseName("UX_CommissionRules_CategoryId_Current")
-                        .HasFilter("[EffectiveToUtc] IS NULL");
+                        .HasFilter("[EffectiveTo] IS NULL");
 
                     b.ToTable("CommissionRules", "cat", t =>
                         {
@@ -88,7 +91,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -173,7 +177,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(30)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -245,7 +250,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -286,7 +292,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -329,7 +336,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             IsActive = false,
                             NameEn = "Plumbing",
                             PublicId = new Guid("01938f00-0a01-7b00-8000-000000000001"),
@@ -339,7 +346,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             IsActive = false,
                             NameEn = "Electrical",
                             PublicId = new Guid("01938f00-0a01-7b00-8000-000000000002"),
@@ -349,7 +356,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 3,
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             IsActive = false,
                             NameEn = "Carpentry",
                             PublicId = new Guid("01938f00-0a01-7b00-8000-000000000003"),
@@ -359,7 +366,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 4,
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             IsActive = false,
                             NameEn = "Painting",
                             PublicId = new Guid("01938f00-0a01-7b00-8000-000000000004"),
@@ -369,7 +376,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 5,
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             IsActive = false,
                             NameEn = "Cleaning",
                             PublicId = new Guid("01938f00-0a01-7b00-8000-000000000005"),
@@ -379,7 +386,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 6,
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             IsActive = false,
                             NameEn = "Masonry",
                             PublicId = new Guid("01938f00-0a01-7b00-8000-000000000006"),
@@ -405,13 +412,15 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("DeletedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("DeletedAt");
 
                     b.Property<string>("OriginalFileName")
                         .HasMaxLength(255)
@@ -427,7 +436,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(30)");
 
                     b.Property<DateTime?>("RetentionUntilUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("RetentionUntil");
 
                     b.Property<string>("ScanStatus")
                         .IsRequired()
@@ -454,7 +464,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(400)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -492,7 +503,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -511,7 +523,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("smallint");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -531,7 +544,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -556,7 +570,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(30)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -579,7 +594,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -595,7 +611,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -616,7 +633,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -628,7 +646,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -683,16 +702,19 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("DisabledAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("DisabledAt");
 
                     b.Property<DateTime>("LastSeenAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("LastSeenAt");
 
                     b.Property<string>("Platform")
                         .IsRequired()
@@ -710,7 +732,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(512)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -744,7 +767,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -755,7 +779,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasDefaultValue(false);
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -783,12 +808,14 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varbinary(32)");
 
                     b.Property<DateTime?>("ConsumedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("ConsumedAt");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -799,10 +826,12 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(64)");
 
                     b.Property<DateTime>("ExpiresAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("ExpiresAt");
 
                     b.Property<DateTime?>("InvalidatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("InvalidatedAt");
 
                     b.Property<byte>("MaxAttempts")
                         .ValueGeneratedOnAdd()
@@ -835,7 +864,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PhoneNumber", "Purpose", "CreatedAtUtc")
                         .IsDescending(false, false, true)
-                        .HasDatabaseName("IX_OtpRequests_PhoneNumber_Purpose_CreatedAtUtc");
+                        .HasDatabaseName("IX_OtpRequests_PhoneNumber_Purpose_CreatedAt");
 
                     b.ToTable("OtpRequests", "idn", t =>
                         {
@@ -861,7 +890,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -872,7 +902,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -890,175 +921,175 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         {
                             Id = (short)1,
                             Code = "dashboard.view",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "View the admin dashboard"
                         },
                         new
                         {
                             Id = (short)2,
                             Code = "kyc.review",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Review provider applications and identity documents"
                         },
                         new
                         {
                             Id = (short)3,
                             Code = "catalog.manage",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Manage categories and services"
                         },
                         new
                         {
                             Id = (short)4,
                             Code = "pricing.manage",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Manage price ranges and commission rules"
                         },
                         new
                         {
                             Id = (short)5,
                             Code = "users.view",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "View user accounts"
                         },
                         new
                         {
                             Id = (short)6,
                             Code = "users.restrict",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Restrict, suspend or reactivate user accounts"
                         },
                         new
                         {
                             Id = (short)7,
                             Code = "bookings.view",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "View all bookings"
                         },
                         new
                         {
                             Id = (short)8,
                             Code = "bookings.cancel",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Cancel bookings on behalf of users"
                         },
                         new
                         {
                             Id = (short)9,
                             Code = "bookings.complete-manual",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Complete a booking manually"
                         },
                         new
                         {
                             Id = (short)10,
                             Code = "disputes.view",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "View disputes"
                         },
                         new
                         {
                             Id = (short)11,
                             Code = "disputes.resolve",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Resolve disputes"
                         },
                         new
                         {
                             Id = (short)12,
                             Code = "refunds.approve",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Approve refunds"
                         },
                         new
                         {
                             Id = (short)13,
                             Code = "payments.view",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "View payments"
                         },
                         new
                         {
                             Id = (short)14,
                             Code = "payments.reconcile",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Reconcile payments with the payment provider"
                         },
                         new
                         {
                             Id = (short)15,
                             Code = "payouts.manage",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Manage provider payouts"
                         },
                         new
                         {
                             Id = (short)16,
                             Code = "fraud.manage",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Manage fraud flags"
                         },
                         new
                         {
                             Id = (short)17,
                             Code = "reviews.moderate",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Moderate reviews"
                         },
                         new
                         {
                             Id = (short)18,
                             Code = "reports.view",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "View reports"
                         },
                         new
                         {
                             Id = (short)19,
                             Code = "audit.view",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "View the audit log"
                         },
                         new
                         {
                             Id = (short)20,
                             Code = "settings.manage",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Change system settings"
                         },
                         new
                         {
                             Id = (short)21,
                             Code = "staff.manage",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Manage staff accounts and their permissions"
                         },
                         new
                         {
                             Id = (short)22,
                             Code = "cases.assign",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Assign support cases to agents"
                         },
                         new
                         {
                             Id = (short)23,
                             Code = "cases.assigned",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Work on support cases assigned to them"
                         },
                         new
                         {
                             Id = (short)24,
                             Code = "bookings.view-limited",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "View limited booking details for an assigned case"
                         },
                         new
                         {
                             Id = (short)25,
                             Code = "chat.read-for-assigned-case",
-                            CreatedAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
                             Description = "Read the booking chat for an assigned case"
                         });
                 });
@@ -1074,13 +1105,15 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("ExpiresAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("ExpiresAt");
 
                     b.Property<Guid>("FamilyId")
                         .HasColumnType("uniqueidentifier");
@@ -1089,7 +1122,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("RevokedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("RevokedAt");
 
                     b.Property<long>("SessionId")
                         .HasColumnType("bigint");
@@ -1099,7 +1133,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varbinary(32)");
 
                     b.Property<DateTime?>("UsedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UsedAt");
 
                     b.Property<long>("UserId")
                         .HasColumnType("bigint");
@@ -1201,13 +1236,15 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("ExpiresAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("ExpiresAt");
 
                     b.Property<long>("IssuedByUserId")
                         .HasColumnType("bigint");
@@ -1223,13 +1260,15 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varbinary(32)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("UsedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UsedAt");
 
                     b.Property<long>("UserId")
                         .HasColumnType("bigint");
@@ -1261,13 +1300,15 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("GrantedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("GrantedAt");
 
                     b.Property<long>("GrantedByUserId")
                         .HasColumnType("bigint");
@@ -1276,7 +1317,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("smallint");
 
                     b.Property<DateTime?>("RevokedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("RevokedAt");
 
                     b.Property<long?>("RevokedByUserId")
                         .HasColumnType("bigint");
@@ -1293,7 +1335,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.HasIndex("UserId", "PermissionId")
                         .IsUnique()
                         .HasDatabaseName("UX_StaffPermissions_UserId_PermissionId_Active")
-                        .HasFilter("[RevokedAtUtc] IS NULL");
+                        .HasFilter("[RevokedAt] IS NULL");
 
                     b.ToTable("StaffPermissions", "idn", t =>
                         {
@@ -1314,7 +1356,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<DateTime>("AcceptedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("AcceptedAt");
 
                     b.Property<bool>("AgeConfirmed18")
                         .HasColumnType("bit");
@@ -1322,7 +1365,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -1370,18 +1414,21 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<DateTime?>("AnonymisedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("AnonymisedAt");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("DeletionRequestedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("DeletionRequestedAt");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -1400,10 +1447,12 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastLoginAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("LastLoginAt");
 
                     b.Property<DateTime?>("LockedUntilUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("LockedUntil");
 
                     b.Property<bool>("MustChangePassword")
                         .HasColumnType("bit");
@@ -1418,7 +1467,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(15)");
 
                     b.Property<DateTime?>("PhoneVerifiedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("PhoneVerifiedAt");
 
                     b.Property<string>("PreferredLanguage")
                         .IsRequired()
@@ -1442,7 +1492,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(30)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -1492,19 +1543,23 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("GrantedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("GrantedAt");
 
                     b.Property<DateTime?>("RevokedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("RevokedAt");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -1536,7 +1591,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -1546,7 +1602,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("LastSeenAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("LastSeenAt");
 
                     b.Property<string>("Platform")
                         .HasMaxLength(20)
@@ -1557,7 +1614,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("RevokedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("RevokedAt");
 
                     b.Property<string>("RevokedReason")
                         .HasMaxLength(30)
@@ -1565,7 +1623,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(30)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -1582,7 +1641,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("UX_UserSessions_PublicId");
 
                     b.HasIndex("UserId", "RevokedAtUtc")
-                        .HasDatabaseName("IX_UserSessions_UserId_RevokedAtUtc");
+                        .HasDatabaseName("IX_UserSessions_UserId_RevokedAt");
 
                     b.ToTable("UserSessions", "idn", t =>
                         {
@@ -1627,7 +1686,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -1654,7 +1714,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(1000)");
 
                     b.Property<DateTime>("OccurredAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("OccurredAt");
 
                     b.Property<short?>("ReasonCodeId")
                         .HasColumnType("smallint");
@@ -1662,13 +1723,13 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Action", "OccurredAtUtc")
-                        .HasDatabaseName("IX_AuditLogs_Action_OccurredAtUtc");
+                        .HasDatabaseName("IX_AuditLogs_Action_OccurredAt");
 
                     b.HasIndex("ActorUserId", "OccurredAtUtc")
-                        .HasDatabaseName("IX_AuditLogs_ActorUserId_OccurredAtUtc");
+                        .HasDatabaseName("IX_AuditLogs_ActorUserId_OccurredAt");
 
                     b.HasIndex("EntityType", "EntityId", "OccurredAtUtc")
-                        .HasDatabaseName("IX_AuditLogs_EntityType_EntityId_OccurredAtUtc");
+                        .HasDatabaseName("IX_AuditLogs_EntityType_EntityId_OccurredAt");
 
                     b.ToTable("AuditLogs", "ops", t =>
                         {
@@ -1695,7 +1756,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -1707,7 +1769,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(200)");
 
                     b.Property<DateTime>("ExpiresAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("ExpiresAt");
 
                     b.Property<byte[]>("RequestHash")
                         .IsRequired()
@@ -1720,7 +1783,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("smallint");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -1728,7 +1792,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.HasKey("UserId", "IdempotencyKey");
 
                     b.HasIndex("ExpiresAtUtc")
-                        .HasDatabaseName("IX_IdempotencyRecords_ExpiresAtUtc");
+                        .HasDatabaseName("IX_IdempotencyRecords_ExpiresAt");
 
                     b.ToTable("IdempotencyRecords", "ops", t =>
                         {
@@ -1754,7 +1818,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(50)");
 
                     b.Property<DateTime>("CheckedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("CheckedAt");
 
                     b.Property<long>("CheckedByUserId")
                         .HasColumnType("bigint");
@@ -1762,7 +1827,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -1799,7 +1865,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -1809,6 +1876,11 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
 
                     b.Property<TimeOnly>("EndLocalTime")
                         .HasColumnType("time(0)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<long?>("MemberUserId")
                         .HasColumnType("bigint");
@@ -1820,7 +1892,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("time(0)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -1857,13 +1930,15 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("DeactivatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("DeactivatedAt");
 
                     b.Property<long?>("DeactivatedByUserId")
                         .HasColumnType("bigint");
@@ -1872,7 +1947,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("bit");
 
                     b.Property<DateTime>("JoinedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("JoinedAt");
 
                     b.Property<string>("MemberRole")
                         .IsRequired()
@@ -1896,7 +1972,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(30)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -1940,7 +2017,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -1994,7 +2072,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(150)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -2035,7 +2114,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -2053,6 +2133,11 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<long>("FileId")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
                     b.Property<short?>("IssueDistrictId")
                         .HasColumnType("smallint");
 
@@ -2066,7 +2151,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(30)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -2098,7 +2184,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<DateTime?>("ApprovedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("ApprovedAt");
 
                     b.Property<string>("BioEn")
                         .HasMaxLength(500)
@@ -2116,7 +2203,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -2151,7 +2239,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasDefaultValue(0);
 
                     b.Property<DateTime?>("ReapplyAllowedAfterUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("ReapplyAllowedAfter");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -2172,7 +2261,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(30)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -2218,7 +2308,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -2248,10 +2339,12 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("ReviewStartedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("ReviewStartedAt");
 
                     b.Property<DateTime?>("ReviewedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("ReviewedAt");
 
                     b.Property<long?>("ReviewedByUserId")
                         .HasColumnType("bigint");
@@ -2269,7 +2362,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(30)");
 
                     b.Property<DateTime?>("SubmittedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("SubmittedAt");
 
                     b.Property<string>("Type")
                         .IsRequired()
@@ -2278,7 +2372,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(30)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -2301,7 +2396,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("IX_ProviderApplications_ApplicantUserId_Type");
 
                     b.HasIndex("Status", "SubmittedAtUtc")
-                        .HasDatabaseName("IX_ProviderApplications_Status_SubmittedAtUtc");
+                        .HasDatabaseName("IX_ProviderApplications_Status_SubmittedAt");
 
                     b.ToTable("ProviderApplications", "prv", t =>
                         {
@@ -2335,7 +2430,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -2345,7 +2441,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.Property<DateTime>("GrantedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("GrantedAt");
 
                     b.Property<long?>("GrantedByUserId")
                         .HasColumnType("bigint");
@@ -2357,13 +2454,15 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("RevokedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("RevokedAt");
 
                     b.Property<long?>("RevokedByUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -2378,7 +2477,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
 
                     b.HasIndex(new[] { "ProviderId", "Badge", "CategoryId" }, "UX_ProviderBadges_Current")
                         .IsUnique()
-                        .HasFilter("[RevokedAtUtc] IS NULL");
+                        .HasFilter("[RevokedAt] IS NULL");
 
                     b.ToTable("ProviderBadges", "prv", t =>
                         {
@@ -2399,7 +2498,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -2424,7 +2524,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("rowversion");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -2471,13 +2572,20 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");
@@ -2486,7 +2594,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
 
                     b.HasIndex(new[] { "WardId" }, "IX_ProviderServiceAreas_WardId");
 
-                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex(new[] { "WardId" }, "IX_ProviderServiceAreas_WardId"), new[] { "ProviderId" });
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex(new[] { "WardId" }, "IX_ProviderServiceAreas_WardId"), new[] { "ProviderId", "IsActive" });
 
                     b.ToTable("ProviderServiceAreas", "prv");
                 });
@@ -2504,7 +2612,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
 
                     b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
@@ -2542,7 +2651,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("IdVerifiedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("IdVerifiedAt");
 
                     b.Property<string>("LegalFullName")
                         .IsRequired()
@@ -2556,7 +2666,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasColumnType("rowversion");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<long?>("UpdatedByUserId")
                         .HasColumnType("bigint");

@@ -16,9 +16,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     {
         ArgumentNullException.ThrowIfNull(configurationBuilder);
 
-        // All times are UTC datetime2(3) (DATABASE_SCHEMA §1); values read back are marked as UTC.
-        configurationBuilder.Properties<DateTime>().HaveColumnType("datetime2(3)").HaveConversion<UtcConverter>();
-        configurationBuilder.Properties<DateTime?>().HaveColumnType("datetime2(3)").HaveConversion<NullableUtcConverter>();
+        // Stored times are Nepal time, datetime2(3) (D-048). Code works in UTC; conversion happens here, at the boundary.
+        configurationBuilder.Properties<DateTime>().HaveColumnType("datetime2(3)").HaveConversion<NepalTimeConverter>();
+        configurationBuilder.Properties<DateTime?>().HaveColumnType("datetime2(3)").HaveConversion<NullableNepalTimeConverter>();
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -34,21 +34,46 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
                 foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
             }
 
-            // Standard columns: CreatedAtUtc defaults to the server's UTC time.
+            // Standard columns: CreatedAt defaults to the current Nepal time.
             if (typeof(ICreationAudited).IsAssignableFrom(entity.ClrType))
             {
-                entity.FindProperty(nameof(ICreationAudited.CreatedAtUtc))!.SetDefaultValueSql("SYSUTCDATETIME()");
+                entity.FindProperty(nameof(ICreationAudited.CreatedAtUtc))!.SetDefaultValueSql(NepalTime.NowSql);
+            }
+
+            // Columns hold Nepal time, so their names drop the "Utc" ending (CreatedAtUtc → CreatedAt). SQL Server's own
+            // history columns (ValidFromUtc/ValidToUtc, hidden shadow properties) stay UTC by SQL Server's rule.
+            foreach (var property in entity.GetProperties().Where(p => !p.IsShadowProperty()
+                         && (p.ClrType == typeof(DateTime) || p.ClrType == typeof(DateTime?)) && p.Name.EndsWith("Utc", StringComparison.Ordinal)))
+            {
+                property.SetColumnName(property.Name[..^3]);
             }
         }
 
         base.OnModelCreating(modelBuilder);
     }
 
-    private sealed class UtcConverter() : ValueConverter<DateTime, DateTime>(
-        v => v.Kind == DateTimeKind.Utc ? v : v.ToUniversalTime(),
-        v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+    private sealed class NepalTimeConverter() : ValueConverter<DateTime, DateTime>(
+        v => NepalTime.FromUtc(v),
+        v => NepalTime.ToUtc(v));
 
-    private sealed class NullableUtcConverter() : ValueConverter<DateTime?, DateTime?>(
-        v => v.HasValue ? (v.Value.Kind == DateTimeKind.Utc ? v.Value : v.Value.ToUniversalTime()) : v,
-        v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v);
+    private sealed class NullableNepalTimeConverter() : ValueConverter<DateTime?, DateTime?>(
+        v => v.HasValue ? NepalTime.FromUtc(v.Value) : v,
+        v => v.HasValue ? NepalTime.ToUtc(v.Value) : v);
+}
+
+/// <summary>
+/// Nepal Standard Time is a fixed UTC+05:45 (no daylight saving). The database stores Nepal time (D-048); code and the API
+/// use UTC.
+/// </summary>
+public static class NepalTime
+{
+    public static readonly TimeSpan Offset = new(5, 45, 0);
+
+    /// <summary>SQL default for "now" in Nepal time.</summary>
+    public const string NowSql = "DATEADD(MINUTE, 345, SYSUTCDATETIME())";
+
+    public static DateTime FromUtc(DateTime utc) =>
+        DateTime.SpecifyKind((utc.Kind == DateTimeKind.Utc ? utc : utc.ToUniversalTime()) + Offset, DateTimeKind.Unspecified);
+
+    public static DateTime ToUtc(DateTime nepal) => DateTime.SpecifyKind(nepal - Offset, DateTimeKind.Utc);
 }

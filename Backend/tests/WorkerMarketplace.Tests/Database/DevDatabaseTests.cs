@@ -56,6 +56,31 @@ public sealed class DevDatabaseTests
     }
 
     [DatabaseFact]
+    public async Task Times_are_stored_in_Nepal_time_and_read_back_as_UTC()
+    {
+        var utcNow = new DateTimeOffset(2026, 12, 1, 6, 30, 0, TimeSpan.Zero);
+        await using var db = CreateContext(new FixedClock(utcNow));
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var user = new User { PhoneNumber = "+9779800000098", Status = UserStatus.Active };
+        db.Add(user);
+        await db.SaveChangesAsync();
+
+        // In the database: 06:30 UTC is 12:15 Nepal time (D-048).
+        var stored = await db.Database.SqlQuery<DateTime>($"SELECT [CreatedAt] AS [Value] FROM [idn].[Users] WHERE [Id] = {user.Id}").SingleAsync();
+        Assert.Equal(new DateTime(2026, 12, 1, 12, 15, 0), stored);
+
+        // In code: still UTC.
+        db.ChangeTracker.Clear();
+        var reloaded = await db.Set<User>().AsNoTracking().SingleAsync(u => u.Id == user.Id);
+        Assert.Equal(utcNow.UtcDateTime, reloaded.CreatedAtUtc);
+        Assert.Equal(DateTimeKind.Utc, reloaded.CreatedAtUtc.Kind);
+
+        // Comparisons in queries use the same conversion.
+        Assert.True(await db.Set<User>().AnyAsync(u => u.Id == user.Id && u.CreatedAtUtc == utcNow.UtcDateTime));
+        await transaction.RollbackAsync();
+    }
+
+    [DatabaseFact]
     public async Task Times_read_back_as_utc()
     {
         await using var db = CreateContext(new FixedClock(DateTimeOffset.UtcNow));

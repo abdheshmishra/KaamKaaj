@@ -139,7 +139,7 @@ internal sealed class ProviderApplicationConfiguration : IEntityTypeConfiguratio
         b.Property(x => x.CurrentStep).IsCode(30);
         b.Property(x => x.DecisionNote).HasMaxLength(1000);
         b.Property(x => x.RowVersion).IsRowVersion();
-        b.HasIndex(x => new { x.Status, x.SubmittedAtUtc }).HasDatabaseName("IX_ProviderApplications_Status_SubmittedAtUtc");
+        b.HasIndex(x => new { x.Status, x.SubmittedAtUtc }).HasDatabaseName("IX_ProviderApplications_Status_SubmittedAt");
         b.HasIndex(x => new { x.ApplicantUserId, x.Type }).HasDatabaseName("IX_ProviderApplications_ApplicantUserId_Type");
     }
 }
@@ -161,6 +161,7 @@ internal sealed class KycDocumentConfiguration : IEntityTypeConfiguration<KycDoc
         b.Property(x => x.DocumentType).IsEnumText();
         b.Property(x => x.ReviewStatus).IsEnumText();
         b.Property(x => x.DocumentNumber).HasMaxLength(50);
+        b.Property(x => x.IsActive).HasDefaultValue(true);
     }
 }
 
@@ -194,7 +195,7 @@ internal sealed class ProviderBadgeConfiguration : IEntityTypeConfiguration<Prov
         b.Property(x => x.Badge).IsEnumText();
         b.Property(x => x.EvidenceNote).HasMaxLength(500);
         b.HasIndex(x => new { x.ProviderId, x.Badge, x.CategoryId }, "UX_ProviderBadges_Current").IsUnique()
-            .HasFilter("[RevokedAtUtc] IS NULL");
+            .HasFilter("[RevokedAt] IS NULL");
     }
 }
 
@@ -232,7 +233,8 @@ internal sealed class ProviderServiceAreaConfiguration : IEntityTypeConfiguratio
         b.HasOne<Provider>().WithMany().HasForeignKey(x => x.ProviderId);
         b.HasOne<Ward>().WithMany().HasForeignKey(x => x.WardId);
         // Matching by area (FR-SRC-002).
-        b.HasIndex(x => x.WardId, "IX_ProviderServiceAreas_WardId").IncludeProperties(x => x.ProviderId);
+        b.Property(x => x.IsActive).HasDefaultValue(true);
+        b.HasIndex(x => x.WardId, "IX_ProviderServiceAreas_WardId").IncludeProperties(x => new { x.ProviderId, x.IsActive });
     }
 }
 
@@ -250,6 +252,7 @@ internal sealed class AvailabilityRuleConfiguration : IEntityTypeConfiguration<A
         b.HasOne<User>().WithMany().HasForeignKey(x => x.MemberUserId);
         b.Property(x => x.StartLocalTime).HasColumnType("time(0)");
         b.Property(x => x.EndLocalTime).HasColumnType("time(0)");
+        b.Property(x => x.IsActive).HasDefaultValue(true);
         b.HasIndex(x => new { x.ProviderId, x.DayOfWeek }).HasDatabaseName("IX_AvailabilityRules_ProviderId_DayOfWeek");
     }
 }
