@@ -13,7 +13,8 @@ namespace WorkerMarketplace.Tests.Api;
 public sealed class TestApiFactory : WebApplicationFactory<Program>
 {
     public const string UnreachableDatabase =
-        "Data Source=127.0.0.1,1;Initial Catalog=Nothing;Integrated Security=false;User Id=x;Password=x;Connect Timeout=1;Encrypt=False";
+        "Data Source=127.0.0.1,1;Initial Catalog=Nothing;Integrated Security=false;User Id=x;Password=x;"
+        + "Connect Timeout=1;Encrypt=False";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -28,12 +29,4 @@ public sealed class TestApiFactory : WebApplicationFactory<Program>
         builder.ConfigureServices(services =>
             services.AddControllers().AddApplicationPart(typeof(TestOnlyController).Assembly));
     }
-}
-
-/// <summary>Throwaway keys used only by tests.</summary>
-public static class TestKeys
-{
-    public const string SigningKey = "test-signing-key-0123456789-abcdefghijklmnopqrstuvwxyz";
-    public const string OtpHashKey = "test-otp-hash-key-0123456789-abcdefghijklmnopqrstuvwxyz";
-    public const string FileLinkKey = "test-file-link-key-0123456789-abcdefghijklmnopqrstuvwxyz";
 }

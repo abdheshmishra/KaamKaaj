@@ -8,6 +8,9 @@ internal static class TestImages
 {
     public const string Gps = "GPSLAT27.7172N85.3240E";
 
+    /// <summary>The standard EICAR antivirus test string: harmless, but every scanner reports it as infected.</summary>
+    private const string EicarTestString = @"X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*";
+
     /// <summary>JPEG: APP0 (JFIF, kept), APP1 (EXIF with GPS, removed), DQT (kept), image data.</summary>
     public static byte[] JpegWithGps()
     {
@@ -33,9 +36,9 @@ internal static class TestImages
         var bytes = new List<byte> { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
         void Chunk(string type, byte[] data)
         {
-            var len = new byte[4];
-            BinaryPrimitives.WriteUInt32BigEndian(len, (uint)data.Length);
-            bytes.AddRange(len);
+            var length = new byte[4];
+            BinaryPrimitives.WriteUInt32BigEndian(length, (uint)data.Length);
+            bytes.AddRange(length);
             bytes.AddRange(Encoding.ASCII.GetBytes(type));
             bytes.AddRange(data);
             bytes.AddRange([0, 0, 0, 0]); // CRC (not checked by the stripper)
@@ -84,8 +87,7 @@ internal static class TestImages
     public static byte[] Executable() => [(byte)'M', (byte)'Z', 0x90, 0x00, 0x03, 0x00, 0x00, 0x00];
 
     /// <summary>A JPEG that carries the standard EICAR antivirus test string.</summary>
-    public static byte[] JpegWithEicar() =>
-        [.. JpegWithGps(), .. Encoding.ASCII.GetBytes(@"X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*")];
+    public static byte[] JpegWithEicar() => [.. JpegWithGps(), .. Encoding.ASCII.GetBytes(EicarTestString)];
 
     public static bool Contains(byte[] haystack, string text) =>
         haystack.AsSpan().IndexOf(Encoding.ASCII.GetBytes(text)) >= 0;

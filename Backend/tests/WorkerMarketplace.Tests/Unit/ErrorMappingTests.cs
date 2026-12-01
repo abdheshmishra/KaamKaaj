@@ -3,7 +3,7 @@ using WorkerMarketplace.Core.Common;
 
 namespace WorkerMarketplace.Tests.Unit;
 
-/// <summary>Every error kind and status maps as API_CONTRACT §4 says.</summary>
+/// <summary>Every error kind and HTTP status maps to the agreed status and default error code.</summary>
 public sealed class ErrorMappingTests
 {
     [Theory]

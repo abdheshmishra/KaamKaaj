@@ -7,9 +7,6 @@ using WorkerMarketplace.Core.Identity;
 
 namespace WorkerMarketplace.Tests.Identity;
 
-/// <summary>A signed-in test user: database rows plus a real access token and refresh token.</summary>
-public sealed record TestAccount(long UserId, Guid PublicId, Guid SessionId, string AccessToken, string RefreshToken);
-
 /// <summary>Creates users with chosen roles/status/permissions directly in the test transaction.</summary>
 public static class TestAccounts
 {
@@ -24,10 +21,16 @@ public static class TestAccounts
         {
             user = new User
             {
-                PhoneNumber = "+977" + AuthApiFactory.RandomPhone(), Status = status, IsStaff = isStaff, FullName = fullName,
+                PhoneNumber = "+977" + AuthApiFactory.RandomPhone(),
+                Status = status,
+                IsStaff = isStaff,
+                FullName = fullName,
                 Email = isStaff ? $"staff-{Guid.NewGuid():N}@example.com" : null,
             };
-            var granter = new User { Email = $"granter-{Guid.NewGuid():N}@example.com", IsStaff = true, Status = UserStatus.Active };
+            var granter = new User
+            {
+                Email = $"granter-{Guid.NewGuid():N}@example.com", IsStaff = true, Status = UserStatus.Active,
+            };
             db.AddRange(user, granter);
             await db.SaveChangesAsync();
             foreach (var role in roles)
@@ -37,48 +40,68 @@ public static class TestAccounts
 
             foreach (var code in staffPermissions ?? [])
             {
-                var permissionId = await db.Set<Permission>().Where(p => p.Code == code).Select(p => p.Id).SingleAsync();
-                db.Add(new StaffPermission { UserId = user.Id, PermissionId = permissionId, GrantedByUserId = granter.Id, GrantedAt = DateTime.UtcNow });
+                var permissionId = await db.Set<Permission>()
+                    .Where(p => p.Code == code)
+                    .Select(p => p.Id)
+                    .SingleAsync();
+                db.Add(new StaffPermission
+                {
+                    UserId = user.Id, PermissionId = permissionId, GrantedByUserId = granter.Id,
+                    GrantedAt = DateTime.UtcNow,
+                });
             }
 
             await db.SaveChangesAsync();
         });
-        return await AddSessionAsync(factory, new TestAccount(user!.Id, user.PublicId, Guid.Empty, "", ""), app, activeRole,
-            staffPermissions ?? []);
+        var account = new TestAccount(user!.Id, user.PublicId, Guid.Empty, "", "");
+        return await AddSessionAsync(factory, account, app, activeRole, staffPermissions ?? []);
     }
 
     /// <summary>A staff member signed in on the admin website with the given permissions.</summary>
     public static Task<TestAccount> StaffAsync(AuthApiFactory factory, params string[] permissions) =>
-        CreateAsync(factory, [RoleId.Admin], staffPermissions: permissions, app: ClientApp.AdminWeb, activeRole: RoleId.Admin,
-            fullName: "Test Admin");
+        CreateAsync(factory, [RoleId.Admin], staffPermissions: permissions, app: ClientApp.AdminWeb,
+            activeRole: RoleId.Admin, fullName: "Test Admin");
 
     public static async Task<TestAccount> AddSessionAsync(AuthApiFactory factory, TestAccount user, ClientApp app,
         RoleId activeRole = RoleId.Customer, string[]? permissions = null)
     {
         ArgumentNullException.ThrowIfNull(factory);
         ArgumentNullException.ThrowIfNull(user);
-        var refresh = Secrets.NewRefreshToken();
+        var refreshToken = Secrets.NewRefreshToken();
         UserSession? session = null;
         await factory.WithDbAsync(async db =>
         {
-            session = new UserSession { UserId = user.UserId, ActiveRoleId = activeRole, App = app, LastSeenAt = DateTime.UtcNow };
+            session = new UserSession
+            {
+                UserId = user.UserId, ActiveRoleId = activeRole, App = app, LastSeenAt = DateTime.UtcNow,
+            };
             db.Add(session);
             await db.SaveChangesAsync();
             db.Add(new RefreshToken
             {
-                SessionId = session.Id, UserId = user.UserId, TokenHash = Secrets.HashToken(refresh),
-                FamilyId = Guid.CreateVersion7(), ExpiresAt = factory.Clock.UtcNow.UtcDateTime.AddDays(30),
+                SessionId = session.Id,
+                UserId = user.UserId,
+                TokenHash = Secrets.HashToken(refreshToken),
+                FamilyId = Guid.CreateVersion7(),
+                ExpiresAt = factory.Clock.UtcNow.UtcDateTime.AddDays(30),
             });
             await db.SaveChangesAsync();
         });
         var issuer = factory.Services.GetRequiredService<IAccessTokenIssuer>();
-        var access = issuer.Issue(new AccessTokenRequest(user.PublicId, session!.PublicId, activeRole, "en", permissions ?? []));
-        return user with { SessionId = session.PublicId, AccessToken = access.Token, RefreshToken = refresh };
+        var tokenRequest =
+            new AccessTokenRequest(user.PublicId, session!.PublicId, activeRole, "en", permissions ?? []);
+        var accessToken = issuer.Issue(tokenRequest);
+        return user with
+        {
+            SessionId = session.PublicId, AccessToken = accessToken.Token, RefreshToken = refreshToken,
+        };
     }
 
-    /// <summary>Sends a request as this account, optionally with an Idempotency-Key, If-Match and Accept-Language.</summary>
-    public static Task<HttpResponseMessage> SendAsync(this HttpClient client, TestAccount? account, HttpMethod method, string url,
-        object? body = null, bool idempotencyKey = false, string? ifMatch = null, string? language = null,
+    /// <summary>
+    /// Sends a request as this account, optionally with an Idempotency-Key, If-Match and Accept-Language.
+    /// </summary>
+    public static Task<HttpResponseMessage> SendAsync(this HttpClient client, TestAccount? account, HttpMethod method,
+        string url, object? body = null, bool idempotencyKey = false, string? ifMatch = null, string? language = null,
         IDictionary<string, string>? headers = null)
     {
         ArgumentNullException.ThrowIfNull(client);

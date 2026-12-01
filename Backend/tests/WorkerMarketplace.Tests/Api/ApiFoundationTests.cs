@@ -6,7 +6,7 @@ using WorkerMarketplace.API.Foundation;
 
 namespace WorkerMarketplace.Tests.Api;
 
-/// <summary>Checks the shared API behaviour from API_CONTRACT §1 and §4 against the running app.</summary>
+/// <summary>Checks behaviour shared by every endpoint (errors, headers, health checks) on the running app.</summary>
 public sealed class ApiFoundationTests(TestApiFactory factory) : IClassFixture<TestApiFactory>
 {
     private readonly HttpClient _client = factory.CreateClient();
@@ -25,12 +25,13 @@ public sealed class ApiFoundationTests(TestApiFactory factory) : IClassFixture<T
     public async Task Ready_health_check_reports_database_down_without_details()
     {
         var response = await _client.GetAsync(new Uri(ApiRoutes.HealthReady, UriKind.Relative));
+        var text = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-        var text = await response.Content.ReadAsStringAsync();
         using var body = JsonDocument.Parse(text);
+        var checks = body.RootElement.GetProperty("checks");
         Assert.Equal("Unhealthy", body.RootElement.GetProperty("status").GetString());
-        Assert.Equal("Unhealthy", body.RootElement.GetProperty("checks").GetProperty("database").GetString());
+        Assert.Equal("Unhealthy", checks.GetProperty("database").GetString());
         Assert.DoesNotContain("127.0.0.1", text, StringComparison.Ordinal);
         Assert.DoesNotContain("Password", text, StringComparison.OrdinalIgnoreCase);
     }
@@ -43,18 +44,19 @@ public sealed class ApiFoundationTests(TestApiFactory factory) : IClassFixture<T
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         using var body = await ReadJson(response);
-        Assert.Equal("NOT_FOUND", body.RootElement.GetProperty("code").GetString());
-        Assert.Equal("https://errors.workermarketplace.example/NOT_FOUND", body.RootElement.GetProperty("type").GetString());
-        Assert.False(string.IsNullOrWhiteSpace(body.RootElement.GetProperty("traceId").GetString()));
+        var problem = body.RootElement;
+        Assert.Equal("NOT_FOUND", problem.GetProperty("code").GetString());
+        Assert.Equal("https://errors.workermarketplace.example/NOT_FOUND", problem.GetProperty("type").GetString());
+        Assert.False(string.IsNullOrWhiteSpace(problem.GetProperty("traceId").GetString()));
     }
 
     [Fact]
     public async Task Unexpected_exception_returns_500_without_leaking_details()
     {
         var response = await _client.GetAsync(new Uri("/api/v1/test-only/crash", UriKind.Relative));
+        var text = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
-        var text = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain("secret-host", text, StringComparison.Ordinal);
         Assert.DoesNotContain("do-not-leak", text, StringComparison.Ordinal);
         Assert.DoesNotContain("InvalidOperationException", text, StringComparison.Ordinal);
@@ -87,8 +89,9 @@ public sealed class ApiFoundationTests(TestApiFactory factory) : IClassFixture<T
     [Fact]
     public async Task Valid_body_is_accepted_and_returned_in_camel_case()
     {
-        var response = await _client.PostAsJsonAsync(new Uri("/api/v1/test-only/echo", UriKind.Relative),
-            new { name = "Hari", quantity = 2 });
+        var echoUrl = new Uri("/api/v1/test-only/echo", UriKind.Relative);
+
+        var response = await _client.PostAsJsonAsync(echoUrl, new { name = "Hari", quantity = 2 });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var body = await ReadJson(response);
@@ -99,9 +102,10 @@ public sealed class ApiFoundationTests(TestApiFactory factory) : IClassFixture<T
     [Fact]
     public async Task Unknown_json_property_is_rejected_as_bad_request()
     {
-        // e.g. a client trying to send its own total (API_CONTRACT §1, T-13)
-        var response = await _client.PostAsJsonAsync(new Uri("/api/v1/test-only/echo", UriKind.Relative),
-            new { name = "Hari", quantity = 2, total = 1 });
+        // For example a client trying to send its own total: the server must never accept fields it did not ask for.
+        var echoUrl = new Uri("/api/v1/test-only/echo", UriKind.Relative);
+
+        var response = await _client.PostAsJsonAsync(echoUrl, new { name = "Hari", quantity = 2, total = 1 });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         using var body = await ReadJson(response);
@@ -112,6 +116,7 @@ public sealed class ApiFoundationTests(TestApiFactory factory) : IClassFixture<T
     public async Task Malformed_json_is_rejected_as_bad_request()
     {
         using var content = new StringContent("{ not json", Encoding.UTF8, "application/json");
+
         var response = await _client.PostAsync(new Uri("/api/v1/test-only/echo", UriKind.Relative), content);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -166,9 +171,9 @@ public sealed class ApiFoundationTests(TestApiFactory factory) : IClassFixture<T
     public async Task Swagger_document_is_available_in_development()
     {
         var response = await _client.GetAsync(new Uri("/swagger/v1/swagger.json", UriKind.Relative));
+        var text = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var text = await response.Content.ReadAsStringAsync();
         Assert.Contains("/api/v1/test-only/echo", text, StringComparison.Ordinal);
     }
 

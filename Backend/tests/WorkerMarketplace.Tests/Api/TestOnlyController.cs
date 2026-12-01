@@ -28,5 +28,3 @@ public sealed class TestOnlyController : ControllerBase
     [HttpPost("echo")]
     public IActionResult Echo(EchoRequest request) => Ok(request);
 }
-
-public sealed record EchoRequest(string Name, int Quantity);

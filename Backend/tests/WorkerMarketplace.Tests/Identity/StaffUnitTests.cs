@@ -18,9 +18,12 @@ public sealed class StaffUnitTests
     {
         var challenge = _secrets.NewChallenge(42, Now.AddMinutes(5));
 
+        var readNow = _secrets.ReadChallenge(challenge, Now);
+        var readAtExpiry = _secrets.ReadChallenge(challenge, Now.AddMinutes(5));
+
         Assert.StartsWith("ch_", challenge, StringComparison.Ordinal);
-        Assert.Equal(42, _secrets.ReadChallenge(challenge, Now));
-        Assert.Null(_secrets.ReadChallenge(challenge, Now.AddMinutes(5)));
+        Assert.Equal(42, readNow);
+        Assert.Null(readAtExpiry);
     }
 
     [Fact]
@@ -39,12 +42,14 @@ public sealed class StaffUnitTests
     [Theory]
     [InlineData("+9779812345612", "+977 98XX-XXX-X12")]
     [InlineData("bad", "+977 XXXX-XXX-XXX")]
-    public void Phone_is_masked(string phone, string expected) => Assert.Equal(expected, StaffSignInService.MaskPhone(phone));
+    public void Phone_is_masked(string phone, string expected) =>
+        Assert.Equal(expected, StaffSignInService.MaskPhone(phone));
 
     [Theory]
     [InlineData("anita.k@ops.example.com", "an•••@ops.example.com")]
     [InlineData("a@x.com", "a•••@x.com")]
-    public void Email_is_masked(string email, string expected) => Assert.Equal(expected, StaffPasswordLinkService.MaskEmail(email));
+    public void Email_is_masked(string email, string expected) =>
+        Assert.Equal(expected, StaffPasswordLinkService.MaskEmail(email));
 
     [Theory]
     [InlineData("/api/v1/auth/staff/password-links/pl_secret123", "/api/v1/auth/staff/password-links/{token}")]
@@ -58,8 +63,14 @@ public sealed class StaffUnitTests
     {
         var validator = new SetStaffPasswordRequestValidator(Options.Create(new StaffOptions()));
 
-        Assert.False(validator.Validate(new SetStaffPasswordRequest("pl_x", new string('a', 11))).IsValid);
-        Assert.True(validator.Validate(new SetStaffPasswordRequest("pl_x", new string('a', 12))).IsValid);
-        Assert.False(validator.Validate(new SetStaffPasswordRequest("pl_x", new string('a', 257))).IsValid);
+        var tooShort = validator.Validate(PasswordRequest(11));
+        var shortest = validator.Validate(PasswordRequest(12));
+        var tooLong = validator.Validate(PasswordRequest(257));
+
+        Assert.False(tooShort.IsValid);
+        Assert.True(shortest.IsValid);
+        Assert.False(tooLong.IsValid);
     }
+
+    private static SetStaffPasswordRequest PasswordRequest(int length) => new("pl_x", new string('a', length));
 }

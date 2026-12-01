@@ -10,12 +10,14 @@ using WorkerMarketplace.Tests.Identity;
 namespace WorkerMarketplace.Tests.Files;
 
 /// <summary>
-/// Uploads, signed links, access rules, idempotency and category icons on the real SQL Server (API_AUTH §5, API_CONTRACT §7,
-/// §10). Each test runs in a rolled-back transaction; uploaded bytes go to a temporary folder deleted afterwards.
+/// Uploads, signed links, access rules, idempotency and category icons on the real SQL Server.
+/// Each test runs in a rolled-back transaction; uploaded bytes go to a temporary folder deleted afterwards.
 /// </summary>
 [Collection(DatabaseCollection.Name)]
 public sealed class FileFlowTests : IDisposable
 {
+    private const string CategoriesUrl = "/api/v1/admin/catalog/categories";
+
     private readonly AuthApiFactory _factory;
     private readonly HttpClient _client;
 
@@ -32,65 +34,96 @@ public sealed class FileFlowTests : IDisposable
     }
 
     [DatabaseFact]
-    public async Task Photo_upload_is_stored_privately_without_location_data()
+    public async Task Photo_upload_is_accepted_as_a_clean_jpeg()
     {
         var customer = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
 
         var upload = await UploadAsync(customer, TestImages.JpegWithGps(), "BookingPhoto", "IMG_0001.jpg");
+
         Assert.Equal(HttpStatusCode.Created, upload.StatusCode);
         var body = await Json(upload);
         Assert.Equal("image/jpeg", body.GetProperty("contentType").GetString());
         Assert.Equal("Clean", body.GetProperty("scanStatus").GetString());
+    }
 
-        var link = await Json(await _client.SendAsync(customer, HttpMethod.Get, $"/api/v1/files/{body.GetProperty("uploadId").GetGuid()}/view-link"));
-        var expires = link.GetProperty("expiresAtUtc").GetDateTime();
-        Assert.InRange(expires, _factory.Clock.UtcNow.UtcDateTime.AddMinutes(4), _factory.Clock.UtcNow.UtcDateTime.AddMinutes(6));
+    [DatabaseFact]
+    public async Task Photo_is_served_privately_through_a_short_lived_link_without_location_data()
+    {
+        var customer = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
+        var fileId = await UploadIdAsync(customer, TestImages.JpegWithGps(), "BookingPhoto", "IMG_0001.jpg");
 
+        var link = await Json(await _client.SendAsync(customer, HttpMethod.Get, ViewLinkUrl(fileId)));
         var content = await _client.GetAsync(new Uri(link.GetProperty("url").GetString()!));
+
+        var now = _factory.Clock.UtcNow.UtcDateTime;
+        Assert.InRange(link.GetProperty("expiresAtUtc").GetDateTime(), now.AddMinutes(4), now.AddMinutes(6));
         Assert.Equal(HttpStatusCode.OK, content.StatusCode);
         var bytes = await content.Content.ReadAsByteArrayAsync();
         Assert.False(TestImages.Contains(bytes, TestImages.Gps));
         Assert.True(TestImages.Contains(bytes, "IMAGEDATA"));
         Assert.Equal("image/jpeg", content.Content.Headers.ContentType?.MediaType);
         Assert.Contains("no-store", content.Headers.CacheControl?.ToString(), StringComparison.Ordinal);
-
-        // The bytes on disk have no location data either, and the signed link token never reaches the logs.
-        var stored = Directory.GetFiles(_factory.FileRoot, "*", SearchOption.AllDirectories).Single();
-        Assert.False(TestImages.Contains(await File.ReadAllBytesAsync(stored), TestImages.Gps));
-        var token = new Uri(link.GetProperty("url").GetString()!).Segments[^1];
-        Assert.DoesNotContain(_factory.Logs.Lines, l => l.Contains(token, StringComparison.Ordinal));
     }
 
     [DatabaseFact]
-    public async Task Size_and_type_rules()
+    public async Task Stored_photo_has_no_location_data_and_the_link_token_is_not_logged()
+    {
+        var customer = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
+        var fileId = await UploadIdAsync(customer, TestImages.JpegWithGps(), "BookingPhoto", "IMG_0001.jpg");
+
+        var link = await Json(await _client.SendAsync(customer, HttpMethod.Get, ViewLinkUrl(fileId)));
+        var linkUrl = new Uri(link.GetProperty("url").GetString()!);
+        var content = await _client.GetAsync(linkUrl);
+
+        Assert.Equal(HttpStatusCode.OK, content.StatusCode);
+        var storedFile = Directory.GetFiles(_factory.FileRoot, "*", SearchOption.AllDirectories).Single();
+        Assert.False(TestImages.Contains(await File.ReadAllBytesAsync(storedFile), TestImages.Gps));
+        var token = linkUrl.Segments[^1];
+        Assert.DoesNotContain(_factory.Logs.Lines, line => line.Contains(token, StringComparison.Ordinal));
+    }
+
+    [DatabaseFact]
+    public async Task Too_large_upload_is_refused()
     {
         var customer = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
 
         var tooBig = await UploadAsync(customer, TestImages.JpegOfSize(9 * 1024 * 1024), "BookingPhoto");
+
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, tooBig.StatusCode);
         Assert.Equal("FILE_TOO_LARGE", (await Json(tooBig)).GetProperty("code").GetString());
-
-        var pdfAsPhoto = await UploadAsync(customer, TestImages.Pdf(), "BookingPhoto", "doc.pdf");
-        Assert.Equal(HttpStatusCode.UnsupportedMediaType, pdfAsPhoto.StatusCode);
-        Assert.Equal(HttpStatusCode.Created, (await UploadAsync(customer, TestImages.Pdf(), "KycDocument", "pan.pdf")).StatusCode);
-
-        var renamedProgram = await UploadAsync(customer, TestImages.Executable(), "BookingPhoto", "photo.jpg", contentType: "image/jpeg");
-        Assert.Equal("UNSUPPORTED_FILE_TYPE", (await Json(renamedProgram)).GetProperty("code").GetString());
-
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await UploadAsync(customer, TestImages.JpegWithGps(), "Selfie")).StatusCode);
-        Assert.Equal(HttpStatusCode.Created, (await UploadAsync(customer, TestImages.PngWithMetadata(), "ProfilePhoto", "me.png")).StatusCode);
-        Assert.Equal(HttpStatusCode.Created, (await UploadAsync(customer, TestImages.WebPWithExif(), "ChatPhoto", "c.webp")).StatusCode);
     }
 
     [DatabaseFact]
-    public async Task Category_icons_only_by_catalog_staff()
+    public async Task Each_purpose_accepts_only_its_own_file_types()
     {
         var customer = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
 
-        var response = await UploadAsync(customer, TestImages.PngWithMetadata(), "CategoryIcon");
+        var pdfAsPhoto = await UploadAsync(customer, TestImages.Pdf(), "BookingPhoto", "doc.pdf");
+        var pdfAsDocument = await UploadAsync(customer, TestImages.Pdf(), "KycDocument", "pan.pdf");
+        var renamedProgram = await UploadAsync(customer, TestImages.Executable(), "BookingPhoto", "photo.jpg",
+            contentType: "image/jpeg");
+        var selfieByCustomer = await UploadAsync(customer, TestImages.JpegWithGps(), "Selfie");
+        var pngProfilePhoto = await UploadAsync(customer, TestImages.PngWithMetadata(), "ProfilePhoto", "me.png");
+        var webpChatPhoto = await UploadAsync(customer, TestImages.WebPWithExif(), "ChatPhoto", "c.webp");
 
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await UploadAsync(null, TestImages.PngWithMetadata(), "BookingPhoto")).StatusCode);
+        Assert.Equal(HttpStatusCode.UnsupportedMediaType, pdfAsPhoto.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, pdfAsDocument.StatusCode);
+        Assert.Equal("UNSUPPORTED_FILE_TYPE", (await Json(renamedProgram)).GetProperty("code").GetString());
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, selfieByCustomer.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, pngProfilePhoto.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, webpChatPhoto.StatusCode);
+    }
+
+    [DatabaseFact]
+    public async Task Category_icons_are_uploaded_only_by_catalog_staff_and_uploads_need_sign_in()
+    {
+        var customer = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
+
+        var iconByCustomer = await UploadAsync(customer, TestImages.PngWithMetadata(), "CategoryIcon");
+        var signedOut = await UploadAsync(null, TestImages.PngWithMetadata(), "BookingPhoto");
+
+        Assert.Equal(HttpStatusCode.Forbidden, iconByCustomer.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, signedOut.StatusCode);
     }
 
     [DatabaseFact]
@@ -98,56 +131,82 @@ public sealed class FileFlowTests : IDisposable
     {
         var customer = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
         var key = Guid.NewGuid().ToString();
-
         var first = await Json(await UploadAsync(customer, TestImages.JpegWithGps(), "BookingPhoto", key: key));
+
         var retry = await UploadAsync(customer, TestImages.JpegWithGps(), "BookingPhoto", key: key);
 
         Assert.Equal(HttpStatusCode.Created, retry.StatusCode);
         Assert.Equal(first.GetProperty("uploadId").GetGuid(), (await Json(retry)).GetProperty("uploadId").GetGuid());
         Assert.Single(Directory.GetFiles(_factory.FileRoot, "*", SearchOption.AllDirectories));
+    }
 
-        var different = await UploadAsync(customer, TestImages.PngWithMetadata(), "BookingPhoto", key: key);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, different.StatusCode);
-        Assert.Equal("IDEMPOTENCY_KEY_REUSED", (await Json(different)).GetProperty("code").GetString());
+    [DatabaseFact]
+    public async Task Same_upload_key_with_a_different_file_is_refused_but_other_users_may_use_it()
+    {
+        var customer = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
+        var otherCustomer = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
+        var key = Guid.NewGuid().ToString();
+        var first = await UploadAsync(customer, TestImages.JpegWithGps(), "BookingPhoto", key: key);
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
 
-        // Another user may use the same key value without clashing.
-        var other = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
-        Assert.Equal(HttpStatusCode.Created, (await UploadAsync(other, TestImages.JpegWithGps(), "BookingPhoto", key: key)).StatusCode);
+        var differentFile = await UploadAsync(customer, TestImages.PngWithMetadata(), "BookingPhoto", key: key);
+        var byOtherCustomer = await UploadAsync(otherCustomer, TestImages.JpegWithGps(), "BookingPhoto", key: key);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, differentFile.StatusCode);
+        Assert.Equal("IDEMPOTENCY_KEY_REUSED", (await Json(differentFile)).GetProperty("code").GetString());
+        Assert.Equal(HttpStatusCode.Created, byOtherCustomer.StatusCode);
     }
 
     [DatabaseFact]
     public async Task Same_key_on_an_admin_create_does_not_create_twice()
     {
         var admin = await TestAccounts.StaffAsync(_factory, "catalog.manage");
-        var key = Guid.NewGuid().ToString();
         var body = new { nameEn = "Idempotent " + Guid.NewGuid().ToString("N")[..8] };
-        var headers = new Dictionary<string, string> { ["Idempotency-Key"] = key };
+        var headers = new Dictionary<string, string> { ["Idempotency-Key"] = Guid.NewGuid().ToString() };
 
-        var first = await _client.SendAsync(admin, HttpMethod.Post, "/api/v1/admin/catalog/categories", body, headers: headers);
-        var retry = await _client.SendAsync(admin, HttpMethod.Post, "/api/v1/admin/catalog/categories", body, headers: headers);
+        var first = await _client.SendAsync(admin, HttpMethod.Post, CategoriesUrl, body, headers: headers);
+        var retry = await _client.SendAsync(admin, HttpMethod.Post, CategoriesUrl, body, headers: headers);
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
-        Assert.Equal(HttpStatusCode.Created, retry.StatusCode); // not 409 DUPLICATE_NAME: the stored answer is replayed
-        Assert.Equal((await Json(first)).GetProperty("categoryPublicId").GetGuid(), (await Json(retry)).GetProperty("categoryPublicId").GetGuid());
-        await _factory.WithDbAsync(async db => Assert.Equal(1, await db.Set<IdempotencyRecord>().CountAsync(r => r.UserId == admin.UserId)));
+        // Not 409 DUPLICATE_NAME: the stored answer is replayed.
+        Assert.Equal(HttpStatusCode.Created, retry.StatusCode);
+        var firstId = (await Json(first)).GetProperty("categoryPublicId").GetGuid();
+        var retryId = (await Json(retry)).GetProperty("categoryPublicId").GetGuid();
+        Assert.Equal(firstId, retryId);
+        await _factory.WithDbAsync(async db =>
+        {
+            var storedAnswers = await db.Set<IdempotencyRecord>().CountAsync(r => r.UserId == admin.UserId);
+            Assert.Equal(1, storedAnswers);
+        });
     }
 
     [DatabaseFact]
-    public async Task Infected_file_is_rejected_and_cannot_be_attached()
+    public async Task Infected_file_is_rejected_and_not_stored()
     {
         var admin = await TestAccounts.StaffAsync(_factory, "catalog.manage");
-        var upload = await Json(await UploadAsync(admin, TestImages.JpegWithEicar(), "CategoryIcon"));
-        Assert.Equal("Rejected", upload.GetProperty("scanStatus").GetString());
-        Assert.Empty(Directory.Exists(_factory.FileRoot) ? Directory.GetFiles(_factory.FileRoot, "*", SearchOption.AllDirectories) : []);
 
-        var attach = await _client.SendAsync(admin, HttpMethod.Post, "/api/v1/admin/catalog/categories",
-            new { nameEn = "Icon test " + Guid.NewGuid().ToString("N")[..6], iconUploadId = upload.GetProperty("uploadId").GetGuid() },
-            idempotencyKey: true);
+        var upload = await Json(await UploadAsync(admin, TestImages.JpegWithEicar(), "CategoryIcon"));
+
+        Assert.Equal("Rejected", upload.GetProperty("scanStatus").GetString());
+        var storedFiles = Directory.Exists(_factory.FileRoot)
+            ? Directory.GetFiles(_factory.FileRoot, "*", SearchOption.AllDirectories)
+            : [];
+        Assert.Empty(storedFiles);
+    }
+
+    [DatabaseFact]
+    public async Task Infected_file_cannot_be_attached_or_viewed()
+    {
+        var admin = await TestAccounts.StaffAsync(_factory, "catalog.manage");
+        var fileId = await UploadIdAsync(admin, TestImages.JpegWithEicar(), "CategoryIcon");
+        var category = new { nameEn = "Icon test " + Guid.NewGuid().ToString("N")[..6], iconUploadId = fileId };
+
+        var attach = await _client.SendAsync(admin, HttpMethod.Post, CategoriesUrl, category, idempotencyKey: true);
+        var viewLink = await _client.SendAsync(admin, HttpMethod.Get, ViewLinkUrl(fileId));
+
         Assert.Equal(HttpStatusCode.UnprocessableEntity, attach.StatusCode);
         Assert.Equal("FILE_REJECTED", (await Json(attach)).GetProperty("code").GetString());
-
-        Assert.Equal(HttpStatusCode.NotFound,
-            (await _client.SendAsync(admin, HttpMethod.Get, $"/api/v1/files/{upload.GetProperty("uploadId").GetGuid()}/view-link")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, viewLink.StatusCode);
     }
 
     [DatabaseFact]
@@ -157,20 +216,27 @@ public sealed class FileFlowTests : IDisposable
         var stranger = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
         var reviewer = await TestAccounts.StaffAsync(_factory, "kyc.review");
         var otherStaff = await TestAccounts.StaffAsync(_factory, "catalog.manage");
-        var fileId = (await Json(await UploadAsync(owner, TestImages.JpegWithGps(), "KycDocument", "citizenship.jpg")))
-            .GetProperty("uploadId").GetGuid();
-        var url = $"/api/v1/files/{fileId}/view-link";
+        var fileId = await UploadIdAsync(owner, TestImages.JpegWithGps(), "KycDocument", "citizenship.jpg");
+        var url = ViewLinkUrl(fileId);
 
-        Assert.Equal(HttpStatusCode.OK, (await _client.SendAsync(owner, HttpMethod.Get, url)).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await _client.SendAsync(reviewer, HttpMethod.Get, url)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await _client.SendAsync(stranger, HttpMethod.Get, url)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await _client.SendAsync(otherStaff, HttpMethod.Get, url)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await _client.SendAsync(null, HttpMethod.Get, url)).StatusCode);
+        var asOwner = await _client.SendAsync(owner, HttpMethod.Get, url);
+        var asReviewer = await _client.SendAsync(reviewer, HttpMethod.Get, url);
+        var asStranger = await _client.SendAsync(stranger, HttpMethod.Get, url);
+        var asOtherStaff = await _client.SendAsync(otherStaff, HttpMethod.Get, url);
+        var signedOut = await _client.SendAsync(null, HttpMethod.Get, url);
+
+        Assert.Equal(HttpStatusCode.OK, asOwner.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, asReviewer.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, asStranger.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, asOtherStaff.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, signedOut.StatusCode);
 
         // Both successful links were audited, without any document content.
         await _factory.WithDbAsync(async db =>
         {
-            var entries = await db.Set<AuditLog>().Where(a => a.Action == "file.view-link" && a.EntityId == fileId.ToString()).ToListAsync();
+            var entries = await db.Set<AuditLog>()
+                .Where(a => a.Action == "file.view-link" && a.EntityId == fileId.ToString())
+                .ToListAsync();
             Assert.Equal(2, entries.Count);
             Assert.Contains(entries, e => e.ActorUserId == owner.UserId);
             Assert.Contains(entries, e => e.ActorUserId == reviewer.UserId);
@@ -181,46 +247,81 @@ public sealed class FileFlowTests : IDisposable
     public async Task Links_expire_and_cannot_be_forged()
     {
         var customer = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
-        var fileId = (await Json(await UploadAsync(customer, TestImages.JpegWithGps(), "BookingPhoto"))).GetProperty("uploadId").GetGuid();
-        var url = (await Json(await _client.SendAsync(customer, HttpMethod.Get, $"/api/v1/files/{fileId}/view-link"))).GetProperty("url").GetString()!;
+        var fileId = await UploadIdAsync(customer, TestImages.JpegWithGps(), "BookingPhoto");
+        var link = await Json(await _client.SendAsync(customer, HttpMethod.Get, ViewLinkUrl(fileId)));
+        var url = link.GetProperty("url").GetString()!;
+        var forgedUrl = url[..^3] + (url[^3] == 'A' ? "B" : "A") + url[^2..];
 
-        var forged = url[..^3] + (url[^3] == 'A' ? "B" : "A") + url[^2..];
-        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync(new Uri(forged))).StatusCode);
-
+        var forged = await _client.GetAsync(new Uri(forgedUrl));
         _factory.Clock.Advance(TimeSpan.FromMinutes(6));
-        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync(new Uri(url))).StatusCode);
+        var expired = await _client.GetAsync(new Uri(url));
+
+        Assert.Equal(HttpStatusCode.NotFound, forged.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, expired.StatusCode);
     }
 
     [DatabaseFact]
     public async Task Category_icon_shows_in_the_public_catalog_with_a_cacheable_link()
     {
         var admin = await TestAccounts.StaffAsync(_factory, "catalog.manage");
-        var icon = (await Json(await UploadAsync(admin, TestImages.PngWithMetadata(), "CategoryIcon", "icon.png"))).GetProperty("uploadId").GetGuid();
-        var created = await Json(await _client.SendAsync(admin, HttpMethod.Post, "/api/v1/admin/catalog/categories",
-            new { nameEn = "With icon " + Guid.NewGuid().ToString("N")[..6], nameNe = "आइकन " + Guid.NewGuid().ToString("N")[..6], iconUploadId = icon },
-            idempotencyKey: true));
-        Assert.Equal(icon, created.GetProperty("iconFileId").GetGuid());
+        var iconId = await UploadIdAsync(admin, TestImages.PngWithMetadata(), "CategoryIcon", "icon.png");
+        var created = await CreateCategoryWithIconAsync(admin, iconId);
+        Assert.Equal(iconId, created.GetProperty("iconFileId").GetGuid());
         var categoryId = created.GetProperty("categoryPublicId").GetGuid();
-        Assert.Equal(HttpStatusCode.OK, (await _client.SendAsync(admin, HttpMethod.Post, $"/api/v1/admin/catalog/categories/{categoryId}/activate",
-            new { reason = new { text = "Ready to show with its icon." } }, idempotencyKey: true, ifMatch: created.GetProperty("etag").GetString())).StatusCode);
+        var activated = await _client.SendAsync(admin, HttpMethod.Post, $"{CategoriesUrl}/{categoryId}/activate",
+            new { reason = new { text = "Ready to show with its icon." } }, idempotencyKey: true,
+            ifMatch: created.GetProperty("etag").GetString());
+        Assert.Equal(HttpStatusCode.OK, activated.StatusCode);
 
-        var item = (await Json(await _client.GetAsync(new Uri("/api/v1/catalog/categories", UriKind.Relative))))
-            .GetProperty("items").EnumerateArray().Single(i => i.GetProperty("categoryId").GetGuid() == categoryId);
+        var categories = await Json(await _client.GetAsync(new Uri("/api/v1/catalog/categories", UriKind.Relative)));
+        var item = categories.GetProperty("items").EnumerateArray()
+            .Single(i => i.GetProperty("categoryId").GetGuid() == categoryId);
         var link = item.GetProperty("icon");
-        Assert.True(link.GetProperty("expiresAtUtc").GetDateTime() > _factory.Clock.UtcNow.UtcDateTime.AddHours(23));
-
         var download = await _client.GetAsync(new Uri(link.GetProperty("url").GetString()!));
+
+        Assert.True(link.GetProperty("expiresAtUtc").GetDateTime() > _factory.Clock.UtcNow.UtcDateTime.AddHours(23));
         Assert.Equal(HttpStatusCode.OK, download.StatusCode);
         Assert.True(download.Headers.CacheControl?.Public);
+    }
 
-        // Anyone may ask for a link to a public image.
-        Assert.Equal(HttpStatusCode.OK, (await _client.SendAsync(null, HttpMethod.Get, $"/api/v1/files/{icon}/view-link")).StatusCode);
+    [DatabaseFact]
+    public async Task Anyone_may_ask_for_a_link_to_a_public_category_icon()
+    {
+        var admin = await TestAccounts.StaffAsync(_factory, "catalog.manage");
+        var iconId = await UploadIdAsync(admin, TestImages.PngWithMetadata(), "CategoryIcon", "icon.png");
+        var created = await CreateCategoryWithIconAsync(admin, iconId);
+        Assert.Equal(iconId, created.GetProperty("iconFileId").GetGuid());
+
+        var signedOut = await _client.SendAsync(null, HttpMethod.Get, ViewLinkUrl(iconId));
+
+        Assert.Equal(HttpStatusCode.OK, signedOut.StatusCode);
     }
 
     // ---------- helpers ----------
 
-    private async Task<HttpResponseMessage> UploadAsync(TestAccount? account, byte[] content, string purpose, string fileName = "upload.bin",
-        string contentType = "application/octet-stream", string? key = null)
+    private static string ViewLinkUrl(Guid fileId) => $"/api/v1/files/{fileId}/view-link";
+
+    private async Task<JsonElement> CreateCategoryWithIconAsync(TestAccount admin, Guid iconId)
+    {
+        var category = new
+        {
+            nameEn = "With icon " + Guid.NewGuid().ToString("N")[..6],
+            nameNe = "आइकन " + Guid.NewGuid().ToString("N")[..6],
+            iconUploadId = iconId,
+        };
+        var response = await _client.SendAsync(admin, HttpMethod.Post, CategoriesUrl, category, idempotencyKey: true);
+        return await Json(response);
+    }
+
+    private async Task<Guid> UploadIdAsync(TestAccount account, byte[] content, string purpose,
+        string fileName = "upload.bin")
+    {
+        var response = await UploadAsync(account, content, purpose, fileName);
+        return (await Json(response)).GetProperty("uploadId").GetGuid();
+    }
+
+    private async Task<HttpResponseMessage> UploadAsync(TestAccount? account, byte[] content, string purpose,
+        string fileName = "upload.bin", string contentType = "application/octet-stream", string? key = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/uploads");
         if (account is not null)

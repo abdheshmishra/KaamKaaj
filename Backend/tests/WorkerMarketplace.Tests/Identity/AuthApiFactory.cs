@@ -1,5 +1,4 @@
-using System.Collections.Concurrent;
-using System.Text.RegularExpressions;
+using System.Globalization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -9,7 +8,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Serilog.Core;
-using Serilog.Events;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Infrastructure;
 using WorkerMarketplace.Infrastructure.Persistence;
@@ -22,7 +20,7 @@ namespace WorkerMarketplace.Tests.Identity;
 /// ends — nothing is left in the database. Time, SMS and logs are replaced so tests can control and inspect them.
 /// Only used when WM_TEST_DB is set.
 /// </summary>
-public sealed partial class AuthApiFactory : WebApplicationFactory<Program>
+public sealed class AuthApiFactory : WebApplicationFactory<Program>
 {
     private readonly SqlConnection _connection;
     private readonly SqlTransaction _transaction;
@@ -38,8 +36,11 @@ public sealed partial class AuthApiFactory : WebApplicationFactory<Program>
     public MutableClock Clock { get; } = new(DateTimeOffset.UtcNow);
 
     /// <summary>Uploaded test files go here and are deleted when the test ends.</summary>
-    public string FileRoot { get; } = Path.Combine(Path.GetTempPath(), "wm-test-files", Guid.NewGuid().ToString("N"));
+    public string FileRoot { get; } =
+        Path.Combine(Path.GetTempPath(), "wm-test-files", Guid.NewGuid().ToString("N"));
+
     public CapturingSms Sms { get; } = new();
+
     public CapturingLogSink Logs { get; } = new();
 
     public HttpClient CreateHttpsClient() =>
@@ -61,6 +62,9 @@ public sealed partial class AuthApiFactory : WebApplicationFactory<Program>
         return await work(scope.ServiceProvider.GetRequiredService<AppDbContext>());
     }
 
+    public static string RandomPhone() =>
+        "98" + Random.Shared.NextInt64(10_000_000, 99_999_999).ToString(CultureInfo.InvariantCulture);
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
@@ -76,16 +80,7 @@ public sealed partial class AuthApiFactory : WebApplicationFactory<Program>
             services.AddControllers().AddApplicationPart(typeof(PolicyProbeController).Assembly);
             services.RemoveAll<DbContextOptions<AppDbContext>>();
             services.RemoveAll<AppDbContext>();
-            services.AddScoped(provider =>
-            {
-                var options = new DbContextOptionsBuilder<AppDbContext>()
-                    .UseSqlServer(_connection, o => o.UseCompatibilityLevel(DependencyInjection.SqlServerCompatibilityLevel))
-                    .AddInterceptors(provider.GetRequiredService<AuditingInterceptor>())
-                    .Options;
-                var db = new AppDbContext(options);
-                db.Database.UseTransaction(_transaction);
-                return db;
-            });
+            services.AddScoped<AppDbContext>(CreateDbContextInTestTransaction);
             services.RemoveAll<IClock>();
             services.AddSingleton<IClock>(Clock);
             services.RemoveAll<ISmsSender>();
@@ -97,63 +92,36 @@ public sealed partial class AuthApiFactory : WebApplicationFactory<Program>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        if (disposing && !_cleanedUp)
+        if (!disposing || _cleanedUp)
         {
-            _cleanedUp = true;
-            // The transaction may already be finished (e.g. a database error ended it); undo it if not.
-            if (_transaction.Connection is not null)
-            {
-                _transaction.Rollback();
-            }
+            return;
+        }
 
-            _transaction.Dispose();
-            _connection.Dispose();
-            if (Directory.Exists(FileRoot))
-            {
-                Directory.Delete(FileRoot, recursive: true);
-            }
+        _cleanedUp = true;
+        // The transaction may already be finished (e.g. a database error ended it); undo it if not.
+        if (_transaction.Connection is not null)
+        {
+            _transaction.Rollback();
+        }
+
+        _transaction.Dispose();
+        _connection.Dispose();
+        if (Directory.Exists(FileRoot))
+        {
+            Directory.Delete(FileRoot, recursive: true);
         }
     }
 
-    public static string RandomPhone() =>
-        "98" + Random.Shared.NextInt64(10_000_000, 99_999_999).ToString(System.Globalization.CultureInfo.InvariantCulture);
-
-    public sealed class MutableClock(DateTimeOffset start) : IClock
+    /// <summary>Every database context in the test shares the one connection and its open transaction.</summary>
+    private AppDbContext CreateDbContextInTestTransaction(IServiceProvider provider)
     {
-        public DateTimeOffset UtcNow { get; set; } = start;
-        public void Advance(TimeSpan by) => UtcNow += by;
-    }
-
-    public sealed partial class CapturingSms : ISmsSender
-    {
-        private readonly ConcurrentQueue<(string Phone, string Message)> _messages = new();
-
-        public IEnumerable<string> AllText => _messages.Select(m => m.Message);
-
-        public Task SendAsync(string phoneNumberE164, string message, CancellationToken cancellationToken)
-        {
-            _messages.Enqueue((phoneNumberE164, message));
-            return Task.CompletedTask;
-        }
-
-        public string LastCodeFor(string phone10Digits) =>
-            CodePattern().Match(_messages.Last(m => m.Phone == "+977" + phone10Digits).Message).Value;
-
-        [GeneratedRegex("[0-9]{6}")]
-        private static partial Regex CodePattern();
-    }
-
-    public sealed class CapturingLogSink : ILogEventSink
-    {
-        private readonly ConcurrentQueue<string> _lines = new();
-
-        public IEnumerable<string> Lines => _lines;
-
-        public void Emit(LogEvent logEvent)
-        {
-            ArgumentNullException.ThrowIfNull(logEvent);
-            _lines.Enqueue(logEvent.RenderMessage(System.Globalization.CultureInfo.InvariantCulture) + " "
-                + string.Join(" ", logEvent.Properties.Select(p => p.Value.ToString())));
-        }
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseSqlServer(_connection,
+                sql => sql.UseCompatibilityLevel(DependencyInjection.SqlServerCompatibilityLevel))
+            .AddInterceptors(provider.GetRequiredService<AuditingInterceptor>())
+            .Options;
+        var db = new AppDbContext(options);
+        db.Database.UseTransaction(_transaction);
+        return db;
     }
 }

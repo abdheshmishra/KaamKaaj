@@ -22,7 +22,9 @@ public sealed class IdentityUnitTests
     [InlineData("९८४१२३४५६७", "+9779841234567")] // Devanagari digits
     public void Valid_nepal_mobile_numbers_are_normalised(string input, string expected)
     {
-        Assert.True(PhoneNumber.TryNormalise(input, out var e164));
+        var isValid = PhoneNumber.TryNormalise(input, out var e164);
+
+        Assert.True(isValid);
         Assert.Equal(expected, e164);
     }
 
@@ -34,12 +36,13 @@ public sealed class IdentityUnitTests
     [InlineData("98412345678")]   // 11 digits
     [InlineData("+9198412345")]   // other country
     [InlineData("98412a4567")]
-    public void Invalid_numbers_are_rejected(string? input) => Assert.False(PhoneNumber.TryNormalise(input, out _));
+    public void Invalid_numbers_are_rejected(string? input) =>
+        Assert.False(PhoneNumber.TryNormalise(input, out _));
 
     [Fact]
     public void Otp_codes_are_six_digits()
     {
-        for (var i = 0; i < 200; i++)
+        for (var attempt = 0; attempt < 200; attempt++)
         {
             Assert.Matches("^[0-9]{6}$", Secrets.NewOtpCode());
         }
@@ -48,31 +51,38 @@ public sealed class IdentityUnitTests
     [Fact]
     public void Otp_hash_is_bound_to_phone_purpose_and_key()
     {
+        const string phone = "+9779841234567";
         var secrets = NewSecrets(TestKeys.OtpHashKey);
-        var hash = secrets.HashOtp(OtpPurpose.Login, "+9779841234567", "123456");
+        var otherKey = NewSecrets(TestKeys.SigningKey);
+
+        var hash = secrets.HashOtp(OtpPurpose.Login, phone, "123456");
 
         Assert.Equal(32, hash.Length);
-        Assert.True(secrets.OtpMatches(hash, OtpPurpose.Login, "+9779841234567", "123456"));
-        Assert.False(secrets.OtpMatches(hash, OtpPurpose.Login, "+9779841234567", "123457"));
-        Assert.False(secrets.OtpMatches(hash, OtpPurpose.AccountDeletion, "+9779841234567", "123456"));
+        Assert.True(secrets.OtpMatches(hash, OtpPurpose.Login, phone, "123456"));
+        Assert.False(secrets.OtpMatches(hash, OtpPurpose.Login, phone, "123457"));
+        Assert.False(secrets.OtpMatches(hash, OtpPurpose.AccountDeletion, phone, "123456"));
         Assert.False(secrets.OtpMatches(hash, OtpPurpose.Login, "+9779841234568", "123456"));
-        Assert.False(NewSecrets(TestKeys.SigningKey).OtpMatches(hash, OtpPurpose.Login, "+9779841234567", "123456"));
+        Assert.False(otherKey.OtpMatches(hash, OtpPurpose.Login, phone, "123456"));
     }
 
     [Fact]
     public void Refresh_tokens_are_random_and_only_a_hash_is_kept()
     {
-        var a = Secrets.NewRefreshToken();
-        var b = Secrets.NewRefreshToken();
+        var first = Secrets.NewRefreshToken();
+        var second = Secrets.NewRefreshToken();
 
-        Assert.StartsWith("rt_", a, StringComparison.Ordinal);
-        Assert.NotEqual(a, b);
-        Assert.Equal(32, Secrets.HashToken(a).Length);
-        Assert.Equal(Secrets.HashToken(a), Secrets.HashToken(a));
+        var hash = Secrets.HashToken(first);
+        var hashAgain = Secrets.HashToken(first);
+
+        Assert.StartsWith("rt_", first, StringComparison.Ordinal);
+        Assert.NotEqual(first, second);
+        Assert.Equal(32, hash.Length);
+        Assert.Equal(hash, hashAgain);
     }
 
     [Fact]
-    public void Devanagari_code_digits_are_accepted() => Assert.Equal("482913", Secrets.NormaliseDigits("४८२९१३"));
+    public void Devanagari_code_digits_are_accepted() =>
+        Assert.Equal("482913", Secrets.NormaliseDigits("४८२९१३"));
 
     [Theory]
     [InlineData(ClientApp.CustomerApp, new[] { RoleId.Customer, RoleId.IndividualWorker }, RoleId.Customer)]
@@ -83,18 +93,19 @@ public sealed class IdentityUnitTests
         Assert.Equal(expected, SignInService.InitialRole(app, roles));
 
     [Fact]
-    public void Access_token_has_contract_claims_and_no_internal_id()
+    public void Access_token_has_the_agreed_claims_and_no_internal_id()
     {
         var now = new DateTimeOffset(2026, 12, 1, 6, 0, 0, TimeSpan.Zero);
-        var issuer = new JwtAccessTokenIssuer(Options.Create(new AuthOptions { SigningKey = TestKeys.SigningKey }), new FixedClock(now));
-        var user = Guid.CreateVersion7();
-        var session = Guid.CreateVersion7();
+        var authOptions = Options.Create(new AuthOptions { SigningKey = TestKeys.SigningKey });
+        var issuer = new JwtAccessTokenIssuer(authOptions, new FixedClock(now));
+        var userId = Guid.CreateVersion7();
+        var sessionId = Guid.CreateVersion7();
 
-        var token = issuer.Issue(new AccessTokenRequest(user, session, RoleId.Customer, "ne", []));
+        var token = issuer.Issue(new AccessTokenRequest(userId, sessionId, RoleId.Customer, "ne", []));
         var jwt = new JsonWebToken(token.Token);
 
-        Assert.Equal(user.ToString(), jwt.Subject);
-        Assert.Equal(session.ToString(), jwt.GetClaim("sid").Value);
+        Assert.Equal(userId.ToString(), jwt.Subject);
+        Assert.Equal(sessionId.ToString(), jwt.GetClaim("sid").Value);
         Assert.Equal("Customer", jwt.GetClaim("role").Value);
         Assert.Equal("ne", jwt.GetClaim("lang").Value);
         Assert.Equal(now.UtcDateTime.AddMinutes(15), token.ExpiresAtUtc);
@@ -106,16 +117,16 @@ public sealed class IdentityUnitTests
     {
         var validator = new SendOtpRequestValidator();
 
-        Assert.True(validator.Validate(new SendOtpRequest(OtpPurpose.Login, "9841234567", null)).IsValid);
-        var bad = validator.Validate(new SendOtpRequest(OtpPurpose.Login, "12345", null));
-        Assert.Contains(bad.Errors, e => e.PropertyName == "Phone" && e.ErrorCode == "PHONE_INVALID");
-        Assert.False(validator.Validate(new SendOtpRequest(OtpPurpose.PhoneChangeNew, "9841234567", null)).IsValid);
+        var good = validator.Validate(new SendOtpRequest(OtpPurpose.Login, "9841234567", null));
+        var badPhone = validator.Validate(new SendOtpRequest(OtpPurpose.Login, "12345", null));
+        var otherPurpose = validator.Validate(new SendOtpRequest(OtpPurpose.PhoneChangeNew, "9841234567", null));
+
+        Assert.True(good.IsValid);
+        Assert.Contains(badPhone.Errors, e => e.PropertyName == "Phone" && e.ErrorCode == "PHONE_INVALID");
+        Assert.False(otherPurpose.IsValid);
     }
 
     private static Secrets NewSecrets(string key) => new(Options.Create(new OtpOptions { HashKey = key }));
 
-    private sealed class FixedClock(DateTimeOffset now) : IClock
-    {
-        public DateTimeOffset UtcNow => now;
-    }
+    private sealed record FixedClock(DateTimeOffset UtcNow) : IClock;
 }

@@ -13,19 +13,41 @@ namespace WorkerMarketplace.Tests.Database;
 [Collection(DatabaseCollection.Name)]
 public sealed class DevDatabaseTests
 {
+    private static readonly DateTimeOffset FixedNow = new(2026, 12, 1, 6, 30, 0, TimeSpan.Zero);
+
     private static string? ConnectionString => DatabaseFactAttribute.ConnectionString;
 
     [DatabaseFact]
-    public async Task App_can_save_and_update_identity_rows_on_the_real_server()
+    public async Task Saving_and_updating_a_row_fills_the_standard_columns()
     {
-        var clock = new FixedClock(new DateTimeOffset(2026, 12, 1, 6, 30, 0, TimeSpan.Zero));
+        var clock = new FixedClock(FixedNow);
         await using var db = CreateContext(clock);
         await using var transaction = await db.Database.BeginTransactionAsync();
-
         var user = new User { PhoneNumber = "+9779800000099", Status = UserStatus.Active };
+
         db.Add(user);
         await db.SaveChangesAsync();
+        var createdAt = user.CreatedAt;
+        var rowVersion = user.RowVersion;
+        user.FullName = "Test User";
+        await db.SaveChangesAsync();
 
+        Assert.Equal(clock.UtcNow.UtcDateTime, createdAt);
+        Assert.NotEmpty(rowVersion);
+        Assert.Equal(clock.UtcNow.UtcDateTime, user.UpdatedAt);
+
+        await transaction.RollbackAsync();
+    }
+
+    [DatabaseFact]
+    public async Task Append_only_row_accepts_allowed_changes_but_refuses_protected_ones()
+    {
+        var clock = new FixedClock(FixedNow);
+        await using var db = CreateContext(clock);
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var user = new User { PhoneNumber = "+9779800000097", Status = UserStatus.Active };
+        db.Add(user);
+        await db.SaveChangesAsync();
         var otp = new OtpRequest
         {
             PhoneNumber = user.PhoneNumber, UserId = user.Id, Purpose = OtpPurpose.Login,
@@ -34,22 +56,14 @@ public sealed class DevDatabaseTests
         db.Add(otp);
         await db.SaveChangesAsync();
 
-        // Standard columns and concurrency token are filled.
-        Assert.Equal(clock.UtcNow.UtcDateTime, user.CreatedAt);
-        Assert.NotEmpty(user.RowVersion);
-
-        // Allowed change on an append-only table works through EF (trigger declared, no OUTPUT clause problem).
+        // An allowed change works through EF: the trigger is declared, so EF avoids SQL the trigger would break.
         otp.AttemptCount = 1;
         await db.SaveChangesAsync();
 
-        // Ordinary update stamps UpdatedAt.
-        user.FullName = "Test User";
-        await db.SaveChangesAsync();
-        Assert.Equal(clock.UtcNow.UtcDateTime, user.UpdatedAt);
-
-        // Protected change is refused by the database.
+        // A protected change is refused by the database itself.
         otp.CodeHash = new byte[32].Select(_ => (byte)1).ToArray();
         var error = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+
         Assert.Contains("append-only", error.InnerException?.Message, StringComparison.Ordinal);
 
         await transaction.RollbackAsync();
@@ -58,39 +72,45 @@ public sealed class DevDatabaseTests
     [DatabaseFact]
     public async Task Times_are_stored_in_Nepal_time_and_read_back_as_UTC()
     {
-        var utcNow = new DateTimeOffset(2026, 12, 1, 6, 30, 0, TimeSpan.Zero);
-        await using var db = CreateContext(new FixedClock(utcNow));
+        await using var db = CreateContext(new FixedClock(FixedNow));
         await using var transaction = await db.Database.BeginTransactionAsync();
         var user = new User { PhoneNumber = "+9779800000098", Status = UserStatus.Active };
         db.Add(user);
         await db.SaveChangesAsync();
 
-        // In the database: 06:30 UTC is 12:15 Nepal time (D-048).
-        var stored = await db.Database.SqlQuery<DateTime>($"SELECT [CreatedAt] AS [Value] FROM [idn].[Users] WHERE [Id] = {user.Id}").SingleAsync();
-        Assert.Equal(new DateTime(2026, 12, 1, 12, 15, 0), stored);
-
-        // In code: still UTC.
+        var stored = await db.Database
+            .SqlQuery<DateTime>($"SELECT [CreatedAt] AS [Value] FROM [idn].[Users] WHERE [Id] = {user.Id}")
+            .SingleAsync();
         db.ChangeTracker.Clear();
         var reloaded = await db.Set<User>().AsNoTracking().SingleAsync(u => u.Id == user.Id);
-        Assert.Equal(utcNow.UtcDateTime, reloaded.CreatedAt);
-        Assert.Equal(DateTimeKind.Utc, reloaded.CreatedAt.Kind);
+        var foundByUtcTime = await db.Set<User>()
+            .AnyAsync(u => u.Id == user.Id && u.CreatedAt == FixedNow.UtcDateTime);
 
+        // In the database: 06:30 UTC is 12:15 Nepal time.
+        Assert.Equal(new DateTime(2026, 12, 1, 12, 15, 0), stored);
+        // In code: still UTC.
+        Assert.Equal(FixedNow.UtcDateTime, reloaded.CreatedAt);
+        Assert.Equal(DateTimeKind.Utc, reloaded.CreatedAt.Kind);
         // Comparisons in queries use the same conversion.
-        Assert.True(await db.Set<User>().AnyAsync(u => u.Id == user.Id && u.CreatedAt == utcNow.UtcDateTime));
+        Assert.True(foundByUtcTime);
+
         await transaction.RollbackAsync();
     }
 
     [DatabaseFact]
-    public async Task Times_read_back_as_utc()
+    public async Task Seeded_rows_read_back_as_UTC()
     {
         await using var db = CreateContext(new FixedClock(DateTimeOffset.UtcNow));
+
         var seeded = await db.Set<Permission>().AsNoTracking().FirstAsync();
+
         Assert.Equal(DateTimeKind.Utc, seeded.CreatedAt.Kind);
     }
 
     private static AppDbContext CreateContext(IClock clock) =>
         new(new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlServer(ConnectionString, o => o.UseCompatibilityLevel(DependencyInjection.SqlServerCompatibilityLevel))
+            .UseSqlServer(ConnectionString,
+                options => options.UseCompatibilityLevel(DependencyInjection.SqlServerCompatibilityLevel))
             .AddInterceptors(new AuditingInterceptor(clock, new NobodySignedIn()))
             .Options);
 

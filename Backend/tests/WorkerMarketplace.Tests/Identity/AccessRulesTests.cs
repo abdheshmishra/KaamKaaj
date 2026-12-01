@@ -1,20 +1,17 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
-using WorkerMarketplace.API.Foundation;
 using WorkerMarketplace.API.Identity;
-using WorkerMarketplace.Application.Identity;
 using WorkerMarketplace.Core.Identity;
 using WorkerMarketplace.Tests.Database;
 
 namespace WorkerMarketplace.Tests.Identity;
 
 /// <summary>
-/// Access rules, role switching and sessions on the real SQL Server (API_CONTRACT §2–§3, API_AUTH §1).
+/// Access rules, role switching and sessions on the real SQL Server.
 /// Each test runs in its own rolled-back transaction.
 /// </summary>
 [Collection(DatabaseCollection.Name)]
@@ -40,14 +37,17 @@ public sealed class AccessRulesTests : IDisposable
     [DatabaseFact]
     public async Task Endpoints_without_a_policy_still_need_sign_in()
     {
-        Assert.Equal(HttpStatusCode.Unauthorized, (await _client.GetAsync("/api/v1/test-policy/no-attribute")).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await _client.GetAsync("/api/v1/test-policy/customer")).StatusCode);
+        var withoutAttribute = await _client.GetAsync("/api/v1/test-policy/no-attribute");
+        var customerOnly = await _client.GetAsync("/api/v1/test-policy/customer");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, withoutAttribute.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, customerOnly.StatusCode);
     }
 
     [DatabaseFact]
     public async Task Customer_reaches_customer_actions_only()
     {
-        var user = await CreateUserAsync([RoleId.Customer]);
+        var user = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
 
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(user, "customer"));
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(user, "applicant"));
@@ -59,29 +59,36 @@ public sealed class AccessRulesTests : IDisposable
     [DatabaseFact]
     public async Task Worker_who_is_not_approved_gets_provider_not_approved()
     {
-        var user = await CreateUserAsync([RoleId.Customer, RoleId.IndividualWorker], activeRole: RoleId.IndividualWorker,
-            app: ClientApp.ProviderApp);
+        var user = await TestAccounts.CreateAsync(_factory, [RoleId.Customer, RoleId.IndividualWorker],
+            app: ClientApp.ProviderApp, activeRole: RoleId.IndividualWorker);
 
-        Assert.Equal("PROVIDER_NOT_APPROVED", await CodeAsync(user, "provider"));
-        Assert.Equal("FORBIDDEN", await CodeAsync(user, "customer")); // active role is the worker role
+        var providerCode = await CodeAsync(user, "provider");
+        var customerCode = await CodeAsync(user, "customer");
+
+        Assert.Equal("PROVIDER_NOT_APPROVED", providerCode);
+        // The active role is the worker role, so customer actions are closed.
+        Assert.Equal("FORBIDDEN", customerCode);
     }
 
     [DatabaseFact]
     public async Task Company_member_without_active_membership_is_refused()
     {
-        var user = await CreateUserAsync([RoleId.Customer, RoleId.CompanyMember], activeRole: RoleId.CompanyMember,
-            app: ClientApp.ProviderApp);
+        var user = await TestAccounts.CreateAsync(_factory, [RoleId.Customer, RoleId.CompanyMember],
+            app: ClientApp.ProviderApp, activeRole: RoleId.CompanyMember);
 
-        Assert.Equal("FORBIDDEN", await CodeAsync(user, "company-member"));
+        var code = await CodeAsync(user, "company-member");
+
+        Assert.Equal("FORBIDDEN", code);
     }
 
     [DatabaseFact]
     public async Task Revoked_role_stops_working_immediately()
     {
-        var user = await CreateUserAsync([RoleId.Customer]);
+        var user = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(user, "customer"));
 
-        await _factory.WithDbAsync(db => db.Set<UserRole>().Where(r => r.UserId == user.UserId)
+        await _factory.WithDbAsync(db => db.Set<UserRole>()
+            .Where(r => r.UserId == user.UserId)
             .ExecuteUpdateAsync(s => s.SetProperty(r => r.RevokedAt, DateTime.UtcNow)));
         Forget(user);
 
@@ -91,22 +98,30 @@ public sealed class AccessRulesTests : IDisposable
     [DatabaseFact]
     public async Task Suspended_account_can_only_see_its_notice_and_sign_out()
     {
-        var user = await CreateUserAsync([RoleId.Customer], status: UserStatus.Suspended);
+        var user = await TestAccounts.CreateAsync(_factory, [RoleId.Customer], status: UserStatus.Suspended);
 
-        Assert.Equal("ACCOUNT_SUSPENDED", await CodeAsync(user, "signed-in"));
-        Assert.Equal("ACCOUNT_SUSPENDED", await CodeAsync(user, "customer"));
-        Assert.Equal(HttpStatusCode.OK, await StatusAsync(user, "suspended-ok"));
-        Assert.Equal(HttpStatusCode.OK, (await SendAsync(user, HttpMethod.Get, "/api/v1/auth/me")).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await SendAsync(user, HttpMethod.Post, "/api/v1/auth/logout")).StatusCode);
+        var signedInCode = await CodeAsync(user, "signed-in");
+        var customerCode = await CodeAsync(user, "customer");
+        var suspendedAllowed = await StatusAsync(user, "suspended-ok");
+        var me = await _client.SendAsync(user, HttpMethod.Get, "/api/v1/auth/me");
+        var logout = await _client.SendAsync(user, HttpMethod.Post, "/api/v1/auth/logout");
+
+        Assert.Equal("ACCOUNT_SUSPENDED", signedInCode);
+        Assert.Equal("ACCOUNT_SUSPENDED", customerCode);
+        Assert.Equal(HttpStatusCode.OK, suspendedAllowed);
+        Assert.Equal(HttpStatusCode.OK, me.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
     }
 
     [DatabaseFact]
     public async Task Restricted_account_cannot_create_bookings_but_can_use_the_rest()
     {
-        var user = await CreateUserAsync([RoleId.Customer], status: UserStatus.Restricted);
+        var user = await TestAccounts.CreateAsync(_factory, [RoleId.Customer], status: UserStatus.Restricted);
 
-        Assert.Equal(HttpStatusCode.OK, await StatusAsync(user, "customer"));
-        var blocked = await SendAsync(user, HttpMethod.Post, "/api/v1/test-policy/create-booking");
+        var customerStatus = await StatusAsync(user, "customer");
+        var blocked = await _client.SendAsync(user, HttpMethod.Post, "/api/v1/test-policy/create-booking");
+
+        Assert.Equal(HttpStatusCode.OK, customerStatus);
         Assert.Equal(HttpStatusCode.Forbidden, blocked.StatusCode);
         Assert.Equal("ACCOUNT_RESTRICTED", (await Json(blocked)).GetProperty("code").GetString());
     }
@@ -114,10 +129,11 @@ public sealed class AccessRulesTests : IDisposable
     [DatabaseFact]
     public async Task Status_change_applies_on_the_next_request()
     {
-        var user = await CreateUserAsync([RoleId.Customer]);
+        var user = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(user, "customer"));
 
-        await _factory.WithDbAsync(db => db.Set<User>().Where(u => u.Id == user.UserId)
+        await _factory.WithDbAsync(db => db.Set<User>()
+            .Where(u => u.Id == user.UserId)
             .ExecuteUpdateAsync(s => s.SetProperty(u => u.Status, UserStatus.Suspended)));
         Forget(user);
 
@@ -125,22 +141,32 @@ public sealed class AccessRulesTests : IDisposable
     }
 
     [DatabaseFact]
-    public async Task Staff_permissions_are_checked_against_current_grants()
+    public async Task Staff_reach_only_the_actions_their_permissions_allow()
     {
-        var kyc = await CreateUserAsync([RoleId.Admin], staffPermissions: ["kyc.review"], app: ClientApp.AdminWeb, activeRole: RoleId.Admin);
-        var agent = await CreateUserAsync([RoleId.SupportAgent], staffPermissions: ["cases.assigned"], app: ClientApp.AdminWeb, activeRole: RoleId.SupportAgent);
+        var kycReviewer = await StaffAsync(RoleId.Admin, "kyc.review");
+        var supportAgent = await StaffAsync(RoleId.SupportAgent, "cases.assigned");
 
-        Assert.Equal(HttpStatusCode.OK, await StatusAsync(kyc, "staff-kyc"));
-        Assert.Equal("FORBIDDEN", await CodeAsync(kyc, "support"));
-        Assert.Equal(HttpStatusCode.OK, await StatusAsync(agent, "support"));
-        Assert.Equal("FORBIDDEN", await CodeAsync(agent, "staff-kyc"));
-        Assert.Equal("FORBIDDEN", await CodeAsync(kyc, "applicant")); // staff are not provider applicants
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(kycReviewer, "staff-kyc"));
+        Assert.Equal("FORBIDDEN", await CodeAsync(kycReviewer, "support"));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(supportAgent, "support"));
+        Assert.Equal("FORBIDDEN", await CodeAsync(supportAgent, "staff-kyc"));
+        // Staff are not provider applicants.
+        Assert.Equal("FORBIDDEN", await CodeAsync(kycReviewer, "applicant"));
+    }
 
-        // Removing the permission works on the next request, even though the old token still lists it.
-        await _factory.WithDbAsync(db => db.Set<StaffPermission>().Where(p => p.UserId == kyc.UserId)
+    [DatabaseFact]
+    public async Task Removed_staff_permission_stops_working_on_the_next_request()
+    {
+        var kycReviewer = await StaffAsync(RoleId.Admin, "kyc.review");
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(kycReviewer, "staff-kyc"));
+
+        // The old token still lists the permission; the current grants decide.
+        await _factory.WithDbAsync(db => db.Set<StaffPermission>()
+            .Where(p => p.UserId == kycReviewer.UserId)
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.RevokedAt, DateTime.UtcNow)));
-        Forget(kyc);
-        Assert.Equal("FORBIDDEN", await CodeAsync(kyc, "staff-kyc"));
+        Forget(kycReviewer);
+
+        Assert.Equal("FORBIDDEN", await CodeAsync(kycReviewer, "staff-kyc"));
     }
 
     // ---------- active role ----------
@@ -148,156 +174,166 @@ public sealed class AccessRulesTests : IDisposable
     [DatabaseFact]
     public async Task Customer_and_worker_can_switch_on_the_website()
     {
-        var user = await CreateUserAsync([RoleId.Customer, RoleId.IndividualWorker], app: ClientApp.CustomerWeb);
+        var user = await TestAccounts.CreateAsync(_factory, [RoleId.Customer, RoleId.IndividualWorker],
+            app: ClientApp.CustomerWeb);
 
         var response = await SwitchAsync(user, "IndividualWorker");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await Json(response);
+        var accessToken = new JsonWebToken(body.GetProperty("accessToken").GetString());
         Assert.Equal("IndividualWorker", body.GetProperty("activeRole").GetString());
-        Assert.Equal("IndividualWorker", new JsonWebToken(body.GetProperty("accessToken").GetString()).GetClaim("role").Value);
-        Assert.False(body.TryGetProperty("refreshToken", out _)); // web: cookie
-
-        // The old refresh token was rotated; the session now remembers the new role.
-        Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(user.RefreshToken)).StatusCode);
-        await _factory.WithDbAsync(async db =>
-            Assert.Equal(RoleId.IndividualWorker, (await db.Set<UserSession>().SingleAsync(s => s.PublicId == user.SessionId)).ActiveRoleId));
+        Assert.Equal("IndividualWorker", accessToken.GetClaim("role").Value);
+        // On the website the refresh token goes in a cookie, not the body.
+        Assert.False(body.TryGetProperty("refreshToken", out _));
     }
 
     [DatabaseFact]
-    public async Task Role_switch_refusals()
+    public async Task Switching_role_rotates_the_refresh_token_and_remembers_the_new_role()
     {
-        var customerApp = await CreateUserAsync([RoleId.Customer, RoleId.IndividualWorker], app: ClientApp.CustomerApp);
-        Assert.Equal(HttpStatusCode.Forbidden, (await SwitchAsync(customerApp, "IndividualWorker")).StatusCode); // hand-off to provider app
+        var user = await TestAccounts.CreateAsync(_factory, [RoleId.Customer, RoleId.IndividualWorker],
+            app: ClientApp.CustomerWeb);
+        var switched = await SwitchAsync(user, "IndividualWorker");
+        Assert.Equal(HttpStatusCode.OK, switched.StatusCode);
 
-        var web = await CreateUserAsync([RoleId.Customer, RoleId.CompanyMember], app: ClientApp.CustomerWeb);
-        Assert.Equal(HttpStatusCode.Forbidden, (await SwitchAsync(web, "CompanyAdmin")).StatusCode);   // never held
-        Assert.Equal(HttpStatusCode.Forbidden, (await SwitchAsync(web, "CompanyMember")).StatusCode);  // no active membership
-        Assert.Equal(HttpStatusCode.Forbidden, (await SwitchAsync(web, "Admin")).StatusCode);          // staff role
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await SendAsync(web, HttpMethod.Put, "/api/v1/auth/me/active-role", new { })).StatusCode);
+        var oldRefresh = await RefreshAsync(user.RefreshToken);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, oldRefresh.StatusCode);
+        await _factory.WithDbAsync(async db =>
+        {
+            var session = await db.Set<UserSession>().SingleAsync(s => s.PublicId == user.SessionId);
+            Assert.Equal(RoleId.IndividualWorker, session.ActiveRoleId);
+        });
+    }
+
+    [DatabaseFact]
+    public async Task Customer_app_hands_off_to_the_provider_app_instead_of_switching()
+    {
+        var user = await TestAccounts.CreateAsync(_factory, [RoleId.Customer, RoleId.IndividualWorker],
+            app: ClientApp.CustomerApp);
+
+        var response = await SwitchAsync(user, "IndividualWorker");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [DatabaseFact]
+    public async Task Role_switch_is_refused_for_roles_not_held_not_active_or_for_staff()
+    {
+        var user = await TestAccounts.CreateAsync(_factory, [RoleId.Customer, RoleId.CompanyMember],
+            app: ClientApp.CustomerWeb);
+
+        var neverHeld = await SwitchAsync(user, "CompanyAdmin");
+        var noActiveMembership = await SwitchAsync(user, "CompanyMember");
+        var staffRole = await SwitchAsync(user, "Admin");
+
+        Assert.Equal(HttpStatusCode.Forbidden, neverHeld.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, noActiveMembership.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, staffRole.StatusCode);
+    }
+
+    [DatabaseFact]
+    public async Task Role_switch_without_a_role_is_rejected()
+    {
+        var user = await TestAccounts.CreateAsync(_factory, [RoleId.Customer, RoleId.CompanyMember],
+            app: ClientApp.CustomerWeb);
+
+        var response = await _client.SendAsync(user, HttpMethod.Put, "/api/v1/auth/me/active-role", new { });
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
     }
 
     // ---------- sessions ----------
 
     [DatabaseFact]
-    public async Task Sessions_list_and_revoke_another_device()
+    public async Task Sessions_list_shows_my_devices_only_and_marks_the_current_one()
     {
-        var phone = await CreateUserAsync([RoleId.Customer]);
-        var laptop = await AddSessionAsync(phone, ClientApp.CustomerWeb);
-        var stranger = await CreateUserAsync([RoleId.Customer]);
+        var phone = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
+        await TestAccounts.AddSessionAsync(_factory, phone, ClientApp.CustomerWeb);
+        var stranger = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
 
-        var list = await Json(await SendAsync(phone, HttpMethod.Get, "/api/v1/auth/sessions"));
-        var items = list.GetProperty("items").EnumerateArray().ToList();
+        var response = await _client.SendAsync(phone, HttpMethod.Get, "/api/v1/auth/sessions");
+
+        var body = await Json(response);
+        var items = body.GetProperty("items").EnumerateArray().ToList();
         Assert.Equal(2, items.Count);
-        Assert.Single(items, i => i.GetProperty("isCurrent").GetBoolean() && i.GetProperty("sessionId").GetGuid() == phone.SessionId);
-        Assert.DoesNotContain(items, i => i.GetProperty("sessionId").GetGuid() == stranger.SessionId);
+        Assert.Single(items, item =>
+            item.GetProperty("isCurrent").GetBoolean() && item.GetProperty("sessionId").GetGuid() == phone.SessionId);
+        Assert.DoesNotContain(items, item => item.GetProperty("sessionId").GetGuid() == stranger.SessionId);
+    }
 
-        var missingKey = await SendAsync(phone, HttpMethod.Post, $"/api/v1/auth/sessions/{laptop.SessionId}/revoke");
-        Assert.Equal((HttpStatusCode)428, missingKey.StatusCode);
-        Assert.Equal("IDEMPOTENCY_KEY_REQUIRED", (await Json(missingKey)).GetProperty("code").GetString());
+    [DatabaseFact]
+    public async Task Revoking_a_session_needs_an_idempotency_key()
+    {
+        var phone = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
+        var laptop = await TestAccounts.AddSessionAsync(_factory, phone, ClientApp.CustomerWeb);
 
-        Assert.Equal(HttpStatusCode.NoContent, (await RevokeAsync(phone, laptop.SessionId)).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(laptop.RefreshToken)).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await RefreshAsync(phone.RefreshToken)).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await RevokeAsync(phone, laptop.SessionId)).StatusCode); // again: harmless
+        var revokeUrl = $"/api/v1/auth/sessions/{laptop.SessionId}/revoke";
 
-        Assert.Equal(HttpStatusCode.NotFound, (await RevokeAsync(phone, stranger.SessionId)).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await RefreshAsync(stranger.RefreshToken)).StatusCode);
+        var response = await _client.SendAsync(phone, HttpMethod.Post, revokeUrl);
+
+        Assert.Equal((HttpStatusCode)428, response.StatusCode);
+        Assert.Equal("IDEMPOTENCY_KEY_REQUIRED", (await Json(response)).GetProperty("code").GetString());
+    }
+
+    [DatabaseFact]
+    public async Task Revoking_another_device_signs_it_out_and_keeps_this_one()
+    {
+        var phone = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
+        var laptop = await TestAccounts.AddSessionAsync(_factory, phone, ClientApp.CustomerWeb);
+
+        var revoke = await RevokeAsync(phone, laptop.SessionId);
+        var laptopRefresh = await RefreshAsync(laptop.RefreshToken);
+        var phoneRefresh = await RefreshAsync(phone.RefreshToken);
+        var revokeAgain = await RevokeAsync(phone, laptop.SessionId);
+
+        Assert.Equal(HttpStatusCode.NoContent, revoke.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, laptopRefresh.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, phoneRefresh.StatusCode);
+        // Revoking the same session again is harmless.
+        Assert.Equal(HttpStatusCode.NoContent, revokeAgain.StatusCode);
+    }
+
+    [DatabaseFact]
+    public async Task Someone_elses_session_cannot_be_revoked()
+    {
+        var phone = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
+        var stranger = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
+
+        var revoke = await RevokeAsync(phone, stranger.SessionId);
+        var strangerRefresh = await RefreshAsync(stranger.RefreshToken);
+
+        Assert.Equal(HttpStatusCode.NotFound, revoke.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, strangerRefresh.StatusCode);
     }
 
     // ---------- helpers ----------
 
-    private sealed record TestUser(long UserId, Guid PublicId, Guid SessionId, string AccessToken, string RefreshToken);
+    private Task<TestAccount> StaffAsync(RoleId role, string permission) =>
+        TestAccounts.CreateAsync(_factory, [role], staffPermissions: [permission], app: ClientApp.AdminWeb,
+            activeRole: role);
 
-    private async Task<TestUser> CreateUserAsync(RoleId[] roles, UserStatus status = UserStatus.Active,
-        string[]? staffPermissions = null, ClientApp app = ClientApp.CustomerApp, RoleId activeRole = RoleId.Customer)
+    private void Forget(TestAccount user) =>
+        _factory.Services.GetRequiredService<IUserAccessCache>().Forget(user.PublicId);
+
+    private async Task<HttpStatusCode> StatusAsync(TestAccount user, string probe)
     {
-        var isStaff = staffPermissions is not null;
-        User? user = null;
-        await _factory.WithDbAsync(async db =>
-        {
-            user = new User
-            {
-                PhoneNumber = "+977" + AuthApiFactory.RandomPhone(), Status = status, IsStaff = isStaff,
-                Email = isStaff ? $"staff-{Guid.NewGuid():N}@example.com" : null,
-            };
-            var granter = new User { Email = $"granter-{Guid.NewGuid():N}@example.com", IsStaff = true, Status = UserStatus.Active };
-            db.AddRange(user, granter);
-            await db.SaveChangesAsync();
-            foreach (var role in roles)
-            {
-                db.Add(new UserRole { UserId = user.Id, RoleId = role, GrantedAt = DateTime.UtcNow });
-            }
-
-            foreach (var code in staffPermissions ?? [])
-            {
-                var permissionId = await db.Set<Permission>().Where(p => p.Code == code).Select(p => p.Id).SingleAsync();
-                db.Add(new StaffPermission { UserId = user.Id, PermissionId = permissionId, GrantedByUserId = granter.Id, GrantedAt = DateTime.UtcNow });
-            }
-
-            await db.SaveChangesAsync();
-        });
-        var session = await AddSessionAsync(new TestUser(user!.Id, user.PublicId, Guid.Empty, "", ""), app, activeRole, staffPermissions ?? []);
-        return session;
+        var response = await _client.SendAsync(user, HttpMethod.Get, "/api/v1/test-policy/" + probe);
+        return response.StatusCode;
     }
 
-    private async Task<TestUser> AddSessionAsync(TestUser user, ClientApp app, RoleId activeRole = RoleId.Customer,
-        string[]? permissions = null)
+    private async Task<string?> CodeAsync(TestAccount user, string probe)
     {
-        var refresh = Secrets.NewRefreshToken();
-        UserSession? session = null;
-        await _factory.WithDbAsync(async db =>
-        {
-            session = new UserSession { UserId = user.UserId, ActiveRoleId = activeRole, App = app, LastSeenAt = DateTime.UtcNow };
-            db.Add(session);
-            await db.SaveChangesAsync();
-            db.Add(new RefreshToken
-            {
-                SessionId = session.Id, UserId = user.UserId, TokenHash = Secrets.HashToken(refresh),
-                FamilyId = Guid.CreateVersion7(), ExpiresAt = _factory.Clock.UtcNow.UtcDateTime.AddDays(30),
-            });
-            await db.SaveChangesAsync();
-        });
-        var issuer = _factory.Services.GetRequiredService<IAccessTokenIssuer>();
-        var access = issuer.Issue(new AccessTokenRequest(user.PublicId, session!.PublicId, activeRole, "en", permissions ?? []));
-        return user with { SessionId = session.PublicId, AccessToken = access.Token, RefreshToken = refresh };
-    }
-
-    private void Forget(TestUser user) => _factory.Services.GetRequiredService<IUserAccessCache>().Forget(user.PublicId);
-
-    private async Task<HttpResponseMessage> SendAsync(TestUser user, HttpMethod method, string url, object? body = null,
-        bool idempotencyKey = false)
-    {
-        using var request = new HttpRequestMessage(method, url);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", user.AccessToken);
-        if (idempotencyKey)
-        {
-            request.Headers.Add(RequireIdempotencyKeyAttribute.HeaderName, Guid.NewGuid().ToString());
-        }
-
-        if (body is not null)
-        {
-            request.Content = JsonContent.Create(body);
-        }
-
-        return await _client.SendAsync(request);
-    }
-
-    private async Task<HttpStatusCode> StatusAsync(TestUser user, string probe) =>
-        (await SendAsync(user, HttpMethod.Get, "/api/v1/test-policy/" + probe)).StatusCode;
-
-    private async Task<string?> CodeAsync(TestUser user, string probe)
-    {
-        var response = await SendAsync(user, HttpMethod.Get, "/api/v1/test-policy/" + probe);
+        var response = await _client.SendAsync(user, HttpMethod.Get, "/api/v1/test-policy/" + probe);
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         return (await Json(response)).GetProperty("code").GetString();
     }
 
-    private Task<HttpResponseMessage> SwitchAsync(TestUser user, string role) =>
-        SendAsync(user, HttpMethod.Put, "/api/v1/auth/me/active-role", new { role });
+    private Task<HttpResponseMessage> SwitchAsync(TestAccount user, string role) =>
+        _client.SendAsync(user, HttpMethod.Put, "/api/v1/auth/me/active-role", new { role });
 
-    private Task<HttpResponseMessage> RevokeAsync(TestUser user, Guid sessionId) =>
-        SendAsync(user, HttpMethod.Post, $"/api/v1/auth/sessions/{sessionId}/revoke", idempotencyKey: true);
+    private Task<HttpResponseMessage> RevokeAsync(TestAccount user, Guid sessionId) =>
+        _client.SendAsync(user, HttpMethod.Post, $"/api/v1/auth/sessions/{sessionId}/revoke", idempotencyKey: true);
 
     private Task<HttpResponseMessage> RefreshAsync(string token) =>
         _client.PostAsJsonAsync("/api/v1/auth/refresh", new { refreshToken = token });

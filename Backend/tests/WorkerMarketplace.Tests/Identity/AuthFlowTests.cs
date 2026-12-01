@@ -9,7 +9,7 @@ using WorkerMarketplace.Tests.Database;
 namespace WorkerMarketplace.Tests.Identity;
 
 /// <summary>
-/// Phone sign-in end to end, through HTTP, on the real SQL Server (tests from API_AUTH_CATALOG_PROVIDERS §1).
+/// Phone sign-in end to end, through HTTP, on the real SQL Server.
 /// Each test gets its own rolled-back transaction.
 /// </summary>
 [Collection(DatabaseCollection.Name)]
@@ -35,25 +35,27 @@ public sealed class AuthFlowTests : IDisposable
     [DatabaseFact]
     public async Task New_and_existing_numbers_get_the_same_answer()
     {
-        var existing = AuthApiFactory.RandomPhone();
-        await SignInAsync(existing);
+        var existingPhone = AuthApiFactory.RandomPhone();
+        await SignInAsync(existingPhone);
         _factory.Clock.Advance(TimeSpan.FromMinutes(2));
 
-        var forExisting = await SendOtpAsync(existing);
+        var forExisting = await SendOtpAsync(existingPhone);
         var forNew = await SendOtpAsync(AuthApiFactory.RandomPhone());
 
         Assert.Equal(HttpStatusCode.Accepted, forExisting.StatusCode);
         Assert.Equal(HttpStatusCode.Accepted, forNew.StatusCode);
-        var a = await Json(forExisting);
-        var b = await Json(forNew);
-        Assert.Equal(PropertyNames(a), PropertyNames(b));
-        Assert.Equal(6, b.GetProperty("codeLength").GetInt32());
+        var existingBody = await Json(forExisting);
+        var newBody = await Json(forNew);
+        Assert.Equal(PropertyNames(existingBody), PropertyNames(newBody));
+        Assert.Equal(6, newBody.GetProperty("codeLength").GetInt32());
     }
 
     [DatabaseFact]
     public async Task Invalid_phone_is_rejected()
     {
-        var response = await _client.PostAsJsonAsync("/api/v1/auth/send-otp", new { purpose = "Login", phone = "12345" });
+        var request = new { purpose = "Login", phone = "12345" };
+
+        var response = await _client.PostAsJsonAsync("/api/v1/auth/send-otp", request);
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         var body = await Json(response);
@@ -71,7 +73,7 @@ public sealed class AuthFlowTests : IDisposable
         var response = await SendOtpAsync(phone);
 
         Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
-        Assert.Equal("RATE_LIMITED", (await Json(response)).GetProperty("code").GetString());
+        Assert.Equal("RATE_LIMITED", await ErrorCode(response));
         Assert.Equal(TimeSpan.FromSeconds(40), response.Headers.RetryAfter?.Delta);
     }
 
@@ -79,9 +81,10 @@ public sealed class AuthFlowTests : IDisposable
     public async Task Sixth_request_in_an_hour_is_rate_limited()
     {
         var phone = AuthApiFactory.RandomPhone();
-        for (var i = 0; i < 5; i++)
+        for (var attempt = 0; attempt < 5; attempt++)
         {
-            Assert.Equal(HttpStatusCode.Accepted, (await SendOtpAsync(phone)).StatusCode);
+            var allowed = await SendOtpAsync(phone);
+            Assert.Equal(HttpStatusCode.Accepted, allowed.StatusCode);
             _factory.Clock.Advance(TimeSpan.FromSeconds(61));
         }
 
@@ -103,12 +106,14 @@ public sealed class AuthFlowTests : IDisposable
 
         if (oldCode != newCode)
         {
-            var old = await VerifyAsync(phone, oldCode);
-            Assert.Equal(HttpStatusCode.UnprocessableEntity, old.StatusCode);
-            Assert.Equal("OTP_INVALID", (await Json(old)).GetProperty("code").GetString());
+            var withOldCode = await VerifyAsync(phone, oldCode);
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, withOldCode.StatusCode);
+            Assert.Equal("OTP_INVALID", await ErrorCode(withOldCode));
         }
 
-        Assert.Equal(HttpStatusCode.OK, (await VerifyAsync(phone, newCode)).StatusCode);
+        var withNewCode = await VerifyAsync(phone, newCode);
+
+        Assert.Equal(HttpStatusCode.OK, withNewCode.StatusCode);
     }
 
     // ---------- verify-otp ----------
@@ -134,7 +139,10 @@ public sealed class AuthFlowTests : IDisposable
         {
             var row = await db.Set<User>().SingleAsync(u => u.PhoneNumber == "+977" + phone);
             Assert.NotNull(row.PhoneVerifiedAt);
-            Assert.True(await db.Set<NotificationPreference>().AnyAsync(n => n.UserId == row.Id && !n.MarketingOptIn));
+            var hasPreferences = await db.Set<NotificationPreference>()
+                .AnyAsync(n => n.UserId == row.Id && !n.MarketingOptIn);
+            Assert.True(hasPreferences);
+
             // Only hashes are stored.
             var stored = await db.Set<RefreshToken>().SingleAsync(t => t.UserId == row.Id);
             Assert.Equal(32, stored.TokenHash.Length);
@@ -167,25 +175,24 @@ public sealed class AuthFlowTests : IDisposable
     {
         var phone = AuthApiFactory.RandomPhone();
         await SendOtpAsync(phone);
-        var right = _factory.Sms.LastCodeFor(phone);
-        var wrong = right == "000000" ? "111111" : "000000";
+        var rightCode = _factory.Sms.LastCodeFor(phone);
+        var wrongCode = rightCode == "000000" ? "111111" : "000000";
 
-        var first = await VerifyAsync(phone, wrong);
+        var first = await VerifyAsync(phone, wrongCode);
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            await VerifyAsync(phone, wrongCode);
+        }
+
+        var fifth = await VerifyAsync(phone, wrongCode);
+        var afterLock = await VerifyAsync(phone, rightCode);
+
         Assert.Equal(HttpStatusCode.UnprocessableEntity, first.StatusCode);
         var firstBody = await Json(first);
         Assert.Equal("OTP_INVALID", firstBody.GetProperty("code").GetString());
         Assert.Equal(4, firstBody.GetProperty("attemptsRemaining").GetInt32());
-
-        for (var i = 0; i < 3; i++)
-        {
-            await VerifyAsync(phone, wrong);
-        }
-
-        var fifth = await VerifyAsync(phone, wrong);
-        Assert.Equal("OTP_ATTEMPTS_EXCEEDED", (await Json(fifth)).GetProperty("code").GetString());
-
-        var afterLock = await VerifyAsync(phone, right);
-        Assert.Equal("OTP_EXPIRED", (await Json(afterLock)).GetProperty("code").GetString());
+        Assert.Equal("OTP_ATTEMPTS_EXCEEDED", await ErrorCode(fifth));
+        Assert.Equal("OTP_EXPIRED", await ErrorCode(afterLock));
     }
 
     [DatabaseFact]
@@ -197,7 +204,7 @@ public sealed class AuthFlowTests : IDisposable
 
         var response = await VerifyAsync(phone, _factory.Sms.LastCodeFor(phone));
 
-        Assert.Equal("OTP_EXPIRED", (await Json(response)).GetProperty("code").GetString());
+        Assert.Equal("OTP_EXPIRED", await ErrorCode(response));
     }
 
     [DatabaseFact]
@@ -206,27 +213,28 @@ public sealed class AuthFlowTests : IDisposable
         var phone = AuthApiFactory.RandomPhone();
         await SendOtpAsync(phone);
         var code = _factory.Sms.LastCodeFor(phone);
-        Assert.Equal(HttpStatusCode.OK, (await VerifyAsync(phone, code)).StatusCode);
+        var firstUse = await VerifyAsync(phone, code);
+        Assert.Equal(HttpStatusCode.OK, firstUse.StatusCode);
 
-        var again = await VerifyAsync(phone, code);
+        var secondUse = await VerifyAsync(phone, code);
 
-        Assert.Equal("OTP_EXPIRED", (await Json(again)).GetProperty("code").GetString());
+        Assert.Equal("OTP_EXPIRED", await ErrorCode(secondUse));
     }
 
     [DatabaseFact]
     public async Task Another_phones_code_does_not_work()
     {
-        var mine = AuthApiFactory.RandomPhone();
-        var other = AuthApiFactory.RandomPhone();
-        await SendOtpAsync(mine);
-        await SendOtpAsync(other);
+        var myPhone = AuthApiFactory.RandomPhone();
+        var otherPhone = AuthApiFactory.RandomPhone();
+        await SendOtpAsync(myPhone);
+        await SendOtpAsync(otherPhone);
 
-        var response = await VerifyAsync(mine, _factory.Sms.LastCodeFor(other));
+        var response = await VerifyAsync(myPhone, _factory.Sms.LastCodeFor(otherPhone));
 
         // Codes are bound to the phone: either "not correct" or (by 1-in-a-million chance) identical digits.
-        if (_factory.Sms.LastCodeFor(other) != _factory.Sms.LastCodeFor(mine))
+        if (_factory.Sms.LastCodeFor(otherPhone) != _factory.Sms.LastCodeFor(myPhone))
         {
-            Assert.Equal("OTP_INVALID", (await Json(response)).GetProperty("code").GetString());
+            Assert.Equal("OTP_INVALID", await ErrorCode(response));
         }
     }
 
@@ -255,27 +263,31 @@ public sealed class AuthFlowTests : IDisposable
         var response = await VerifyAsync(phone, _factory.Sms.LastCodeFor(phone));
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-        Assert.Equal("ACCOUNT_DEACTIVATED", (await Json(response)).GetProperty("code").GetString());
+        Assert.Equal("ACCOUNT_DEACTIVATED", await ErrorCode(response));
     }
 
     [DatabaseFact]
     public async Task Codes_never_appear_in_responses_or_logs()
     {
         var phone = AuthApiFactory.RandomPhone();
+
         var sent = await SendOtpAsync(phone);
         var code = _factory.Sms.LastCodeFor(phone);
         var wrong = await VerifyAsync(phone, code == "000000" ? "111111" : "000000");
-        var ok = await VerifyAsync(phone, code);
+        var signedIn = await VerifyAsync(phone, code);
 
-        foreach (var response in new[] { sent, wrong, ok })
+        foreach (var response in new[] { sent, wrong, signedIn })
         {
-            Assert.DoesNotContain(code, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+            var text = await response.Content.ReadAsStringAsync();
+            Assert.DoesNotContain(code, text, StringComparison.Ordinal);
         }
 
-        Assert.NotEmpty(_factory.Logs.Lines);
-        Assert.DoesNotContain(_factory.Logs.Lines, line => line.Contains(code, StringComparison.Ordinal));
+        var logLines = _factory.Logs.Lines;
+        Assert.NotEmpty(logLines);
+        Assert.DoesNotContain(logLines, line => line.Contains(code, StringComparison.Ordinal));
         // A wrong code is an expected answer, not a crash.
-        Assert.DoesNotContain(_factory.Logs.Lines, line => line.Contains("unhandled exception", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(logLines,
+            line => line.Contains("unhandled exception", StringComparison.OrdinalIgnoreCase));
     }
 
     // ---------- web cookie, refresh, logout, me ----------
@@ -290,46 +302,74 @@ public sealed class AuthFlowTests : IDisposable
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.False((await Json(response)).TryGetProperty("refreshToken", out _));
-        var cookie = response.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("rt=", StringComparison.Ordinal))
+        var cookie = response.Headers.GetValues("Set-Cookie")
+            .Single(c => c.StartsWith("rt=", StringComparison.Ordinal))
             .ToUpperInvariant();
         Assert.Contains("HTTPONLY", cookie, StringComparison.Ordinal);
         Assert.Contains("SECURE", cookie, StringComparison.Ordinal);
         Assert.Contains("SAMESITE=STRICT", cookie, StringComparison.Ordinal);
         Assert.Contains("PATH=/API/V1/AUTH", cookie, StringComparison.Ordinal);
+    }
 
-        // The cookie is sent automatically; refresh works with an empty body.
+    [DatabaseFact]
+    public async Task Web_app_can_refresh_with_the_cookie_and_an_empty_body()
+    {
+        var phone = AuthApiFactory.RandomPhone();
+        await SendOtpAsync(phone);
+        var signIn = await VerifyAsync(phone, _factory.Sms.LastCodeFor(phone), app: "CustomerWeb");
+        Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
+
+        // The cookie is sent automatically by the client.
         var refreshed = await _client.PostAsync("/api/v1/auth/refresh", null);
+
         Assert.Equal(HttpStatusCode.OK, refreshed.StatusCode);
         Assert.False((await Json(refreshed)).TryGetProperty("refreshToken", out _));
     }
 
     [DatabaseFact]
-    public async Task Refresh_rotates_and_reuse_ends_the_whole_session()
+    public async Task Refresh_gives_a_new_token_each_time()
     {
-        var first = await SignInAsync(AuthApiFactory.RandomPhone());
-        var oldToken = first.GetProperty("refreshToken").GetString();
+        var signedIn = await SignInAsync(AuthApiFactory.RandomPhone());
+        var oldToken = signedIn.GetProperty("refreshToken").GetString();
 
         var rotated = await RefreshAsync(oldToken);
+
         Assert.Equal(HttpStatusCode.OK, rotated.StatusCode);
         var newToken = (await Json(rotated)).GetProperty("refreshToken").GetString();
         Assert.NotEqual(oldToken, newToken);
+    }
 
-        // Using the old token again = possible theft: refused, and the newest token stops working too.
+    [DatabaseFact]
+    public async Task Reusing_an_old_refresh_token_ends_the_whole_session()
+    {
+        var signedIn = await SignInAsync(AuthApiFactory.RandomPhone());
+        var oldToken = signedIn.GetProperty("refreshToken").GetString();
+        var rotated = await RefreshAsync(oldToken);
+        Assert.Equal(HttpStatusCode.OK, rotated.StatusCode);
+        var newToken = (await Json(rotated)).GetProperty("refreshToken").GetString();
+
+        // Using the old token again means it may have been stolen: refused, and the newest token stops working too.
         var reuse = await RefreshAsync(oldToken);
+        var withNewToken = await RefreshAsync(newToken);
+
         Assert.Equal(HttpStatusCode.Unauthorized, reuse.StatusCode);
-        Assert.Equal("UNAUTHENTICATED", (await Json(reuse)).GetProperty("code").GetString());
-        Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(newToken)).StatusCode);
+        Assert.Equal("UNAUTHENTICATED", await ErrorCode(reuse));
+        Assert.Equal(HttpStatusCode.Unauthorized, withNewToken.StatusCode);
     }
 
     [DatabaseFact]
     public async Task Expired_or_unknown_refresh_tokens_are_refused()
     {
-        var first = await SignInAsync(AuthApiFactory.RandomPhone());
+        var signedIn = await SignInAsync(AuthApiFactory.RandomPhone());
         _factory.Clock.Advance(TimeSpan.FromDays(31));
 
-        Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(first.GetProperty("refreshToken").GetString())).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync("rt_not-a-real-token")).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await _client.PostAsync("/api/v1/auth/refresh", null)).StatusCode);
+        var expired = await RefreshAsync(signedIn.GetProperty("refreshToken").GetString());
+        var unknown = await RefreshAsync("rt_not-a-real-token");
+        var missing = await _client.PostAsync("/api/v1/auth/refresh", null);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, expired.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, unknown.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, missing.StatusCode);
     }
 
     [DatabaseFact]
@@ -340,36 +380,49 @@ public sealed class AuthFlowTests : IDisposable
         _factory.Clock.Advance(TimeSpan.FromMinutes(2));
         var deviceB = await SignInAsync(phone);
 
-        using var logout = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/logout");
-        logout.Headers.Authorization = Bearer(deviceA);
-        Assert.Equal(HttpStatusCode.NoContent, (await _client.SendAsync(logout)).StatusCode);
+        var logout = await LogoutAsync(deviceA);
 
-        Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(deviceA.GetProperty("refreshToken").GetString())).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await RefreshAsync(deviceB.GetProperty("refreshToken").GetString())).StatusCode);
-
-        // Logging out twice is harmless.
-        using var again = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/logout");
-        again.Headers.Authorization = Bearer(deviceA);
-        Assert.Equal(HttpStatusCode.NoContent, (await _client.SendAsync(again)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
+        var refreshA = await RefreshAsync(deviceA.GetProperty("refreshToken").GetString());
+        var refreshB = await RefreshAsync(deviceB.GetProperty("refreshToken").GetString());
+        Assert.Equal(HttpStatusCode.Unauthorized, refreshA.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, refreshB.StatusCode);
     }
 
     [DatabaseFact]
-    public async Task Me_needs_a_token_and_returns_only_my_account()
+    public async Task Logging_out_twice_is_harmless()
     {
-        var anonymous = await _client.GetAsync("/api/v1/auth/me");
-        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
-        Assert.Equal("UNAUTHENTICATED", (await Json(anonymous)).GetProperty("code").GetString());
+        var signedIn = await SignInAsync(AuthApiFactory.RandomPhone());
+        var first = await LogoutAsync(signedIn);
+        Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
 
+        var second = await LogoutAsync(signedIn);
+
+        Assert.Equal(HttpStatusCode.NoContent, second.StatusCode);
+    }
+
+    [DatabaseFact]
+    public async Task Me_without_a_token_is_refused()
+    {
+        var response = await _client.GetAsync("/api/v1/auth/me");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("UNAUTHENTICATED", await ErrorCode(response));
+    }
+
+    [DatabaseFact]
+    public async Task Me_returns_only_my_account()
+    {
         var phone = AuthApiFactory.RandomPhone();
         var signedIn = await SignInAsync(phone);
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/auth/me");
-        request.Headers.Authorization = Bearer(signedIn);
-        var me = await _client.SendAsync(request);
 
-        Assert.Equal(HttpStatusCode.OK, me.StatusCode);
-        var body = await Json(me);
+        var response = await MeAsync(signedIn);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await Json(response);
+        var expectedUserId = signedIn.GetProperty("user").GetProperty("userId").GetString();
         Assert.Equal("+977" + phone, body.GetProperty("phone").GetString());
-        Assert.Equal(signedIn.GetProperty("user").GetProperty("userId").GetString(), body.GetProperty("userId").GetString());
+        Assert.Equal(expectedUserId, body.GetProperty("userId").GetString());
         Assert.Equal("Customer", body.GetProperty("activeRole").GetString());
         Assert.False(body.GetProperty("profileComplete").GetBoolean());
     }
@@ -377,15 +430,14 @@ public sealed class AuthFlowTests : IDisposable
     [DatabaseFact]
     public async Task Expired_access_token_says_token_expired()
     {
-        _factory.Clock.UtcNow = DateTimeOffset.UtcNow.AddMinutes(-30); // token issued 30 minutes ago
+        // The token is issued 30 minutes ago, so it has already run out.
+        _factory.Clock.UtcNow = DateTimeOffset.UtcNow.AddMinutes(-30);
         var signedIn = await SignInAsync(AuthApiFactory.RandomPhone());
 
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/auth/me");
-        request.Headers.Authorization = Bearer(signedIn);
-        var response = await _client.SendAsync(request);
+        var response = await MeAsync(signedIn);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-        Assert.Equal("TOKEN_EXPIRED", (await Json(response)).GetProperty("code").GetString());
+        Assert.Equal("TOKEN_EXPIRED", await ErrorCode(response));
     }
 
     // ---------- helpers ----------
@@ -400,9 +452,25 @@ public sealed class AuthFlowTests : IDisposable
     private Task<HttpResponseMessage> RefreshAsync(string? token) =>
         _client.PostAsJsonAsync("/api/v1/auth/refresh", new { refreshToken = token });
 
+    private async Task<HttpResponseMessage> LogoutAsync(JsonElement tokens)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/logout");
+        request.Headers.Authorization = Bearer(tokens);
+        return await _client.SendAsync(request);
+    }
+
+    private async Task<HttpResponseMessage> MeAsync(JsonElement tokens)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/auth/me");
+        request.Headers.Authorization = Bearer(tokens);
+        return await _client.SendAsync(request);
+    }
+
     private async Task<JsonElement> SignInAsync(string phone)
     {
-        Assert.Equal(HttpStatusCode.Accepted, (await SendOtpAsync(phone)).StatusCode);
+        var sent = await SendOtpAsync(phone);
+        Assert.Equal(HttpStatusCode.Accepted, sent.StatusCode);
+
         var response = await VerifyAsync(phone, _factory.Sms.LastCodeFor(phone));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return await Json(response);
@@ -414,5 +482,9 @@ public sealed class AuthFlowTests : IDisposable
     private static async Task<JsonElement> Json(HttpResponseMessage response) =>
         JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.Clone();
 
-    private static List<string> PropertyNames(JsonElement e) => e.EnumerateObject().Select(p => p.Name).ToList();
+    private static async Task<string?> ErrorCode(HttpResponseMessage response) =>
+        (await Json(response)).GetProperty("code").GetString();
+
+    private static List<string> PropertyNames(JsonElement element) =>
+        element.EnumerateObject().Select(property => property.Name).ToList();
 }

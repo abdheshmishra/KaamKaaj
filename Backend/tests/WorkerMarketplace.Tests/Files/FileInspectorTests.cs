@@ -3,7 +3,7 @@ using WorkerMarketplace.Application.Files;
 
 namespace WorkerMarketplace.Tests.Files;
 
-/// <summary>Type detection by content and photo-metadata removal (T-15). No database needed.</summary>
+/// <summary>Type detection by content and photo-metadata removal. No database needed.</summary>
 public sealed class FileInspectorTests
 {
     [Fact]
@@ -21,6 +21,7 @@ public sealed class FileInspectorTests
     public void Jpeg_loses_EXIF_but_keeps_image_data()
     {
         var original = TestImages.JpegWithGps();
+
         var stripped = FileInspector.StripMetadata(original, FileInspector.Jpeg);
 
         Assert.True(TestImages.Contains(original, TestImages.Gps));
@@ -51,10 +52,16 @@ public sealed class FileInspectorTests
         Assert.False(TestImages.Contains(stripped, TestImages.Gps));
         Assert.True(TestImages.Contains(stripped, "IMAGEDATA!"));
         Assert.Equal((uint)(stripped.Length - 8), BinaryPrimitives.ReadUInt32LittleEndian(stripped.AsSpan(4, 4)));
-        Assert.Equal(0, stripped[20] & 0x08); // VP8X EXIF flag cleared
+        Assert.Equal(0, stripped[20] & 0x08); // The "EXIF present" flag in the VP8X chunk is cleared.
     }
 
     [Fact]
-    public void Pdf_is_left_unchanged() =>
-        Assert.Equal(TestImages.Pdf(), FileInspector.StripMetadata(TestImages.Pdf(), FileInspector.Pdf));
+    public void Pdf_is_left_unchanged()
+    {
+        var original = TestImages.Pdf();
+
+        var stripped = FileInspector.StripMetadata(original, FileInspector.Pdf);
+
+        Assert.Equal(original, stripped);
+    }
 }

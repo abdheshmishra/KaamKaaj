@@ -6,7 +6,7 @@ using WorkerMarketplace.API.Identity.Access;
 
 namespace WorkerMarketplace.Tests.Identity;
 
-/// <summary>Test-only endpoints, one per access rule, to check the policies (API_CONTRACT §3).</summary>
+/// <summary>Test-only endpoints, one per access rule, so the tests can check each policy on its own.</summary>
 [ApiController]
 [ApiVersion(1)]
 [Route(ApiRoutes.Prefix + "/test-policy")]
