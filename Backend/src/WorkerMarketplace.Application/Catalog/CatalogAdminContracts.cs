@@ -115,8 +115,6 @@ public sealed class CategoryInputValidator : AbstractValidator<CategoryInput>
         RuleFor(x => x.NameNe).Must(n => n is null || n.Trim().Length is >= 2 and <= 60).WithErrorCode("OUT_OF_RANGE");
         RuleFor(x => x.DescriptionEn).MaximumLength(300).WithErrorCode("MAX_LENGTH");
         RuleFor(x => x.DescriptionNe).MaximumLength(300).WithErrorCode("MAX_LENGTH");
-        // Icons are attached once uploads exist (Phase 3 step 2).
-        RuleFor(x => x.IconUploadId).Null().WithErrorCode("UPLOAD_INVALID");
     }
 }
 

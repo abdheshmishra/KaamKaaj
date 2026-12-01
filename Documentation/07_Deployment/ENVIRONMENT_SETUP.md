@@ -46,10 +46,12 @@ cd Backend/src/WorkerMarketplace.API
 dotnet user-secrets set "ConnectionStrings:WorkerMarketplace" "Data Source=192.168.9.85;Initial Catalog=WorkerMarketplace_Dev;User Id=sanima;Password=<secret>;TrustServerCertificate=True;Encrypt=True"
 dotnet user-secrets set "Auth:SigningKey" "<random, at least 32 characters>"
 dotnet user-secrets set "Otp:HashKey" "<another random value, at least 32 characters>"
+dotnet user-secrets set "Files:LinkSigningKey" "<a third random value, at least 32 characters>"
 ```
 (Generate random values e.g. with `python -c "import secrets;print(secrets.token_urlsafe(48))"`. The API refuses to start without them.)
 
 **Development SMS:** sign-in codes are written to `%TEMP%\WorkerMarketplace\dev-sms.txt` instead of being sent.
+**Uploaded files (development):** stored privately in `%LOCALAPPDATA%\WorkerMarketplace\files` (change with `Files:LocalRoot`).
 Then from `Backend/`:
 - Build: `dotnet build` (warnings count as errors).
 - Tests: `dotnet test` (no database needed).

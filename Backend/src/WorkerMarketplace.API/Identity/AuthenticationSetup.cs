@@ -27,6 +27,7 @@ internal static class AuthenticationSetup
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
         services.AddScoped<IRequestContext, HttpRequestContext>();
+        services.AddScoped<WorkerMarketplace.Application.Files.IPublicBaseUrl, WorkerMarketplace.API.Files.HttpPublicBaseUrl>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         // Configured from the final settings (so test and environment overrides apply), not at registration time.

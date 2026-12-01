@@ -67,6 +67,7 @@ public static class ApiFoundationExtensions
 
         app.UseMiddleware<CorrelationIdMiddleware>();
         app.UseMiddleware<SecurityHeadersMiddleware>();
+        app.UseMiddleware<IdempotencyBuffering>();
         // One line per request: method, path, status, time. No query string or body; secret path parts are hidden.
         app.UseSerilogRequestLogging(options => options.GetMessageTemplateProperties = (context, path, elapsed, status) =>
         [

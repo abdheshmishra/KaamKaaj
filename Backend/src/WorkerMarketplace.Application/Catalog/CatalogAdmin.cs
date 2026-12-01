@@ -4,6 +4,7 @@ using WorkerMarketplace.Application.Common;
 using WorkerMarketplace.Application.Operations;
 using WorkerMarketplace.Core.Catalog;
 using WorkerMarketplace.Core.Common;
+using WorkerMarketplace.Core.Files;
 
 namespace WorkerMarketplace.Application.Catalog;
 
@@ -12,7 +13,7 @@ namespace WorkerMarketplace.Application.Catalog;
 /// Activation needs a Nepali name (UX-38) and, for fixed-price services, a price range (UX-39) — the database checks it
 /// too. Every change is audited; edits need the current ETag (If-Match).
 /// </summary>
-public sealed class CatalogAdmin(IAppDbContext db, ICurrentUser currentUser, AuditTrail audit)
+public sealed class CatalogAdmin(IAppDbContext db, ICurrentUser currentUser, AuditTrail audit, Files.FileService files)
 {
     public const string NepaliNameRequired = "NEPALI_NAME_REQUIRED";
     public const string PriceRangeRequired = "PRICE_RANGE_REQUIRED";
@@ -32,8 +33,11 @@ public sealed class CatalogAdmin(IAppDbContext db, ICurrentUser currentUser, Aud
                 .ToDictionaryAsync(r => r.CategoryId, r => (decimal?)r.CommissionPercent, ct).ConfigureAwait(false)
             : [];
 
+        var iconIds = categories.Where(c => c.IconFileId != null).Select(c => c.IconFileId!.Value).ToList();
+        var icons = await db.Set<StoredFile>().AsNoTracking().Where(f => iconIds.Contains(f.Id))
+            .ToDictionaryAsync(f => f.Id, f => f.PublicId, ct).ConfigureAwait(false);
         var items = categories.Select(c => new AdminCategory(c.PublicId, c.NameEn, c.NameNe, c.DescriptionEn, c.DescriptionNe,
-            IconFileId: null, c.SortOrder, c.IsActive,
+            c.IconFileId is { } fid ? icons.GetValueOrDefault(fid) : null, c.SortOrder, c.IsActive,
             counts.TryGetValue(c.Id, out var n) ? n.Active : 0, counts.TryGetValue(c.Id, out var t) ? t.Total : 0,
             commission.GetValueOrDefault(c.Id), Concurrency.ETag(c.RowVersion))).ToList();
         return new AdminCategoryList(items, Concurrency.ListETag(categories.Select(c => ((long)c.Id, c.RowVersion))));
@@ -46,13 +50,15 @@ public sealed class CatalogAdmin(IAppDbContext db, ICurrentUser currentUser, Aud
         var nextOrder = (await categories.MaxAsync(c => (int?)c.SortOrder, ct).ConfigureAwait(false) ?? 0) + 1;
         var category = new ServiceCategory { SortOrder = nextOrder, IsActive = false };
         Apply(category, input);
+        var icon = await IconAsync(input.IconUploadId, null, ct).ConfigureAwait(false);
+        category.IconFileId = icon?.Id;
         categories.Add(category);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         audit.Add("catalog.category.create", "ServiceCategory", category.PublicId.ToString(), currentUser.UserId, Actor,
             after: Snapshot(category));
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
 
-        return ToAdmin(category, 0, 0) with
+        return ToAdmin(category, 0, 0, icon?.PublicId) with
         {
             Warnings = category.DescriptionNe is null ? ["NEPALI_DESCRIPTION_MISSING"] : null,
         };
@@ -71,11 +77,13 @@ public sealed class CatalogAdmin(IAppDbContext db, ICurrentUser currentUser, Aud
 
         var before = Snapshot(category);
         Apply(category, input);
+        var icon = await IconAsync(input.IconUploadId, category.IconFileId, ct).ConfigureAwait(false);
+        category.IconFileId = icon?.Id;
         audit.Add("catalog.category.update", "ServiceCategory", category.PublicId.ToString(), currentUser.UserId, Actor,
             after: Snapshot(category), before: before);
         await SaveAsync(ct).ConfigureAwait(false);
         var (active, total) = await ServiceCountsAsync(category.Id, ct).ConfigureAwait(false);
-        return ToAdmin(category, active, total);
+        return ToAdmin(category, active, total, icon?.PublicId);
     }
 
     public async Task<AdminCategoryList> ReorderCategoriesAsync(IReadOnlyList<Guid> orderedIds, string? ifMatch, CancellationToken ct)
@@ -399,9 +407,16 @@ public sealed class CatalogAdmin(IAppDbContext db, ICurrentUser currentUser, Aud
         s.NameEn, s.NameNe, s.BookingMode, s.PriceBasis, s.UnitNameEn, s.MinHours, s.IsActive, s.SortOrder,
     };
 
-    private static AdminCategory ToAdmin(ServiceCategory c, int active, int total) =>
-        new(c.PublicId, c.NameEn, c.NameNe, c.DescriptionEn, c.DescriptionNe, null, c.SortOrder, c.IsActive, active, total,
+    private static AdminCategory ToAdmin(ServiceCategory c, int active, int total, Guid? iconFileId) =>
+        new(c.PublicId, c.NameEn, c.NameNe, c.DescriptionEn, c.DescriptionNe, iconFileId, c.SortOrder, c.IsActive, active, total,
             null, Concurrency.ETag(c.RowVersion));
+
+    /// <summary>The icon upload to attach (the caller's own, purpose CategoryIcon), or null to have no icon.</summary>
+    private async Task<StoredFile?> IconAsync(Guid? uploadId, long? currentFileId, CancellationToken ct) =>
+        uploadId is { } id
+            ? await files.ClaimUploadAsync(id, FilePurpose.CategoryIcon, currentUser.UserId ?? 0, currentFileId, "iconUploadId", ct)
+                .ConfigureAwait(false)
+            : null;
 
     private static AdminServiceDetail ToDetail(Service s, Guid categoryPublicId) =>
         new(s.PublicId, categoryPublicId, s.NameEn, s.NameNe, s.DescriptionEn, s.DescriptionNe, s.WhatsIncludedEn,

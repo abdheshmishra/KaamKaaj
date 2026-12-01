@@ -92,3 +92,10 @@ The catalog engine is ready but holds no real content: the 6 categories are inac
 Needed (entered by an admin through the admin endpoints, no code change): Nepali category names, the service list per
 category with English/Nepali names, booking mode, price basis, min/max price ranges, commission % per category, and
 the visit/inspection fee amounts (still open decision OD-04b).
+
+### KI-012 | 2026-12-01 | Medium — Files: storage provider and virus scanner to choose before launch
+1. Files are stored on the API server's disk (private folder). Before launch choose a durable store with backups (e.g. a
+   cloud object store) — only the storage class changes (D-046).
+2. No real virus scanner yet: development uses an EICAR-only stand-in. Choose one (e.g. ClamAV) before real users upload.
+3. Unattached uploads older than 24 h should be deleted by a clean-up job (not built yet); expired idempotency records
+   likewise (they are ignored after 24 h).

@@ -49,6 +49,14 @@ public static class DependencyInjection
                 _ => new UnconfiguredSmsSender(),
             });
 
+        services.AddSingleton<Application.Files.IFileStorage, Files.LocalFileStorage>();
+        services.AddSingleton<Application.Files.IFileScanner>(provider =>
+            provider.GetRequiredService<IOptions<Application.Files.FilesOptions>>().Value.Scanner switch
+            {
+                "DevSignature" => new Files.DevSignatureScanner(),
+                _ => new Files.NoScanner(),
+            });
+
         services.AddHealthChecks()
             .AddCheck<DatabaseHealthCheck>("database", tags: [HealthTags.Ready]);
 

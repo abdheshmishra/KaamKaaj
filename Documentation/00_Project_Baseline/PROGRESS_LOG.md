@@ -4,6 +4,48 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (17)
+Phase / milestone: Phase 3 — step 3.2 files and secure uploads
+Status: IN PROGRESS (Phase 3)
+
+### Completed
+- `POST /api/v1/uploads`, `GET /files/{id}/view-link`, `GET /files/content/{token}` (D-046).
+- Content-based type checks, size limits, EXIF/XMP/IPTC removal for JPEG/PNG/WebP, scanning (dev EICAR stand-in),
+  private local storage, signed links (5 min / 24 h public), access rules, audited identity-document links.
+- Idempotency store for all "Idempotency: required" endpoints (migration 004, script `004_IdempotencyRecords.sql`, applied).
+- Category icons attach through uploads and appear in the public catalog.
+- Fixed during testing: a retried upload was refused as "different request" (random multipart separator) — uploads now
+  compare form fields and file contents.
+
+### Tests performed
+- Script 004 applied with `sqlcmd -b`; 4 migrations in dev.
+- `dotnet build` → 0 warnings. `dotnet test` with `WM_TEST_DB` → **147 passed, 0 failed** (5 metadata/type unit tests +
+  9 end-to-end file tests): stored and served without GPS data (also on disk), private no-store link ~5 min, link token
+  not in logs; 9 MB → 413; PDF as photo → 415, PDF as identity document → 201; renamed program → 415; unknown purpose →
+  422; PNG/WebP accepted; customer icon upload → 403, anonymous → 401; retried upload → same uploadId and one stored
+  file, different body → IDEMPOTENCY_KEY_REUSED, other user same key OK; admin create retried → one category; EICAR →
+  Rejected, not stored, attach → FILE_REJECTED, link → 404; identity document visible to owner and kyc.review only,
+  both audited; forged and expired links → 404; category icon in public catalog with 24 h cacheable link.
+- API started with the new `Files:LinkSigningKey` user-secret: `/health/ready` Healthy, public catalog `{"items":[]}`,
+  upload without sign-in 401, no error lines in the log.
+- Dev database afterwards: 0 files, 0 idempotency records, 6 categories, 0 audit rows; temporary test folders removed.
+
+### Decisions made
+- D-046 files and uploads.
+
+### Open issues / blockers
+- KI-012 (new) storage provider, real virus scanner, clean-up jobs. KI-011 catalog content. KI-009 ward list (step 3.4).
+
+### Next 3 actions
+1. Step 3.3: provider sign-up (KYC applications for individual workers and companies, documents) + admin review queue.
+2. Step 3.4: provider services, rates, service areas, availability (needs ward list KI-009).
+3. Owner: catalog content (KI-011), ward list (KI-009).
+
+### Git state
+- Branch: develop · pushed to origin after this session's commit
+
+---
+
 ## Session 2026-12-01 (16)
 Phase / milestone: Phase 3 — step 3.1 catalog and pricing
 Status: IN PROGRESS (Phase 3)

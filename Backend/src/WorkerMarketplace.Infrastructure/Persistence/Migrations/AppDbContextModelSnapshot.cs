@@ -1682,6 +1682,60 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("WorkerMarketplace.Core.Operations.IdempotencyRecord", b =>
+                {
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<byte[]>("RequestHash")
+                        .IsRequired()
+                        .HasColumnType("varbinary(32)");
+
+                    b.Property<string>("ResponseBodyJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<short>("ResponseStatus")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("UserId", "IdempotencyKey");
+
+                    b.HasIndex("ExpiresAtUtc")
+                        .HasDatabaseName("IX_IdempotencyRecords_ExpiresAtUtc");
+
+                    b.ToTable("IdempotencyRecords", "ops", t =>
+                        {
+                            t.HasCheckConstraint("CK_IdempotencyRecords_ResponseBodyJson", "[ResponseBodyJson] IS NULL OR ISJSON([ResponseBodyJson]) = 1");
+                        });
+                });
+
             modelBuilder.Entity("WorkerMarketplace.Core.Catalog.CommissionRule", b =>
                 {
                     b.HasOne("WorkerMarketplace.Core.Catalog.ServiceCategory", null)

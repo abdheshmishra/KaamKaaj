@@ -1,14 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using WorkerMarketplace.Application.Abstractions;
+using WorkerMarketplace.Application.Files;
 using WorkerMarketplace.Core.Catalog;
 using WorkerMarketplace.Core.Common;
+using WorkerMarketplace.Core.Files;
 
 namespace WorkerMarketplace.Application.Catalog;
 
 // GET /catalog/* (API_AUTH_CATALOG_PROVIDERS §3). Anonymous and read-only. Only active categories/services are offered
 // for new work; names come in the requested language with English fallback (FR-LOC-002).
-
-public sealed record FileLink(Guid FileId, string Url, DateTime ExpiresAtUtc);
 
 public sealed record CategoryItem(Guid CategoryId, string Name, string NameEn, string? Description, FileLink? Icon, int SortOrder);
 
@@ -33,14 +33,19 @@ public sealed record SearchService(Guid ServiceId, string Name, string CategoryN
 
 public sealed record CatalogSearchResult(IReadOnlyList<SearchCategory> Categories, IReadOnlyList<SearchService> Services);
 
-public sealed class PublicCatalog(IAppDbContext db)
+public sealed class PublicCatalog(IAppDbContext db, FileService files)
 {
     public async Task<CategoryList> CategoriesAsync(string language, CancellationToken ct)
     {
-        var rows = await db.Set<ServiceCategory>().AsNoTracking().Where(c => c.IsActive)
-            .OrderBy(c => c.SortOrder).ThenBy(c => c.Id).ToListAsync(ct).ConfigureAwait(false);
-        return new CategoryList(rows.Select(c => new CategoryItem(c.PublicId, Text(language, c.NameEn, c.NameNe)!, c.NameEn,
-            Text(language, c.DescriptionEn, c.DescriptionNe), Icon: null, c.SortOrder)).ToList());
+        var rows = await (from c in db.Set<ServiceCategory>().AsNoTracking()
+                          join f in db.Set<StoredFile>().AsNoTracking() on c.IconFileId equals f.Id into icons
+                          from f in icons.DefaultIfEmpty()
+                          where c.IsActive
+                          orderby c.SortOrder, c.Id
+                          select new { c, f }).ToListAsync(ct).ConfigureAwait(false);
+        return new CategoryList(rows.Select(x => new CategoryItem(x.c.PublicId, Text(language, x.c.NameEn, x.c.NameNe)!, x.c.NameEn,
+            Text(language, x.c.DescriptionEn, x.c.DescriptionNe),
+            x.f is { ScanStatus: FileScanStatus.Clean, DeletedAtUtc: null } ? files.Link(x.f) : null, x.c.SortOrder)).ToList());
     }
 
     public async Task<CategoryServices> ServicesAsync(Guid categoryId, BookingMode? bookingMode, string language, CancellationToken ct)

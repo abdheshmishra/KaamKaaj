@@ -6,13 +6,13 @@ namespace WorkerMarketplace.API.Foundation;
 
 /// <summary>
 /// Hides secrets that travel in URL paths before they reach the logs (API_AUTH_CATALOG_PROVIDERS §0.7):
-/// staff password-link tokens and company invitation tokens.
+/// staff password-link tokens, company invitation tokens and signed file-link tokens.
 /// </summary>
 internal static partial class LogRedaction
 {
     public static string Path(string path) => SecretSegment().Replace(path, "$1{token}");
 
-    [GeneratedRegex("(/auth/staff/password-links/|/company/invitations/)[^/?]+", RegexOptions.IgnoreCase)]
+    [GeneratedRegex("(/auth/staff/password-links/|/company/invitations/|/files/content/)[^/?]+", RegexOptions.IgnoreCase)]
     private static partial Regex SecretSegment();
 }
 

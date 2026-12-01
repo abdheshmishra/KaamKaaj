@@ -316,3 +316,23 @@ idempotency-key storage, provider/company access facts, SMS gateway (OD-15), war
   continuing" on deactivation is 0 until bookings exist (Phase 4); customer notifications on deactivation come with the
   notification module.
 - Public catalog language comes from `Accept-Language` (`ne` → Nepali with English fallback).
+
+### D-046 | 2026-12-01 | ACCEPTED — How files and uploads are built (step 3.2)
+- Storage: behind `IFileStorage`. For now a private folder on the server's own disk
+  (`Files:LocalRoot`, default `%LOCALAPPDATA%\WorkerMarketplace\files`), outside the repository and any web folder. A cloud
+  object store can replace it later by configuration (provider not chosen yet — KI-012).
+- Links: `GET /files/{id}/view-link` returns a signed link to `/api/v1/files/content/{token}`; the token is file id + expiry
+  signed with `Files:LinkSigningKey` (user-secrets). 5 minutes for private/restricted files, 24 h (rounded to the hour,
+  cacheable) for public images. Link tokens are hidden in logs like other secret URL parts.
+- Uploads: type decided by the file's first bytes (JPEG/PNG/WebP ≤ 8 MB; PDF ≤ 10 MB only for identity documents);
+  EXIF/XMP/IPTC/text metadata removed by our own small code (no new library), pixels untouched.
+- Virus scanning behind `IFileScanner`, run during the upload. Development uses a stand-in that rejects the EICAR test file;
+  with no scanner configured files stay Pending and can't be viewed (safe default). A real scanner is needed before launch
+  (KI-012). Rejected files are recorded but their bytes are never stored.
+- Access to view links: public images → anyone; identity documents → uploader or `Staff:kyc.review` (every link audited);
+  other private files → uploader only until bookings/chat/cases add their parties. Not allowed = 404.
+- Idempotency store built now (`ops.IdempotencyRecords`, migration 004): every endpoint marked "Idempotency: required"
+  stores its first answer (status < 500) for 24 h per user; same key + same request → same answer, different request →
+  422 IDEMPOTENCY_KEY_REUSED. For uploads the comparison uses form fields and file contents (the multipart separator is
+  random per attempt). The stored answer is saved right after the action (not in the same transaction).
+- Category icons: `iconUploadId` now attaches a clean `CategoryIcon` upload; the public catalog returns a 24 h icon link.

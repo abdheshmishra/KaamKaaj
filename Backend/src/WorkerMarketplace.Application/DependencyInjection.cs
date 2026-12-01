@@ -19,6 +19,8 @@ public static class DependencyInjection
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<AuthOptions>().Bind(configuration.GetSection(AuthOptions.Section))
             .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<Files.FilesOptions>().Bind(configuration.GetSection(Files.FilesOptions.Section))
+            .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<StaffOptions>().Bind(configuration.GetSection(StaffOptions.Section))
             .ValidateDataAnnotations().ValidateOnStart();
 
@@ -30,6 +32,7 @@ public static class DependencyInjection
         services.AddScoped<StaffAccess>();
         services.AddScoped<StaffBootstrap>();
         services.AddScoped<AuditTrail>();
+        services.AddScoped<Files.FileService>();
         services.AddScoped<Catalog.PublicCatalog>();
         services.AddScoped<Catalog.CatalogAdmin>();
         services.AddScoped<Catalog.PricingAdmin>();

@@ -23,6 +23,7 @@ public sealed class TestApiFactory : WebApplicationFactory<Program>
             ["ConnectionStrings:WorkerMarketplace"] = UnreachableDatabase,
             ["Auth:SigningKey"] = TestKeys.SigningKey,
             ["Otp:HashKey"] = TestKeys.OtpHashKey,
+            ["Files:LinkSigningKey"] = TestKeys.FileLinkKey,
         }));
         builder.ConfigureServices(services =>
             services.AddControllers().AddApplicationPart(typeof(TestOnlyController).Assembly));
@@ -34,4 +35,5 @@ public static class TestKeys
 {
     public const string SigningKey = "test-signing-key-0123456789-abcdefghijklmnopqrstuvwxyz";
     public const string OtpHashKey = "test-otp-hash-key-0123456789-abcdefghijklmnopqrstuvwxyz";
+    public const string FileLinkKey = "test-file-link-key-0123456789-abcdefghijklmnopqrstuvwxyz";
 }

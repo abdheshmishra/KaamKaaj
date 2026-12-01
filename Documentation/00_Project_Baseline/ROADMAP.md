@@ -95,7 +95,8 @@ Steps (D-045): 3.1 catalog and pricing → 3.2 files and secure uploads → 3.3 
       (categories, services, detail, search), admin editing with activation rules, price ranges/fees, commission history.
 - [ ] Worker profile, skills, rates, availability, service areas.
 - [ ] Company profile, documents, members, role-scoped access.
-- [ ] Secure document upload + admin review workflow.
+- [~] Secure document upload + admin review workflow — uploads DONE (step 3.2, D-046): `POST /uploads`, signed view links,
+      content-type checks, photo metadata removal, scanning, idempotency store; admin review comes with step 3.3.
 - [ ] Worker search filters and verification labels.
 
 Exit: admin edits catalog without code changes · unapproved providers can't accept bookings · company isolation · search returns only eligible providers.

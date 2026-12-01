@@ -36,6 +36,9 @@ public sealed partial class AuthApiFactory : WebApplicationFactory<Program>
     }
 
     public MutableClock Clock { get; } = new(DateTimeOffset.UtcNow);
+
+    /// <summary>Uploaded test files go here and are deleted when the test ends.</summary>
+    public string FileRoot { get; } = Path.Combine(Path.GetTempPath(), "wm-test-files", Guid.NewGuid().ToString("N"));
     public CapturingSms Sms { get; } = new();
     public CapturingLogSink Logs { get; } = new();
 
@@ -57,6 +60,8 @@ public sealed partial class AuthApiFactory : WebApplicationFactory<Program>
         {
             ["Auth:SigningKey"] = TestKeys.SigningKey,
             ["Otp:HashKey"] = TestKeys.OtpHashKey,
+            ["Files:LinkSigningKey"] = TestKeys.FileLinkKey,
+            ["Files:LocalRoot"] = FileRoot,
         }));
         builder.ConfigureTestServices(services =>
         {
@@ -95,6 +100,10 @@ public sealed partial class AuthApiFactory : WebApplicationFactory<Program>
 
             _transaction.Dispose();
             _connection.Dispose();
+            if (Directory.Exists(FileRoot))
+            {
+                Directory.Delete(FileRoot, recursive: true);
+            }
         }
     }
 

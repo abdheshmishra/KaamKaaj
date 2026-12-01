@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-01 (Phase 3 step 3.1)
+Last updated: 2026-12-01 (Phase 3 step 3.2)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -34,6 +34,8 @@ Full truth: `PROJECT_CONTEXT.md`.
 - Phase 3 — Catalog, worker and company onboarding: **IN PROGRESS** (started 2026-12-01, step plan D-045).
   - Step 3.1 DONE: catalog and pricing (migration 003, public catalog + admin catalog/pricing/commission). 133 tests pass.
     The 6 categories are inactive with English names only; real catalog content is needed from the owner (KI-011).
+  - Step 3.2 DONE: uploads, signed file links, metadata removal, scanning stand-in, idempotency store (migration 004,
+    D-046). 147 tests pass. New user-secret `Files:LinkSigningKey` (set on this PC). Storage/scanner choice open (KI-012).
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
@@ -49,8 +51,8 @@ Full truth: `PROJECT_CONTEXT.md`.
 - Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
 
 ## Next 3 actions (in order)
-1. Step 3.2: files and secure uploads (private storage, upload + view-link endpoints, type/size checks, EXIF removal).
-2. Step 3.3: provider sign-up (KYC applications) and admin review queue.
+1. Step 3.3: provider sign-up (KYC applications, documents) and admin review queue.
+2. Step 3.4: provider services, rates, areas, hours (needs ward list KI-009).
 3. Owner: catalog content (KI-011), ward list (KI-009, needed for step 3.4), optionally the real first admin.
 
 ## Suggested first message for the next session

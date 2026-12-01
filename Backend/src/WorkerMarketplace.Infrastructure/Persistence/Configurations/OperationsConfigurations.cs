@@ -11,6 +11,20 @@ internal static class Ops
     public const string Schema = "ops";
 }
 
+internal sealed class IdempotencyRecordConfiguration : IEntityTypeConfiguration<IdempotencyRecord>
+{
+    public void Configure(EntityTypeBuilder<IdempotencyRecord> b)
+    {
+        b.ToTable("IdempotencyRecords", Ops.Schema, t =>
+            t.HasCheck(nameof(IdempotencyRecord.ResponseBodyJson), "[ResponseBodyJson] IS NULL OR ISJSON([ResponseBodyJson]) = 1"));
+        b.HasKey(x => new { x.UserId, x.IdempotencyKey });
+        b.Property(x => x.IdempotencyKey).IsCode(64);
+        b.Property(x => x.Endpoint).IsCode(200);
+        b.Property(x => x.RequestHash).HasColumnType("varbinary(32)");
+        b.HasIndex(x => x.ExpiresAtUtc).HasDatabaseName("IX_IdempotencyRecords_ExpiresAtUtc"); // clean-up of old keys
+    }
+}
+
 internal sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
 {
     public void Configure(EntityTypeBuilder<AuditLog> b)

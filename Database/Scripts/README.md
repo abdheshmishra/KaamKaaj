@@ -7,5 +7,6 @@ Never edit a script or migration after it has been applied; make a new migration
 | # | Script | What it creates | Applied to dev |
 |---|---|---|---|
 | 001 | `001_IdentityAndLocations.sql` | Schemas `idn` and `geo`: 12 identity tables (users, roles, permissions, OTP codes, sessions, refresh tokens, terms, devices, preferences) and 4 location tables (wards keep history); 12 check rules; 4 append-only triggers; 6 roles and 25 staff permissions | 2026-12-01 |
+| 004 | `004_IdempotencyRecords.sql` | `ops.IdempotencyRecords` (first answer per user + Idempotency-Key, 24 h) | 2026-12-01 |
 | 003 | `003_Catalog.sql` | Schemas `fil` and `cat`: `fil.Files`, `cat.ServiceCategories` + history, `cat.Services` + history, `cat.CommissionRules` (append-only trigger); activation and price-range checks; 6 MVP categories seeded inactive | 2026-12-01 |
 | 002 | `002_AuditLog.sql` | Schema `ops` with `ops.AuditLogs` (append-only trigger, JSON checks, 3 indexes) | 2026-12-01 |
