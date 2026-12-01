@@ -4,6 +4,48 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (12)
+Phase / milestone: Phase 2 — phone sign-in (OTP login)
+Status: IN PROGRESS (Phase 2)
+
+### Completed
+- Endpoints (API_AUTH_CATALOG_PROVIDERS §1): `POST /api/v1/auth/send-otp`, `POST /auth/verify-otp`, `POST /auth/refresh`,
+  `POST /auth/logout`, `GET /auth/me` (D-041).
+- Codes: 6 digits, HMAC-hashed and bound to phone + purpose, 5-minute expiry, 5 attempts, single use, new code cancels
+  the old one, limits per phone/IP/device with `Retry-After`.
+- Sign-in creates new customers (PendingProfile, Customer role, marketing off), opens a session, issues a 15-minute
+  access token and a rotating refresh token; reuse of an old refresh token ends the session; web apps get a secure cookie.
+- Development SMS file sender; `Auth:SigningKey` and `Otp:HashKey` stored in this PC's user-secrets (not in Git).
+- Fixed during testing: test helper cleanup; business errors were logged as crashes with stack traces.
+
+### Tests performed
+- `dotnet build` → 0 warnings. `dotnet test` without database → 67 passed, 22 skipped.
+- With `WM_TEST_DB` (dev database) → **89 passed, 0 failed**: 20 end-to-end sign-in tests over HTTP on SQL Server 2016
+  (identical answer for new/existing numbers, PHONE_INVALID, 60-second and hourly limits with Retry-After, old code stops
+  working, new customer created, provider app starts in provider role, attempts countdown → locked, expiry, single use,
+  other phone's code, AdminWeb refused, closed account refused, code never in responses/logs, web cookie flags,
+  rotation + reuse ends session, expired/unknown tokens, logout one device only, `/auth/me` own data, TOKEN_EXPIRED).
+  Afterwards: 0 users, 0 codes, 0 sessions, 0 tokens left (each test is one rolled-back transaction).
+- Manual run on the real API + dev database: send-otp 202 → code in dev SMS file → verify 200 (new customer) →
+  `/auth/me` 200 → refresh 200 → reuse 401 with "session ended" warning; code found 0 times in the API log.
+  This left one test customer (+9779800000001) in the dev database.
+
+### Decisions made
+- D-041 how phone sign-in is built.
+
+### Open issues / blockers
+- KI-010 (new) sign-in pieces waiting for other modules. KI-009 ward list. KI-006 shared server.
+
+### Next 3 actions
+1. Staff sign-in (work email + password + OTP), staff password links.
+2. Active-role switching, session list/revoke, policies (Customer, Provider, Staff:<permission>…) and account-status checks.
+3. Clean-database test (drop/recreate a throwaway database, apply all migrations) → Phase 2 exit check.
+
+### Git state
+- Branch: develop · pushed to origin after this session's commit
+
+---
+
 ## Session 2026-12-01 (11)
 Phase / milestone: Phase 2 — first database tables (migration spike, DATABASE_SCHEMA §8 step 1)
 Status: IN PROGRESS (Phase 2)

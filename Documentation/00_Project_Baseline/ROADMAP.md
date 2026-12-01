@@ -72,7 +72,9 @@ Exit criteria
 - [~] SQL Server + EF Core migrations — first migration applied to `WorkerMarketplace_Dev` (D-040): 16 identity + location tables,
       checks, append-only triggers, temporal wards, roles/permissions seed. Other modules' tables arrive with their phases.
       Location rows (provinces → wards) wait for a verified official list.
-- [ ] Users, roles, OTP provider abstraction, login, refresh-token rotation.
+- [~] Users, roles, OTP provider abstraction, login, refresh-token rotation — DONE for phone sign-in (D-041): send-otp,
+      verify-otp (creates customer), refresh with rotation + reuse detection, logout, `GET /auth/me`. Still to do: staff
+      login (email + password + OTP), active-role switching, session list/revoke.
 - [ ] Policy-based authorization and account status checks.
 - [x] Structured logging, global exception handling, health checks, API versioning, Swagger (D-039).
 - [x] Unit/integration test foundation (xUnit, in-memory API tests, model tests, optional real-database tests via `WM_TEST_DB`); reference roles and permissions seeded (D-040).

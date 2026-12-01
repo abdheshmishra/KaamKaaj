@@ -25,6 +25,17 @@ internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails,
                 problem.Status = StatusFor(app.Kind);
                 problem.Title = app.Message;
                 problem.Extensions["code"] = app.Code;
+                foreach (var (name, value) in app.Details)
+                {
+                    problem.Extensions[name] = value;
+                }
+
+                if (app.RetryAfter is { } wait)
+                {
+                    httpContext.Response.Headers.RetryAfter =
+                        ((int)Math.Ceiling(wait.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
+
                 logger.LogInformation("Request ended with {ErrorCode} ({Status})", app.Code, problem.Status);
                 break;
 
@@ -74,6 +85,7 @@ internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails,
         ErrorKind.BusinessRule => StatusCodes.Status422UnprocessableEntity,
         ErrorKind.PreconditionRequired => StatusCodes.Status428PreconditionRequired,
         ErrorKind.RateLimited => StatusCodes.Status429TooManyRequests,
+        ErrorKind.ServiceUnavailable => StatusCodes.Status503ServiceUnavailable,
         _ => StatusCodes.Status500InternalServerError,
     };
 }

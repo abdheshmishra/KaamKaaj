@@ -2,6 +2,8 @@ using System.Globalization;
 using Serilog;
 using Serilog.Formatting.Compact;
 using WorkerMarketplace.API.Foundation;
+using WorkerMarketplace.API.Identity;
+using WorkerMarketplace.Application;
 using WorkerMarketplace.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -30,7 +32,9 @@ builder.Services.AddSerilog((services, logger) =>
 });
 
 builder.Services.AddApiFoundation(builder.Environment);
+builder.Services.AddApplication(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddApiAuthentication();
 
 var app = builder.Build();
 

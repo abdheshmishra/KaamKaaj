@@ -93,6 +93,8 @@ public static class ApiFoundationExtensions
             ResponseWriter = HealthResponseWriter.WriteAsync,
         });
 
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.MapControllers();
 
         return app;

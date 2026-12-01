@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-01 (Phase 2 step 2)
+Last updated: 2026-12-01 (Phase 2 step 3)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -25,6 +25,8 @@ Full truth: `PROJECT_CONTEXT.md`.
   - Step 2 DONE: first migration applied to `WorkerMarketplace_Dev` — 12 identity + 4 location tables, checks,
     append-only triggers, temporal wards, 6 roles + 25 permissions (D-040, `Database/Scripts/001_…sql`).
     43 tests pass (+2 real-database tests when `WM_TEST_DB` is set).
+  - Step 3 DONE: phone sign-in — send-otp, verify-otp, refresh, logout, `/auth/me` (D-041). 89 tests pass with
+    `WM_TEST_DB` (20 end-to-end sign-in tests on SQL Server, rolled back). Dev codes go to `%TEMP%\WorkerMarketplace\dev-sms.txt`.
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
@@ -33,15 +35,16 @@ Full truth: `PROJECT_CONTEXT.md`.
 - SQL Server 192.168.9.85 (CCOMS-UAT, SQL 2016 SP3): database `WorkerMarketplace_Dev` created, still empty (KI-006).
 
 ## Not done / not verified
-- No business endpoints yet. Only identity + location tables exist; location rows are empty (KI-009).
+- Only sign-in endpoints exist. Only identity + location tables exist; location rows are empty (KI-009).
+- Sign-in gaps waiting for other modules: KI-010.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-06b (before Phase 4), OD-09, OD-15; follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
 
 ## Next 3 actions (in order) — Phase 2
-1. Identity: OTP sending abstraction (fake SMS in development), `POST /auth/send-otp`, `POST /auth/verify-otp`, user creation.
-2. JWT access tokens + rotated refresh tokens (session families), `PUT /auth/me/active-role`.
-3. Policies + account-status checks; clean-database test (Phase 2 exit).
+1. Staff sign-in: work email + password + OTP (`/auth/staff/login`, password links).
+2. `PUT /auth/me/active-role`, sessions list/revoke, policies (Customer, Provider, Staff:<permission>…), account-status checks.
+3. Clean-database test (throwaway DB, all migrations from zero) → Phase 2 exit.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in D:\KaamKaaj (branch develop). Read

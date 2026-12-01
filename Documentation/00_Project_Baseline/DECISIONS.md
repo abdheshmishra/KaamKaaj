@@ -228,3 +228,25 @@ Errors follow API_CONTRACT §4 exactly (Problem Details with `code` and `traceId
   official list (DATABASE_SCHEMA §8 step 4), not typed from memory.
 - Code-analysis rule CA1711 is switched off because entity names follow the approved table names (`Permission`).
 - Real-database tests only run when `WM_TEST_DB` is set; each runs inside a rolled-back transaction.
+
+### D-041 | 2026-12-01 | ACCEPTED — How phone sign-in is built
+- Use cases live in Application and use the database through `IAppDbContext` (EF Core abstractions, no SQL Server
+  types); Infrastructure's `AppDbContext` implements it. Input rules use FluentValidation (D-039).
+- OTP: 6 random digits; only HMAC-SHA256(key, purpose|phone|code) is stored, so a code works only for its phone and
+  purpose. Single use and attempt counting are done with conditional database updates (safe under parallel requests).
+  Limits are counted from `idn.OtpRequests`: 1 per 60 s and 5 per hour per phone, 20 per hour per IP (API_CONTRACT §13),
+  and 10 per hour per device (the contract named a device limit without a number). The "30 verify attempts per hour per
+  user" limit is already implied (5 codes × 5 attempts = 25).
+- Tokens: 15-minute JWT (HMAC-SHA256) with `sub`, `sid`, `role`, `lang` (+ `perm` for staff later); the internal user
+  Id is never in a token. Refresh tokens are random 256-bit values (`rt_…`), stored as SHA-256 only, rotated on every
+  use; reusing a used token ends the whole session. Web apps get the refresh token only as an HttpOnly, Secure,
+  SameSite=Strict cookie on `/api/v1/auth`.
+- Secrets (`Auth:SigningKey`, `Otp:HashKey`, ≥ 32 characters) come from user-secrets / environment; the app refuses to
+  start without them.
+- SMS: `ISmsSender`. Development writes messages to `%TEMP%\WorkerMarketplace\dev-sms.txt` (outside the repository,
+  never to the log, refused outside Development). Other environments answer 503 until the gateway is chosen (OD-15).
+- Temporary gaps (KI-010): SMS is sent directly, not through the outbox (that table comes with the communication
+  module); no `cus.CustomerProfiles` row yet (customer tables come next phase); SMS text is English only; `/auth/me`
+  returns empty lists for bookings/payments/cases until those modules exist.
+- Expected business errors are logged as information, not as crashes (ASP.NET's duplicate "unhandled exception"
+  log line is switched off; real crashes are still logged as errors by our handler).

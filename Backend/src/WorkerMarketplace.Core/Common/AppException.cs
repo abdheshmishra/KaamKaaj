@@ -35,6 +35,18 @@ public class AppException : Exception
     /// <summary>Field-level problems (field name to codes), only for validation errors.</summary>
     public IReadOnlyDictionary<string, string[]>? Errors { get; }
 
+    /// <summary>Extra safe-to-show values added to the error body, e.g. <c>attemptsRemaining</c>.</summary>
+    public Dictionary<string, object?> Details { get; } = [];
+
+    /// <summary>For 429 responses: how long the caller should wait (sent as the Retry-After header).</summary>
+    public TimeSpan? RetryAfter { get; init; }
+
+    public AppException WithDetail(string name, object? value)
+    {
+        Details[name] = value;
+        return this;
+    }
+
     /// <summary>Not found, or not yours: both look the same to the caller (API_CONTRACT §3).</summary>
     public static AppException NotFound() =>
         new(ErrorKind.NotFound, ErrorCodes.NotFound, "We couldn't find that.");

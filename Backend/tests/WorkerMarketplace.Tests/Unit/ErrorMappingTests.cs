@@ -18,6 +18,7 @@ public sealed class ErrorMappingTests
     [InlineData(ErrorKind.BusinessRule, 422)]
     [InlineData(ErrorKind.PreconditionRequired, 428)]
     [InlineData(ErrorKind.RateLimited, 429)]
+    [InlineData(ErrorKind.ServiceUnavailable, 503)]
     public void Error_kind_maps_to_contract_status(ErrorKind kind, int expectedStatus) =>
         Assert.Equal(expectedStatus, ApiExceptionHandler.StatusFor(kind));
 

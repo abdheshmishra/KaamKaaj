@@ -2,9 +2,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Infrastructure.Persistence;
 using WorkerMarketplace.Infrastructure.Services;
+using WorkerMarketplace.Infrastructure.Sms;
 
 namespace WorkerMarketplace.Infrastructure;
 
@@ -34,6 +36,16 @@ public static class DependencyInjection
                 sql.EnableRetryOnFailure(maxRetryCount: 3);
             })
             .AddInterceptors(provider.GetRequiredService<AuditingInterceptor>()));
+
+        services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
+
+        services.AddOptions<SmsOptions>().Bind(configuration.GetSection(SmsOptions.Section));
+        services.AddSingleton<ISmsSender>(provider =>
+            provider.GetRequiredService<IOptions<SmsOptions>>().Value.Provider switch
+            {
+                "DevFile" => ActivatorUtilities.CreateInstance<DevFileSmsSender>(provider),
+                _ => new UnconfiguredSmsSender(),
+            });
 
         services.AddHealthChecks()
             .AddCheck<DatabaseHealthCheck>("database", tags: [HealthTags.Ready]);

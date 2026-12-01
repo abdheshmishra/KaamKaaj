@@ -21,8 +21,17 @@ public sealed class TestApiFactory : WebApplicationFactory<Program>
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["ConnectionStrings:WorkerMarketplace"] = UnreachableDatabase,
+            ["Auth:SigningKey"] = TestKeys.SigningKey,
+            ["Otp:HashKey"] = TestKeys.OtpHashKey,
         }));
         builder.ConfigureServices(services =>
             services.AddControllers().AddApplicationPart(typeof(TestOnlyController).Assembly));
     }
+}
+
+/// <summary>Throwaway keys used only by tests.</summary>
+public static class TestKeys
+{
+    public const string SigningKey = "test-signing-key-0123456789-abcdefghijklmnopqrstuvwxyz";
+    public const string OtpHashKey = "test-otp-hash-key-0123456789-abcdefghijklmnopqrstuvwxyz";
 }

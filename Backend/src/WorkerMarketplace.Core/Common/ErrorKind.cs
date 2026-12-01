@@ -17,4 +17,5 @@ public enum ErrorKind
     BusinessRule,
     PreconditionRequired,
     RateLimited,
+    ServiceUnavailable,
 }

@@ -1,0 +1,116 @@
+using Asp.Versioning;
+using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using WorkerMarketplace.API.Foundation;
+using WorkerMarketplace.Application.Abstractions;
+using WorkerMarketplace.Application.Identity;
+using WorkerMarketplace.Core.Identity;
+
+namespace WorkerMarketplace.API.Identity;
+
+/// <summary>Phone sign-in for customers and providers (API_AUTH_CATALOG_PROVIDERS §1).</summary>
+[ApiController]
+[ApiVersion(1)]
+[Route(ApiRoutes.Prefix + "/auth")]
+[Produces("application/json")]
+public sealed class AuthController(OtpSender otpSender, SignInService signIn) : ControllerBase
+{
+    internal const string RefreshCookieName = "rt";
+    internal const string RefreshCookiePath = "/api/v1/auth";
+
+    /// <summary>Send a one-time code by SMS. Same answer whether or not the number has an account.</summary>
+    [HttpPost("send-otp")]
+    [AllowAnonymous]
+    [ProducesResponseType<SendOtpResponse>(StatusCodes.Status202Accepted)]
+    public async Task<IActionResult> SendOtp(SendOtpRequest request, [FromServices] IValidator<SendOtpRequest> validator,
+        CancellationToken ct)
+    {
+        await validator.ValidateOrThrowAsync(request, ct).ConfigureAwait(false);
+        var result = await otpSender.SendLoginCodeAsync(request, ClientIp(), ct).ConfigureAwait(false);
+        return Accepted(result);
+    }
+
+    /// <summary>Check the code and sign in (creates the account for a new number).</summary>
+    [HttpPost("verify-otp")]
+    [AllowAnonymous]
+    [ProducesResponseType<TokenBundle>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<TokenBundle>> VerifyOtp(VerifyOtpRequest request,
+        [FromServices] IValidator<VerifyOtpRequest> validator, CancellationToken ct)
+    {
+        await validator.ValidateOrThrowAsync(request, ct).ConfigureAwait(false);
+        var result = await signIn.VerifyLoginCodeAsync(request, ct).ConfigureAwait(false);
+        return Ok(Deliver(result));
+    }
+
+    /// <summary>Swap a refresh token for new tokens. Mobile sends it in the body; web uses the HttpOnly cookie.</summary>
+    [HttpPost("refresh")]
+    [AllowAnonymous]
+    [ProducesResponseType<TokenBundle>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<TokenBundle>> Refresh(
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] RefreshRequest? request,
+        [FromServices] IValidator<RefreshRequest> validator, CancellationToken ct)
+    {
+        if (request is not null)
+        {
+            await validator.ValidateOrThrowAsync(request, ct).ConfigureAwait(false);
+        }
+
+        var token = request?.RefreshToken ?? Request.Cookies[RefreshCookieName];
+        var result = await signIn.RefreshAsync(token, ct).ConfigureAwait(false);
+        return Ok(Deliver(result));
+    }
+
+    /// <summary>Sign out of this device.</summary>
+    [HttpPost("logout")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Logout([FromServices] ICurrentUser currentUser, CancellationToken ct)
+    {
+        if (currentUser.UserId is { } userId && CurrentSessionId() is { } sessionId)
+        {
+            await signIn.LogoutAsync(sessionId, userId, "Logout", ct).ConfigureAwait(false);
+        }
+
+        Response.Cookies.Delete(RefreshCookieName, new CookieOptions { Path = RefreshCookiePath, Secure = true, HttpOnly = true, SameSite = SameSiteMode.Strict });
+        return NoContent();
+    }
+
+    /// <summary>Who am I and what can I do. Works for restricted and suspended accounts too.</summary>
+    [HttpGet("me")]
+    [Authorize]
+    [ProducesResponseType<MeResponse>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<MeResponse>> Me([FromServices] ICurrentUser currentUser, CancellationToken ct)
+    {
+        if (currentUser.UserId is not { } userId || CurrentSessionId() is not { } sessionId)
+        {
+            throw IdentityErrors.SignInRequired();
+        }
+
+        return Ok(await signIn.GetMeAsync(userId, sessionId, ct).ConfigureAwait(false));
+    }
+
+    /// <summary>Mobile apps get the refresh token in the body; web apps get an HttpOnly cookie instead (API_CONTRACT §2).</summary>
+    private TokenBundle Deliver(AuthResult result)
+    {
+        if (!result.IsWebApp)
+        {
+            return result.Tokens;
+        }
+
+        Response.Cookies.Append(RefreshCookieName, result.RefreshToken, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Strict,
+            Path = RefreshCookiePath,
+            Expires = new DateTimeOffset(result.Tokens.RefreshTokenExpiresAtUtc, TimeSpan.Zero),
+        });
+        return result.Tokens with { RefreshToken = null };
+    }
+
+    private string? ClientIp() => HttpContext.Connection.RemoteIpAddress?.ToString();
+
+    private Guid? CurrentSessionId() => Guid.TryParse(User.FindFirst(AuthClaims.Session)?.Value, out var id) ? id : null;
+}

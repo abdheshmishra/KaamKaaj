@@ -1,4 +1,3 @@
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Core.Identity;
@@ -13,7 +12,7 @@ namespace WorkerMarketplace.Tests.Database;
 /// </summary>
 public sealed class DevDatabaseTests
 {
-    private static readonly string? ConnectionString = Environment.GetEnvironmentVariable("WM_TEST_DB");
+    private static string? ConnectionString => DatabaseFactAttribute.ConnectionString;
 
     [DatabaseFact]
     public async Task App_can_save_and_update_identity_rows_on_the_real_server()
@@ -77,22 +76,5 @@ public sealed class DevDatabaseTests
     private sealed class NobodySignedIn : ICurrentUser
     {
         public long? UserId => null;
-    }
-
-    /// <summary>A test that is skipped unless WM_TEST_DB is set.</summary>
-    private sealed class DatabaseFactAttribute : FactAttribute
-    {
-        public DatabaseFactAttribute()
-        {
-            if (string.IsNullOrWhiteSpace(ConnectionString))
-            {
-                Skip = "Set WM_TEST_DB to a migrated test database to run this test.";
-            }
-            else
-            {
-                // Fail fast with a clear message if the string is malformed.
-                _ = new SqlConnectionStringBuilder(ConnectionString);
-            }
-        }
     }
 }

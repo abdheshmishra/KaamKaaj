@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Core.Common;
 
 namespace WorkerMarketplace.Infrastructure.Persistence;
@@ -9,7 +10,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence;
 /// (<see cref="IEntityTypeConfiguration{TEntity}"/>) in <c>Persistence/Configurations</c>; they are picked up
 /// automatically (DATABASE_SCHEMA §8).
 /// </summary>
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options), IAppDbContext
 {
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

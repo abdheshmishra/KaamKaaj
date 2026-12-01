@@ -74,3 +74,10 @@ local `dotnet-ef` 9.0.15 tool (`.config/dotnet-tools.json`, D-040); run `dotnet 
 and wards (English + Nepali names) is needed before the customer address and provider service-area work (next phase).
 Action: owner or team supplies/approves the source (e.g. the official federal affairs list); the seed then goes into
 `Database/SeedData/` with a migration.
+
+### KI-010 | 2026-12-01 | Low — Sign-in pieces waiting for other modules (D-041)
+1. OTP SMS should go through `com.OutboxMessages` (FR-NOT-003 retries) — switch when the communication module's tables exist.
+2. New users should also get a `cus.CustomerProfiles` row — add with the customer tables (next phase).
+3. SMS text is English only — add Nepali (FR-NOT-004) with localisation.
+4. Client IP is read from the connection — add forwarded-headers handling when the API runs behind a proxy/load balancer.
+5. Real SMS gateway not chosen (OD-15); outside Development send-otp answers 503 until then.

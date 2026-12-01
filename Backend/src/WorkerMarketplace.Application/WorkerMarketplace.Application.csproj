@@ -1,6 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Use cases (what the API asks the system to do). Depends only on Core. -->
+  <!-- Use cases (what the API asks the system to do). Depends on Core; uses EF Core abstractions only (D-041). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\WorkerMarketplace.Core\WorkerMarketplace.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WorkerMarketplace.Tests" />
   </ItemGroup>
 </Project>
