@@ -66,6 +66,11 @@ From `Backend/` (build first, so EF uses the latest code):
 4. Apply: `sqlcmd -S 192.168.9.85 -U sanima -d WorkerMarketplace_Dev -C -b -I -i Database/Scripts/NNN_<Name>.sql`
    (password via the `SQLCMDPASSWORD` environment variable; `-I` is required for filtered indexes).
 
+## First admin (one time per database)
+From `Backend/`: `dotnet run --project src/WorkerMarketplace.API -- create-first-admin --name "Full Name" --email "work@email" --phone "98XXXXXXXX"`.
+It prints a set-up token once; the admin sets a password with `POST /api/v1/auth/staff/password`, then signs in with
+`POST /api/v1/auth/staff/login` + the code sent to their phone. It refuses to run once an active admin can manage staff.
+
 Real-database tests (optional): set `WM_TEST_DB` to the dev connection string, then `dotnet test`.
 They run inside a transaction that is rolled back.
 

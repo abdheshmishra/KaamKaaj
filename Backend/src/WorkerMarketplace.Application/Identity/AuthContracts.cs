@@ -5,15 +5,28 @@ namespace WorkerMarketplace.Application.Identity;
 
 // Request and response bodies for /api/v1/auth (API_AUTH_CATALOG_PROVIDERS §1). Property names become camelCase JSON.
 
-public sealed record SendOtpRequest(OtpPurpose Purpose, string? Phone, string? DeviceId);
+public sealed record SendOtpRequest(OtpPurpose Purpose, string? Phone, string? DeviceId, string? ChallengeId = null);
 
 public sealed record SendOtpResponse(DateTime ExpiresAtUtc, DateTime ResendAvailableAtUtc, int CodeLength);
 
 public sealed record VerifyOtpRequest(
     OtpPurpose Purpose, string? Phone, string? Code, ClientApp? App,
-    string? DeviceName, string? Platform, string? DeviceId);
+    string? DeviceName, string? Platform, string? DeviceId, string? ChallengeId = null);
 
 public sealed record RefreshRequest(string? RefreshToken);
+
+/// <summary>Staff step 1 (POST /auth/staff/login).</summary>
+public sealed record StaffLoginRequest(string? Email, string? Password);
+
+public sealed record StaffChallengeResponse(string ChallengeId, string MaskedPhone, DateTime ExpiresAtUtc,
+    DateTime ResendAvailableAtUtc);
+
+/// <summary>GET /auth/staff/password-links/{token}.</summary>
+public sealed record PasswordLinkInfo(StaffPasswordLinkPurpose Purpose, string MaskedEmail, DateTime ExpiresAtUtc,
+    int PasswordMinLength);
+
+/// <summary>POST /auth/staff/password.</summary>
+public sealed record SetStaffPasswordRequest(string? Token, string? NewPassword);
 
 public sealed record RoleSummary(RoleId Role);
 

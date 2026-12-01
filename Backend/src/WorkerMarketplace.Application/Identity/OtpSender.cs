@@ -8,8 +8,8 @@ using WorkerMarketplace.Core.Identity;
 namespace WorkerMarketplace.Application.Identity;
 
 /// <summary>
-/// POST /auth/send-otp (FR-AUTH-001/002/003). Limits are counted from idn.OtpRequests itself, so they survive
-/// restarts. The answer is the same whether or not the number has an account.
+/// Sends one-time codes (POST /auth/send-otp and staff step 1; FR-AUTH-001/002/003). Limits are counted from
+/// idn.OtpRequests itself, so they survive restarts. The answer never reveals whether a number has an account.
 /// </summary>
 public sealed class OtpSender(
     IAppDbContext db, IClock clock, ISmsSender sms, Secrets secrets, IOptions<OtpOptions> options,
@@ -24,25 +24,47 @@ public sealed class OtpSender(
             throw Validation("phone", "PHONE_INVALID");
         }
 
-        const OtpPurpose purpose = OtpPurpose.Login;
+        // Login only ever reaches customer/provider accounts (staff sign in by work email — FR-AUTH-016).
+        var userId = await db.Set<User>()
+            .Where(u => u.PhoneNumber == phone && !u.IsStaff)
+            .Select(u => (long?)u.Id)
+            .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+
+        return await IssueAsync(phone, OtpPurpose.Login, userId, request.DeviceId, ipAddress, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>Staff "send the code again" with the step-1 challenge.</summary>
+    public async Task<SendOtpResponse> ResendStaffCodeAsync(SendOtpRequest request, string? ipAddress,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var userId = secrets.ReadChallenge(request.ChallengeId, clock.UtcNow.UtcDateTime)
+                     ?? throw IdentityErrors.ChallengeInvalid();
+        var phone = await db.Set<User>()
+            .Where(u => u.Id == userId && u.IsStaff && u.Status == UserStatus.Active && u.PhoneNumber != null)
+            .Select(u => u.PhoneNumber).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false)
+            ?? throw IdentityErrors.ChallengeInvalid();
+
+        return await IssueAsync(phone, OtpPurpose.StaffLogin, userId, request.DeviceId, ipAddress, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>Checks limits, cancels older codes, stores the hash of a new code and sends it by SMS.</summary>
+    internal async Task<SendOtpResponse> IssueAsync(string phone, OtpPurpose purpose, long? userId, string? deviceId,
+        string? ipAddress, CancellationToken cancellationToken)
+    {
         var o = options.Value;
         var now = clock.UtcNow.UtcDateTime;
         var otps = db.Set<OtpRequest>();
 
-        await CheckLimitsAsync(otps, phone, purpose, request.DeviceId, ipAddress, now, o, cancellationToken)
-            .ConfigureAwait(false);
+        await CheckLimitsAsync(otps, phone, purpose, deviceId, ipAddress, now, o, cancellationToken).ConfigureAwait(false);
 
         // Only the newest code works: earlier unused codes for this phone + purpose stop working.
         await otps.Where(x => x.PhoneNumber == phone && x.Purpose == purpose
                               && x.ConsumedAtUtc == null && x.InvalidatedAtUtc == null)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.InvalidatedAtUtc, now), cancellationToken)
             .ConfigureAwait(false);
-
-        // Login only ever reaches customer/provider accounts (staff sign in by work email — FR-AUTH-016).
-        var userId = await db.Set<User>()
-            .Where(u => u.PhoneNumber == phone && !u.IsStaff)
-            .Select(u => (long?)u.Id)
-            .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
 
         var code = Secrets.NewOtpCode();
         var row = new OtpRequest
@@ -54,9 +76,9 @@ public sealed class OtpSender(
             ExpiresAtUtc = now.AddSeconds(o.ExpirySeconds),
             MaxAttempts = (byte)o.MaxAttempts,
             RequestIp = ipAddress is { Length: <= 45 } ? ipAddress : null,
-            DeviceId = request.DeviceId,
+            DeviceId = deviceId,
         };
-        db.Set<OtpRequest>().Add(row);
+        otps.Add(row);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         try

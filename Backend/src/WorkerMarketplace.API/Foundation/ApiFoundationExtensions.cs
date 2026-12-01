@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi.Models;
 using Serilog;
+using Serilog.Events;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Infrastructure;
 
@@ -66,7 +67,14 @@ public static class ApiFoundationExtensions
 
         app.UseMiddleware<CorrelationIdMiddleware>();
         app.UseMiddleware<SecurityHeadersMiddleware>();
-        app.UseSerilogRequestLogging(); // one line per request: method, path, status, time (no query string or body)
+        // One line per request: method, path, status, time. No query string or body; secret path parts are hidden.
+        app.UseSerilogRequestLogging(options => options.GetMessageTemplateProperties = (context, path, elapsed, status) =>
+        [
+            new LogEventProperty("RequestMethod", new ScalarValue(context.Request.Method)),
+            new LogEventProperty("RequestPath", new ScalarValue(LogRedaction.Path(path))),
+            new LogEventProperty("StatusCode", new ScalarValue(status)),
+            new LogEventProperty("Elapsed", new ScalarValue(elapsed)),
+        ]);
         app.UseExceptionHandler();
         app.UseStatusCodePages(); // empty 404/405/415 responses become Problem Details too
 

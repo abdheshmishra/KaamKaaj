@@ -24,6 +24,7 @@ internal static class AuthenticationSetup
         services.AddHttpContextAccessor();
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
+        services.AddScoped<IRequestContext, HttpRequestContext>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         // Configured from the final settings (so test and environment overrides apply), not at registration time.
@@ -107,4 +108,13 @@ internal sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentU
 {
     public long? UserId =>
         long.TryParse(accessor.HttpContext?.User.FindFirstValue(AuthClaims.InternalUserId), out var id) ? id : null;
+}
+
+/// <summary>IP address and reference ID of the current request, for audit entries.</summary>
+internal sealed class HttpRequestContext(IHttpContextAccessor accessor) : IRequestContext
+{
+    public string? IpAddress => accessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
+
+    public string? CorrelationId =>
+        accessor.HttpContext is { } context ? WorkerMarketplace.API.Foundation.CorrelationIdMiddleware.GetTraceId(context) : null;
 }

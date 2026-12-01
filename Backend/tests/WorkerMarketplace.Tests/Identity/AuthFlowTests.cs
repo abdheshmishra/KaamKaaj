@@ -12,6 +12,7 @@ namespace WorkerMarketplace.Tests.Identity;
 /// Phone sign-in end to end, through HTTP, on the real SQL Server (tests from API_AUTH_CATALOG_PROVIDERS §1).
 /// Each test gets its own rolled-back transaction.
 /// </summary>
+[Collection(DatabaseCollection.Name)]
 public sealed class AuthFlowTests : IDisposable
 {
     private readonly AuthApiFactory _factory;

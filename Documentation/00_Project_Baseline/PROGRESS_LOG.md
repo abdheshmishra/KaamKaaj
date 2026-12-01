@@ -4,6 +4,47 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (13)
+Phase / milestone: Phase 2 — staff sign-in
+Status: IN PROGRESS (Phase 2)
+
+### Completed
+- Endpoints: `POST /auth/staff/login`, staff step 2 in `POST /auth/verify-otp` (`StaffLogin` + `AdminWeb`), staff
+  resend in `POST /auth/send-otp`, `GET /auth/staff/password-links/{token}`, `POST /auth/staff/password` (D-042).
+- Lockout (5 wrong → 15 min), one generic failure answer, 12-hour staff sessions, permissions in tokens and `/auth/me`.
+- Audit log table `ops.AuditLogs` (migration 002, script `Database/Scripts/002_AuditLog.sql`, applied to dev).
+- One-time `create-first-admin` command (System account signs the first grants).
+- Fixed during testing: secret link tokens reached logs through ASP.NET's automatic request-path property (now hidden
+  everywhere); session end time precision; database test classes blocking each other (now run one at a time).
+
+### Tests performed
+- Script 002 applied with `sqlcmd -b`; migrations table shows both migrations; changing an audit row and bad JSON are BLOCKED.
+- `dotnet build` → 0 warnings. `dotnet test` with `WM_TEST_DB` → **110 passed, 0 failed** (11 new staff end-to-end
+  tests + 12 new unit tests): password + code sign-in with permissions; identical answer for 5 kinds of failure and
+  no SMS sent; lockout + Retry-After + unlock after 15 min; StaffLogin refused outside AdminWeb; wrong code counted and
+  audited; resend with challenge, forged challenge 404; session ends at 12 h despite refresh; link sets password once,
+  unlocks, ends sessions, old password fails; short password → PASSWORD_POLICY; replaced and expired links 404;
+  first-admin setup works once with 25 permissions; password/token never in logs or audit.
+- Dev database afterwards: 1 user (earlier manual test customer), 0 staff, 0 audit entries, 0 links.
+- `create-first-admin` without details prints its usage and creates nothing.
+
+### Decisions made
+- D-042 how staff sign-in is built.
+
+### Open issues / blockers
+- KI-010 items 6–7: links can't be emailed yet; real first admin needs the owner's details.
+
+### Next 3 actions
+1. Active-role switching (`PUT /auth/me/active-role`), session list/revoke.
+2. Policies (Customer, Provider, CompanyAdmin, CompanyMember, Staff:<permission>, Support) + account-status checks
+   (Restricted/Suspended) on every request.
+3. Clean-database test (throwaway DB, all migrations from zero) → Phase 2 exit check.
+
+### Git state
+- Branch: develop · pushed to origin after this session's commit
+
+---
+
 ## Session 2026-12-01 (12)
 Phase / milestone: Phase 2 — phone sign-in (OTP login)
 Status: IN PROGRESS (Phase 2)

@@ -35,6 +35,25 @@ public static class IdentityErrors
             RetryAfter = retryAfter < TimeSpan.FromSeconds(1) ? TimeSpan.FromSeconds(1) : retryAfter,
         };
 
+    public const string InvalidCredentials = "INVALID_CREDENTIALS";
+
+    /// <summary>One answer for every staff step-1 failure, so nobody can learn which emails exist.</summary>
+    public static AppException WrongEmailOrPassword() =>
+        new(ErrorKind.BusinessRule, InvalidCredentials, "Email or password is incorrect.");
+
+    public static AppException AccountLocked(TimeSpan retryAfter) =>
+        new(ErrorKind.RateLimited, ErrorCodes.RateLimited, "Too many wrong passwords. Please try again later.")
+        {
+            RetryAfter = retryAfter < TimeSpan.FromSeconds(1) ? TimeSpan.FromSeconds(1) : retryAfter,
+        };
+
+    public static AppException LinkInvalid() =>
+        new(ErrorKind.NotFound, ErrorCodes.NotFound,
+            "This link is invalid or has expired. Ask an administrator to send a new one.");
+
+    public static AppException ChallengeInvalid() =>
+        new(ErrorKind.NotFound, ErrorCodes.NotFound, "Your sign-in step has expired. Please enter your email and password again.");
+
     public static AppException SmsUnavailable() =>
         new(ErrorKind.ServiceUnavailable, ErrorCodes.ServiceUnavailable,
             "We couldn't send the code right now. Please try again in a few minutes.");

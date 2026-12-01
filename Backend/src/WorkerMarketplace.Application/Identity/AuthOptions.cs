@@ -21,6 +21,25 @@ public sealed class OtpOptions
     public const int CodeLength = 6;
 }
 
+/// <summary>Staff sign-in settings (FR-AUTH-014, T-02). Section "Staff".</summary>
+public sealed class StaffOptions
+{
+    public const string Section = "Staff";
+
+    [Range(3, 20)] public int LockoutFailures { get; set; } = 5;
+    [Range(1, 1440)] public int LockoutMinutes { get; set; } = 15;
+    [Range(12, 128)] public int PasswordMinLength { get; set; } = 12;
+    [Range(1, 168)] public int PasswordLinkHours { get; set; } = 24;
+
+    /// <summary>Staff sessions end this long after sign-in; refreshing does not extend them (API_CONTRACT §2).</summary>
+    [Range(1, 24)] public int SessionHours { get; set; } = 12;
+
+    /// <summary>How long the step-1 challenge (password checked, waiting for the code) stays valid.</summary>
+    [Range(1, 30)] public int ChallengeMinutes { get; set; } = 5;
+
+    public const int PasswordMaxLength = 256;
+}
+
 /// <summary>Token settings (API_CONTRACT §2). Section "Auth".</summary>
 public sealed class AuthOptions
 {

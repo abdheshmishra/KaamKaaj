@@ -250,3 +250,24 @@ Errors follow API_CONTRACT §4 exactly (Problem Details with `code` and `traceId
   returns empty lists for bookings/payments/cases until those modules exist.
 - Expected business errors are logged as information, not as crashes (ASP.NET's duplicate "unhandled exception"
   log line is switched off; real crashes are still logged as errors by our handler).
+
+### D-042 | 2026-12-01 | ACCEPTED — How staff sign-in is built
+- Step 1 `POST /auth/staff/login` (work email + password, ASP.NET Core Identity v3 hash) → code to the staff phone →
+  step 2 `POST /auth/verify-otp` with `StaffLogin` + `challengeId` + `AdminWeb` only. The challenge is the user Id +
+  expiry (5 min) signed with the server key, so it can't be forged; resend uses it too.
+- Every step-1 failure (unknown email, wrong password, customer email, closed account, password not set / reset pending)
+  gives the same 422 `INVALID_CREDENTIALS`; unknown emails still run a password check so timing gives nothing away.
+  5 wrong passwords → locked 15 min (429 + Retry-After, even with the right password).
+- Staff sessions end 12 hours after sign-in; refreshing does not extend them. Permissions (`perm` claims) are re-read
+  at every refresh.
+- Password links: random token, SHA-256 stored, 24 h, single use, and only the newest link of a person works.
+  Setting a password unlocks the account and ends all that person's sessions; it never signs anyone in.
+- Audit: `ops.AuditLogs` was created now (migration 002), ahead of the rest of the `ops` schema, because staff sign-in
+  must be audited. Its link to `ops.ReasonCodes` is added when that table is created. Entries: `auth.staff-password-check`,
+  `auth.staff-login`, `staff.password-set`, `staff.bootstrap` — never with passwords, codes or tokens.
+- First admin: the command `create-first-admin --name --email --phone` works only while no active staff member holds
+  `staff.manage`. It grants all 25 permissions. Because a grant must name a different granting user (UX-32), the first
+  grants are made by a built-in "System (first-time setup)" account that is Deactivated, has no password or phone,
+  and can never sign in. The set-up token is printed once on the operator's screen (no email sending exists yet).
+- Logs: secret parts of URLs (password-link and invitation tokens) are hidden in every log entry, including the request
+  path ASP.NET Core attaches automatically. Real-database tests now run one class at a time.

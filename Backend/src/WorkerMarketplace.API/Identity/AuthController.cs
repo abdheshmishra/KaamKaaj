@@ -10,7 +10,7 @@ using WorkerMarketplace.Core.Identity;
 
 namespace WorkerMarketplace.API.Identity;
 
-/// <summary>Phone sign-in for customers and providers (API_AUTH_CATALOG_PROVIDERS §1).</summary>
+/// <summary>Phone sign-in for customers and providers, and staff sign-in (API_AUTH_CATALOG_PROVIDERS §1).</summary>
 [ApiController]
 [ApiVersion(1)]
 [Route(ApiRoutes.Prefix + "/auth")]
@@ -28,8 +28,41 @@ public sealed class AuthController(OtpSender otpSender, SignInService signIn) : 
         CancellationToken ct)
     {
         await validator.ValidateOrThrowAsync(request, ct).ConfigureAwait(false);
-        var result = await otpSender.SendLoginCodeAsync(request, ClientIp(), ct).ConfigureAwait(false);
+        var result = request.Purpose == OtpPurpose.StaffLogin
+            ? await otpSender.ResendStaffCodeAsync(request, ClientIp(), ct).ConfigureAwait(false)
+            : await otpSender.SendLoginCodeAsync(request, ClientIp(), ct).ConfigureAwait(false);
         return Accepted(result);
+    }
+
+    /// <summary>Staff step 1: work email + password. Sends a code to the staff member's phone.</summary>
+    [HttpPost("staff/login")]
+    [AllowAnonymous]
+    [ProducesResponseType<StaffChallengeResponse>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<StaffChallengeResponse>> StaffLogin(StaffLoginRequest request,
+        [FromServices] IValidator<StaffLoginRequest> validator, [FromServices] StaffAccess staff, CancellationToken ct)
+    {
+        await validator.ValidateOrThrowAsync(request, ct).ConfigureAwait(false);
+        return Ok(await staff.CheckPasswordAsync(request, ClientIp(), ct).ConfigureAwait(false));
+    }
+
+    /// <summary>Check a staff set-up / reset link before showing the "choose a password" form.</summary>
+    [HttpGet("staff/password-links/{token}")]
+    [AllowAnonymous]
+    [ProducesResponseType<PasswordLinkInfo>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<PasswordLinkInfo>> CheckPasswordLink(string token, [FromServices] StaffAccess staff,
+        CancellationToken ct) =>
+        Ok(await staff.CheckLinkAsync(token, ct).ConfigureAwait(false));
+
+    /// <summary>Set a staff password from a link. Does not sign in; ends the staff member's other sessions.</summary>
+    [HttpPost("staff/password")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> SetStaffPassword(SetStaffPasswordRequest request,
+        [FromServices] IValidator<SetStaffPasswordRequest> validator, [FromServices] StaffAccess staff, CancellationToken ct)
+    {
+        await validator.ValidateOrThrowAsync(request, ct).ConfigureAwait(false);
+        await staff.SetPasswordAsync(request, ct).ConfigureAwait(false);
+        return NoContent();
     }
 
     /// <summary>Check the code and sign in (creates the account for a new number).</summary>

@@ -17,7 +17,8 @@ builder.Services.AddSerilog((services, logger) =>
     logger
         .ReadFrom.Configuration(builder.Configuration)
         .ReadFrom.Services(services)
-        .Enrich.FromLogContext();
+        .Enrich.FromLogContext()
+        .Enrich.With<RequestPathRedactionEnricher>();
 
     if (builder.Environment.IsDevelopment())
     {
@@ -38,9 +39,16 @@ builder.Services.AddApiAuthentication();
 
 var app = builder.Build();
 
+// Operator tasks from the command line (e.g. creating the very first admin) run and exit without serving HTTP.
+if (args.Length > 0 && args[0] == SetupCommands.CreateFirstAdmin)
+{
+    return await SetupCommands.RunAsync(app, args).ConfigureAwait(false);
+}
+
 app.UseApiFoundation();
 
 await app.RunAsync().ConfigureAwait(false);
+return 0;
 
 /// <summary>Entry point; public so the API tests can start the app in memory.</summary>
 public partial class Program;

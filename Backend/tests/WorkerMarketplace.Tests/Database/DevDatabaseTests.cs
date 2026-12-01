@@ -10,6 +10,7 @@ namespace WorkerMarketplace.Tests.Database;
 /// Runs only when the environment variable <c>WM_TEST_DB</c> holds a connection string to a migrated database.
 /// Everything happens inside a transaction that is rolled back, so no data is left behind.
 /// </summary>
+[Collection(DatabaseCollection.Name)]
 public sealed class DevDatabaseTests
 {
     private static string? ConnectionString => DatabaseFactAttribute.ConnectionString;

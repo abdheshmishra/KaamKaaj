@@ -28,6 +28,10 @@ public static class AppendOnlyTables
             ["Id", "UserId", "DocumentType", "DocumentVersion", "AgeConfirmed18", "AcceptedAtUtc", "IpAddress",
              "CreatedAtUtc", "CreatedByUserId"],
             []),
+        new("ops", "AuditLogs",
+            ["Id", "OccurredAtUtc", "ActorUserId", "ActorRole", "Action", "EntityType", "EntityId", "BeforeJson",
+             "AfterJson", "ReasonCodeId", "Note", "IpAddress", "CorrelationId", "CreatedAtUtc", "CreatedByUserId"],
+            []),
     ];
 
     public static Definition Get(string schema, string table) =>

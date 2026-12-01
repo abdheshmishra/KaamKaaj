@@ -1,7 +1,10 @@
 using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Identity;
 using WorkerMarketplace.Application.Identity;
+using WorkerMarketplace.Application.Operations;
+using WorkerMarketplace.Core.Identity;
 
 namespace WorkerMarketplace.Application;
 
@@ -16,12 +19,19 @@ public static class DependencyInjection
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<AuthOptions>().Bind(configuration.GetSection(AuthOptions.Section))
             .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<StaffOptions>().Bind(configuration.GetSection(StaffOptions.Section))
+            .ValidateDataAnnotations().ValidateOnStart();
 
         services.AddValidatorsFromAssemblyContaining<SendOtpRequestValidator>(ServiceLifetime.Singleton);
 
         services.AddSingleton<Secrets>();
         services.AddScoped<OtpSender>();
         services.AddScoped<SignInService>();
+        services.AddScoped<StaffAccess>();
+        services.AddScoped<StaffBootstrap>();
+        services.AddScoped<AuditTrail>();
+        // ASP.NET Core Identity v3 password hashing (PBKDF2), as specified for Users.PasswordHash.
+        services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
         return services;
     }
 }

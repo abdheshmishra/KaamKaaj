@@ -81,3 +81,6 @@ Action: owner or team supplies/approves the source (e.g. the official federal af
 3. SMS text is English only — add Nepali (FR-NOT-004) with localisation.
 4. Client IP is read from the connection — add forwarded-headers handling when the API runs behind a proxy/load balancer.
 5. Real SMS gateway not chosen (OD-15); outside Development send-otp answers 503 until then.
+6. Staff set-up/reset links can't be emailed yet (no email sender/outbox); the first-admin command prints the token
+   instead. Admin screens/endpoints to create staff and send reset links come with the admin phase.
+7. The real first admin has not been created: needs the owner's name, work email and phone (run `create-first-admin`).

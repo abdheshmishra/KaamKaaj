@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-01 (Phase 2 step 3)
+Last updated: 2026-12-01 (Phase 2 step 4)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -27,6 +27,8 @@ Full truth: `PROJECT_CONTEXT.md`.
     43 tests pass (+2 real-database tests when `WM_TEST_DB` is set).
   - Step 3 DONE: phone sign-in — send-otp, verify-otp, refresh, logout, `/auth/me` (D-041). 89 tests pass with
     `WM_TEST_DB` (20 end-to-end sign-in tests on SQL Server, rolled back). Dev codes go to `%TEMP%\WorkerMarketplace\dev-sms.txt`.
+  - Step 4 DONE: staff sign-in (email + password + phone code), lockout, password links, audit log table (migration 002),
+    `create-first-admin` command (D-042). 110 tests pass with `WM_TEST_DB`. Real first admin not created yet (owner's details needed).
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
@@ -42,8 +44,8 @@ Full truth: `PROJECT_CONTEXT.md`.
 - Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
 
 ## Next 3 actions (in order) — Phase 2
-1. Staff sign-in: work email + password + OTP (`/auth/staff/login`, password links).
-2. `PUT /auth/me/active-role`, sessions list/revoke, policies (Customer, Provider, Staff:<permission>…), account-status checks.
+1. `PUT /auth/me/active-role`, sessions list/revoke.
+2. Policies (Customer, Provider, CompanyAdmin, CompanyMember, Staff:<permission>, Support) + account-status checks.
 3. Clean-database test (throwaway DB, all migrations from zero) → Phase 2 exit.
 
 ## Suggested first message for the next session
