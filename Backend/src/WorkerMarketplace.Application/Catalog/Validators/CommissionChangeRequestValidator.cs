@@ -1,6 +1,7 @@
 using FluentValidation;
+using WorkerMarketplace.Application.Catalog.Contracts;
 
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Validators;
 
 /// <summary>Input rules for a commission change: 0 to 100 percent with at most two decimals.</summary>
 public sealed class CommissionChangeRequestValidator : AbstractValidator<CommissionChangeRequest>

@@ -1,4 +1,4 @@
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Contracts;
 
 /// <summary>The current commission of every category.</summary>
 public sealed record CommissionList(IReadOnlyList<CommissionItem> Items);

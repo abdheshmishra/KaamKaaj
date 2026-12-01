@@ -1,6 +1,6 @@
 using WorkerMarketplace.Core.Catalog;
 
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Contracts;
 
 /// <summary>Services as admins see them in a list.</summary>
 public sealed record AdminServiceList(IReadOnlyList<AdminServiceItem> Items);

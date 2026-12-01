@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Contracts;
 
 /// <summary>
 /// Answer to activate/deactivate. Deactivating says how many active bookings continue and where to see them.

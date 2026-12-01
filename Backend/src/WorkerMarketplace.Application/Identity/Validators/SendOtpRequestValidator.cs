@@ -1,7 +1,8 @@
 using FluentValidation;
+using WorkerMarketplace.Application.Identity.Contracts;
 using WorkerMarketplace.Core.Identity;
 
-namespace WorkerMarketplace.Application.Identity;
+namespace WorkerMarketplace.Application.Identity.Validators;
 
 /// <summary>
 /// Input rules for POST /auth/send-otp. Purposes available now: Login (by phone) and StaffLogin (by challenge).

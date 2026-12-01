@@ -1,4 +1,4 @@
-namespace WorkerMarketplace.API.Identity;
+namespace WorkerMarketplace.API.Identity.Access;
 
 /// <summary>
 /// Server-side facts about the signed-in user, added after the token is checked (never part of the token).

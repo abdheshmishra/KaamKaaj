@@ -3,8 +3,9 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WorkerMarketplace.API.Foundation;
-using WorkerMarketplace.API.Identity;
+using WorkerMarketplace.API.Identity.Access;
 using WorkerMarketplace.Application.Catalog;
+using WorkerMarketplace.Application.Catalog.Contracts;
 
 namespace WorkerMarketplace.API.Catalog;
 
@@ -26,7 +27,7 @@ public sealed class AdminServicesController(ServiceAdminService services) : Cont
             null or "" => null,
             "Active" => true,
             "Inactive" => false,
-            _ => throw CatalogController.QueryInvalid("status", "INVALID_FORMAT"),
+            _ => throw QueryErrors.QueryInvalid("status", "INVALID_FORMAT"),
         };
         if (categoryId is { } id)
         {

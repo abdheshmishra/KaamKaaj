@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using WorkerMarketplace.Core.Identity;
 
-namespace WorkerMarketplace.API.Identity;
+namespace WorkerMarketplace.API.Identity.Access;
 
 /// <summary>Builds the named policies, including any <c>Staff:&lt;permission&gt;</c> on demand.</summary>
 internal sealed class AccessPolicyProvider(IOptions<AuthorizationOptions> options)

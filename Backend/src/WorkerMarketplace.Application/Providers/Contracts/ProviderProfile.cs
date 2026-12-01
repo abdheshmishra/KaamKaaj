@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using WorkerMarketplace.Application.Files;
+using WorkerMarketplace.Application.Files.Contracts;
 using WorkerMarketplace.Core.Providers;
 
 namespace WorkerMarketplace.Application.Providers.Contracts;

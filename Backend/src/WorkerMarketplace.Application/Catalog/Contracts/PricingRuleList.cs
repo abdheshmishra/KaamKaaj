@@ -1,6 +1,6 @@
 using WorkerMarketplace.Core.Catalog;
 
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Contracts;
 
 /// <summary>Price ranges and fees of every service, for pricing staff.</summary>
 public sealed record PricingRuleList(IReadOnlyList<PricingRule> Items, string FeeAmountsNote);

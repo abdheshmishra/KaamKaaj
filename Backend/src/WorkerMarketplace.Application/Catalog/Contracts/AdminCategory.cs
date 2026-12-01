@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Contracts;
 
 /// <summary>A category as admins see it, with service counts and (for pricing staff) the current commission.</summary>
 public sealed record AdminCategory(

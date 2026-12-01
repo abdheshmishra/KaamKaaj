@@ -1,3 +1,4 @@
+using WorkerMarketplace.Application.Identity.Contracts;
 using WorkerMarketplace.Core.Identity;
 
 namespace WorkerMarketplace.Application.Identity;

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Identity;
 using WorkerMarketplace.Application.Identity;
+using WorkerMarketplace.Application.Identity.Validators;
 using WorkerMarketplace.Application.Operations;
 using WorkerMarketplace.Core.Identity;
 

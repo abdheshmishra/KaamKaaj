@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 using WorkerMarketplace.Core.Identity;
 
-namespace WorkerMarketplace.Application.Identity;
+namespace WorkerMarketplace.Application.Identity.Contracts;
 
 /// <summary>
 /// Tokens returned by verify-otp, refresh and role switch. Web apps get the refresh token as a cookie, not in the body.

@@ -1,7 +1,8 @@
 using FluentValidation;
+using WorkerMarketplace.Application.Identity.Contracts;
 using WorkerMarketplace.Core.Identity;
 
-namespace WorkerMarketplace.Application.Identity;
+namespace WorkerMarketplace.Application.Identity.Validators;
 
 /// <summary>Input rules for POST /auth/verify-otp. The code may use ASCII or Devanagari digits.</summary>
 public sealed class VerifyOtpRequestValidator : AbstractValidator<VerifyOtpRequest>

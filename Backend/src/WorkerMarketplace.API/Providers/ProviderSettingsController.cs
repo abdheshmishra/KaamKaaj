@@ -2,9 +2,9 @@ using Asp.Versioning;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using WorkerMarketplace.API.Catalog;
 using WorkerMarketplace.API.Foundation;
 using WorkerMarketplace.API.Identity;
+using WorkerMarketplace.API.Identity.Access;
 using WorkerMarketplace.Application.Providers;
 using WorkerMarketplace.Application.Providers.Contracts;
 using WorkerMarketplace.Core.Common;
@@ -179,7 +179,7 @@ public sealed class ProviderSettingsController(
             "Self" => true,
             "Provider" => isMember ? throw Forbidden() : false,
             null or "" => isMember,
-            _ => throw CatalogController.QueryInvalid("scope", "INVALID_FORMAT"),
+            _ => throw QueryErrors.QueryInvalid("scope", "INVALID_FORMAT"),
         };
         await RequireAsync(self ? AccessPolicies.ProviderWorker : AccessPolicies.Provider).ConfigureAwait(false);
         return self;
@@ -194,7 +194,7 @@ public sealed class ProviderSettingsController(
         {
             null or "" or "Self" => false,
             "Company" => true,
-            _ => throw CatalogController.QueryInvalid("scope", "INVALID_FORMAT"),
+            _ => throw QueryErrors.QueryInvalid("scope", "INVALID_FORMAT"),
         };
         await RequireAsync(company ? AccessPolicies.CompanyAdmin : AccessPolicies.ProviderWorker).ConfigureAwait(false);
         return company;

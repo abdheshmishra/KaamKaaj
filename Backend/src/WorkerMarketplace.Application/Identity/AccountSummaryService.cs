@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WorkerMarketplace.Application.Abstractions;
+using WorkerMarketplace.Application.Identity.Contracts;
 using WorkerMarketplace.Core.Identity;
 
 namespace WorkerMarketplace.Application.Identity;

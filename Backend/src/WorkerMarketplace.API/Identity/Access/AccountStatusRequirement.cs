@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 
-namespace WorkerMarketplace.API.Identity;
+namespace WorkerMarketplace.API.Identity.Access;
 
 /// <summary>
 /// Suspended accounts may use only endpoints marked <see cref="AllowWhenSuspendedAttribute"/>; Restricted accounts may

@@ -1,7 +1,8 @@
 using FluentValidation;
+using WorkerMarketplace.Application.Catalog.Contracts;
 using WorkerMarketplace.Core.Catalog;
 
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Validators;
 
 /// <summary>Input rules for creating or editing a service.</summary>
 public sealed class ServiceInputValidator : AbstractValidator<ServiceInput>

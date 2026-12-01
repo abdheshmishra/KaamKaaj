@@ -1,6 +1,7 @@
 using FluentValidation;
+using WorkerMarketplace.Application.Catalog.Contracts;
 
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Validators;
 
 /// <summary>Input rules for changing a service's price range and fees.</summary>
 public sealed class PricingUpdateRequestValidator : AbstractValidator<PricingUpdateRequest>

@@ -1,6 +1,6 @@
 using WorkerMarketplace.Application.Common;
 
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Contracts;
 
 /// <summary>
 /// Body for changing a service's price range and fees. <c>ExpectedAffectedProviderCount</c> is the number the preview

@@ -2,9 +2,8 @@ using Asp.Versioning;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using WorkerMarketplace.API.Catalog;
 using WorkerMarketplace.API.Foundation;
-using WorkerMarketplace.API.Identity;
+using WorkerMarketplace.API.Identity.Access;
 using WorkerMarketplace.Application.Providers;
 using WorkerMarketplace.Application.Providers.Contracts;
 using WorkerMarketplace.Core.Providers;
@@ -134,7 +133,7 @@ public sealed class AdminKycController(
         {
             if (!Enum.TryParse<T>(part, ignoreCase: false, out var value) || !Enum.IsDefined(value))
             {
-                throw CatalogController.QueryInvalid(field, "INVALID_FORMAT");
+                throw QueryErrors.QueryInvalid(field, "INVALID_FORMAT");
             }
 
             list.Add(value);
@@ -151,7 +150,7 @@ public sealed class AdminKycController(
         }
 
         return pageSize is < 1 or > MaxPageSize
-            ? throw CatalogController.QueryInvalid("pageSize", "OUT_OF_RANGE")
+            ? throw QueryErrors.QueryInvalid("pageSize", "OUT_OF_RANGE")
             : pageSize.Value;
     }
 
@@ -160,6 +159,6 @@ public sealed class AdminKycController(
     {
         null or "" or "submittedAtUtc:asc" => false,
         "submittedAtUtc:desc" => true,
-        _ => throw CatalogController.QueryInvalid("sort", "INVALID_FORMAT"),
+        _ => throw QueryErrors.QueryInvalid("sort", "INVALID_FORMAT"),
     };
 }

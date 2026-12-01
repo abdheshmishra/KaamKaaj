@@ -1,6 +1,6 @@
 using WorkerMarketplace.Core.Catalog;
 
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Contracts;
 
 /// <summary>Body for creating or editing a service.</summary>
 public sealed record ServiceInput(

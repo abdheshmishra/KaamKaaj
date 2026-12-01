@@ -1,4 +1,4 @@
-namespace WorkerMarketplace.API.Identity;
+namespace WorkerMarketplace.API.Identity.Access;
 
 /// <summary>
 /// The endpoint stays usable for Suspended accounts (viewing the notice, paying outstanding amounts, contacting

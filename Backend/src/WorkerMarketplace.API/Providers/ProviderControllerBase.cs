@@ -1,6 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
-using WorkerMarketplace.API.Catalog;
+using WorkerMarketplace.API.Foundation;
 
 namespace WorkerMarketplace.API.Providers;
 
@@ -29,6 +29,6 @@ public abstract class ProviderControllerBase : ControllerBase
 
         return DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
             ? date
-            : throw CatalogController.QueryInvalid(field, "INVALID_FORMAT");
+            : throw QueryErrors.QueryInvalid(field, "INVALID_FORMAT");
     }
 }

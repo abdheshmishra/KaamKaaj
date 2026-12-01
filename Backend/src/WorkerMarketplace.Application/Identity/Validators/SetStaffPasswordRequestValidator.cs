@@ -1,7 +1,8 @@
 using FluentValidation;
 using Microsoft.Extensions.Options;
+using WorkerMarketplace.Application.Identity.Contracts;
 
-namespace WorkerMarketplace.Application.Identity;
+namespace WorkerMarketplace.Application.Identity.Validators;
 
 /// <summary>Input rules for setting a staff password from a link.</summary>
 public sealed class SetStaffPasswordRequestValidator : AbstractValidator<SetStaffPasswordRequest>

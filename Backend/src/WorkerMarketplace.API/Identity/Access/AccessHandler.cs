@@ -4,7 +4,7 @@ using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Core.Identity;
 
-namespace WorkerMarketplace.API.Identity;
+namespace WorkerMarketplace.API.Identity.Access;
 
 /// <summary>
 /// Checks the access requirements against the signed-in user. A failed check records the error code that

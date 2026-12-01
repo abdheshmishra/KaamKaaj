@@ -1,6 +1,6 @@
 using WorkerMarketplace.Core.Catalog;
 
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Contracts;
 
 /// <summary>Everything a customer sees about one service.</summary>
 public sealed record ServiceDetail(

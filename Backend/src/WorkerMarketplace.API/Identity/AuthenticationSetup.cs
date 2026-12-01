@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using WorkerMarketplace.API.Files;
+using WorkerMarketplace.API.Identity.Access;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Application.Files;
 using WorkerMarketplace.Application.Identity;

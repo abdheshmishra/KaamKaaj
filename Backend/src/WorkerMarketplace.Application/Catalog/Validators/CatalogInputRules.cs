@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 using FluentValidation;
 using WorkerMarketplace.Application.Common;
 
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Validators;
 
 /// <summary>Input rules shared by the catalog validators.</summary>
 internal static class CatalogInputRules

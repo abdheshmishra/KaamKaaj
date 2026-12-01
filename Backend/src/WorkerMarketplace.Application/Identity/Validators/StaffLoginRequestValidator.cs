@@ -1,6 +1,7 @@
 using FluentValidation;
+using WorkerMarketplace.Application.Identity.Contracts;
 
-namespace WorkerMarketplace.Application.Identity;
+namespace WorkerMarketplace.Application.Identity.Validators;
 
 /// <summary>Input rules for staff sign-in step 1.</summary>
 public sealed class StaffLoginRequestValidator : AbstractValidator<StaffLoginRequest>

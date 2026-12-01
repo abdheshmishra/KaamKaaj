@@ -1,6 +1,6 @@
 using WorkerMarketplace.Core.Identity;
 
-namespace WorkerMarketplace.Application.Identity;
+namespace WorkerMarketplace.Application.Identity.Contracts;
 
 /// <summary>
 /// Answer to GET /auth/me: who the caller is and what they can do. Booking, payment, case and provider details are

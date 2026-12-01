@@ -1,4 +1,4 @@
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Contracts;
 
 /// <summary>Which providers' rates a new price range would put outside the range.</summary>
 public sealed record PricePreview(

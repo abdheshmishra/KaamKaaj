@@ -3,8 +3,9 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WorkerMarketplace.API.Foundation;
-using WorkerMarketplace.API.Identity;
+using WorkerMarketplace.API.Identity.Access;
 using WorkerMarketplace.Application.Catalog;
+using WorkerMarketplace.Application.Catalog.Contracts;
 
 namespace WorkerMarketplace.API.Catalog;
 

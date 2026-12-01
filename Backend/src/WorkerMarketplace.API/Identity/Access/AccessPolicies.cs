@@ -1,4 +1,4 @@
-namespace WorkerMarketplace.API.Identity;
+namespace WorkerMarketplace.API.Identity.Access;
 
 /// <summary>
 /// Policy names. Every endpoint names one; endpoints without one require a signed-in, non-suspended user (the

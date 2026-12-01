@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Options;
 using WorkerMarketplace.API.Foundation;
 using WorkerMarketplace.Application.Identity;
+using WorkerMarketplace.Application.Identity.Contracts;
+using WorkerMarketplace.Application.Identity.Validators;
 using WorkerMarketplace.Tests.Api;
 
 namespace WorkerMarketplace.Tests.Identity;

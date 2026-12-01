@@ -2,7 +2,7 @@ using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WorkerMarketplace.API.Foundation;
-using WorkerMarketplace.API.Identity;
+using WorkerMarketplace.API.Identity.Access;
 
 namespace WorkerMarketplace.Tests.Identity;
 

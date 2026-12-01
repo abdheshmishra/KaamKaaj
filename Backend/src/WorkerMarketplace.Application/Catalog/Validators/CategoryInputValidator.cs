@@ -1,6 +1,7 @@
 using FluentValidation;
+using WorkerMarketplace.Application.Catalog.Contracts;
 
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Validators;
 
 /// <summary>Input rules for creating or editing a category.</summary>
 public sealed class CategoryInputValidator : AbstractValidator<CategoryInput>

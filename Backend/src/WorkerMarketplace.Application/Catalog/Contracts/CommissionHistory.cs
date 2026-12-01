@@ -1,4 +1,4 @@
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Contracts;
 
 /// <summary>Every commission a category has had, newest first.</summary>
 public sealed record CommissionHistory(IReadOnlyList<CommissionVersion> Items);

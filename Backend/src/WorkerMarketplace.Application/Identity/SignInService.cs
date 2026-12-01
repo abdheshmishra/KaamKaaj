@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Application.Common;
+using WorkerMarketplace.Application.Identity.Contracts;
 using WorkerMarketplace.Application.Operations;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Core.Identity;

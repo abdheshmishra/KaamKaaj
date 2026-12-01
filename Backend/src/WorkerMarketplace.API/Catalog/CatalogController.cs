@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WorkerMarketplace.API.Foundation;
 using WorkerMarketplace.Application.Catalog;
+using WorkerMarketplace.Application.Catalog.Contracts;
 using WorkerMarketplace.Core.Catalog;
-using WorkerMarketplace.Core.Common;
 
 namespace WorkerMarketplace.API.Catalog;
 
@@ -42,27 +42,22 @@ public sealed class CatalogController(PublicCatalogService catalog) : Controller
         var text = q?.Trim() ?? "";
         if (text.Length < 2)
         {
-            throw QueryInvalid("q", "MIN_LENGTH");
+            throw QueryErrors.QueryInvalid("q", "MIN_LENGTH");
         }
 
         if (text.Length > 100)
         {
-            throw QueryInvalid("q", "MAX_LENGTH");
+            throw QueryErrors.QueryInvalid("q", "MAX_LENGTH");
         }
 
         if (limit is < 1 or > 50)
         {
-            throw QueryInvalid("limit", "OUT_OF_RANGE");
+            throw QueryErrors.QueryInvalid("limit", "OUT_OF_RANGE");
         }
 
         var language = RequestLanguage.Of(HttpContext);
         return Ok(await catalog.SearchAsync(text, limit ?? DefaultSearchLimit, language, ct).ConfigureAwait(false));
     }
-
-    /// <summary>422 VALIDATION_FAILED for a bad query-string value.</summary>
-    internal static AppException QueryInvalid(string field, string code) =>
-        new(ErrorKind.BusinessRule, ErrorCodes.ValidationFailed, "Please check the request.",
-            new Dictionary<string, string[]> { [field] = [code] });
 
     /// <summary>Quotation or FixedPrice; "Both" is not a filter. Empty means no filter.</summary>
     private static BookingMode? ParseBookingMode(string? value)
@@ -74,7 +69,7 @@ public sealed class CatalogController(PublicCatalogService catalog) : Controller
 
         if (!Enum.TryParse<BookingMode>(value, ignoreCase: false, out var parsed) || parsed == BookingMode.Both)
         {
-            throw QueryInvalid("bookingMode", "INVALID_FORMAT");
+            throw QueryErrors.QueryInvalid("bookingMode", "INVALID_FORMAT");
         }
 
         return parsed;

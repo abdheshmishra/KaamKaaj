@@ -1,6 +1,6 @@
 using WorkerMarketplace.Core.Catalog;
 
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Contracts;
 
 /// <summary>Everything about one service, as admins see it.</summary>
 public sealed record AdminServiceDetail(

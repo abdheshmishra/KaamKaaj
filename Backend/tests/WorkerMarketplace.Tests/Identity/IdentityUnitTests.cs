@@ -3,6 +3,8 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using WorkerMarketplace.API.Identity;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Application.Identity;
+using WorkerMarketplace.Application.Identity.Contracts;
+using WorkerMarketplace.Application.Identity.Validators;
 using WorkerMarketplace.Core.Identity;
 using WorkerMarketplace.Tests.Api;
 

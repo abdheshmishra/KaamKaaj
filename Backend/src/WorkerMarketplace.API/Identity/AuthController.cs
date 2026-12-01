@@ -4,8 +4,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using WorkerMarketplace.API.Foundation;
+using WorkerMarketplace.API.Identity.Access;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Application.Identity;
+using WorkerMarketplace.Application.Identity.Contracts;
 using WorkerMarketplace.Core.Identity;
 
 namespace WorkerMarketplace.API.Identity;

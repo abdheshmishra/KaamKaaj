@@ -3,9 +3,10 @@ using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WorkerMarketplace.API.Foundation;
-using WorkerMarketplace.API.Identity;
+using WorkerMarketplace.API.Identity.Access;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Application.Files;
+using WorkerMarketplace.Application.Files.Contracts;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Core.Files;
 

@@ -1,6 +1,6 @@
-using WorkerMarketplace.Application.Files;
+using WorkerMarketplace.Application.Files.Contracts;
 
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Contracts;
 
 /// <summary>Active categories in display order.</summary>
 public sealed record CategoryList(IReadOnlyList<CategoryItem> Items);

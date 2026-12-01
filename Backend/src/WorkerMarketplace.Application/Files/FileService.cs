@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WorkerMarketplace.Application.Abstractions;
+using WorkerMarketplace.Application.Files.Contracts;
 using WorkerMarketplace.Application.Operations;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Core.Files;

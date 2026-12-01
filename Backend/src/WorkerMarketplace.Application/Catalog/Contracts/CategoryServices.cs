@@ -1,6 +1,6 @@
 using WorkerMarketplace.Core.Catalog;
 
-namespace WorkerMarketplace.Application.Catalog;
+namespace WorkerMarketplace.Application.Catalog.Contracts;
 
 /// <summary>A category and its active services.</summary>
 public sealed record CategoryServices(CategoryRef Category, IReadOnlyList<ServiceItem> Items);

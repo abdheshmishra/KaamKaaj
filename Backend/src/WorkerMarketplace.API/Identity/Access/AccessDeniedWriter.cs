@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization.Policy;
 using Microsoft.AspNetCore.Mvc;
 using WorkerMarketplace.Core.Common;
 
-namespace WorkerMarketplace.API.Identity;
+namespace WorkerMarketplace.API.Identity.Access;
 
 /// <summary>
 /// 403 answers as Problem Details with the most useful code: ACCOUNT_SUSPENDED, ACCOUNT_RESTRICTED, FORBIDDEN (wrong

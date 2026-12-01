@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using WorkerMarketplace.Application.Abstractions;
+using WorkerMarketplace.Application.Catalog.Contracts;
 using WorkerMarketplace.Application.Files;
+using WorkerMarketplace.Application.Files.Contracts;
 using WorkerMarketplace.Core.Catalog;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Core.Files;
