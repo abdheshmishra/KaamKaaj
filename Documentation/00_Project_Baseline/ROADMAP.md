@@ -69,11 +69,13 @@ Exit criteria
 
 ## Phase 2 — Backend foundation and identity  (2–3 weeks) — IN PROGRESS (started 2026-12-01)
 - [x] API, Application, Core, Infrastructure, Tests projects (`Backend/WorkerMarketplace.sln`, D-039).
-- [ ] SQL Server + EF Core migrations.
+- [~] SQL Server + EF Core migrations — first migration applied to `WorkerMarketplace_Dev` (D-040): 16 identity + location tables,
+      checks, append-only triggers, temporal wards, roles/permissions seed. Other modules' tables arrive with their phases.
+      Location rows (provinces → wards) wait for a verified official list.
 - [ ] Users, roles, OTP provider abstraction, login, refresh-token rotation.
 - [ ] Policy-based authorization and account status checks.
 - [x] Structured logging, global exception handling, health checks, API versioning, Swagger (D-039).
-- [~] Unit/integration test foundation (done: xUnit + in-memory API tests, 35 passing); seed reference roles (not yet).
+- [x] Unit/integration test foundation (xUnit, in-memory API tests, model tests, optional real-database tests via `WM_TEST_DB`); reference roles and permissions seeded (D-040).
 
 Exit: migrations apply to clean DB · auth tests pass · cross-role access rejected · no secrets committed, logs don't expose OTPs/documents.
 

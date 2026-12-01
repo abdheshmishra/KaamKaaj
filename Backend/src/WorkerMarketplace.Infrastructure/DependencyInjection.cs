@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Infrastructure.Persistence;
 using WorkerMarketplace.Infrastructure.Services;
@@ -21,14 +22,18 @@ public static class DependencyInjection
 
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IClock, SystemClock>();
+        services.TryAddScoped<ICurrentUser, NoCurrentUser>();
+        services.AddScoped<AuditingInterceptor>();
 
         // A missing connection string does not stop the app from starting; /health/ready then reports Unhealthy.
-        var connectionString = configuration.GetConnectionString(ConnectionStringName);
-        services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString, sql =>
-        {
-            sql.UseCompatibilityLevel(SqlServerCompatibilityLevel);
-            sql.EnableRetryOnFailure(maxRetryCount: 3);
-        }));
+        // It is read from the final configuration when first needed, so test/environment overrides always win.
+        services.AddDbContext<AppDbContext>((provider, options) => options
+            .UseSqlServer(provider.GetRequiredService<IConfiguration>().GetConnectionString(ConnectionStringName), sql =>
+            {
+                sql.UseCompatibilityLevel(SqlServerCompatibilityLevel);
+                sql.EnableRetryOnFailure(maxRetryCount: 3);
+            })
+            .AddInterceptors(provider.GetRequiredService<AuditingInterceptor>()));
 
         services.AddHealthChecks()
             .AddCheck<DatabaseHealthCheck>("database", tags: [HealthTags.Ready]);

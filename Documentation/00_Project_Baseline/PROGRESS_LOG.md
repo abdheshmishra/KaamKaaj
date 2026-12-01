@@ -4,6 +4,47 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (11)
+Phase / milestone: Phase 2 — first database tables (migration spike, DATABASE_SCHEMA §8 step 1)
+Status: IN PROGRESS (Phase 2)
+
+### Completed
+- Entities and table mappings for schema `idn` (12 tables) and `geo` (4 tables + ward history), exactly per SCHEMA_TABLES §1–§2.
+- Conventions in code: UTC `datetime2(3)` times, varchar status columns with CHECK lists, `UX_`/`IX_`/`CK_` names,
+  no cascade deletes, standard Created*/Updated* columns filled automatically, rowversion on Users.
+- Append-only triggers on StaffPermissions, OtpRequests, RefreshTokens, TermsAcceptances; Wards is a temporal table.
+- Seeded 6 roles and 25 staff permissions. Location rows not seeded (needs a verified list — KI-009).
+- Repo-local `dotnet-ef` 9.0.15; migration `IdentityAndLocations`; reviewed script `Database/Scripts/001_IdentityAndLocations.sql`
+  applied to `WorkerMarketplace_Dev` (D-040).
+- Fixed during review: one of the two phone-number unique indexes was missing; trigger SQL made valid inside the
+  reviewed script; API tests could reach the real database through the stored secret — now they can't.
+
+### Tests performed
+- Script applied with `sqlcmd -b`: 17 tables (incl. history) + migrations table, 12 CHECKs, 20 FKs (0 cascading),
+  6 roles, 25 permissions, migration row `20261201035120_IdentityAndLocations / 9.0.15`.
+- 13 rule checks in rolled-back transactions on the dev server: allowed OTP attempt count ALLOWED; changing an OTP hash,
+  deleting an OTP, changing/deleting a terms record, duplicate customer phone, staff without email, customer with
+  password, unknown status, unknown language, deleting a user with records, self-granted permission — all BLOCKED;
+  staff + customer sharing a phone ALLOWED. 0 rows left afterwards.
+- `dotnet build` → 0 warnings. `dotnet test` → 43 passed, 2 skipped (no database). With `WM_TEST_DB` set to the dev
+  database the 2 database tests also pass (EF save/update through triggers, UTC read-back); 0 rows left.
+
+### Decisions made
+- D-040 how database changes are made.
+
+### Open issues / blockers
+- KI-009 (new): verified ward list needed before the next phase. KI-008 handled. KI-006 still open.
+
+### Next 3 actions
+1. Identity: OTP sending abstraction (fake SMS in development), send/verify OTP endpoints, user creation.
+2. Tokens: JWT access tokens + rotated refresh tokens with session families; active-role switching.
+3. Policies + account-status checks; clean-database test (drop/recreate a throwaway DB, apply all migrations) for the Phase 2 exit.
+
+### Git state
+- Branch: develop · pushed to origin after this session's commit
+
+---
+
 ## Session 2026-12-01 (10)
 Phase / milestone: Phase 2 — backend foundation (M04), step 1
 Status: IN PROGRESS (Phase 2)

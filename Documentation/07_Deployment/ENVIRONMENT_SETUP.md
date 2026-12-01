@@ -52,6 +52,18 @@ Then from `Backend/`:
   - `GET /health/live` (process up), `GET /health/ready` (database reachable), Swagger UI at `/swagger` (Development only).
   - Every response carries `X-Correlation-Id`; errors show it as `traceId`.
 
+## Database changes (D-040)
+From the repo root, once per PC: `dotnet tool restore` (installs the local `dotnet-ef` 9).
+From `Backend/` (build first, so EF uses the latest code):
+1. `dotnet dotnet-ef migrations add <Name> --project src/WorkerMarketplace.Infrastructure --startup-project src/WorkerMarketplace.API --output-dir Persistence/Migrations`
+2. If the migration adds append-only tables, insert their trigger SQL (see `AppendOnlyTables.cs`; a test fails if it is missing).
+3. `dotnet dotnet-ef migrations script --idempotent --project src/WorkerMarketplace.Infrastructure --startup-project src/WorkerMarketplace.API -o ../Database/Scripts/NNN_<Name>.sql` → review the script.
+4. Apply: `sqlcmd -S 192.168.9.85 -U sanima -d WorkerMarketplace_Dev -C -b -I -i Database/Scripts/NNN_<Name>.sql`
+   (password via the `SQLCMDPASSWORD` environment variable; `-I` is required for filtered indexes).
+
+Real-database tests (optional): set `WM_TEST_DB` to the dev connection string, then `dotnet test`.
+They run inside a transaction that is rolled back.
+
 ## Required before Phase 5/7
 - Node 24 is fine for Vite. For Expo, check the current Expo SDK's supported Node version at that time.
 - Android Studio (emulator) and, for iOS builds, an Apple developer account / EAS Build.

@@ -66,5 +66,11 @@ Resolved 2026-11-30: repo-local author set to `abdheshmishra`; default branch `m
 ### KI-008 | 2026-12-01 | Low — Office network blocks some NuGet hosts for curl, but `dotnet restore` works
 `curl` to `api.nuget.org` times out on this PC, but `dotnet restore` downloads packages normally (verified
 2026-12-01). If a restore ever hangs, check the network/proxy first. Also: the globally installed `dotnet-ef` is
-version 10 and needs the .NET 10 runtime, which is not installed (D-031); migrations will use a repo-local
-`dotnet-ef` 9 tool (`.config/dotnet-tools.json`) set up in the migration spike.
+version 10 and needs the .NET 10 runtime, which is not installed (D-031). **Handled 2026-12-01:** the repo now has a
+local `dotnet-ef` 9.0.15 tool (`.config/dotnet-tools.json`, D-040); run `dotnet tool restore` once per PC.
+
+### KI-009 | 2026-12-01 | Medium — Location list (wards) not loaded yet; needed before addresses and provider areas
+`geo` tables exist but are empty. A verified official list of Kathmandu Valley provinces, districts, municipalities
+and wards (English + Nepali names) is needed before the customer address and provider service-area work (next phase).
+Action: owner or team supplies/approves the source (e.g. the official federal affairs list); the seed then goes into
+`Database/SeedData/` with a migration.

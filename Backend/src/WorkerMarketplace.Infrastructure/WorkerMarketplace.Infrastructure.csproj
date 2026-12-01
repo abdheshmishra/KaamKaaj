@@ -7,4 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="..\WorkerMarketplace.Application\WorkerMarketplace.Application.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WorkerMarketplace.Tests" />
+  </ItemGroup>
 </Project>

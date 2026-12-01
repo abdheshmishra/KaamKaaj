@@ -1,0 +1,9 @@
+# Database scripts
+
+One reviewed SQL script per EF Core migration, numbered in the order they are applied (D-040).
+Scripts are generated with `dotnet dotnet-ef migrations script --idempotent` and are safe to run twice.
+Never edit a script or migration after it has been applied; make a new migration instead.
+
+| # | Script | What it creates | Applied to dev |
+|---|---|---|---|
+| 001 | `001_IdentityAndLocations.sql` | Schemas `idn` and `geo`: 12 identity tables (users, roles, permissions, OTP codes, sessions, refresh tokens, terms, devices, preferences) and 4 location tables (wards keep history); 12 check rules; 4 append-only triggers; 6 roles and 25 staff permissions | 2026-12-01 |

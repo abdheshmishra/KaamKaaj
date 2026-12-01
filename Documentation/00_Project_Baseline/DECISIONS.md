@@ -213,3 +213,18 @@ Libraries (all common, free, open source): EF Core 9.0.15 (SQL Server, compatibi
 Asp.Versioning 8.1 (version in the URL, `/api/v1`); xUnit 2.9 + Microsoft.AspNetCore.Mvc.Testing (tests).
 FluentValidation (named in API_CONTRACT §5) is added with the first endpoints that validate input.
 Errors follow API_CONTRACT §4 exactly (Problem Details with `code` and `traceId`); unknown JSON fields are rejected.
+
+### D-040 | 2026-12-01 | ACCEPTED — How database changes are made (first migration applied)
+- Tool: repo-local `dotnet-ef` 9.0.15 (`.config/dotnet-tools.json`; run `dotnet tool restore` once per PC). The global v10 tool is not used (KI-008).
+- Every migration is exported as a numbered, reviewable script in `Database/Scripts/NNN_<Name>.sql`
+  (`--idempotent`), reviewed, then applied to `WorkerMarketplace_Dev` with `sqlcmd -I -b -i`. Applied migrations are never edited.
+- Append-only triggers: the table/column lists live in `AppendOnlyTables.cs`; each migration contains the trigger SQL
+  written out in full (wrapped in `EXEC` so the idempotent script is valid). A test checks both stay identical.
+- Tables arrive with the phase that uses them (identity + locations now; catalog/providers in the next phase, etc.),
+  in the DATABASE_SCHEMA §8 module order.
+- Small choices the schema left open: temporal period columns are named `ValidFromUtc` / `ValidToUtc` (hidden);
+  unique indexes are named `UX_…`; staff/non-staff phone uniqueness uses two filtered indexes as designed (T-18).
+- Location data (provinces, districts, municipalities, wards) is **not** seeded yet: it must come from a verified
+  official list (DATABASE_SCHEMA §8 step 4), not typed from memory.
+- Code-analysis rule CA1711 is switched off because entity names follow the approved table names (`Permission`).
+- Real-database tests only run when `WM_TEST_DB` is set; each runs inside a rolled-back transaction.

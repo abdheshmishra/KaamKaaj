@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-01 (Phase 2 step 1)
+Last updated: 2026-12-01 (Phase 2 step 2)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -22,6 +22,9 @@ Full truth: `PROJECT_CONTEXT.md`.
   - Step 1 DONE: `Backend/WorkerMarketplace.sln` (Core, Application, Infrastructure, API, Tests) with error handling,
     logging, correlation IDs, health checks, Swagger, `/api/v1` versioning (D-039). Build clean, 35 tests pass,
     `/health/ready` Healthy against the dev database. How to run: `07_Deployment/ENVIRONMENT_SETUP.md`.
+  - Step 2 DONE: first migration applied to `WorkerMarketplace_Dev` — 12 identity + 4 location tables, checks,
+    append-only triggers, temporal wards, 6 roles + 25 permissions (D-040, `Database/Scripts/001_…sql`).
+    43 tests pass (+2 real-database tests when `WM_TEST_DB` is set).
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
@@ -30,15 +33,14 @@ Full truth: `PROJECT_CONTEXT.md`.
 - SQL Server 192.168.9.85 (CCOMS-UAT, SQL 2016 SP3): database `WorkerMarketplace_Dev` created, still empty (KI-006).
 
 ## Not done / not verified
-- No business endpoints and no database tables yet.
+- No business endpoints yet. Only identity + location tables exist; location rows are empty (KI-009).
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-06b (before Phase 4), OD-09, OD-15; follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
 
 ## Next 3 actions (in order) — Phase 2
-1. Migration spike: repo-local `dotnet-ef` 9 (global one is v10, KI-008); first migration with `idn` + `geo` tables;
-   export SQL to `Database/Scripts/`, review, apply to `WorkerMarketplace_Dev`. Then the other modules in DATABASE_SCHEMA §8 order.
-2. Identity: users, roles, permissions seed, OTP provider abstraction, login, refresh-token rotation.
+1. Identity: OTP sending abstraction (fake SMS in development), `POST /auth/send-otp`, `POST /auth/verify-otp`, user creation.
+2. JWT access tokens + rotated refresh tokens (session families), `PUT /auth/me/active-role`.
 3. Policies + account-status checks; clean-database test (Phase 2 exit).
 
 ## Suggested first message for the next session
