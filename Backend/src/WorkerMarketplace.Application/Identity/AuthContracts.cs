@@ -15,6 +15,15 @@ public sealed record VerifyOtpRequest(
 
 public sealed record RefreshRequest(string? RefreshToken);
 
+/// <summary>PUT /auth/me/active-role.</summary>
+public sealed record SwitchRoleRequest(RoleId? Role);
+
+/// <summary>GET /auth/sessions.</summary>
+public sealed record SessionItem(Guid SessionId, ClientApp App, string? DeviceName, string? Platform, RoleId ActiveRole,
+    DateTime CreatedAtUtc, DateTime LastSeenAtUtc, bool IsCurrent);
+
+public sealed record SessionList(IReadOnlyList<SessionItem> Items);
+
 /// <summary>Staff step 1 (POST /auth/staff/login).</summary>
 public sealed record StaffLoginRequest(string? Email, string? Password);
 
@@ -53,6 +62,10 @@ public sealed record TokenBundle
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public UserSummary? User { get; init; }
+
+    /// <summary>Only on PUT /auth/me/active-role.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RoleId? ActiveRole { get; init; }
 }
 
 /// <summary>Result of a sign-in or refresh; the API decides whether the refresh token goes in the body or a cookie.</summary>

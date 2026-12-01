@@ -4,6 +4,45 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (14)
+Phase / milestone: Phase 2 — access rules, role switching, sessions
+Status: IN PROGRESS (Phase 2) — only the clean-database exit check remains
+
+### Completed
+- Access policies (D-043): Customer, Provider, ProviderApplicant, ProviderWorker, CompanyAdmin, CompanyMember,
+  Staff:<permission>, Support; sign-in required by default for every controller action.
+- Account status: Suspended blocked everywhere except `/auth/me` and logout; Restricted blocked on marked actions.
+- Decisions use current roles/permissions/status (60-second cache with immediate "forget" on change).
+- `PUT /auth/me/active-role`, `GET /auth/sessions`, `POST /auth/sessions/{id}/revoke` (Idempotency-Key required).
+- Fixed during testing: the default sign-in rule also caught unknown addresses (gave 401 instead of 404); now applied
+  only to our own actions.
+
+### Tests performed
+- `dotnet build` → 0 warnings. `dotnet test` with `WM_TEST_DB` → **122 passed, 0 failed** (12 new access tests on SQL
+  Server): sign-in needed even without a named policy; customer vs provider/staff endpoints; unapproved worker →
+  PROVIDER_NOT_APPROVED; member without membership refused; revoked role, new status and removed staff permission apply
+  on the next request; suspended account only reaches `/auth/me` and logout; restricted account blocked from creating
+  bookings; role switch on the website (new token, old refresh token rotated); switch refusals (customer app, role not
+  held, no membership, staff role, missing role → 422); sessions list (own only, current marked), revoke another device
+  (its refresh fails, mine works, again = harmless, stranger's → 404, missing key → 428).
+- Dev database afterwards: only the earlier manual test customer (1 user, 2 sessions); 0 audit entries.
+
+### Decisions made
+- D-043 how access rules are built.
+
+### Open issues / blockers
+- KI-010 items 8–9 (provider checks deny until provider module; idempotency store later). Real first admin (KI-010 7).
+
+### Next 3 actions
+1. Clean-database test: create a throwaway database, apply all migrations from zero, run the database tests → Phase 2 exit.
+2. Phase 2 exit review against ROADMAP criteria; owner sign-off.
+3. Phase 3 (catalog, worker and company onboarding) — needs the verified ward list (KI-009).
+
+### Git state
+- Branch: develop · pushed to origin after this session's commit
+
+---
+
 ## Session 2026-12-01 (13)
 Phase / milestone: Phase 2 — staff sign-in
 Status: IN PROGRESS (Phase 2)

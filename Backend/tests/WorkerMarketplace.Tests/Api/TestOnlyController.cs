@@ -1,4 +1,5 @@
 using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WorkerMarketplace.API.Foundation;
 using WorkerMarketplace.Core.Common;
@@ -8,6 +9,7 @@ namespace WorkerMarketplace.Tests.Api;
 /// <summary>Endpoints that exist only inside the tests, to drive the shared error handling.</summary>
 [ApiController]
 [ApiVersion(1)]
+[AllowAnonymous]
 [Route(ApiRoutes.Prefix + "/test-only")]
 public sealed class TestOnlyController : ControllerBase
 {

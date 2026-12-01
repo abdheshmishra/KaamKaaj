@@ -84,3 +84,5 @@ Action: owner or team supplies/approves the source (e.g. the official federal af
 6. Staff set-up/reset links can't be emailed yet (no email sender/outbox); the first-admin command prints the token
    instead. Admin screens/endpoints to create staff and send reset links come with the admin phase.
 7. The real first admin has not been created: needs the owner's name, work email and phone (run `create-first-admin`).
+8. Provider/company access checks deny everyone until the provider module implements `IProviderAccess` (D-043).
+9. Idempotency-Key is required but not yet stored/replayed (`ops.IdempotencyRecords` comes with the first creating endpoints).

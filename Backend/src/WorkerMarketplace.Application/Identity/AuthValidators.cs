@@ -68,3 +68,8 @@ public sealed class SetStaffPasswordRequestValidator : AbstractValidator<SetStaf
             .WithErrorCode("PASSWORD_POLICY");
     }
 }
+
+public sealed class SwitchRoleRequestValidator : AbstractValidator<SwitchRoleRequest>
+{
+    public SwitchRoleRequestValidator() => RuleFor(x => x.Role).NotNull().WithErrorCode("REQUIRED");
+}

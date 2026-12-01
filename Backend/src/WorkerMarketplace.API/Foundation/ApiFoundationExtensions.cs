@@ -24,7 +24,7 @@ public static class ApiFoundationExtensions
 
         // JSON: camelCase, enums as strings, unknown properties rejected (API_CONTRACT §1, §5).
         services.ConfigureHttpJsonOptions(options => ConfigureJson(options.SerializerOptions));
-        services.AddControllers()
+        services.AddControllers(options => options.Conventions.Add(new WorkerMarketplace.API.Identity.RequireSignInByDefault()))
             .AddJsonOptions(options => ConfigureJson(options.JsonSerializerOptions))
             .ConfigureApiBehaviorOptions(options =>
                 options.InvalidModelStateResponseFactory = ProblemDetailsDefaults.InvalidModelState);
@@ -94,12 +94,12 @@ public static class ApiFoundationExtensions
         {
             Predicate = _ => false, // "the process is up" - no dependencies checked
             ResponseWriter = HealthResponseWriter.WriteAsync,
-        });
+        }).AllowAnonymous();
         app.MapHealthChecks(ApiRoutes.HealthReady, new HealthCheckOptions
         {
             Predicate = check => check.Tags.Contains(HealthTags.Ready),
             ResponseWriter = HealthResponseWriter.WriteAsync,
-        });
+        }).AllowAnonymous();
 
         app.UseAuthentication();
         app.UseAuthorization();

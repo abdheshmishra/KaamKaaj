@@ -98,6 +98,7 @@ public sealed class AuthController(OtpSender otpSender, SignInService signIn) : 
     /// <summary>Sign out of this device.</summary>
     [HttpPost("logout")]
     [Authorize]
+    [AllowWhenSuspended]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Logout([FromServices] ICurrentUser currentUser, CancellationToken ct)
     {
@@ -113,6 +114,7 @@ public sealed class AuthController(OtpSender otpSender, SignInService signIn) : 
     /// <summary>Who am I and what can I do. Works for restricted and suspended accounts too.</summary>
     [HttpGet("me")]
     [Authorize]
+    [AllowWhenSuspended]
     [ProducesResponseType<MeResponse>(StatusCodes.Status200OK)]
     public async Task<ActionResult<MeResponse>> Me([FromServices] ICurrentUser currentUser, CancellationToken ct)
     {
@@ -123,6 +125,46 @@ public sealed class AuthController(OtpSender otpSender, SignInService signIn) : 
 
         return Ok(await signIn.GetMeAsync(userId, sessionId, ct).ConfigureAwait(false));
     }
+
+    /// <summary>Switch the active role (e.g. customer ↔ worker on the website). Same session, new tokens.</summary>
+    [HttpPut("me/active-role")]
+    [Authorize]
+    [ProducesResponseType<TokenBundle>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<TokenBundle>> SwitchActiveRole(SwitchRoleRequest request,
+        [FromServices] IValidator<SwitchRoleRequest> validator, [FromServices] ICurrentUser currentUser, CancellationToken ct)
+    {
+        await validator.ValidateOrThrowAsync(request, ct).ConfigureAwait(false);
+        var (userId, sessionId) = SignedIn(currentUser);
+        var result = await signIn.SwitchActiveRoleAsync(userId, sessionId, request.Role!.Value, ct).ConfigureAwait(false);
+        return Ok(Deliver(result));
+    }
+
+    /// <summary>My devices that are still signed in.</summary>
+    [HttpGet("sessions")]
+    [Authorize]
+    [ProducesResponseType<SessionList>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<SessionList>> Sessions([FromServices] ICurrentUser currentUser, CancellationToken ct)
+    {
+        var (userId, sessionId) = SignedIn(currentUser);
+        return Ok(await signIn.ListSessionsAsync(userId, sessionId, ct).ConfigureAwait(false));
+    }
+
+    /// <summary>Sign out another of my devices (or this one).</summary>
+    [HttpPost("sessions/{sessionId:guid}/revoke")]
+    [Authorize]
+    [RequireIdempotencyKey]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> RevokeSession(Guid sessionId, [FromServices] ICurrentUser currentUser, CancellationToken ct)
+    {
+        var (userId, _) = SignedIn(currentUser);
+        await signIn.RevokeSessionAsync(userId, sessionId, ct).ConfigureAwait(false);
+        return NoContent();
+    }
+
+    private (long UserId, Guid SessionId) SignedIn(ICurrentUser currentUser) =>
+        currentUser.UserId is { } userId && CurrentSessionId() is { } sessionId
+            ? (userId, sessionId)
+            : throw IdentityErrors.SignInRequired();
 
     /// <summary>Mobile apps get the refresh token in the body; web apps get an HttpOnly cookie instead (API_CONTRACT §2).</summary>
     private TokenBundle Deliver(AuthResult result)

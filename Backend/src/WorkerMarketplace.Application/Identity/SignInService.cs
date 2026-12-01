@@ -15,7 +15,7 @@ namespace WorkerMarketplace.Application.Identity;
 /// Staff sessions end 12 hours after sign-in, however often they refresh.
 /// </summary>
 public sealed class SignInService(
-    IAppDbContext db, IClock clock, Secrets secrets, IAccessTokenIssuer tokens, AuditTrail audit,
+    IAppDbContext db, IClock clock, Secrets secrets, IAccessTokenIssuer tokens, AuditTrail audit, IProviderAccess providers,
     IOptions<AuthOptions> authOptions, IOptions<StaffOptions> staffOptions, ILogger<SignInService> logger)
 {
     private static readonly RoleId[] ProviderRoles = [RoleId.IndividualWorker, RoleId.CompanyAdmin, RoleId.CompanyMember];
@@ -253,6 +253,93 @@ public sealed class SignInService(
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAtUtc, now), cancellationToken).ConfigureAwait(false);
         await db.Set<DeviceToken>().Where(d => d.SessionId == session.Id && d.DisabledAtUtc == null)
             .ExecuteUpdateAsync(s => s.SetProperty(d => d.DisabledAtUtc, now), cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// PUT /auth/me/active-role (FR-AUTH-006, D-016, D-019): same session, new tokens, refresh token rotated in the same
+    /// family. The role must be held, usable and allowed in this app (customer app ↔ provider roles is a hand-off).
+    /// </summary>
+    public async Task<AuthResult> SwitchActiveRoleAsync(long userId, Guid sessionPublicId, RoleId role,
+        CancellationToken cancellationToken)
+    {
+        var now = clock.UtcNow.UtcDateTime;
+        var session = await db.Set<UserSession>()
+            .FirstOrDefaultAsync(s => s.PublicId == sessionPublicId && s.UserId == userId && s.RevokedAtUtc == null, cancellationToken)
+            .ConfigureAwait(false) ?? throw IdentityErrors.SignInRequired();
+        var user = await db.Set<User>().AsNoTracking().FirstAsync(u => u.Id == userId, cancellationToken).ConfigureAwait(false);
+        var roles = await ActiveRolesAsync(userId, cancellationToken).ConfigureAwait(false);
+
+        var allowedInApp = session.App switch
+        {
+            ClientApp.CustomerApp => role == RoleId.Customer,
+            ClientApp.ProviderApp => ProviderRoles.Contains(role),
+            ClientApp.CustomerWeb or ClientApp.ProviderWeb => role == RoleId.Customer || ProviderRoles.Contains(role),
+            _ => false, // staff sessions don't switch roles
+        };
+        var usable = roles.Contains(role) && !StaffRoles.Contains(role)
+                     && (role != RoleId.CompanyMember
+                         || await providers.HasActiveMembershipAsync(userId, cancellationToken).ConfigureAwait(false));
+        if (!allowedInApp || !usable)
+        {
+            throw new AppException(ErrorKind.Forbidden, ErrorCodes.Forbidden, "This role is no longer available.");
+        }
+
+        var strategy = db.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async ct =>
+        {
+            await using var transaction = await BeginAsync(ct).ConfigureAwait(false);
+            var refreshTokens = db.Set<RefreshToken>();
+            var current = await refreshTokens.AsNoTracking()
+                .Where(t => t.SessionId == session.Id && t.UsedAtUtc == null && t.RevokedAtUtc == null && t.ExpiresAtUtc > now)
+                .OrderByDescending(t => t.Id).FirstOrDefaultAsync(ct).ConfigureAwait(false)
+                ?? throw IdentityErrors.SignInRequired();
+            var used = await refreshTokens.Where(t => t.Id == current.Id && t.UsedAtUtc == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAtUtc, now), ct).ConfigureAwait(false);
+            if (used == 0)
+            {
+                throw IdentityErrors.SignInRequired();
+            }
+
+            session.ActiveRoleId = role;
+            session.LastSeenAtUtc = now;
+            var (newToken, newRow) = NewRefreshToken(session, current.FamilyId, now.AddDays(authOptions.Value.RefreshTokenDays));
+            refreshTokens.Add(newRow);
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
+            await refreshTokens.Where(t => t.Id == current.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.ReplacedByTokenId, newRow.Id), ct).ConfigureAwait(false);
+
+            if (transaction is not null)
+            {
+                await transaction.CommitAsync(ct).ConfigureAwait(false);
+            }
+
+            var bundle = Bundle(user, session, role, [], newToken, newRow) with { ActiveRole = role };
+            return new AuthResult(bundle, newToken, session.App);
+        }, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>GET /auth/sessions: my sessions that are still signed in.</summary>
+    public async Task<SessionList> ListSessionsAsync(long userId, Guid currentSessionPublicId, CancellationToken cancellationToken)
+    {
+        var sessions = await db.Set<UserSession>().AsNoTracking()
+            .Where(s => s.UserId == userId && s.RevokedAtUtc == null)
+            .OrderByDescending(s => s.LastSeenAtUtc)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        return new SessionList(sessions.Select(s => new SessionItem(s.PublicId, s.App, s.DeviceName, s.Platform,
+            s.ActiveRoleId, s.CreatedAtUtc, s.LastSeenAtUtc, s.PublicId == currentSessionPublicId)).ToList());
+    }
+
+    /// <summary>POST /auth/sessions/{id}/revoke: sign out one of my devices. Another user's session → 404.</summary>
+    public async Task RevokeSessionAsync(long userId, Guid sessionPublicId, CancellationToken cancellationToken)
+    {
+        var exists = await db.Set<UserSession>().AnyAsync(s => s.PublicId == sessionPublicId && s.UserId == userId, cancellationToken)
+            .ConfigureAwait(false);
+        if (!exists)
+        {
+            throw AppException.NotFound();
+        }
+
+        await LogoutAsync(sessionPublicId, userId, "UserRevoked", cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<MeResponse> GetMeAsync(long userId, Guid sessionPublicId, CancellationToken cancellationToken)

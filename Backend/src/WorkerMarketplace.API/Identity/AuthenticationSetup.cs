@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization.Policy;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -50,11 +52,18 @@ internal static class AuthenticationSetup
                 };
             });
 
-        services.AddAuthorization();
+        services.AddSingleton<IUserAccessCache, UserAccessCache>();
+        services.AddAuthorization(AccessPolicyProvider.AddNamedPolicies);
+        services.AddSingleton<IAuthorizationPolicyProvider, AccessPolicyProvider>();
+        services.AddScoped<IAuthorizationHandler, AccessHandler>();
+        services.AddSingleton<IAuthorizationMiddlewareResultHandler, AccessDeniedWriter>();
         return services;
     }
 
-    /// <summary>Looks up the user behind the token (cached 60 s) and adds the internal Id for audit columns.</summary>
+    /// <summary>
+    /// Looks up the user behind the token (cached ≤ 60 s, API_CONTRACT §2) and adds server-side facts used by the access
+    /// rules: internal Id, account status, roles still held and current staff permissions.
+    /// </summary>
     private static async Task AttachUserAsync(TokenValidatedContext context)
     {
         if (!Guid.TryParse(context.Principal?.FindFirstValue(AuthClaims.Subject), out var publicId))
@@ -63,24 +72,20 @@ internal static class AuthenticationSetup
             return;
         }
 
-        var cache = context.HttpContext.RequestServices.GetRequiredService<IMemoryCache>();
-        var user = await cache.GetOrCreateAsync($"auth-user:{publicId}", async entry =>
-        {
-            entry.AbsoluteExpirationRelativeToNow = UserCacheTime;
-            var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
-            return await db.Set<User>().AsNoTracking().Where(u => u.PublicId == publicId)
-                .Select(u => new CachedUser(u.Id, u.Status)).FirstOrDefaultAsync(context.HttpContext.RequestAborted)
-                .ConfigureAwait(false);
-        }).ConfigureAwait(false);
-
-        if (user is null || user.Status is UserStatus.Deactivated or UserStatus.Anonymised)
+        var access = await context.HttpContext.RequestServices.GetRequiredService<IUserAccessCache>()
+            .GetAsync(publicId, context.HttpContext.RequestServices, context.HttpContext.RequestAborted).ConfigureAwait(false);
+        if (access is null || access.Status is UserStatus.Deactivated or UserStatus.Anonymised)
         {
             context.Fail("Account not usable.");
             return;
         }
 
         var identity = (ClaimsIdentity)context.Principal!.Identity!;
-        identity.AddClaim(new Claim(AuthClaims.InternalUserId, user.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        identity.AddClaim(new Claim(AuthClaims.InternalUserId, access.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        identity.AddClaim(new Claim(AccessClaims.Status, access.Status.ToString()));
+        identity.AddClaim(new Claim(AccessClaims.IsStaff, access.IsStaff ? "true" : "false"));
+        identity.AddClaims(access.Roles.Select(r => new Claim(AccessClaims.HeldRole, r.ToString())));
+        identity.AddClaims(access.Permissions.Select(p => new Claim(AccessClaims.CurrentPermission, p)));
     }
 
     /// <summary>401 as Problem Details: TOKEN_EXPIRED for an expired token, otherwise UNAUTHENTICATED.</summary>
@@ -99,8 +104,6 @@ internal static class AuthenticationSetup
         await writer.WriteAsync(new ProblemDetailsContext { HttpContext = context.HttpContext, ProblemDetails = problem })
             .ConfigureAwait(false);
     }
-
-    private sealed record CachedUser(long Id, UserStatus Status);
 }
 
 /// <summary>The signed-in user for the current request (null when anonymous).</summary>
@@ -117,4 +120,50 @@ internal sealed class HttpRequestContext(IHttpContextAccessor accessor) : IReque
 
     public string? CorrelationId =>
         accessor.HttpContext is { } context ? WorkerMarketplace.API.Foundation.CorrelationIdMiddleware.GetTraceId(context) : null;
+}
+
+/// <summary>What the access rules need to know about a user, as currently stored.</summary>
+public sealed record UserAccess(long Id, UserStatus Status, bool IsStaff, IReadOnlyList<RoleId> Roles, IReadOnlyList<string> Permissions);
+
+/// <summary>
+/// Short-lived (60 s) cache of <see cref="UserAccess"/>. Code that changes a user's status, roles or permissions calls
+/// <see cref="Forget"/> so the change applies on the very next request.
+/// </summary>
+public interface IUserAccessCache
+{
+    Task<UserAccess?> GetAsync(Guid userPublicId, IServiceProvider services, CancellationToken cancellationToken);
+
+    void Forget(Guid userPublicId);
+}
+
+internal sealed class UserAccessCache(IMemoryCache cache) : IUserAccessCache
+{
+    private static readonly TimeSpan CacheTime = TimeSpan.FromSeconds(60);
+
+    public Task<UserAccess?> GetAsync(Guid userPublicId, IServiceProvider services, CancellationToken cancellationToken) =>
+        cache.GetOrCreateAsync(Key(userPublicId), async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = CacheTime;
+            var db = services.GetRequiredService<AppDbContext>();
+            var user = await db.Set<User>().AsNoTracking().Where(u => u.PublicId == userPublicId)
+                .Select(u => new { u.Id, u.Status, u.IsStaff }).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+            if (user is null)
+            {
+                return null;
+            }
+
+            var roles = await db.Set<UserRole>().AsNoTracking().Where(r => r.UserId == user.Id && r.RevokedAtUtc == null)
+                .Select(r => r.RoleId).ToListAsync(cancellationToken).ConfigureAwait(false);
+            var permissions = user.IsStaff
+                ? await (from sp in db.Set<StaffPermission>()
+                         join p in db.Set<Permission>() on sp.PermissionId equals p.Id
+                         where sp.UserId == user.Id && sp.RevokedAtUtc == null
+                         select p.Code).ToListAsync(cancellationToken).ConfigureAwait(false)
+                : [];
+            return new UserAccess(user.Id, user.Status, user.IsStaff, roles, permissions);
+        });
+
+    public void Forget(Guid userPublicId) => cache.Remove(Key(userPublicId));
+
+    private static string Key(Guid id) => $"user-access:{id}";
 }

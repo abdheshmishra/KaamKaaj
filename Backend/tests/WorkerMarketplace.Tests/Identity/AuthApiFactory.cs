@@ -60,6 +60,7 @@ public sealed partial class AuthApiFactory : WebApplicationFactory<Program>
         }));
         builder.ConfigureTestServices(services =>
         {
+            services.AddControllers().AddApplicationPart(typeof(PolicyProbeController).Assembly);
             services.RemoveAll<DbContextOptions<AppDbContext>>();
             services.RemoveAll<AppDbContext>();
             services.AddScoped(provider =>

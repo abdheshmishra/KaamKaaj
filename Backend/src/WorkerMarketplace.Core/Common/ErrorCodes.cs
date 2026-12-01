@@ -10,6 +10,10 @@ public static class ErrorCodes
     public const string Unauthenticated = "UNAUTHENTICATED";
     public const string TokenExpired = "TOKEN_EXPIRED";
     public const string Forbidden = "FORBIDDEN";
+    public const string AccountSuspended = "ACCOUNT_SUSPENDED";
+    public const string AccountRestricted = "ACCOUNT_RESTRICTED";
+    public const string ProviderNotApproved = "PROVIDER_NOT_APPROVED";
+    public const string IdempotencyKeyRequired = "IDEMPOTENCY_KEY_REQUIRED";
     public const string NotFound = "NOT_FOUND";
     public const string MethodNotAllowed = "METHOD_NOT_ALLOWED";
     public const string ConcurrencyConflict = "CONCURRENCY_CONFLICT";

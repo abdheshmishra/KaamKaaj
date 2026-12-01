@@ -271,3 +271,23 @@ Errors follow API_CONTRACT §4 exactly (Problem Details with `code` and `traceId
   and can never sign in. The set-up token is printed once on the operator's screen (no email sending exists yet).
 - Logs: secret parts of URLs (password-link and invitation tokens) are hidden in every log entry, including the request
   path ASP.NET Core attaches automatically. Real-database tests now run one class at a time.
+
+### D-043 | 2026-12-01 | ACCEPTED — How access rules are built
+- Policies from API_CONTRACT §3: Customer, Provider, ProviderApplicant, ProviderWorker, CompanyAdmin, CompanyMember,
+  `Staff:<permission>` (built on demand) and Support (= `Staff:cases.assigned`). Every controller action that names no
+  policy still requires sign-in; anonymous endpoints say `[AllowAnonymous]`. Unknown addresses still answer 404.
+- Account status on every signed-in request: Suspended → 403 `ACCOUNT_SUSPENDED` except endpoints marked
+  `[AllowWhenSuspended]` (`/auth/me`, logout; later: paying outstanding amounts, contacting support). Restricted →
+  403 `ACCOUNT_RESTRICTED` only on endpoints marked `[BlockWhenRestricted]` (creating bookings, accepting jobs, quoting).
+- Checks use the user's CURRENT status, roles and staff permissions from the database (cached ≤ 60 s per API_CONTRACT §2);
+  code that changes them calls `IUserAccessCache.Forget` so the change applies on the next request. The token's own
+  `perm` list is not trusted for decisions.
+- 403 answers carry the most useful code: ACCOUNT_SUSPENDED, ACCOUNT_RESTRICTED, FORBIDDEN, PROVIDER_NOT_APPROVED.
+- Provider/company facts (approved provider, active membership, can do jobs) come from `IProviderAccess`. Until the
+  provider tables exist (next phase) the default answers "no", so provider and company actions are closed.
+- Role switching (`PUT /auth/me/active-role`): role must be held, not a staff role, usable (CompanyMember needs an active
+  membership) and allowed in the app (customer app ↔ provider roles is a hand-off, D-019); same session, refresh token
+  rotated in the same family.
+- `Idempotency-Key` header: endpoints marked "required" now refuse requests without it (428). Storing keys and
+  replaying the first response (`ops.IdempotencyRecords`) is added with the first endpoints that create records;
+  the only such endpoint so far (session revoke) is naturally repeat-safe.

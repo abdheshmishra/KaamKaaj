@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddSingleton<IClock, SystemClock>();
         services.TryAddScoped<ICurrentUser, NoCurrentUser>();
         services.TryAddScoped<IRequestContext, NoRequestContext>();
+        services.TryAddScoped<IProviderAccess, NoProviderData>();
         services.AddScoped<AuditingInterceptor>();
 
         // A missing connection string does not stop the app from starting; /health/ready then reports Unhealthy.

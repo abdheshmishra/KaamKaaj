@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-01 (Phase 2 step 4)
+Last updated: 2026-12-01 (Phase 2 step 5)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -29,6 +29,8 @@ Full truth: `PROJECT_CONTEXT.md`.
     `WM_TEST_DB` (20 end-to-end sign-in tests on SQL Server, rolled back). Dev codes go to `%TEMP%\WorkerMarketplace\dev-sms.txt`.
   - Step 4 DONE: staff sign-in (email + password + phone code), lockout, password links, audit log table (migration 002),
     `create-first-admin` command (D-042). 110 tests pass with `WM_TEST_DB`. Real first admin not created yet (owner's details needed).
+  - Step 5 DONE: access policies, Suspended/Restricted checks, role switching, session list/revoke (D-043). 122 tests pass.
+  - Remaining for Phase 2: clean-database exit check (throwaway DB, all migrations from zero).
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
@@ -44,9 +46,9 @@ Full truth: `PROJECT_CONTEXT.md`.
 - Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
 
 ## Next 3 actions (in order) — Phase 2
-1. `PUT /auth/me/active-role`, sessions list/revoke.
-2. Policies (Customer, Provider, CompanyAdmin, CompanyMember, Staff:<permission>, Support) + account-status checks.
-3. Clean-database test (throwaway DB, all migrations from zero) → Phase 2 exit.
+1. Clean-database test (throwaway DB on the server, all migrations from zero, database tests) → Phase 2 exit evidence.
+2. Phase 2 exit review with the owner.
+3. Phase 3 (catalog, worker and company onboarding) — needs the verified ward list (KI-009).
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in D:\KaamKaaj (branch develop). Read
