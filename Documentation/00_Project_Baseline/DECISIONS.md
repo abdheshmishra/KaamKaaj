@@ -196,3 +196,9 @@ customer confirms it, so money back is a refund (not a price reduction). Both ma
 Owner approved the API contracts: `05_API/API_CONTRACT.md` (rules) and the three detail files (274 endpoints,
 20 SignalR events) as v1.0. Backend and app work implement against them; changes need a new decision entry.
 Follow-ups G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3) are handled in the phases named there.
+
+### D-038 | 2026-12-01 | ACCEPTED — Screens and design approved; Phase 1 complete
+Owner signed off the screen inventory and 88 screen specs (v0.2), the design system (v0.2) and the visual design of
+13 key screens. With the requirements (D-027…D-036), database design (D-034) and API design (D-037) already approved,
+Phase 1 is DONE. Screens are built from these files; changes need a new decision entry. Follow-ups F-01…F-11,
+G-01…G-11 and OD-01/03b/04b/06b/09/15 stay scheduled in the later phases named in their files.

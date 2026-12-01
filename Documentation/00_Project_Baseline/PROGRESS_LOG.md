@@ -4,6 +4,37 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (9)
+Phase / milestone: Phase 1 — M01 sign-off, M03 approval
+Status: DONE (Phase 1)
+
+### Completed
+- API design approved as v1.0 (D-037); roadmap version numbers corrected (requirements v1.3, database v1.1, 77 tables).
+- Owner signed off the 88 screen specs, design system and 13-screen visual design (D-038).
+- Phase 1 marked DONE in ROADMAP: every work item and exit criterion ticked.
+
+### Tests performed
+- Phase 1 exit criteria checked one by one in ROADMAP: SRS v1.3 approved; 88 screen specs with acceptance criteria
+  approved; booking/quote/payment/dispute rules approved; MVP scope frozen (D-027).
+- Earlier checks still hold: all 231 screen endpoints covered by the API files; every API table exists in the schema.
+
+### Decisions made
+- D-037 API design approved; D-038 screens and design approved, Phase 1 complete.
+
+### Open issues / blockers
+- KI-006 shared UAT database server and login (ask the DBA for a project-only login before Phase 2 migrations).
+- KI-001 .NET 9 support window. Follow-ups F-01…F-11, G-01…G-11, OD items are scheduled for later phases.
+
+### Next 3 actions
+1. Phase 2 (on owner go-ahead): create the .NET 9 solution (API, Application, Core, Infrastructure, Tests).
+2. Small spike: EF Core 9 migration against SQL Server 2016 (`WorkerMarketplace_Dev`), then the first schema migrations.
+3. Identity: users, roles, OTP login, refresh tokens, policies.
+
+### Git state
+- Branch: develop · pushed to origin after this session's commit
+
+---
+
 ## Session 2026-11-30 (8)
 Phase / milestone: Phase 1 — M02 approved; M03 API contracts
 Status: IN REVIEW (M03)

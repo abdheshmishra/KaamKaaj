@@ -1,6 +1,6 @@
 # Screen Specifications — Admin & Support Portal
 
-Version 0.2 DRAFT · 2026-11-30 · updated for SRS v1.1 / D-029
+Version 0.2 · 2026-11-30 · **APPROVED by owner (D-038)** · updated for SRS v1.1 / D-029
 
 Components, tokens, status labels and patterns: see `DESIGN_SYSTEM.md` (§3 components, §4 status presentation,
 §5 patterns, §9 template). Screen IDs from `SCREEN_INVENTORY.md`; journeys from `USER_JOURNEYS.md`; requirements

@@ -16,7 +16,7 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 | Phase | Name | Milestone(s) | PDF prompt | Status |
 |---|---|---|---|---|
 | 0 | Project control and setup | M00 | Phase 0 | DONE |
-| 1 | Requirements and UX design (SRS, journeys, screens, ERD, API contracts) | M01, M02, M03 | Phases 1–4 | IN PROGRESS |
+| 1 | Requirements and UX design (SRS, journeys, screens, ERD, API contracts) | M01, M02, M03 | Phases 1–4 | DONE |
 | 2 | Backend foundation and identity | M04 | Phase 5 | NOT STARTED |
 | 3 | Catalog, worker and company onboarding | M05 | Phase 6 | NOT STARTED |
 | 4 | Booking and quotation engine | M06 | Phase 7 | NOT STARTED |
@@ -48,14 +48,14 @@ Exit criteria
 - [x] Project control documents exist **and are committed** (da68665).
 - [x] Environment versions and setup instructions are recorded.
 
-## Phase 1 — Requirements and UX design  (1–2 weeks + design time) — IN PROGRESS
+## Phase 1 — Requirements and UX design  (1–2 weeks + design time) — DONE (2026-12-01, D-038)
 Goal: SRS, personas, journeys, wireframes, design system, MVP scope; then ERD and API contracts.
 
 Work items
 - [x] SRS with requirement IDs, role/permission matrix, user stories, acceptance criteria (`01_Requirements/SRS.md`) — v1.3 APPROVED (D-027, D-029, D-034, D-035, D-036). OD-01, 03b, 04b, 06b, 09, 15 tracked for later phases.
 - [x] Customer, worker, company, admin and support journeys (`03_UX_Design/USER_JOURNEYS.md`).
-- [~] Screen inventory v0.2 (88 screens) + screen specifications v0.2 for all 88 (`SCREEN_SPECS_CUSTOMER.md`, `SCREEN_SPECS_PROVIDER_COMPANY.md`, `SCREEN_SPECS_ADMIN_SUPPORT.md`) — awaiting owner review. Visual wireframes only if requested (D-028).
-- [~] Design system v0.2 (`03_UX_Design/DESIGN_SYSTEM.md`): tokens, components, statuses, patterns, reason lists, localisation, accessibility — awaiting owner review.
+- [x] Screen inventory v0.2 (88 screens) + screen specifications v0.2 for all 88 (`/SCREEN_SPECS_CUSTOMER.md`, `/SCREEN_SPECS_PROVIDER_COMPANY.md`, `/SCREEN_SPECS_ADMIN_SUPPORT.md`) — APPROVED (D-038). Visual design of 13 key screens (`/03_UX_Design//visual_design/`) — APPROVED (D-038).
+- [x] Design system v0.2 (`03_UX_Design/DESIGN_SYSTEM.md`): tokens, components, statuses, patterns, reason lists, localisation, accessibility — APPROVED (D-038).
 - [x] Review fixed-price and quotation flows with sample scenarios (SRS §6.4; flow gaps resolved in D-029 / SRS §15).
 - [x] Freeze MVP scope and record deferred features (D-027; SRS §12).
 - [x] M02: ERD and detailed schema — APPROVED (D-034), now v1.1 (D-035): `04_Database/DATABASE_SCHEMA.md` + `SCHEMA_TABLES.md`, 77 tables, 7 ERD diagrams.
@@ -63,7 +63,7 @@ Work items
 
 Exit criteria
 - [x] SRS reviewed and versioned (v1.3).
-- [~] Every MVP journey has screens and acceptance criteria (88 screen specs written; owner review pending).
+- [x] Every MVP journey has screens and acceptance criteria (88 screen specs, approved D-038).
 - [x] Booking, quote, payment and dispute rules approved (D-010…D-029; sub-items OD-04b, OD-06b tracked).
 - [x] MVP scope frozen; changes go through DECISIONS.md.
 

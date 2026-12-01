@@ -1,6 +1,6 @@
 # Design System — Worker Marketplace
 
-Version 0.2 · 2026-11-30 · Phase 1 (UI/UX design) — updated for D-029
+Version 0.2 · 2026-11-30 · Phase 1 (UI/UX design) — updated for D-029 · **APPROVED by owner (D-038)**
 Applies to: customer web, provider web/company portal, admin/support web (React + Vite + TS) and the customer and
 provider mobile apps (React Native + Expo, D-019). Tokens are defined once and shared by web and mobile.
 

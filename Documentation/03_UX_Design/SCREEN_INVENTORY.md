@@ -1,6 +1,6 @@
 # Screen Inventory — Worker Marketplace
 
-Version 0.2 · 2026-11-30 · Phase 1 (M01) — updated for SRS v1.1 / D-029 (UX_OPEN_ISSUES Part 2)
+Version 0.2 · 2026-11-30 · Phase 1 (M01) — updated for SRS v1.1 / D-029 (UX_OPEN_ISSUES Part 2) · **APPROVED by owner (D-038)**
 
 This is the list of screens needed for the MVP. Detailed per-screen specifications (components, actions,
 validation, states, API data) come in the next Phase 1 task: `SCREEN_SPECS_*.md`.

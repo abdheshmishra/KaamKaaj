@@ -1,4 +1,4 @@
-# Visual design — key screens (v0.1, 2026-11-30)
+# Visual design — key screens (v0.1, 2026-11-30) — APPROVED by owner (D-038)
 
 Live design canvas (private until shared from its Share menu): https://claude.ai/artifact/85KLYoQ2UsyaUiyPg64gHk
 

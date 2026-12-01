@@ -1,6 +1,6 @@
 # Screen Specifications — Provider & Company Portal
 
-Version 0.2 DRAFT · 2026-11-30 · updated for SRS v1.1 / D-029
+Version 0.2 · 2026-11-30 · **APPROVED by owner (D-038)** · updated for SRS v1.1 / D-029
 Components, tokens, status labels (§4), patterns (§5) and the template (§9) come from `DESIGN_SYSTEM.md`.
 Related: `SRS.md` v1.1 (§6.3 state machine, §15 amendments), `UX_OPEN_ISSUES.md` (UX-01…UX-42, accepted D-029),
 `SCREEN_INVENTORY.md`, `USER_JOURNEYS.md`, `DECISIONS.md` (D-010…D-029).
