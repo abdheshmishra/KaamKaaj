@@ -17,7 +17,7 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 |---|---|---|---|---|
 | 0 | Project control and setup | M00 | Phase 0 | DONE |
 | 1 | Requirements and UX design (SRS, journeys, screens, ERD, API contracts) | M01, M02, M03 | Phases 1–4 | DONE |
-| 2 | Backend foundation and identity | M04 | Phase 5 | IN PROGRESS |
+| 2 | Backend foundation and identity | M04 | Phase 5 | DONE |
 | 3 | Catalog, worker and company onboarding | M05 | Phase 6 | NOT STARTED |
 | 4 | Booking and quotation engine | M06 | Phase 7 | NOT STARTED |
 | 5 | Customer web application | M07 | Phase 8 | NOT STARTED |
@@ -67,9 +67,9 @@ Exit criteria
 - [x] Booking, quote, payment and dispute rules approved (D-010…D-029; sub-items OD-04b, OD-06b tracked).
 - [x] MVP scope frozen; changes go through DECISIONS.md.
 
-## Phase 2 — Backend foundation and identity  (2–3 weeks) — IN PROGRESS (started 2026-12-01)
+## Phase 2 — Backend foundation and identity  (2–3 weeks) — DONE (2026-12-01, exit check D-044)
 - [x] API, Application, Core, Infrastructure, Tests projects (`Backend/WorkerMarketplace.sln`, D-039).
-- [~] SQL Server + EF Core migrations — first migration applied to `WorkerMarketplace_Dev` (D-040): 16 identity + location tables,
+- [x] SQL Server + EF Core migrations — 2 migrations applied to `WorkerMarketplace_Dev` (D-040, D-042): 16 identity + location tables + audit log,
       checks, append-only triggers, temporal wards, roles/permissions seed. Other modules' tables arrive with their phases.
       Location rows (provinces → wards) wait for a verified official list.
 - [x] Users, roles, OTP provider abstraction, login, refresh-token rotation — DONE for phone sign-in (D-041): send-otp,
@@ -81,7 +81,11 @@ Exit criteria
 - [x] Structured logging, global exception handling, health checks, API versioning, Swagger (D-039).
 - [x] Unit/integration test foundation (xUnit, in-memory API tests, model tests, optional real-database tests via `WM_TEST_DB`); reference roles and permissions seeded (D-040).
 
-Exit: migrations apply to clean DB · auth tests pass · cross-role access rejected · no secrets committed, logs don't expose OTPs/documents.
+Exit criteria (checked 2026-12-01, evidence in PROGRESS_LOG session 15)
+- [x] Migrations apply to a clean database — both the reviewed scripts (run twice, no change) and `dotnet ef database update`, on a throwaway database since deleted.
+- [x] Auth tests pass — 122 of 122 against that fresh database.
+- [x] Cross-role access rejected — AccessRulesTests (customer vs provider/staff, revoked roles/permissions, suspended/restricted).
+- [x] No secrets committed (full history scan: 0 hits); logs don't expose codes, tokens or passwords (tested). No documents are stored yet.
 
 ## Phase 3 — Catalog, worker and company onboarding  (2–3 weeks)
 - [ ] Categories, services, configurable pricing models.

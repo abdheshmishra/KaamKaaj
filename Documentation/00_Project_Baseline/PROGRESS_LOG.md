@@ -4,6 +4,42 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (15)
+Phase / milestone: Phase 2 — exit check
+Status: DONE (Phase 2)
+
+### Completed
+- Phase 2 exit check on a temporary database (owner approved creating and deleting it); Phase 2 marked DONE (D-044).
+
+### Tests performed
+- `dotnet ef migrations has-pending-model-changes` → "No changes have been made to the model since the last migration."
+- Created `WorkerMarketplace_ExitCheck` (same collation SQL_Latin1_General_CP1_CI_AS and SIMPLE recovery as Dev).
+- Path A — reviewed scripts `001_IdentityAndLocations.sql` + `002_AuditLog.sql` with `sqlcmd -b`, run twice: both runs
+  OK and identical: 19 tables, 14 checks, 20 foreign keys, 35 IX/UX indexes, 5 triggers, 6 roles, 25 permissions,
+  2 migrations — exactly the same counts as `WorkerMarketplace_Dev`.
+- Path B — database dropped and recreated empty, then `dotnet dotnet-ef database update` → Done; same counts.
+- `dotnet test` with `WM_TEST_DB` = the fresh database → **122 passed, 0 failed**; afterwards 0 users, 0 codes, 0 audit rows.
+- Temporary database dropped; only `WorkerMarketplace_Dev` remains among WorkerMarketplace databases.
+- Secrets: all 15 commits scanned — DB password 0, GitHub password 0, signing key 0, OTP hash key 0; no secret-type files
+  tracked; the committed connection string is empty.
+
+### Decisions made
+- D-044 Phase 2 complete.
+
+### Open issues / blockers
+- Carried forward: real first admin (KI-010 7), idempotency storage (KI-010 9), provider access facts (KI-010 8),
+  SMS gateway OD-15, ward list KI-009, shared server KI-006, .NET 9 support window KI-001.
+
+### Next 3 actions
+1. Owner reviews the Phase 2 result; optionally creates the real first admin (`create-first-admin`).
+2. Owner supplies or approves the official Kathmandu Valley ward list (KI-009) — needed early in Phase 3.
+3. Phase 3: catalog and pricing, worker/company onboarding, KYC documents (on owner go-ahead).
+
+### Git state
+- Branch: develop · pushed to origin after this session's commit
+
+---
+
 ## Session 2026-12-01 (14)
 Phase / milestone: Phase 2 — access rules, role switching, sessions
 Status: IN PROGRESS (Phase 2) — only the clean-database exit check remains

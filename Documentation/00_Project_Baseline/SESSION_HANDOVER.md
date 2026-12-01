@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-01 (Phase 2 step 5)
+Last updated: 2026-12-01 (Phase 2 complete)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -18,7 +18,7 @@ Full truth: `PROJECT_CONTEXT.md`.
     (canvas https://claude.ai/artifact/85KLYoQ2UsyaUiyPg64gHk; offline copy `03_UX_Design/visual_design/static/index.html`) — D-038.
   - Database design (M02): `04_Database/DATABASE_SCHEMA.md` + `SCHEMA_TABLES.md` **v1.1**, 77 tables — D-034/D-035.
   - API design (M03): `05_API/API_CONTRACT.md` + 3 detail files **v1.0**, 274 endpoints, 20 SignalR events — D-037.
-- Phase 2 — Backend foundation and identity: **IN PROGRESS** (started 2026-12-01).
+- Phase 2 — Backend foundation and identity: **DONE** (2026-12-01, exit check passed — D-044).
   - Step 1 DONE: `Backend/WorkerMarketplace.sln` (Core, Application, Infrastructure, API, Tests) with error handling,
     logging, correlation IDs, health checks, Swagger, `/api/v1` versioning (D-039). Build clean, 35 tests pass,
     `/health/ready` Healthy against the dev database. How to run: `07_Deployment/ENVIRONMENT_SETUP.md`.
@@ -30,7 +30,8 @@ Full truth: `PROJECT_CONTEXT.md`.
   - Step 4 DONE: staff sign-in (email + password + phone code), lockout, password links, audit log table (migration 002),
     `create-first-admin` command (D-042). 110 tests pass with `WM_TEST_DB`. Real first admin not created yet (owner's details needed).
   - Step 5 DONE: access policies, Suspended/Restricted checks, role switching, session list/revoke (D-043). 122 tests pass.
-  - Remaining for Phase 2: clean-database exit check (throwaway DB, all migrations from zero).
+  - Exit check DONE: fresh throwaway database built from zero two ways, 122/122 tests, then deleted; no secrets in Git history.
+- Phase 3 — Catalog, worker and company onboarding: **NOT STARTED** (waiting for owner go-ahead).
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
@@ -45,12 +46,12 @@ Full truth: `PROJECT_CONTEXT.md`.
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
 
-## Next 3 actions (in order) — Phase 2
-1. Clean-database test (throwaway DB on the server, all migrations from zero, database tests) → Phase 2 exit evidence.
-2. Phase 2 exit review with the owner.
-3. Phase 3 (catalog, worker and company onboarding) — needs the verified ward list (KI-009).
+## Next 3 actions (in order)
+1. Owner reviews Phase 2; optionally creates the real first admin (`create-first-admin`, ENVIRONMENT_SETUP).
+2. Owner supplies/approves the official Kathmandu Valley ward list (KI-009).
+3. Phase 3 on owner go-ahead: catalog and pricing, worker/company onboarding, KYC documents.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in D:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue with the next unfinished Phase 2 task only."
+then start Phase 3 only if the owner has said so."

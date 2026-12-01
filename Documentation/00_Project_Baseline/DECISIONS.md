@@ -291,3 +291,9 @@ Errors follow API_CONTRACT §4 exactly (Problem Details with `code` and `traceId
 - `Idempotency-Key` header: endpoints marked "required" now refuse requests without it (428). Storing keys and
   replaying the first response (`ops.IdempotencyRecords`) is added with the first endpoints that create records;
   the only such endpoint so far (session revoke) is naturally repeat-safe.
+
+### D-044 | 2026-12-01 | ACCEPTED — Phase 2 exit check passed; Phase 2 complete
+With the owner's permission, a temporary database `WorkerMarketplace_ExitCheck` was created on 192.168.9.85, built from
+zero twice (reviewed scripts run twice; then `dotnet ef database update`), tested (122/122) and deleted. All Phase 2
+exit criteria are met, so Phase 2 is DONE. Items deliberately carried forward: real first admin (owner's details),
+idempotency-key storage, provider/company access facts, SMS gateway (OD-15), ward list (KI-009) — see KI-009/KI-010.
