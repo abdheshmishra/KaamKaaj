@@ -5,24 +5,27 @@ using WorkerMarketplace.Core.Providers;
 namespace WorkerMarketplace.Application.Providers;
 
 /// <summary>
-/// Real provider/company facts for the access rules (API_CONTRACT §3, D-043): approved and not suspended, not waiting on
-/// an ID-document change (UX-27), active company membership, assignable for jobs (UX-19, FR-COM-016).
+/// Provider and company facts used by the access rules: approved and not suspended, not waiting for a new ID
+/// document to be reviewed, an active company membership, and assignable to jobs.
 /// </summary>
 public sealed class ProviderAccess(IAppDbContext db) : IProviderAccess
 {
     public async Task<bool> IsApprovedProviderAsync(long userId, CancellationToken cancellationToken)
     {
-        if (await IndividualReadyAsync(userId, cancellationToken).ConfigureAwait(false))
+        if (await IsReadyIndividualAsync(userId, cancellationToken).ConfigureAwait(false))
         {
             return true;
         }
 
         // A company admin acting for an approved company.
-        return await (from m in db.Set<CompanyMember>()
-                      join p in db.Set<Provider>() on m.CompanyProviderId equals p.Id
-                      where m.UserId == userId && m.Status == MemberStatus.Active && m.MemberRole == MemberRole.CompanyAdmin
-                            && p.Status == ProviderStatus.Approved
-                      select m.Id).AnyAsync(cancellationToken).ConfigureAwait(false);
+        return await (from member in db.Set<CompanyMember>()
+                      join company in db.Set<Provider>() on member.CompanyProviderId equals company.Id
+                      where member.UserId == userId
+                            && member.Status == MemberStatus.Active
+                            && member.MemberRole == MemberRole.CompanyAdmin
+                            && company.Status == ProviderStatus.Approved
+                      select member.Id)
+            .AnyAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public Task<bool> HasActiveMembershipAsync(long userId, CancellationToken cancellationToken) =>
@@ -30,24 +33,33 @@ public sealed class ProviderAccess(IAppDbContext db) : IProviderAccess
 
     public async Task<bool> CanDoJobsAsync(long userId, CancellationToken cancellationToken)
     {
-        if (await IndividualReadyAsync(userId, cancellationToken).ConfigureAwait(false))
+        if (await IsReadyIndividualAsync(userId, cancellationToken).ConfigureAwait(false))
         {
             return true;
         }
 
         // Company admins and members: assignable, in an approved company, with a verified ID not under re-review.
-        return await (from m in db.Set<CompanyMember>()
-                      join p in db.Set<Provider>() on m.CompanyProviderId equals p.Id
-                      join w in db.Set<WorkerProfile>() on m.UserId equals w.UserId
-                      where m.UserId == userId && m.Status == MemberStatus.Active && m.CanBeAssigned && p.Status == ProviderStatus.Approved
-                            && w.IdVerifiedAt != null && !w.IdChangePendingReview
-                      select m.Id).AnyAsync(cancellationToken).ConfigureAwait(false);
+        return await (from member in db.Set<CompanyMember>()
+                      join company in db.Set<Provider>() on member.CompanyProviderId equals company.Id
+                      join worker in db.Set<WorkerProfile>() on member.UserId equals worker.UserId
+                      where member.UserId == userId
+                            && member.Status == MemberStatus.Active
+                            && member.CanBeAssigned
+                            && company.Status == ProviderStatus.Approved
+                            && worker.IdVerifiedAt != null
+                            && !worker.IdChangePendingReview
+                      select member.Id)
+            .AnyAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    private Task<bool> IndividualReadyAsync(long userId, CancellationToken ct) =>
-        (from p in db.Set<Provider>()
-         join w in db.Set<WorkerProfile>() on p.OwnerUserId equals w.UserId
-         where p.OwnerUserId == userId && p.Type == ProviderType.Individual && p.Status == ProviderStatus.Approved
-               && !w.IdChangePendingReview
-         select p.Id).AnyAsync(ct);
+    /// <summary>An approved individual worker whose ID is not waiting for re-review.</summary>
+    private Task<bool> IsReadyIndividualAsync(long userId, CancellationToken cancellationToken) =>
+        (from provider in db.Set<Provider>()
+         join worker in db.Set<WorkerProfile>() on provider.OwnerUserId equals worker.UserId
+         where provider.OwnerUserId == userId
+               && provider.Type == ProviderType.Individual
+               && provider.Status == ProviderStatus.Approved
+               && !worker.IdChangePendingReview
+         select provider.Id)
+        .AnyAsync(cancellationToken);
 }

@@ -38,12 +38,31 @@ public static class DependencyInjection
         services.AddScoped<Catalog.PublicCatalog>();
         services.AddScoped<Catalog.CatalogAdmin>();
         services.AddScoped<Catalog.PricingAdmin>();
-        services.AddScoped<Providers.ProviderApplications>();
-        services.AddScoped<Providers.KycReview>();
-        services.AddScoped<Providers.ProviderSettings>();
-        services.AddScoped<Abstractions.IProviderAccess, Providers.ProviderAccess>();
+        AddProviderServices(services);
         // ASP.NET Core Identity v3 password hashing (PBKDF2), as specified for Users.PasswordHash.
         services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
         return services;
+    }
+
+    /// <summary>Provider sign-up, verification review and provider settings.</summary>
+    private static void AddProviderServices(IServiceCollection services)
+    {
+        services.AddScoped<Providers.ApplicationLookup>();
+        services.AddScoped<Providers.ApplicationStepChecker>();
+        services.AddScoped<Providers.ApplicationSnapshotReader>();
+        services.AddScoped<Providers.ApplicationViewBuilder>();
+        services.AddScoped<Providers.ProviderApplicationService>();
+        services.AddScoped<Providers.ApplicationStepsService>();
+        services.AddScoped<Providers.ApplicationSubmissionService>();
+        services.AddScoped<Providers.KycReviewQueueService>();
+        services.AddScoped<Providers.KycDetailService>();
+        services.AddScoped<Providers.ApprovalEffects>();
+        services.AddScoped<Providers.KycDecisionService>();
+        services.AddScoped<Providers.ProviderBadgeService>();
+        services.AddScoped<Providers.CurrentProviderLookup>();
+        services.AddScoped<Providers.ProviderProfileService>();
+        services.AddScoped<Providers.ProviderOfferingsService>();
+        services.AddScoped<Providers.ProviderScheduleService>();
+        services.AddScoped<Abstractions.IProviderAccess, Providers.ProviderAccess>();
     }
 }
