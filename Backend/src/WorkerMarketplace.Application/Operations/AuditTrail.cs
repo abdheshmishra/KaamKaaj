@@ -14,7 +14,7 @@ public sealed class AuditTrail(IAppDbContext db, IClock clock, IRequestContext r
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     public void Add(string action, string entityType, string entityId, long? actorUserId, string actorRole,
-        object? after = null, string? note = null)
+        object? after = null, string? note = null, object? before = null)
     {
         db.Set<AuditLog>().Add(new AuditLog
         {
@@ -24,8 +24,9 @@ public sealed class AuditTrail(IAppDbContext db, IClock clock, IRequestContext r
             Action = action,
             EntityType = entityType,
             EntityId = entityId,
+            BeforeJson = before is null ? null : JsonSerializer.Serialize(before, Json),
             AfterJson = after is null ? null : JsonSerializer.Serialize(after, Json),
-            Note = note,
+            Note = note is { Length: > 1000 } ? note[..1000] : note,
             IpAddress = request.IpAddress is { Length: <= 45 } ip ? ip : null,
             CorrelationId = request.CorrelationId is { Length: <= 64 } id ? id : null,
         });

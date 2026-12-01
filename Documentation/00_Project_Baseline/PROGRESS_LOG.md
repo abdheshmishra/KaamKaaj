@@ -4,6 +4,48 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-01 (16)
+Phase / milestone: Phase 3 — step 3.1 catalog and pricing
+Status: IN PROGRESS (Phase 3)
+
+### Completed
+- Phase 3 step plan (D-045). Migration 003 `Catalog` + reviewed script `Database/Scripts/003_Catalog.sql`, applied to dev.
+- Public endpoints: `GET /catalog/categories`, `GET /catalog/categories/{id}/services`, `GET /catalog/services/{id}`,
+  `GET /catalog/search` (English/Nepali, active items only).
+- Admin endpoints (`Staff:catalog.manage`): categories list/create/edit/reorder/activate/deactivate; services
+  list/detail/create/edit/reorder/activate/deactivate. (`Staff:pricing.manage`): pricing rules list/preview/update;
+  commission current/change/history. All with ETag/If-Match, Idempotency-Key, reason text and audit entries.
+
+### Tests performed
+- Script 003 applied with `sqlcmd -b`; 6 categories present, all inactive; migrations table shows 3.
+- `dotnet build` → 0 warnings. `dotnet test` with `WM_TEST_DB` → **133 passed, 0 failed** (11 new catalog tests on SQL
+  Server): created inactive + warning, duplicate 409, short name 422, missing key 428; permission checks (403/401);
+  If-Match missing 428 / stale 412 / ok with new ETag, history row and audit entry; activation needs Nepali name
+  (ACTIVATION_BLOCKED) and reason, ALREADY_IN_STATE, can't clear Nepali name while active; reorder validation and public
+  order; service rules (PerHour needs hours, price fields refused on edit → 400, PRICE_RANGE_REQUIRED, CATEGORY_INACTIVE,
+  Nepali public view); quotation service activates without range; pricing permission, min>max 422, PREVIEW_OUTDATED;
+  commission first rule needs If-None-Match, new row + previous %, stale 412, non-overlapping history, hidden without
+  pricing.manage; public catalog active-only, bookingMode filter, 404/422, inactive detail; search English + Devanagari.
+- Dev database afterwards: 6 categories (inactive), 0 services, 0 commission rules, 0 audit rows.
+- Note: inside one transaction SQL Server hides zero-length history periods from FOR SYSTEM_TIME queries; the test reads
+  the history table directly.
+
+### Decisions made
+- D-045 Phase 3 plan and catalog build.
+
+### Open issues / blockers
+- KI-011 (new) catalog content from the owner; KI-009 ward list (needed for step 3.4); OD-04b fee amounts.
+
+### Next 3 actions
+1. Step 3.2: files and secure uploads (private storage, upload + view-link endpoints, type/size checks, EXIF removal).
+2. Step 3.3: provider sign-up (KYC applications, documents) and the admin review queue.
+3. Owner: catalog content (KI-011) and ward list (KI-009).
+
+### Git state
+- Branch: develop · pushed to origin after this session's commit
+
+---
+
 ## Session 2026-12-01 (15)
 Phase / milestone: Phase 2 — exit check
 Status: DONE (Phase 2)

@@ -77,5 +77,7 @@ public sealed class DevDatabaseTests
     private sealed class NobodySignedIn : ICurrentUser
     {
         public long? UserId => null;
+
+        public string? Role => null;
     }
 }

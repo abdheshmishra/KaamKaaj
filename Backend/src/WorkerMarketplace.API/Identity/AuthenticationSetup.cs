@@ -111,6 +111,8 @@ internal sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentU
 {
     public long? UserId =>
         long.TryParse(accessor.HttpContext?.User.FindFirstValue(AuthClaims.InternalUserId), out var id) ? id : null;
+
+    public string? Role => accessor.HttpContext?.User.FindFirstValue(AuthClaims.Role);
 }
 
 /// <summary>IP address and reference ID of the current request, for audit entries.</summary>

@@ -297,3 +297,22 @@ With the owner's permission, a temporary database `WorkerMarketplace_ExitCheck` 
 zero twice (reviewed scripts run twice; then `dotnet ef database update`), tested (122/122) and deleted. All Phase 2
 exit criteria are met, so Phase 2 is DONE. Items deliberately carried forward: real first admin (owner's details),
 idempotency-key storage, provider/company access facts, SMS gateway (OD-15), ward list (KI-009) — see KI-009/KI-010.
+
+### D-045 | 2026-12-01 | ACCEPTED — Phase 3 step plan and how the catalog is built
+- Phase 3 is built in six tested steps: 3.1 catalog and pricing, 3.2 files and secure uploads, 3.3 provider sign-up and
+  identity checks (KYC) with the admin review queue, 3.4 provider services/rates/areas/hours (needs the ward list, KI-009),
+  3.5 companies (profile, members, invitations, isolation), 3.6 provider search + Phase 3 exit check.
+- Catalog tables: migration 003 adds `fil.Files` (needed because categories link to an icon; upload endpoints come in
+  3.2), `cat.ServiceCategories` and `cat.Services` (history kept by SQL Server, rowversion for ETags), and
+  `cat.CommissionRules` (append-only except the end time).
+- The 6 MVP categories (D-027) are seeded **Inactive with English names only**; an admin adds Nepali names and activates
+  them (the database refuses activation without a Nepali name). No Nepali text was invented.
+- Edits use ETags (`If-Match`; base64 rowversion). Reorder uses one ETag for the whole list. Commission uses
+  `rule-<id>`, and `If-None-Match: *` for a category's first rule.
+- Name uniqueness (per category / per language) is checked by the application, not by a database index (not in the
+  approved schema).
+- Not available yet, answered safely: category icons (`iconUploadId` must be empty until uploads exist); "affected
+  providers" in price previews and provider-rate counts are 0 until provider rates exist (3.4); "active bookings
+  continuing" on deactivation is 0 until bookings exist (Phase 4); customer notifications on deactivation come with the
+  notification module.
+- Public catalog language comes from `Accept-Language` (`ne` → Nepali with English fallback).

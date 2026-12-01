@@ -5,4 +5,7 @@ public interface ICurrentUser
 {
     /// <summary>Internal user Id, used for the CreatedBy/UpdatedBy columns.</summary>
     long? UserId { get; }
+
+    /// <summary>Active role name (e.g. <c>Admin</c>), for audit entries; null when anonymous.</summary>
+    string? Role { get; }
 }

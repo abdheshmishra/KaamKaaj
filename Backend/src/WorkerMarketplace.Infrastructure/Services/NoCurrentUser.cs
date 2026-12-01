@@ -9,4 +9,6 @@ namespace WorkerMarketplace.Infrastructure.Services;
 internal sealed class NoCurrentUser : ICurrentUser
 {
     public long? UserId => null;
+
+    public string? Role => null;
 }

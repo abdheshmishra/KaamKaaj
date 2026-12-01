@@ -30,6 +30,9 @@ public static class DependencyInjection
         services.AddScoped<StaffAccess>();
         services.AddScoped<StaffBootstrap>();
         services.AddScoped<AuditTrail>();
+        services.AddScoped<Catalog.PublicCatalog>();
+        services.AddScoped<Catalog.CatalogAdmin>();
+        services.AddScoped<Catalog.PricingAdmin>();
         // ASP.NET Core Identity v3 password hashing (PBKDF2), as specified for Users.PasswordHash.
         services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
         return services;

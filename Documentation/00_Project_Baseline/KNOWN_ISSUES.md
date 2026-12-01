@@ -86,3 +86,9 @@ Action: owner or team supplies/approves the source (e.g. the official federal af
 7. The real first admin has not been created: needs the owner's name, work email and phone (run `create-first-admin`).
 8. Provider/company access checks deny everyone until the provider module implements `IProviderAccess` (D-043).
 9. Idempotency-Key is required but not yet stored/replayed (`ops.IdempotencyRecords` comes with the first creating endpoints).
+
+### KI-011 | 2026-12-01 | Medium — Catalog content needed from the owner before launch
+The catalog engine is ready but holds no real content: the 6 categories are inactive, there are no services yet.
+Needed (entered by an admin through the admin endpoints, no code change): Nepali category names, the service list per
+category with English/Nepali names, booking mode, price basis, min/max price ranges, commission % per category, and
+the visit/inspection fee amounts (still open decision OD-04b).

@@ -18,7 +18,7 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 | 0 | Project control and setup | M00 | Phase 0 | DONE |
 | 1 | Requirements and UX design (SRS, journeys, screens, ERD, API contracts) | M01, M02, M03 | Phases 1–4 | DONE |
 | 2 | Backend foundation and identity | M04 | Phase 5 | DONE |
-| 3 | Catalog, worker and company onboarding | M05 | Phase 6 | NOT STARTED |
+| 3 | Catalog, worker and company onboarding | M05 | Phase 6 | IN PROGRESS |
 | 4 | Booking and quotation engine | M06 | Phase 7 | NOT STARTED |
 | 5 | Customer web application | M07 | Phase 8 | NOT STARTED |
 | 6 | Worker web and company portal | M07 | Phase 9 | NOT STARTED |
@@ -87,8 +87,12 @@ Exit criteria (checked 2026-12-01, evidence in PROGRESS_LOG session 15)
 - [x] Cross-role access rejected — AccessRulesTests (customer vs provider/staff, revoked roles/permissions, suspended/restricted).
 - [x] No secrets committed (full history scan: 0 hits); logs don't expose codes, tokens or passwords (tested). No documents are stored yet.
 
-## Phase 3 — Catalog, worker and company onboarding  (2–3 weeks)
-- [ ] Categories, services, configurable pricing models.
+## Phase 3 — Catalog, worker and company onboarding  (2–3 weeks) — IN PROGRESS (started 2026-12-01)
+Steps (D-045): 3.1 catalog and pricing → 3.2 files and secure uploads → 3.3 provider sign-up and identity checks →
+3.4 provider services, rates, areas, hours (needs ward list KI-009) → 3.5 companies → 3.6 search + exit check.
+
+- [x] Categories, services, configurable pricing models (step 3.1, D-045): catalog tables (migration 003), public catalog
+      (categories, services, detail, search), admin editing with activation rules, price ranges/fees, commission history.
 - [ ] Worker profile, skills, rates, availability, service areas.
 - [ ] Company profile, documents, members, role-scoped access.
 - [ ] Secure document upload + admin review workflow.

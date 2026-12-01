@@ -23,6 +23,9 @@ public static class ErrorCodes
     public const string ValidationFailed = "VALIDATION_FAILED";
     public const string PreconditionRequired = "PRECONDITION_REQUIRED";
     public const string RateLimited = "RATE_LIMITED";
+    public const string DuplicateName = "DUPLICATE_NAME";
+    public const string AlreadyInState = "ALREADY_IN_STATE";
+    public const string ActivationBlocked = "ACTIVATION_BLOCKED";
     public const string InternalError = "INTERNAL_ERROR";
     public const string ServiceUnavailable = "SERVICE_UNAVAILABLE";
 }
