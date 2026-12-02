@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-01 (Phase 3 step 3.6 and exit check)
+Last updated: 2026-12-02 (Phase 3 complete)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -31,8 +31,7 @@ Full truth: `PROJECT_CONTEXT.md`.
     `create-first-admin` command (D-042). 110 tests pass with `WM_TEST_DB`. Real first admin not created yet (owner's details needed).
   - Step 5 DONE: access policies, Suspended/Restricted checks, role switching, session list/revoke (D-043). 122 tests pass.
   - Exit check DONE: fresh throwaway database built from zero two ways, 122/122 tests, then deleted; no secrets in Git history.
-- Phase 3 — Catalog, worker and company onboarding: **ALL STEPS DONE**; exit check passed on the dev database;
-  clean-database rebuild waiting for the owner's approval (started 2026-12-01, step plan D-045).
+- Phase 3 — Catalog, worker and company onboarding: **DONE** 2026-12-02 (D-054; step plan D-045).
   - Step 3.1 DONE: catalog and pricing (migration 003, public catalog + admin catalog/pricing/commission). 133 tests pass.
     The 6 categories are inactive with English names only; real catalog content is needed from the owner (KI-011).
   - Step 3.2 DONE: uploads, signed file links, metadata removal, scanning stand-in, idempotency store (migration 004,
@@ -49,27 +48,31 @@ Full truth: `PROJECT_CONTEXT.md`.
   - Step 3.5 DONE: companies — details editing, team list, invitations (SMS link or in-app), joining with an ID
     check, removing members, company isolation (migration 010, D-052). 245 tests pass. Booking parts wait for Phase 4 (KI-014).
   - Step 3.6 DONE: provider search, bookable times, public profile, free times, own preview, area picker (D-053).
-    262 tests pass. Exit criteria met on dev (ROADMAP); throwaway-database rebuild not yet run (needs approval).
+    262 tests pass.
+  - Exit check DONE: fresh throwaway database built from zero two ways (scripts 001–010 twice, and EF), same
+    counts as dev, 262/262 tests, then deleted.
+- Phase 4 — Booking and quotation engine: NOT STARTED (waiting for the owner's go-ahead).
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
 - Checks: every inventory screen has one spec with all 11 template fields; all 231 screen endpoints are covered by the
   API files; every table the API uses exists in the schema; all 7 database diagrams render.
-- SQL Server 192.168.9.85 (CCOMS-UAT, SQL 2016 SP3): database `WorkerMarketplace_Dev` created, still empty (KI-006).
+- SQL Server 192.168.9.85 (CCOMS-UAT, SQL 2016 SP3): database `WorkerMarketplace_Dev` has migrations 001–010
+  applied (KI-006).
 
 ## Not done / not verified
-- Only sign-in endpoints exist. Only identity + location tables exist; location rows are empty (KI-009).
+- No bookings, payments, reviews or events yet (Phase 4 onward). Location rows are empty (KI-009).
 - Sign-in gaps waiting for other modules: KI-010.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-06b (before Phase 4), OD-09, OD-15; follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
 
 ## Next 3 actions (in order)
-1. With the owner's approval: throwaway-database rebuild from zero + all tests, then sign off Phase 3.
-2. Phase 4: booking and quotation engine.
+1. Owner reviews the Phase 3 result.
+2. Phase 4: booking and quotation engine (on the owner's go-ahead).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in D:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue with the next unfinished Phase 3 step only."
+then start Phase 4 only if the owner has said go."

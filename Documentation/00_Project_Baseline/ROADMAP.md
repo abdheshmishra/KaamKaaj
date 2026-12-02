@@ -87,7 +87,7 @@ Exit criteria (checked 2026-12-01, evidence in PROGRESS_LOG session 15)
 - [x] Cross-role access rejected — AccessRulesTests (customer vs provider/staff, revoked roles/permissions, suspended/restricted).
 - [x] No secrets committed (full history scan: 0 hits); logs don't expose codes, tokens or passwords (tested). No documents are stored yet.
 
-## Phase 3 — Catalog, worker and company onboarding  (2–3 weeks) — ALL STEPS DONE; exit check passed on the dev database, clean-database rebuild waiting for approval (started 2026-12-01)
+## Phase 3 — Catalog, worker and company onboarding  (2–3 weeks) — DONE (2026-12-02, D-054; started 2026-12-01)
 Steps (D-045, D-047): 3.1 catalog and pricing → 3.2 files and secure uploads → 3.3a provider sign-up (applicant side) →
 3.3b admin review queue and approval → 3.4 provider settings after approval (needs ward list KI-009) → 3.5 companies →
 3.6 search + exit check.
@@ -119,8 +119,9 @@ Exit criteria (checked 2026-12-01 on the dev database, evidence in PROGRESS_LOG 
 - [x] Search returns only eligible providers — ProviderSearchTests (off duty, day off, outside hours, other ward,
       restricted or suspended, ID change pending, rate out of range, unapproved, company without a free checked member).
 - [x] All 262 tests pass against the dev database; no pending model changes; no secrets in Git history (0 hits).
-- [ ] Migrations apply to a clean database (scripts 001–010 and `dotnet ef database update` on a throwaway database) —
-      needs the owner's approval to create and delete a temporary database on the shared server.
+- [x] Migrations apply to a clean database — 2026-12-02 on a throwaway database (owner approved): scripts 001–010
+      run twice with no change, and `dotnet ef database update` on an empty one, both matching dev exactly; all 262
+      tests pass on it; database deleted afterwards (PROGRESS_LOG session 25).
 
 ## Phase 4 — Booking and quotation engine  (2–4 weeks)
 - [ ] Fixed-price booking creation and acceptance.

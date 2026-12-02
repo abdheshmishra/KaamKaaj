@@ -4,6 +4,39 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-02 (25)
+Phase / milestone: Phase 3 — exit check on a clean database
+Status: DONE (Phase 3)
+
+### Completed
+- Phase 3 exit check on a temporary database (owner approved creating and deleting it); Phase 3 marked DONE (D-054).
+
+### Tests performed
+- Created `WorkerMarketplace_ExitCheck` (collation SQL_Latin1_General_CP1_CI_AS, SIMPLE recovery, same as Dev).
+- Path A — reviewed scripts `001`–`010` with `sqlcmd -b`, run twice: both runs OK and identical: 40 tables,
+  42 checks, 57 foreign keys, 89 IX/UX indexes, 8 triggers, 6 roles, 25 permissions, 10 migrations — exactly the
+  same counts as `WorkerMarketplace_Dev`.
+- Path B — database dropped and recreated empty, then `dotnet dotnet-ef database update` → Done; same counts.
+- `dotnet build` → 0 errors. `dotnet test` with `WM_TEST_DB` = the fresh database → **262 passed, 0 failed,
+  0 skipped**; afterwards 0 users, 0 providers, 0 audit rows, 0 invitations.
+- Temporary database dropped; only `WorkerMarketplace_Dev` remains among WorkerMarketplace databases.
+
+### Decisions made
+- D-054 Phase 3 complete.
+
+### Open issues / blockers
+- Unchanged: KI-009, KI-011, KI-012, KI-013, KI-014, KI-015.
+
+### Next 3 actions
+1. Owner reviews the Phase 3 result.
+2. Phase 4: booking and quotation engine (on the owner's go-ahead).
+3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013).
+
+### Git state
+- Branch: develop · pushed to origin after this session's commit
+
+---
+
 ## Session 2026-12-01 (24)
 Phase / milestone: Phase 3 — step 3.6 provider search + Phase 3 exit check
 Status: ALL PHASE 3 STEPS DONE; exit check passed on the dev database; clean-database rebuild waiting for approval

@@ -462,3 +462,10 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
   which does not exist yet.
 - Not yet (see KI-015): booking clashes (Phase 4), public reviews (reviews module), search/profile view events
   (`ops.ProductEvents`).
+
+### D-054 | 2026-12-02 | ACCEPTED — Phase 3 complete
+- All Phase 3 steps (3.1–3.6) are done and every exit rule is met (ROADMAP), including a rebuild of a throwaway
+  database from zero, approved by the owner and deleted afterwards.
+- Carried into later phases: KI-009 ward list, KI-011 catalog content, KI-012 storage and virus scanner, KI-013 legal
+  texts, KI-014 invitation link and booking parts, KI-015 search parts waiting for bookings, reviews and events.
+- Next: Phase 4 (booking and quotation engine), started only on the owner's go-ahead.
