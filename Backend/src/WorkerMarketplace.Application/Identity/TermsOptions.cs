@@ -1,4 +1,4 @@
-namespace WorkerMarketplace.Application.Providers;
+namespace WorkerMarketplace.Application.Identity;
 
 /// <summary>
 /// Versions of the terms a user must accept, read from the "Terms" configuration section.
@@ -8,5 +8,7 @@ public sealed class TermsOptions
 {
     public const string Section = "Terms";
 
+    public string TermsVersion { get; set; } = "";
+    public string PrivacyVersion { get; set; } = "";
     public string ProviderAgreementVersion { get; set; } = "";
 }

@@ -1,4 +1,5 @@
 using WorkerMarketplace.Core.Common;
+using WorkerMarketplace.Core.Identity;
 using WorkerMarketplace.Core.Providers;
 
 namespace WorkerMarketplace.Application.Providers;
@@ -11,7 +12,7 @@ public static class ProviderErrors
     public const string ReapplyNotYetAllowed = "REAPPLY_NOT_YET_ALLOWED";
     public const string InvalidStateTransition = "INVALID_STATE_TRANSITION";
     public const string ApplicationIncomplete = "APPLICATION_INCOMPLETE";
-    public const string TermsVersionOutdated = "TERMS_VERSION_OUTDATED";
+    public const string TermsVersionOutdated = IdentityErrors.TermsVersionOutdated;
     public const string CompanyAlreadyRegistered = "COMPANY_ALREADY_REGISTERED";
     public const string RateOutOfRange = "RATE_OUT_OF_RANGE";
     public const string DocumentsMissing = "KYC_DOCUMENTS_MISSING";

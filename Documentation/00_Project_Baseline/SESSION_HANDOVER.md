@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-02 (Phase 3 complete)
+Last updated: 2026-12-07 (Phase 4 step 4.1)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -51,7 +51,9 @@ Full truth: `PROJECT_CONTEXT.md`.
     262 tests pass.
   - Exit check DONE: fresh throwaway database built from zero two ways (scripts 001–010 twice, and EF), same
     counts as dev, 262/262 tests, then deleted.
-- Phase 4 — Booking and quotation engine: NOT STARTED (waiting for the owner's go-ahead).
+- Phase 4 — Booking and quotation engine: **IN PROGRESS** (started 2026-12-07, step plan D-055).
+  - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
+    (migration 011, D-056). 277 tests pass.
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
@@ -63,16 +65,16 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Not done / not verified
 - No bookings, payments, reviews or events yet (Phase 4 onward). Location rows are empty (KI-009).
 - Sign-in gaps waiting for other modules: KI-010.
-- Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-06b (before Phase 4), OD-09, OD-15; follow-ups
+- Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-06b (before step 4.5), OD-09, OD-15; follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
 
 ## Next 3 actions (in order)
-1. Owner reviews the Phase 3 result.
-2. Phase 4: booking and quotation engine (on the owner's go-ahead).
+1. Step 4.2: fixed-price bookings — price preview, request, accept/reject, response timer, lists and detail (D-055).
+2. Owner: answer OD-06b before step 4.5; Nepali reason labels (KI-016).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in D:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then start Phase 4 only if the owner has said go."
+then continue with the next unfinished Phase 4 step only."

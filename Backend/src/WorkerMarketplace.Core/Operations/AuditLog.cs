@@ -20,8 +20,7 @@ public sealed class AuditLog : CreationAuditedEntity
     public string? BeforeJson { get; set; }
     public string? AfterJson { get; set; }
 
-    /// <summary>Link to ops.ReasonCodes; the foreign key is added when that table is created.</summary>
-    public short? ReasonCodeId { get; set; }
+    public int? ReasonCodeId { get; set; }
     public string? Note { get; set; }
     public string? IpAddress { get; set; }
     public string? CorrelationId { get; set; }

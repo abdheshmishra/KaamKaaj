@@ -4,6 +4,40 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-07 (26)
+Phase / milestone: Phase 4 — step plan + step 4.1 customer account and booking groundwork
+Status: Phase 4 IN PROGRESS; step 4.1 DONE
+
+### Completed
+- Phase 4 step plan (D-055).
+- Step 4.1 (D-056): finishing a new account (`PUT /me/profile` + `POST /me/terms-acceptances` → Active), profile with
+  photo, saved addresses (`/me/addresses`), reason lists; `GET /auth/me` shows the required terms versions.
+- Migration 011 `CustomersAndReasonLists` + reviewed script `011_CustomersAndReasonLists.sql`.
+
+### Tests performed
+- `dotnet build` → 0 warnings, 0 errors. `has-pending-model-changes` → no changes.
+- Script 011 applied to `WorkerMarketplace_Dev` twice → both OK; afterwards 43 tables, 35 reasons, 1 customer profile
+  (the manual test user, filled by the migration).
+- `dotnet test` with `WM_TEST_DB` → **277 passed, 0 failed, 0 skipped** (15 new: 7 account/profile/reasons,
+  8 addresses). Dev database afterwards: 1 user, 0 addresses, 0 terms rows.
+
+### Decisions made
+- D-055 Phase 4 step plan; D-056 customer account, addresses and reason lists.
+
+### Open issues / blockers
+- New KI-016 (reason lists English only; 8 lists still empty). KI-010 item 2 done.
+- OD-06b (quote rejected after an inspection; provider cancellation penalties) is needed before step 4.5.
+
+### Next 3 actions
+1. Step 4.2: fixed-price bookings — price preview, request, accept/reject, response timer, lists and detail.
+2. Owner: answer OD-06b before step 4.5; Nepali reason labels (KI-016).
+3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013).
+
+### Git state
+- Branch: develop · pushed to origin after this session's commit
+
+---
+
 ## Session 2026-12-02 (25)
 Phase / milestone: Phase 3 — exit check on a clean database
 Status: DONE (Phase 3)

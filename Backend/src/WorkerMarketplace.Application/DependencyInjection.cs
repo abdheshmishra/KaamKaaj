@@ -23,7 +23,7 @@ public static class DependencyInjection
         services.AddOptions<Files.FilesOptions>().Bind(configuration.GetSection(Files.FilesOptions.Section))
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<Providers.ProviderOptions>().Bind(configuration.GetSection(Providers.ProviderOptions.Section));
-        services.AddOptions<Providers.TermsOptions>().Bind(configuration.GetSection(Providers.TermsOptions.Section));
+        services.AddOptions<TermsOptions>().Bind(configuration.GetSection(TermsOptions.Section));
         services.AddOptions<Discovery.DiscoveryOptions>().Bind(configuration.GetSection(Discovery.DiscoveryOptions.Section));
         services.AddOptions<Companies.CompanyOptions>().Bind(configuration.GetSection(Companies.CompanyOptions.Section));
         services.AddOptions<StaffOptions>().Bind(configuration.GetSection(StaffOptions.Section))
@@ -38,6 +38,10 @@ public static class DependencyInjection
         services.AddScoped<SignInService>();
         services.AddScoped<SessionService>();
         services.AddScoped<AccountSummaryService>();
+        services.AddScoped<AccountActivation>();
+        services.AddScoped<TermsAcceptanceService>();
+        services.AddScoped<Customers.UserProfileService>();
+        services.AddScoped<Customers.AddressService>();
         services.AddScoped<StaffSignInService>();
         services.AddScoped<StaffPasswordLinkService>();
         services.AddScoped<FirstAdminSetup>();

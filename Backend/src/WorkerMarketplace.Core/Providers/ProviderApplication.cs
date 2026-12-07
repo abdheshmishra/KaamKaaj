@@ -18,7 +18,6 @@ public sealed class ProviderApplication : AuditedEntity
     public long? ReviewedByUserId { get; set; }
     public DateTime? ReviewedAt { get; set; }
 
-    /// <summary>Link to ops.ReasonCodes; the foreign key is added when that table is created.</summary>
     public int? DecisionReasonCodeId { get; set; }
     public string? DecisionNote { get; set; }
     public long? PreviousApplicationId { get; set; }

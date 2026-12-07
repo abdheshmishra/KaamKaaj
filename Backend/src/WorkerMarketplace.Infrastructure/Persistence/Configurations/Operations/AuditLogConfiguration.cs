@@ -22,6 +22,7 @@ internal sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
         builder.Property(x => x.Note).HasMaxLength(1000);
         builder.Property(x => x.IpAddress).IsCode(45);
         builder.Property(x => x.CorrelationId).IsCode(64);
+        builder.HasOne<ReasonCode>().WithMany().HasForeignKey(x => x.ReasonCodeId);
         builder.HasIndex(x => new { x.EntityType, x.EntityId, x.OccurredAt })
             .HasDatabaseName("IX_AuditLogs_EntityType_EntityId_OccurredAt");
         builder.HasIndex(x => new { x.ActorUserId, x.OccurredAt })

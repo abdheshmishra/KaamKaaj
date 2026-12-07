@@ -77,7 +77,7 @@ Action: owner or team supplies/approves the source (e.g. the official federal af
 
 ### KI-010 | 2026-12-01 | Low — Sign-in pieces waiting for other modules (D-041)
 1. OTP SMS should go through `com.OutboxMessages` (FR-NOT-003 retries) — switch when the communication module's tables exist.
-2. New users should also get a `cus.CustomerProfiles` row — add with the customer tables (next phase).
+2. ~~New users should also get a `cus.CustomerProfiles` row~~ — done 2026-12-07 (migration 011, D-056).
 3. SMS text is English only — add Nepali (FR-NOT-004) with localisation.
 4. Client IP is read from the connection — add forwarded-headers handling when the API runs behind a proxy/load balancer.
 5. Real SMS gateway not chosen (OD-15); outside Development send-otp answers 503 until then.
@@ -117,3 +117,10 @@ version labels before launch. Submit notifications to applicants and the review 
 - `GET /providers/{id}/reviews` is not built yet (reviews module); ratings come from the provider's stored totals.
 - Search and profile-view events (`ops.ProductEvents`) are not recorded yet.
 - Search settings live in configuration until `ops.SystemSettings` exists.
+
+### KI-016 | 2026-12-07 | Low — Reason lists are English only, and some lists are empty (D-056)
+- The 35 starting reasons have no Nepali label yet; apps show the English label meanwhile. Nepali labels are needed
+  from the owner (or added by an admin once the admin pages exist).
+- The design system gives no reasons yet for: quote-reject, admin-cancel, restriction, review-hide, refund,
+  message-report, company-member-unavailable, support-escalation. Each must be filled before the step that uses it
+  (quote-reject: step 4.5).

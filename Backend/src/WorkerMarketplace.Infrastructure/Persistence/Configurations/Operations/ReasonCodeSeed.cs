@@ -1,0 +1,60 @@
+using WorkerMarketplace.Core.Operations;
+
+namespace WorkerMarketplace.Infrastructure.Persistence.Configurations.Operations;
+
+/// <summary>
+/// The starting reason lists, copied from the design system (section 5.7). English only: an admin adds the Nepali
+/// labels. Lists the design system does not fill in yet (quote-reject, admin-cancel and others) start empty.
+/// </summary>
+internal static class ReasonCodeSeed
+{
+    public sealed record Row(string ListCode, string Code, string LabelEn, int SortOrder);
+
+    public static readonly IReadOnlyList<Row> Rows =
+    [
+        .. List(ReasonLists.CustomerCancel,
+            ("changed-my-mind", "Changed my mind"),
+            ("found-someone-else", "Found someone else"),
+            ("booked-by-mistake", "Booked by mistake"),
+            ("wrong-time-or-date", "Wrong time/date"),
+            ("provider-asked-to-cancel", "Provider asked me to cancel"),
+            ("other", "Other")),
+        .. List(ReasonLists.ProviderReject,
+            ("not-available", "Not available at that time"),
+            ("outside-service-area", "Outside my service area"),
+            ("not-in-my-skills", "Job not in my skills"),
+            ("price-not-suitable", "Price not suitable"),
+            ("other", "Other")),
+        .. List(ReasonLists.ProviderCancel,
+            ("emergency-or-illness", "Emergency/illness"),
+            ("transport-problem", "Transport problem"),
+            ("customer-unreachable", "Customer unreachable"),
+            ("unsafe-location", "Unsafe location"),
+            ("other", "Other")),
+        .. List(ReasonLists.ProblemReport,
+            ("work-not-completed", "Work not completed"),
+            ("poor-quality", "Poor quality"),
+            ("charged-more-than-agreed", "Charged more than agreed"),
+            ("no-show", "No-show"),
+            ("damage-to-property", "Damage to property"),
+            ("rude-or-unsafe", "Rude or unsafe behaviour"),
+            ("payment-issue", "Payment issue"),
+            ("other", "Other")),
+        .. List(ReasonLists.ContactSupport,
+            ("account-or-login", "Account or login"),
+            ("verification", "Verification"),
+            ("payments-or-payouts", "Payments/payouts"),
+            ("other", "Other")),
+        .. List(ReasonLists.KycDecision,
+            ("document-unclear", "Document unclear"),
+            ("document-expired", "Document expired"),
+            ("details-do-not-match", "Name/details don't match"),
+            ("selfie-does-not-match", "Selfie doesn't match ID"),
+            ("under-18", "Under 18"),
+            ("duplicate-account", "Duplicate account"),
+            ("other", "Other")),
+    ];
+
+    private static IEnumerable<Row> List(string listCode, params (string Code, string LabelEn)[] reasons) =>
+        reasons.Select((reason, index) => new Row(listCode, reason.Code, reason.LabelEn, index + 1));
+}

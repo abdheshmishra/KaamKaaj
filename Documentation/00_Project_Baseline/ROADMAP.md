@@ -123,7 +123,9 @@ Exit criteria (checked 2026-12-01 on the dev database, evidence in PROGRESS_LOG 
       run twice with no change, and `dotnet ef database update` on an empty one, both matching dev exactly; all 262
       tests pass on it; database deleted afterwards (PROGRESS_LOG session 25).
 
-## Phase 4 — Booking and quotation engine  (2–4 weeks)
+## Phase 4 — Booking and quotation engine  (2–4 weeks) — IN PROGRESS (started 2026-12-07, step plan D-055)
+- [x] Step 4.1 Customer account and booking groundwork — finishing a new account (name + terms → Active),
+      profile, saved addresses, reason lists (migration 011, D-056).
 - [ ] Fixed-price booking creation and acceptance.
 - [ ] Custom job request + provider quotation submission.
 - [ ] Quote items, expiry, approval, revisions.

@@ -388,6 +388,118 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WorkerMarketplace.Core.Customers.Address", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal?>("Latitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)");
+
+                    b.Property<decimal?>("Longitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("StreetLandmark")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("WardId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Addresses_PublicId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Addresses_UserId_Default")
+                        .HasFilter("[IsDefault] = 1 AND [IsDeleted] = 0");
+
+                    b.HasIndex("WardId");
+
+                    b.HasIndex("UserId", "IsDeleted")
+                        .HasDatabaseName("IX_Addresses_UserId_IsDeleted");
+
+                    b.ToTable("Addresses", "cus", t =>
+                        {
+                            t.HasCheckConstraint("CK_Addresses_Pin", "([Latitude] IS NULL AND [Longitude] IS NULL) OR ([Latitude] IS NOT NULL AND [Longitude] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Customers.CustomerProfile", b =>
+                {
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ProfilePhotoFileId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("ProfilePhotoFileId");
+
+                    b.ToTable("CustomerProfiles", "cus");
+                });
+
             modelBuilder.Entity("WorkerMarketplace.Core.Files.StoredFile", b =>
                 {
                     b.Property<long>("Id")
@@ -1656,10 +1768,12 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("OccurredAt")
                         .HasColumnType("datetime2(3)");
 
-                    b.Property<short?>("ReasonCodeId")
-                        .HasColumnType("smallint");
+                    b.Property<int?>("ReasonCodeId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ReasonCodeId");
 
                     b.HasIndex("Action", "OccurredAt")
                         .HasDatabaseName("IX_AuditLogs_Action_OccurredAt");
@@ -1733,6 +1847,462 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.ToTable("IdempotencyRecords", "ops", t =>
                         {
                             t.HasCheckConstraint("CK_IdempotencyRecords_ResponseBodyJson", "[ResponseBodyJson] IS NULL OR ISJSON([ResponseBodyJson]) = 1");
+                        });
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Operations.ReasonCode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool?>("IsCustomerCaused")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LabelEn")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("LabelNe")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("ListCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<bool>("RequiresText")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListCode", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ReasonCodes_ListCode_Code");
+
+                    b.ToTable("ReasonCodes", "ops", t =>
+                        {
+                            t.HasCheckConstraint("CK_ReasonCodes_ListCode", "[ListCode] IN ('customer-cancel', 'provider-reject', 'provider-cancel', 'problem-report', 'contact-support', 'kyc-decision', 'restriction', 'review-hide', 'refund', 'admin-cancel', 'quote-reject', 'message-report', 'company-member-unavailable', 'support-escalation')");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "changed-my-mind",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Changed my mind",
+                            ListCode = "customer-cancel",
+                            RequiresText = false,
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "found-someone-else",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Found someone else",
+                            ListCode = "customer-cancel",
+                            RequiresText = false,
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "booked-by-mistake",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Booked by mistake",
+                            ListCode = "customer-cancel",
+                            RequiresText = false,
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "wrong-time-or-date",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Wrong time/date",
+                            ListCode = "customer-cancel",
+                            RequiresText = false,
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "provider-asked-to-cancel",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Provider asked me to cancel",
+                            ListCode = "customer-cancel",
+                            RequiresText = false,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Code = "other",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Other",
+                            ListCode = "customer-cancel",
+                            RequiresText = true,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Code = "not-available",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Not available at that time",
+                            ListCode = "provider-reject",
+                            RequiresText = false,
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Code = "outside-service-area",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Outside my service area",
+                            ListCode = "provider-reject",
+                            RequiresText = false,
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Code = "not-in-my-skills",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Job not in my skills",
+                            ListCode = "provider-reject",
+                            RequiresText = false,
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Code = "price-not-suitable",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Price not suitable",
+                            ListCode = "provider-reject",
+                            RequiresText = false,
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Code = "other",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Other",
+                            ListCode = "provider-reject",
+                            RequiresText = true,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Code = "emergency-or-illness",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Emergency/illness",
+                            ListCode = "provider-cancel",
+                            RequiresText = false,
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Code = "transport-problem",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Transport problem",
+                            ListCode = "provider-cancel",
+                            RequiresText = false,
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Code = "customer-unreachable",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Customer unreachable",
+                            ListCode = "provider-cancel",
+                            RequiresText = false,
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Code = "unsafe-location",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Unsafe location",
+                            ListCode = "provider-cancel",
+                            RequiresText = false,
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Code = "other",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Other",
+                            ListCode = "provider-cancel",
+                            RequiresText = true,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Code = "work-not-completed",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Work not completed",
+                            ListCode = "problem-report",
+                            RequiresText = false,
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Code = "poor-quality",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Poor quality",
+                            ListCode = "problem-report",
+                            RequiresText = false,
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Code = "charged-more-than-agreed",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Charged more than agreed",
+                            ListCode = "problem-report",
+                            RequiresText = false,
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Code = "no-show",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "No-show",
+                            ListCode = "problem-report",
+                            RequiresText = false,
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Code = "damage-to-property",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Damage to property",
+                            ListCode = "problem-report",
+                            RequiresText = false,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Code = "rude-or-unsafe",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Rude or unsafe behaviour",
+                            ListCode = "problem-report",
+                            RequiresText = false,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Code = "payment-issue",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Payment issue",
+                            ListCode = "problem-report",
+                            RequiresText = false,
+                            SortOrder = 7
+                        },
+                        new
+                        {
+                            Id = 24,
+                            Code = "other",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Other",
+                            ListCode = "problem-report",
+                            RequiresText = true,
+                            SortOrder = 8
+                        },
+                        new
+                        {
+                            Id = 25,
+                            Code = "account-or-login",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Account or login",
+                            ListCode = "contact-support",
+                            RequiresText = false,
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 26,
+                            Code = "verification",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Verification",
+                            ListCode = "contact-support",
+                            RequiresText = false,
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 27,
+                            Code = "payments-or-payouts",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Payments/payouts",
+                            ListCode = "contact-support",
+                            RequiresText = false,
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 28,
+                            Code = "other",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Other",
+                            ListCode = "contact-support",
+                            RequiresText = true,
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 29,
+                            Code = "document-unclear",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Document unclear",
+                            ListCode = "kyc-decision",
+                            RequiresText = false,
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 30,
+                            Code = "document-expired",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Document expired",
+                            ListCode = "kyc-decision",
+                            RequiresText = false,
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 31,
+                            Code = "details-do-not-match",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Name/details don't match",
+                            ListCode = "kyc-decision",
+                            RequiresText = false,
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 32,
+                            Code = "selfie-does-not-match",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Selfie doesn't match ID",
+                            ListCode = "kyc-decision",
+                            RequiresText = false,
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 33,
+                            Code = "under-18",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Under 18",
+                            ListCode = "kyc-decision",
+                            RequiresText = false,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 34,
+                            Code = "duplicate-account",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Duplicate account",
+                            ListCode = "kyc-decision",
+                            RequiresText = false,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 35,
+                            Code = "other",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Other",
+                            ListCode = "kyc-decision",
+                            RequiresText = true,
+                            SortOrder = 7
                         });
                 });
 
@@ -2443,6 +3013,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CompanyProviderId");
 
+                    b.HasIndex("DecisionReasonCodeId");
+
                     b.HasIndex("PreviousApplicationId");
 
                     b.HasIndex("ProviderId");
@@ -2755,6 +3327,35 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("WorkerMarketplace.Core.Customers.Address", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Geography.Ward", null)
+                        .WithMany()
+                        .HasForeignKey("WardId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Customers.CustomerProfile", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfilePhotoFileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithOne()
+                        .HasForeignKey("WorkerMarketplace.Core.Customers.CustomerProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("WorkerMarketplace.Core.Files.StoredFile", b =>
                 {
                     b.HasOne("WorkerMarketplace.Core.Identity.User", null)
@@ -2917,6 +3518,14 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("WorkerMarketplace.Core.Operations.AuditLog", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Operations.ReasonCode", null)
+                        .WithMany()
+                        .HasForeignKey("ReasonCodeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("WorkerMarketplace.Core.Providers.ApplicationCheck", b =>
                 {
                     b.HasOne("WorkerMarketplace.Core.Providers.ProviderApplication", null)
@@ -3065,6 +3674,11 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.HasOne("WorkerMarketplace.Core.Providers.Provider", null)
                         .WithMany()
                         .HasForeignKey("CompanyProviderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Operations.ReasonCode", null)
+                        .WithMany()
+                        .HasForeignKey("DecisionReasonCodeId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("WorkerMarketplace.Core.Providers.ProviderApplication", null)

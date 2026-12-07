@@ -24,5 +24,8 @@ public sealed record MeResponse(
     IReadOnlyList<string> Permissions,
     bool MustChangePassword);
 
-/// <summary>Whether the user still has to accept the terms and confirm their age.</summary>
-public sealed record TermsStatus(bool AcceptanceRequired, bool AgeConfirmed18);
+/// <summary>
+/// The current Terms and Privacy versions, and whether the user still has to accept them (or confirm their age).
+/// </summary>
+public sealed record TermsStatus(
+    IReadOnlyDictionary<string, string> RequiredVersions, bool AcceptanceRequired, bool AgeConfirmed18);

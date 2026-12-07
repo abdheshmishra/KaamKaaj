@@ -10,6 +10,7 @@ public static class IdentityErrors
     public const string OtpAttemptsExceeded = "OTP_ATTEMPTS_EXCEEDED";
     public const string AccountDeactivated = "ACCOUNT_DEACTIVATED";
     public const string InvalidCredentials = "INVALID_CREDENTIALS";
+    public const string TermsVersionOutdated = "TERMS_VERSION_OUTDATED";
 
     public static AppException WrongCode(int attemptsRemaining) =>
         new AppException(ErrorKind.BusinessRule, OtpInvalid, "That code is not correct.")
@@ -26,6 +27,10 @@ public static class IdentityErrors
 
     public static AppException Deactivated() =>
         new(ErrorKind.Forbidden, AccountDeactivated, "This account is closed.");
+
+    /// <summary>The user read an older version of a document; the app reloads the text.</summary>
+    public static AppException TermsOutdated() =>
+        new(ErrorKind.Conflict, TermsVersionOutdated, "These terms have been updated. Please read the new version.");
 
     public static AppException SignInRequired() =>
         new(ErrorKind.Unauthenticated, ErrorCodes.Unauthenticated, "Please sign in again.");

@@ -469,3 +469,35 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
 - Carried into later phases: KI-009 ward list, KI-011 catalog content, KI-012 storage and virus scanner, KI-013 legal
   texts, KI-014 invitation link and booking parts, KI-015 search parts waiting for bookings, reviews and events.
 - Next: Phase 4 (booking and quotation engine), started only on the owner's go-ahead.
+
+### D-055 | 2026-12-07 | ACCEPTED — Phase 4 step plan
+- Phase 4 is built in six tested steps:
+  - 4.1 customer account and booking groundwork: finishing a new account (name + terms), profile, saved addresses,
+    reason lists. Needed first: until now a new customer could never become Active, and bookings need an address.
+  - 4.2 fixed-price bookings: price preview, sending a request, accept / reject, the response timer, booking lists and
+    detail for customer, provider and company, status history.
+  - 4.3 assignment and clashes: company assign / reassign, the unassigned-at-slot-start rule, no double booking for
+    individuals and members (database rules + a concurrent-accept test), booked times taken out of search (KI-015).
+  - 4.4 doing the job: start travel, arrival code, start work, work photos, completion code or in-app confirmation.
+  - 4.5 quotations: job requests, quotes with items and versions, inspection offers, approval, expiry, extra work.
+    What happens when a customer rejects a quote after an inspection waits for the owner (OD-06b).
+  - 4.6 cancellation (reasons, visit fee rule), problem reports into `Disputed`, then the Phase 4 exit check.
+- Booking actions write their events to `com.OutboxMessages` in the same transaction; sending them (push, SMS,
+  SignalR) is Phase 8. Timers (response window, assignment reminder) run as a background job in the API.
+- Settings stay in configuration (as D-053) until `ops.SystemSettings` is built with the admin pages.
+
+### D-056 | 2026-12-07 | ACCEPTED — Customer account, addresses and reason lists (step 4.1)
+- New endpoints: `GET/PUT /me/profile` (any signed-in user), `POST /me/terms-acceptances`, and
+  `GET/POST /me/addresses`, `GET/PUT/DELETE /me/addresses/{id}` (customer role).
+- A new account becomes Active once it has a name, the current Terms and Privacy versions are accepted and the age is
+  confirmed — in either order. `GET /auth/me` now returns `terms.requiredVersions`, and `acceptanceRequired` is true
+  until the current versions are accepted. Versions come from the "Terms" settings (`draft-1` until the owner's legal
+  texts, KI-013).
+- Migration 011: `cus.CustomerProfiles` (new sign-ups get one; existing customers were given one by the migration),
+  `cus.Addresses` (one default per customer, pin both-or-neither, deleting hides the row), `ops.ReasonCodes` with the
+  six lists from the design system (35 reasons, English only, "other" always needs text). The foreign keys that were
+  waiting for this table were added: `ops.AuditLogs.ReasonCodeId` (changed from smallint to int to match) and
+  `prv.ProviderApplications.DecisionReasonCodeId`.
+- Small tidy: the terms versions moved to `Application/Identity/TermsOptions`; "find a file that passed the virus
+  scan" moved to `Application/Files/FileQueries`; one shared `TERMS_VERSION_OUTDATED` error.
+- Not built in this step (not needed for bookings): account deletion, notification settings, push device tokens.

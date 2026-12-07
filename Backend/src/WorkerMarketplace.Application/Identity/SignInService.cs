@@ -5,6 +5,7 @@ using WorkerMarketplace.Application.Common;
 using WorkerMarketplace.Application.Identity.Contracts;
 using WorkerMarketplace.Application.Operations;
 using WorkerMarketplace.Core.Common;
+using WorkerMarketplace.Core.Customers;
 using WorkerMarketplace.Core.Identity;
 
 namespace WorkerMarketplace.Application.Identity;
@@ -165,7 +166,10 @@ public sealed class SignInService(
         return (user, false);
     }
 
-    /// <summary>Every new phone account starts as a customer, with marketing messages switched off.</summary>
+    /// <summary>
+    /// Every new phone account starts as a customer (with an empty customer profile) and with marketing messages
+    /// switched off.
+    /// </summary>
     private async Task<User> CreateCustomerAsync(string phone, DateTime now, CancellationToken ct)
     {
         var user = new User
@@ -179,6 +183,7 @@ public sealed class SignInService(
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
 
         db.Set<UserRole>().Add(new UserRole { UserId = user.Id, RoleId = RoleId.Customer, GrantedAt = now });
+        db.Set<CustomerProfile>().Add(new CustomerProfile { UserId = user.Id });
         db.Set<NotificationPreference>().Add(new NotificationPreference { UserId = user.Id, MarketingOptIn = false });
         return user;
     }

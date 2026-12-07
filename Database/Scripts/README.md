@@ -6,6 +6,7 @@ Never edit a script or migration after it has been applied; make a new migration
 
 | # | Script | What it creates | Applied to dev |
 |---|---|---|---|
+| 011 | `011_CustomersAndReasonLists.sql` | Schema `cus`: `cus.CustomerProfiles` (filled for existing customers) and `cus.Addresses` (one default per customer, pin both-or-neither); `ops.ReasonCodes` with 35 reasons in 6 lists; reason foreign keys on `ops.AuditLogs` (column now int) and `prv.ProviderApplications` | 2026-12-07 |
 | 010 | `010_CompanyInvitations.sql` | `prv.CompanyInvitations`: invitations by phone (token hash only, one pending per company and phone, status check) | 2026-12-01 |
 | 009 | `009_ClearerColumnNames.sql` | Renames 5 columns to plainer names: `AvailabilityRules.StartLocalTime/EndLocalTime` → `StartTime/EndTime`, `DaysOff.LocalDate` → `OffDate`, `TermsAcceptances.AgeConfirmed18` → `ConfirmedOver18`, `WorkerProfiles.IdDocumentChangedPendingReview` → `IdChangePendingReview`; rebuilds the terms append-only trigger | 2026-12-01 |
 | 008 | `008_DaysOffUniqueForAll.sql` | Rebuilds the days-off unique index without the automatic "member not empty" filter, so an individual or company also gets one row per date | 2026-12-01 |
