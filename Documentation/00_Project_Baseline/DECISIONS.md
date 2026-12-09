@@ -46,7 +46,7 @@ Selected during integration planning (Phase 8).
 
 ---
 ## Phase 1 business decisions — answered by the owner on 2026-11-30
-These resolve SRS open decisions (OD-nn). Still open: OD-01, OD-03b, OD-04b, OD-06b, OD-09, OD-15 (see SRS §13.2).
+These resolve SRS open decisions (OD-nn). Still open: OD-01, OD-03b, OD-04b, OD-06b, OD-09, OD-15 (see SRS §13.2). OD-06b answered later by D-060.
 
 ### D-010 | 2026-11-30 | ACCEPTED — Payments (OD-03)
 One online payment provider in the MVP (eSewa or Khalti, chosen after merchant onboarding: OD-03b). Customers
@@ -60,7 +60,7 @@ Reason: price transparency plus fair room for experienced providers.
 ### D-012 | 2026-11-30 | ACCEPTED — Cancellation and response windows (OD-06, part)
 Customer cancels free until the provider taps "Start travel"; after that the service's visit fee applies.
 Provider response window: 30 min for same-day, 4 h for scheduled requests (admin-configurable).
-Provider penalties only after review. Rejecting a post-inspection quote is still open (OD-06b).
+Provider penalties only after review. Rejecting a post-inspection quote is still open (OD-06b) — answered by D-060.
 
 ### D-013 | 2026-11-30 | ACCEPTED — Verification standard (OD-02)
 Workers and company members: citizenship certificate or national ID card (front/back) + live selfie, compared by
@@ -598,3 +598,25 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
     1000).
   - The "need evidence" error is `EVIDENCE_REQUIRED` on `notes`.
   - `cashAmountConfirmed` must be left out until cash recording exists (payments) — 422 `NOT_ALLOWED`.
+
+### D-060 | 2026-12-09 | ACCEPTED (owner) — Rejected quotes and provider cancellation penalties (OD-06b)
+- **A customer rejects the main price (after an inspection, or an on-site quote for a "starting from" service).**
+  When rejecting, the customer chooses:
+  - **"End the job"** → the booking is `Cancelled`, counted as the customer's choice (not against the provider). The
+    inspection fee is due for an inspection booking; for an on-site quote the service's visit fee is due. Fee amounts
+    stay open under OD-04b; until payments exist the fee is only recorded on the booking.
+  - **"Ask for a better price"** → the booking goes back to where it was before the price: `Inspection` (inspection
+    booking) or `Arrived` (on-site quote). The provider must send a new price within 24 hours or withdraw.
+- The booking is `Cancelled`, with the fee due as above and not counted against the provider, when:
+  - the provider withdraws;
+  - no new price arrives within 24 hours (a timer);
+  - the customer rejects a third price.
+- The customer can still end the job at any point before work starts, with the same fee.
+- Rejecting an **extra-work** price is unchanged (S-1): the booking stays `InProgress` and the provider finishes only
+  the original work.
+- **Provider cancellation penalties:** no automatic penalties in the pilot. Every provider cancellation is recorded
+  with its reason, time and how close to the start it was, and goes on the admin review list. An admin may take no
+  action, warn, or suspend for a time. Automatic thresholds may be added later from real data (new decision then).
+- Settings (24 hours, 3 prices) are configuration values until `ops.SystemSettings` exists.
+- Why: lets the customer and provider agree a price without the booking hanging open, keeps fees fair for an
+  inspection the provider already did, and avoids automatic punishment before there is real data.

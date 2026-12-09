@@ -255,7 +255,7 @@ can be applied to individual admin staff (NFR-SEC-004).
 |---|---|---|
 | FR-CAN-001 | Customers and providers can cancel by selecting a reason from a list (plus optional text). | M |
 | FR-CAN-002 | Each cancellation records actor, role, reason, time and the policy rule applied, including any fee. | M |
-| FR-CAN-003 | A customer can cancel for free until the provider taps "Start travel". After that, the service's visit fee is charged. Provider cancellations are recorded and reviewed; penalties apply only after review (D-012, OD-06b). | M |
+| FR-CAN-003 | A customer can cancel for free until the provider taps "Start travel". After that, the service's visit fee is charged. Provider cancellations are recorded and reviewed; penalties apply only after review; no automatic penalties in the pilot (D-012, D-060). | M |
 | FR-CAN-004 | Either party can report a no-show after the slot start time plus a grace period (30 min). No-show reports are reviewed before any penalty. | M |
 | FR-CAN-005 | Rescheduling by mutual agreement before `Arrived`. | L |
 | FR-CAN-006 | Admins can cancel any booking, with a reason. The action is audited. | M |
@@ -418,7 +418,7 @@ can be applied to individual admin staff (NFR-SEC-004).
 | Inspection | Submit quote (after inspecting) | QuotationPending | Provider |
 | QuotationApproved / InProgress | Submit revision or extra-work quote | QuotationPending (revision) / InProgress with pending quote (extra work) | Provider (company admin for company jobs) |
 | QuotationPending | Approve quote | QuotationApproved | Customer |
-| QuotationPending | Reject quote | Cancelled or back to Inspection **(OD-06b)** | Customer |
+| QuotationPending | Reject quote | Customer chooses: Cancelled ("End the job", fee due) or back to Inspection / Arrived for a new price within 24 h, at most 3 prices (D-060) | Customer |
 | Arrived / QuotationApproved | Start work | InProgress | Provider |
 | InProgress | Submit extra-work quote | InProgress (quote pending approval; work on extra items waits) | Provider |
 | InProgress | Submit work | WorkSubmitted | Provider |
@@ -580,7 +580,7 @@ provider earnings and retention.
 | OD-01 | Public product name and domain | Owner — before public launch (D-007) |
 | OD-03b | Which payment provider: eSewa or Khalti | After merchant onboarding talks — before Phase 9 |
 | OD-04b | Visit/inspection fee amounts; refunded or credited if the job goes ahead? Materials: provider buys and charges at cost, or customer buys? VAT on services and commission; who issues tax invoices? | Owner + tax adviser — before Phase 9 |
-| OD-06b | When a customer rejects a quote after an inspection: booking cancelled (visit fee charged) or provider can revise? Provider cancellation penalties (warnings, suspension thresholds). | Owner — before Phase 4 |
+| OD-06b | ~~When a customer rejects a quote after an inspection; provider cancellation penalties~~ — **answered 2026-12-09 (D-060)**: customer chooses end (fee due) or ask for a new price (24 h, max 3 prices); penalties only by admin review, none automatic in the pilot. | Answered |
 | OD-09 | Retention periods for KYC documents, chat, photos, location, logs | Legal review — before Phase 11 |
 | OD-15 | SMS gateway provider | Evaluate local gateways — before Phase 8 (development uses a fake SMS sender) |
 

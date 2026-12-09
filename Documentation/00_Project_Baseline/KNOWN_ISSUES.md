@@ -26,7 +26,7 @@ or (c) SQL Server in Docker. Record the chosen instance in `07_Deployment/ENVIRO
 
 ### KI-004 | 2026-11-29 (updated 2026-11-30) | Risk — Remaining open business decisions
 Most were answered on 2026-11-30 (D-010…D-026). Still open (SRS §13.2): OD-01 brand, OD-03b eSewa vs Khalti,
-OD-04b visit fees / materials / VAT and invoices, OD-06b post-inspection quote rejection and provider penalties,
+OD-04b visit fees / materials / VAT and invoices, ~~OD-06b~~ (answered 2026-12-09, D-060),
 OD-09 data retention (legal), OD-15 SMS gateway. Also still needed: provider agreement/liability terms and
 app store developer accounts.
 

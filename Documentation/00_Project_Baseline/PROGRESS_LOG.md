@@ -26,10 +26,12 @@ Status: Phase 4 IN PROGRESS; step 4.4 DONE
 
 ### Decisions made
 - D-059 doing the job and booking codes.
+- D-060 (owner, OD-06b): a rejected price → the customer chooses to end the job (fee due) or ask for a new
+  price (24 h, at most 3 prices); provider cancellation penalties only by admin review, none automatic in the pilot.
 
 ### Open issues / blockers
 - New KI-019 (payments, follow-up case, notifications, files list, inspection/quote jobs). KI-018 unchanged.
-- OD-06b is needed before step 4.5; Nepali reason labels (KI-016).
+- OD-06b answered (D-060); Nepali reason labels still needed (KI-016).
 
 ---
 

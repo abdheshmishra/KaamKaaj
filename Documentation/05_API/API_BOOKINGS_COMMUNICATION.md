@@ -105,7 +105,7 @@ Idempotency-Key is **required** on every row.
 | revise quote → `POST /quotes/{quoteId}/versions` | `QuotationApproved`, `QuotationPending` (main quote) · `InProgress` (extra-work thread) | `QuotationPending` · `InProgress` | `Provider` (IW / CA) · Provider-scoped |
 | extra-work quote → `POST /bookings/{id}/quotes` (`ExtraWork`) | `InProgress` | `InProgress` (quote pending) | `Provider` (IW / CA) · Provider-scoped |
 | approve quote version → `POST /quotes/{quoteId}/versions/{n}/approve` | `QuotationPending` · `InProgress` (extra work) | `QuotationApproved` · `InProgress` | `Customer` · Own |
-| reject quote version → `POST /quotes/{quoteId}/versions/{n}/reject` | `QuotationPending` · `InProgress` (extra work) | **Depends on OD-06b** (`Cancelled` or `Inspection`) · `InProgress` | `Customer` · Own |
+| reject quote version → `POST /quotes/{quoteId}/versions/{n}/reject` | `QuotationPending` · `InProgress` (extra work) | Customer's choice (D-060): `Cancelled` (end, fee due) or `Inspection` / `Arrived` (new price within 24 h, max 3) · `InProgress` | `Customer` · Own |
 | withdraw quote version → `POST /quotes/{quoteId}/versions/{n}/withdraw` | job request stage · `QuotationPending` (main quote, FR-QUO-018) · `InProgress` (extra work) | unchanged · `Inspection` (after-inspection quote) or `Cancelled` (provider cancellation) · unchanged | `Provider` (IW / CA) · Provider-scoped |
 | start-work → `POST /bookings/{id}/start-work` | `Arrived` (FixedPrice except Starting-from, Quotation); `QuotationApproved` after arrival (`ArrivedAtUtc` set) | `InProgress` | `ProviderWorker` · Assigned worker |
 | submit-work → `POST /bookings/{id}/submit-work` | `InProgress` and no pending extra-work quote (UX-04) | `WorkSubmitted` | `ProviderWorker` · Assigned worker |
@@ -961,11 +961,12 @@ an inspection offer or a decline (P-11).
 - Response 200: `{ "quote": QuoteVersion (Rejected), "booking": BookingSummary, "outcomeText": "Hari T. will finish only the original work." }`.
 - Errors: E-STD · 409 `INVALID_STATE_TRANSITION` · 409 `QUOTE_SUPERSEDED`.
 - Side effects: version `Rejected` (decision recorded); extra work: booking stays `InProgress`, provider finishes the
-  original scope (S-1), submit-work unblocked; main / after-inspection quote: **Depends on OD-06b** — booking →
-  `Cancelled` (visit fee per OD-04b/OD-06b) or back to `Inspection` for a revision; not implemented before OD-06b is
-  decided. Provider notified `quote.rejected`.
+  original scope (S-1), submit-work unblocked; main / after-inspection / on-site quote (D-060): the request also carries
+  `"outcome": "end" | "ask-new-price"` — `end` → booking `Cancelled` (customer's choice; inspection or visit fee due,
+  amounts OD-04b); `ask-new-price` → back to `Inspection` (or `Arrived` for an on-site quote), new price due within
+  24 h (timer cancels otherwise), the 3rd rejected price cancels. Provider notified `quote.rejected`.
 - Tables: bkg.QuoteVersions, bkg.Bookings, bkg.BookingStatusHistory
-- Tests: T-STD · extra-work reject keeps `InProgress` · after-inspection reject → test added when OD-06b is decided.
+- Tests: T-STD · extra-work reject keeps `InProgress` · after-inspection reject with `end` → `Cancelled` + fee recorded · with `ask-new-price` → `Inspection` · no new price in 24 h → `Cancelled` · 3rd rejection → `Cancelled`.
 
 ### POST /quotes/{quoteId}/versions/{versionNo}/withdraw — provider withdraws a version
 - Screens: P-12, P-13, P-15 · Requirements: FR-QUO-015, FR-QUO-018, UX-04
