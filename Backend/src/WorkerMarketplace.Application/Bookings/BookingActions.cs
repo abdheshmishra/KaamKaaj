@@ -9,6 +9,11 @@ public static class BookingActions
     public const string Create = "create";
     public const string Accept = "accept";
     public const string Reject = "reject";
+    public const string Assign = "assign";
+    public const string Reassign = "reassign";
+
+    /// <summary>History only: a company job still had no member when its start time came.</summary>
+    public const string CancelUnassigned = "cancel-unassigned";
 
     /// <summary>History only: the provider did not answer in time.</summary>
     public const string Expire = "expire";

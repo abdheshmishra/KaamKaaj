@@ -12,9 +12,13 @@ namespace WorkerMarketplace.Application.Bookings;
 
 /// <summary>
 /// GET /bookings/{id}/timeline: the status history, oldest first. Open to both sides of the booking — the customer,
-/// and the worker or company admin of its provider.
+/// the worker or company admin of its provider, and the member the job is (or was) assigned to.
 /// </summary>
-public sealed class BookingTimelineQuery(IAppDbContext db, ICurrentUser currentUser, CurrentProviderLookup providers)
+public sealed class BookingTimelineQuery(
+    IAppDbContext db,
+    ICurrentUser currentUser,
+    CurrentProviderLookup providers,
+    BookingLookups lookups)
 {
     private const int DefaultLimit = 50;
 
@@ -73,7 +77,18 @@ public sealed class BookingTimelineQuery(IAppDbContext db, ICurrentUser currentU
             }
         }
 
-        // Company members see the history of jobs assigned to them once assignments exist.
+        if (currentUser.Role == nameof(RoleId.CompanyMember))
+        {
+            var (company, membership) = await providers.FindMyWorkplaceAsync(ct).ConfigureAwait(false);
+            var mine = lookups.AssignedToMember(
+                db.Set<Booking>().Where(b => b.Id == booking.Id && b.ProviderId == company.Id),
+                membership!.UserId, includePast: true);
+            if (await mine.AnyAsync(ct).ConfigureAwait(false))
+            {
+                return booking;
+            }
+        }
+
         throw AppException.NotFound();
     }
 }

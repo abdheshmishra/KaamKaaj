@@ -141,6 +141,35 @@ public sealed class BookingLookups(IAppDbContext db, FileService files)
             cancelledAt, booking.CancellationFee);
     }
 
+    /// <summary>The member currently assigned to each of these bookings (company jobs with a member only).</summary>
+    public async Task<Dictionary<long, (long UserId, MemberRef Ref)>> MembersAsync(IEnumerable<long> bookingIds,
+        CancellationToken ct)
+    {
+        var ids = bookingIds.Distinct().ToList();
+        var rows = await (from assignment in db.Set<BookingAssignment>().AsNoTracking()
+                          join user in db.Set<User>().AsNoTracking() on assignment.MemberUserId equals user.Id
+                          where ids.Contains(assignment.BookingId) && assignment.IsActive
+                          select new { assignment.BookingId, user.Id, user.PublicId, user.FullName })
+            .ToListAsync(ct).ConfigureAwait(false);
+        return rows.ToDictionary(r => r.BookingId, r => (r.Id, new MemberRef(r.PublicId, FirstNameOf(r.FullName))));
+    }
+
+    public async Task<MemberRef?> MemberOfBookingAsync(long bookingId, CancellationToken ct)
+    {
+        var members = await MembersAsync([bookingId], ct).ConfigureAwait(false);
+        return members.TryGetValue(bookingId, out var member) ? member.Ref : null;
+    }
+
+    /// <summary>
+    /// The bookings a company member works on: currently assigned to them, or (with <paramref name="includePast"/>)
+    /// done or cancelled while theirs. A job moved to someone else disappears from their lists.
+    /// </summary>
+    public IQueryable<Booking> AssignedToMember(IQueryable<Booking> bookings, long memberUserId, bool includePast) =>
+        bookings.Where(b => db.Set<BookingAssignment>().Any(a =>
+            a.BookingId == b.Id
+            && a.MemberUserId == memberUserId
+            && (a.IsActive || (includePast && a.EndReason != AssignmentEndReason.Reassigned))));
+
     public Task<string?> PhoneOfAsync(long userId, CancellationToken ct) =>
         db.Set<User>().Where(u => u.Id == userId).Select(u => u.PhoneNumber).FirstOrDefaultAsync(ct);
 

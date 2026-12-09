@@ -21,6 +21,7 @@ namespace WorkerMarketplace.API.Bookings;
 public sealed class BookingsController(
     BookingRequestService requests,
     BookingResponseService responses,
+    BookingAssignmentService assignments,
     CustomerBookingQueries customerBookings,
     BookingTimelineQuery timeline) : ControllerBase
 {
@@ -88,5 +89,27 @@ public sealed class BookingsController(
     {
         await validator.ValidateOrThrowAsync(input, ct).ConfigureAwait(false);
         return Ok(await responses.RejectAsync(bookingId, input, ct).ConfigureAwait(false));
+    }
+
+    /// <summary>The company admin picks the team member who does the job.</summary>
+    [HttpPost("{bookingId:guid}/assign")]
+    [Authorize(Policy = AccessPolicies.CompanyAdmin)]
+    [RequireIdempotencyKey]
+    public async Task<ActionResult<BookingSummary>> Assign(Guid bookingId, AssignRequest input,
+        [FromServices] IValidator<AssignRequest> validator, CancellationToken ct)
+    {
+        await validator.ValidateOrThrowAsync(input, ct).ConfigureAwait(false);
+        return Ok(await assignments.AssignAsync(bookingId, input, ct).ConfigureAwait(false));
+    }
+
+    /// <summary>The company admin moves the job to another member before the first one sets off.</summary>
+    [HttpPost("{bookingId:guid}/reassign")]
+    [Authorize(Policy = AccessPolicies.CompanyAdmin)]
+    [RequireIdempotencyKey]
+    public async Task<ActionResult<BookingSummary>> Reassign(Guid bookingId, ReassignRequest input,
+        [FromServices] IValidator<ReassignRequest> validator, CancellationToken ct)
+    {
+        await validator.ValidateOrThrowAsync(input, ct).ConfigureAwait(false);
+        return Ok(await assignments.ReassignAsync(bookingId, input, ct).ConfigureAwait(false));
     }
 }

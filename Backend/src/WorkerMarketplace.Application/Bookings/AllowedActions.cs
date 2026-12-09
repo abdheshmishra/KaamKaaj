@@ -5,12 +5,38 @@ namespace WorkerMarketplace.Application.Bookings;
 /// <summary>Works out <c>allowedActions</c> for the caller.</summary>
 internal static class AllowedActions
 {
-    public static IReadOnlyList<string> For(Booking booking, BookingCaller caller, DateTime nowUtc)
+    /// <param name="booking">The booking as it is now.</param>
+    /// <param name="caller">Which side the caller is on.</param>
+    /// <param name="nowUtc">The current time (timers decide some buttons).</param>
+    /// <param name="hasMember">Whether a company member is currently assigned to the job.</param>
+    public static IReadOnlyList<string> For(Booking booking, BookingCaller caller, DateTime nowUtc,
+        bool hasMember = false)
     {
         var canAnswer = caller is BookingCaller.IndividualWorker or BookingCaller.CompanyAdmin;
         var stillOpen = booking.Status == BookingStatus.Requested
                         && (booking.ResponseDueAt is null || nowUtc <= booking.ResponseDueAt);
-        return canAnswer && stillOpen ? [BookingActions.Accept, BookingActions.Reject] : [];
+        if (canAnswer && stillOpen)
+        {
+            return [BookingActions.Accept, BookingActions.Reject];
+        }
+
+        if (caller != BookingCaller.CompanyAdmin)
+        {
+            return [];
+        }
+
+        // A company admin picks a member until the start time, and can move the job until the member sets off.
+        if (booking.Status == BookingStatus.Assigned && !hasMember && nowUtc < booking.SlotStart)
+        {
+            return [BookingActions.Assign];
+        }
+
+        if (booking.Status == BookingStatus.Accepted && hasMember && booking.EnRouteAt is null)
+        {
+            return [BookingActions.Reassign];
+        }
+
+        return [];
     }
 
     /// <summary>The history role written for a caller.</summary>

@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Application.Common;
+using WorkerMarketplace.Application.Communication;
 using WorkerMarketplace.Core.Bookings;
+using WorkerMarketplace.Core.Communication;
 using WorkerMarketplace.Core.Operations;
 
 namespace WorkerMarketplace.Application.Bookings;
@@ -10,9 +12,16 @@ namespace WorkerMarketplace.Application.Bookings;
 /// Booking changes nobody asks for: they happen because time ran out. Run every minute by a background job in the
 /// API (and by hand in tests).
 /// </summary>
-public sealed class BookingTimers(IAppDbContext db, IClock clock, IBookingCalendar calendar, BookingHistory history)
+public sealed class BookingTimers(
+    IAppDbContext db,
+    IClock clock,
+    IBookingCalendar calendar,
+    BookingHistory history,
+    OutboxWriter outbox)
 {
     public const string NoResponsePolicy = "provider-no-response";
+    public const string UnassignedPolicy = "company-unassigned-at-slot-start";
+    public const string AssignmentOverdueMessage = "booking.assignment-overdue";
     private const int BatchSize = 100;
 
     /// <summary>
@@ -25,23 +34,79 @@ public sealed class BookingTimers(IAppDbContext db, IClock clock, IBookingCalend
         var overdue = await db.Set<Booking>().AsNoTracking()
             .Where(b => b.Status == BookingStatus.Requested && b.ResponseDueAt < now)
             .OrderBy(b => b.ResponseDueAt)
-            .Select(b => new { b.Id, b.ProviderId })
+            .Select(b => new BookingKey(b.Id, b.ProviderId))
             .Take(BatchSize)
             .ToListAsync(ct).ConfigureAwait(false);
-        if (overdue.Count == 0)
+
+        return await CancelEachAsync(overdue, NoResponsePolicy, BookingStatus.Requested,
+            booking => booking.ResponseDueAt < clock.UtcNow.UtcDateTime,
+            BookingActions.Expire, ActorRoles.System, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Company jobs that still have no member when the start time comes are cancelled. The company is counted as the
+    /// side that cancelled (no fee for the customer). Returns how many were cancelled.
+    /// </summary>
+    public async Task<int> CancelUnassignedJobsAsync(CancellationToken ct)
+    {
+        var now = clock.UtcNow.UtcDateTime;
+        var unassigned = await db.Set<Booking>().AsNoTracking()
+            .Where(b => b.Status == BookingStatus.Assigned && b.SlotStart <= now)
+            .OrderBy(b => b.SlotStart)
+            .Select(b => new BookingKey(b.Id, b.ProviderId))
+            .Take(BatchSize)
+            .ToListAsync(ct).ConfigureAwait(false);
+
+        return await CancelEachAsync(unassigned, UnassignedPolicy, BookingStatus.Assigned,
+            booking => booking.SlotStart <= clock.UtcNow.UtcDateTime,
+            BookingActions.CancelUnassigned, ActorRoles.Provider, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Once the "assign by" time has passed, the company admin is reminded (once per job) to pick a member.
+    /// Returns how many reminders were queued.
+    /// </summary>
+    public async Task<int> RemindOverdueAssignmentsAsync(CancellationToken ct)
+    {
+        var now = clock.UtcNow.UtcDateTime;
+        var overdue = await db.Set<Booking>().AsNoTracking()
+            .Where(b => b.Status == BookingStatus.Assigned && b.AssignDueAt < now && b.SlotStart > now)
+            .Where(b => !db.Set<OutboxMessage>()
+                .Any(m => m.IdempotencyKey == AssignmentOverdueMessage + ":" + b.PublicId.ToString()))
+            .OrderBy(b => b.AssignDueAt)
+            .Select(b => new { b.PublicId, b.ProviderId, b.SlotStart })
+            .Take(BatchSize)
+            .ToListAsync(ct).ConfigureAwait(false);
+
+        foreach (var booking in overdue)
+        {
+            outbox.Add(AssignmentOverdueMessage,
+                new { bookingId = booking.PublicId, booking.ProviderId, slotStartUtc = booking.SlotStart },
+                $"{AssignmentOverdueMessage}:{booking.PublicId}");
+        }
+
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return overdue.Count;
+    }
+
+    private async Task<int> CancelEachAsync(List<BookingKey> bookings, string policy, BookingStatus expectedStatus,
+        Func<Booking, bool> stillDue, string action, string cancelledByRole, CancellationToken ct)
+    {
+        if (bookings.Count == 0)
         {
             return 0;
         }
 
         var reasonId = await db.Set<ReasonCode>()
-            .Where(r => r.ListCode == ReasonLists.SystemCancel && r.Code == NoResponsePolicy)
+            .Where(r => r.ListCode == ReasonLists.SystemCancel && r.Code == policy)
             .Select(r => r.Id)
             .FirstAsync(ct).ConfigureAwait(false);
 
         var cancelled = 0;
-        foreach (var item in overdue)
+        foreach (var key in bookings)
         {
-            if (await CancelOneAsync(item.Id, item.ProviderId, reasonId, ct).ConfigureAwait(false))
+            var change = new Cancellation(policy, reasonId, expectedStatus, stillDue, action, cancelledByRole);
+            if (await CancelOneAsync(key, change, ct).ConfigureAwait(false))
             {
                 cancelled++;
             }
@@ -51,36 +116,46 @@ public sealed class BookingTimers(IAppDbContext db, IClock clock, IBookingCalend
     }
 
     /// <summary>One booking in its own transaction, so one failure never holds up the rest.</summary>
-    private async Task<bool> CancelOneAsync(long bookingId, long providerId, int reasonId, CancellationToken ct)
+    private async Task<bool> CancelOneAsync(BookingKey key, Cancellation change, CancellationToken ct)
     {
         var done = false;
         var strategy = db.Database.CreateExecutionStrategy();
         await strategy.ExecuteAsync(async attemptToken =>
         {
             await using var transaction = await db.BeginTransactionIfNoneAsync(attemptToken).ConfigureAwait(false);
-            await calendar.LockProviderAsync(providerId, attemptToken).ConfigureAwait(false);
-            var booking = await db.Set<Booking>().FirstAsync(b => b.Id == bookingId, attemptToken)
+            await calendar.LockProviderAsync(key.ProviderId, attemptToken).ConfigureAwait(false);
+            var booking = await db.Set<Booking>().FirstAsync(b => b.Id == key.BookingId, attemptToken)
                 .ConfigureAwait(false);
             await db.Entry(booking).ReloadAsync(attemptToken).ConfigureAwait(false);
-            var now = clock.UtcNow.UtcDateTime;
 
-            // The provider may have answered just before the lock.
-            if (booking.Status != BookingStatus.Requested || booking.ResponseDueAt >= now)
+            // Someone may have acted just before the lock (answered, or picked a member).
+            if (booking.Status != change.ExpectedStatus || !change.StillDue(booking))
             {
                 return;
             }
 
+            var now = clock.UtcNow.UtcDateTime;
             booking.Status = BookingStatus.Cancelled;
             booking.CancelledAt = now;
-            booking.CancelledByRole = ActorRoles.System;
-            booking.CancelReasonCodeId = reasonId;
-            booking.CancelPolicyCode = NoResponsePolicy;
-            history.Record(booking, BookingStatus.Requested, BookingActions.Expire, null, ActorRoles.System, now,
-                reasonId);
+            booking.CancelledByRole = change.CancelledByRole;
+            booking.CancelReasonCodeId = change.ReasonId;
+            booking.CancelPolicyCode = change.Policy;
+            history.Record(booking, change.ExpectedStatus, change.Action, null, ActorRoles.System, now,
+                change.ReasonId);
             await db.SaveChangesOrFailIfChangedAsync(attemptToken).ConfigureAwait(false);
             await transaction.CommitIfStartedAsync(attemptToken).ConfigureAwait(false);
             done = true;
         }, ct).ConfigureAwait(false);
         return done;
     }
+
+    private sealed record BookingKey(long BookingId, long ProviderId);
+
+    private sealed record Cancellation(
+        string Policy,
+        int ReasonId,
+        BookingStatus ExpectedStatus,
+        Func<Booking, bool> StillDue,
+        string Action,
+        string CancelledByRole);
 }

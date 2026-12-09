@@ -4,6 +4,37 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-09 (28)
+Phase / milestone: Phase 4 — step 4.3 assignment and clashes
+Status: Phase 4 IN PROGRESS; step 4.3 DONE
+
+### Completed
+- Step 4.3 (D-058): `bkg.BookingAssignments`; company admins assign and reassign members; individual accepts record
+  an assignment; booked times now count in search, bookable times and free times; the "assign by" reminder and the
+  unassigned-at-start cancellation timer; members see their own jobs, job detail and timeline; the member's name
+  (and phone, while the job is under way) shows to the customer and company.
+- Migration 013 `BookingAssignments` + reviewed script `013_BookingAssignments.sql`.
+- Availability code now lives in one place (`ProviderCalendar`); the old `BookingClashes` class is gone.
+
+### Tests performed
+- `dotnet build` → 0 warnings, 0 errors. `has-pending-model-changes` → no changes.
+- Script 013 applied to `WorkerMarketplace_Dev` twice → both OK (`sqlcmd -I`); afterwards 48 tables, 13 migrations,
+  the 3 filtered unique indexes present.
+- `dotnet test` with `WM_TEST_DB` → **303 passed, 0 failed, 0 skipped** (7 new: assign + member views, refusal
+  reasons, member clash, reassign, reminder + start-time cancel, search hides booked time, database double-booking
+  guard).
+- Dev database clean after tests: 0 bookings, 0 assignments, 0 outbox rows, 1 user.
+
+### Decisions made
+- D-058 assignments and double-booking guards.
+
+### Open issues / blockers
+- KI-015 and KI-017 updated (step 4.3 parts done). New KI-018 (company admin without own worker ID can't open job
+  detail).
+- OD-06b is needed before step 4.5; Nepali reason labels (KI-016).
+
+---
+
 ## Session 2026-12-09 (27)
 Phase / milestone: Phase 4 — step 4.2 fixed-price bookings
 Status: Phase 4 IN PROGRESS; step 4.2 DONE

@@ -58,7 +58,8 @@ public sealed class BookingTestWorld
     public async Task<TestProvider> WorkerAsync(decimal rate = 600)
     {
         var provider = await Providers.WorkerAsync("Hari T.", rate);
-        var account = await SignInOwnerAsync(provider, RoleId.IndividualWorker, ClientApp.ProviderApp, "Hari Thapa");
+        var account = await SignInAsync(provider.OwnerUserId, RoleId.IndividualWorker, ClientApp.ProviderApp,
+            "Hari Thapa");
         return new TestProvider(provider, account);
     }
 
@@ -89,9 +90,25 @@ public sealed class BookingTestWorld
             await Providers.AssignableMemberAsync(company);
         }
 
-        var admin = await SignInOwnerAsync(company, RoleId.CompanyAdmin, ClientApp.ProviderWeb, "Ramesh Shrestha");
+        var admin = await SignInAsync(company.OwnerUserId, RoleId.CompanyAdmin, ClientApp.ProviderWeb,
+            "Ramesh Shrestha");
         return new TestProvider(company, admin);
     }
+
+    /// <summary>A company member who can take jobs (ID checked, on duty), signed in on the provider app.</summary>
+    public async Task<TestAccount> MemberAsync(TestProvider company, string fullName)
+    {
+        var userId = await Providers.AssignableMemberAsync(company.Provider);
+        return await SignInAsync(userId, RoleId.CompanyMember, ClientApp.ProviderApp, fullName);
+    }
+
+    /// <summary>Changes a member's team record, e.g. to take them off duty.</summary>
+    public Task ChangeMemberAsync(TestAccount member, Action<CompanyMember> change) =>
+        _factory.WithDbAsync(async db =>
+        {
+            change(await db.Set<CompanyMember>().SingleAsync(m => m.UserId == member.UserId));
+            await db.SaveChangesAsync();
+        });
 
     /// <summary>The commission for the test category from now on.</summary>
     public Task SetCommissionAsync(decimal percent) =>
@@ -149,19 +166,18 @@ public sealed class BookingTestWorld
         quantity,
     };
 
-    private async Task<TestAccount> SignInOwnerAsync(SeededProvider provider, RoleId role, ClientApp app,
-        string fullName)
+    private async Task<TestAccount> SignInAsync(long userId, RoleId role, ClientApp app, string fullName)
     {
         Guid publicId = default;
         await _factory.WithDbAsync(async db =>
         {
-            var owner = await db.Set<User>().SingleAsync(u => u.Id == provider.OwnerUserId);
-            owner.FullName = fullName;
-            db.Add(new UserRole { UserId = owner.Id, RoleId = role, GrantedAt = DateTime.UtcNow });
+            var stored = await db.Set<User>().SingleAsync(u => u.Id == userId);
+            stored.FullName = fullName;
+            db.Add(new UserRole { UserId = stored.Id, RoleId = role, GrantedAt = DateTime.UtcNow });
             await db.SaveChangesAsync();
-            publicId = owner.PublicId;
+            publicId = stored.PublicId;
         });
-        var user = new TestAccount(provider.OwnerUserId, publicId, Guid.Empty, "", "");
+        var user = new TestAccount(userId, publicId, Guid.Empty, "", "");
         return await TestAccounts.AddSessionAsync(_factory, user, app, role);
     }
 }

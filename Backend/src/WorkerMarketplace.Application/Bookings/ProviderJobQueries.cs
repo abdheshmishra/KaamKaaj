@@ -14,7 +14,7 @@ namespace WorkerMarketplace.Application.Bookings;
 /// <summary>
 /// Jobs as the provider side sees them: the worker's own list, the company inbox and one job's details.
 /// Lists never show the street, the pin or a phone number; details show them only once the job is accepted.
-/// Company members see jobs assigned to them, which arrive with assignments.
+/// Company members (and company admins in their own job list) see the jobs assigned to them.
 /// </summary>
 public sealed class ProviderJobQueries(
     IAppDbContext db,
@@ -43,22 +43,22 @@ public sealed class ProviderJobQueries(
         }
 
         var (provider, membership) = await providers.FindMyWorkplaceAsync(ct).ConfigureAwait(false);
-        if (membership is not null)
-        {
-            // Company admins answer requests in the company inbox; members never see requests.
-            if (chosen == Inbox)
-            {
-                throw new AppException(ErrorKind.Forbidden, ErrorCodes.Forbidden,
-                    "Company requests are answered in the company inbox.");
-            }
+        var caller = CallerOf(membership);
 
-            return new JobList([], null, membership.IsOnDuty);
+        // Company admins answer requests in the company inbox; members never see requests.
+        if (membership is not null && chosen == Inbox)
+        {
+            throw new AppException(ErrorKind.Forbidden, ErrorCodes.Forbidden,
+                "Company requests are answered in the company inbox.");
         }
 
         var today = NepalCalendar.Today(clock);
         var startOfToday = NepalCalendar.StartOfDayUtc(today);
         var startOfTomorrow = startOfToday.AddDays(1);
-        var mine = db.Set<Booking>().Where(b => b.ProviderId == provider.Id);
+        var ours = db.Set<Booking>().Where(b => b.ProviderId == provider.Id);
+        var mine = membership is null
+            ? ours
+            : lookups.AssignedToMember(ours, membership.UserId, includePast: chosen == Past);
         var (query, order) = chosen switch
         {
             // A suspended provider gets no new requests, but keeps the jobs already accepted.
@@ -73,8 +73,8 @@ public sealed class ProviderJobQueries(
         };
 
         var (page, nextCursor) = await BookingLookups.PageAsync(query, order, cursor, limit, ct).ConfigureAwait(false);
-        var items = await ItemsAsync(page, BookingCaller.IndividualWorker, language, ct).ConfigureAwait(false);
-        return new JobList(items, nextCursor, provider.IsOnDuty);
+        var items = await ItemsAsync(page, caller, language, ct).ConfigureAwait(false);
+        return new JobList(items, nextCursor, membership?.IsOnDuty ?? provider.IsOnDuty);
     }
 
     /// <summary>GET /company/jobs?view=new|needs-action|active|past (company admins).</summary>
@@ -104,10 +104,14 @@ public sealed class ProviderJobQueries(
     {
         var (provider, membership) = await providers.FindMyWorkplaceAsync(ct).ConfigureAwait(false);
         var caller = CallerOf(membership);
-        var booking = await db.Set<Booking>().AsNoTracking()
-            .FirstOrDefaultAsync(b => b.PublicId == bookingId && b.ProviderId == provider.Id, ct)
-            .ConfigureAwait(false);
-        if (booking is null || caller == BookingCaller.CompanyMember)
+        var ours = db.Set<Booking>().AsNoTracking().Where(b => b.PublicId == bookingId && b.ProviderId == provider.Id);
+        if (caller == BookingCaller.CompanyMember)
+        {
+            ours = lookups.AssignedToMember(ours, membership!.UserId, includePast: true);
+        }
+
+        var booking = await ours.FirstOrDefaultAsync(ct).ConfigureAwait(false);
+        if (booking is null)
         {
             throw caller == BookingCaller.CompanyAdmin
                 ? await companies.DenyOtherCompanyAsync("Booking", bookingId, ct).ConfigureAwait(false)
@@ -123,6 +127,7 @@ public sealed class ProviderJobQueries(
             : null;
         var photos = await lookups.PhotosAsync(booking.Id, ct).ConfigureAwait(false);
         var cancellation = await lookups.CancellationAsync(booking, language, ct).ConfigureAwait(false);
+        var member = await lookups.MemberOfBookingAsync(booking.Id, ct).ConfigureAwait(false);
 
         // The street, landmark and pin are shown once the job has been accepted.
         var area = areas[booking.WardId];
@@ -135,7 +140,7 @@ public sealed class ProviderJobQueries(
             booking.BookingNumber,
             booking.BookingType,
             booking.Status,
-            AllowedActions.For(booking, caller, now),
+            AllowedActions.For(booking, caller, now, hasMember: member is not null),
             services[booking.ServiceId],
             booking.Quantity,
             booking.SlotStart,
@@ -144,7 +149,7 @@ public sealed class ProviderJobQueries(
             new JobCustomer(firstNames.GetValueOrDefault(booking.CustomerUserId), phone),
             booking.Description,
             photos,
-            Member: null,
+            member,
             booking.AssignDueAt,
             AssignmentOverdue: IsAssignmentOverdue(booking, now),
             PriceFor(booking, caller),
@@ -159,6 +164,7 @@ public sealed class ProviderJobQueries(
         var services = await lookups.ServicesAsync(page.Select(b => b.ServiceId), language, ct).ConfigureAwait(false);
         var areas = await lookups.AreasAsync(page.Select(b => b.WardId), language, ct).ConfigureAwait(false);
         var firstNames = await lookups.FirstNamesAsync(page.Select(b => b.CustomerUserId), ct).ConfigureAwait(false);
+        var members = await lookups.MembersAsync(page.Select(b => b.Id), ct).ConfigureAwait(false);
         var now = clock.UtcNow.UtcDateTime;
         var isCompany = caller == BookingCaller.CompanyAdmin;
         return page.Select(b => new JobItem(
@@ -175,8 +181,8 @@ public sealed class ProviderJobQueries(
                 b.FinalAmount ?? b.EstimatedTotal,
                 b.Status == BookingStatus.Requested ? b.ResponseDueAt : null,
                 VisitFeeToCollect: false,
-                AllowedActions.For(b, caller, now),
-                Member: null,
+                AllowedActions.For(b, caller, now, hasMember: members.ContainsKey(b.Id)),
+                members.TryGetValue(b.Id, out var member) ? member.Ref : null,
                 NeedsAction: isCompany ? NeedsActionOf(b, now) : null))
             .ToList();
     }

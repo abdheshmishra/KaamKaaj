@@ -69,10 +69,10 @@ public static class DependencyInjection
     {
         services.AddScoped<Communication.OutboxWriter>();
         services.AddScoped<Bookings.BookingHistory>();
-        services.AddScoped<Bookings.BookingClashes>();
         services.AddScoped<Bookings.BookingLookups>();
         services.AddScoped<Bookings.BookingRequestService>();
         services.AddScoped<Bookings.BookingResponseService>();
+        services.AddScoped<Bookings.BookingAssignmentService>();
         services.AddScoped<Bookings.BookingTimers>();
         services.AddScoped<Bookings.CustomerBookingQueries>();
         services.AddScoped<Bookings.ProviderJobQueries>();

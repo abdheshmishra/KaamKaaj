@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using WorkerMarketplace.Application.Abstractions;
+using WorkerMarketplace.Application.Bookings;
+using WorkerMarketplace.Application.Providers;
+using WorkerMarketplace.Core.Bookings;
 using WorkerMarketplace.Core.Catalog;
 using WorkerMarketplace.Core.Identity;
 using WorkerMarketplace.Core.Providers;
@@ -14,6 +17,7 @@ namespace WorkerMarketplace.Application.Discovery;
 /// <item>offers the service with an active rate inside the allowed range, and covers the (enabled) ward;</item>
 /// <item>an individual is on duty and is not waiting for an ID change to be checked;</item>
 /// <item>a company has at least one member who can take jobs (see <see cref="ProviderCalendar.IsFreeAt"/>).</item>
+/// <item>times already booked are not free (see <see cref="ProviderCalendar.Booked"/>).</item>
 /// </list>
 /// The service and ward themselves are checked by the caller first.
 /// </summary>
@@ -23,16 +27,38 @@ public sealed class EligibleProviderFinder(IAppDbContext db)
         DateOnly toDate, long? onlyProviderId, CancellationToken ct)
     {
         var candidates = await CandidatesAsync(service.Id, wardId, onlyProviderId, ct).ConfigureAwait(false);
+        return await CalendarsOfAsync(candidates, fromDate, toDate, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// One provider's calendar for one day, whatever services and areas it offers now. Used for jobs already
+    /// accepted, e.g. when a company admin picks a member.
+    /// </summary>
+    internal async Task<ProviderCalendar> CalendarOfAsync(Provider provider, DateOnly day, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+        var candidate = new CandidateProvider(provider.Id, provider.PublicId, provider.Type, provider.DisplayName,
+            provider.ProfilePhotoFileId, provider.RatingAverage, provider.RatingCount, provider.CompletedJobCount,
+            provider.MemberSince, Rate: 0);
+        var calendars = await CalendarsOfAsync([candidate], day, day, ct).ConfigureAwait(false);
+        return calendars[0];
+    }
+
+    private async Task<List<ProviderCalendar>> CalendarsOfAsync(List<CandidateProvider> candidates,
+        DateOnly fromDate, DateOnly toDate, CancellationToken ct)
+    {
         var providerIds = candidates.Select(c => c.Id).ToList();
         var hours = await db.Set<AvailabilityRule>().AsNoTracking()
             .Where(r => providerIds.Contains(r.ProviderId) && r.IsActive)
             .ToListAsync(ct).ConfigureAwait(false);
         var daysOff = await db.Set<DayOff>().AsNoTracking()
-            .Where(d => providerIds.Contains(d.ProviderId) && d.IsActive && d.OffDate >= fromDate && d.OffDate <= toDate)
+            .Where(d => providerIds.Contains(d.ProviderId) && d.IsActive
+                        && d.OffDate >= fromDate && d.OffDate <= toDate)
             .Select(d => new { d.ProviderId, d.MemberUserId, d.OffDate })
             .ToListAsync(ct).ConfigureAwait(false);
         var companyIds = candidates.Where(c => c.Type == ProviderType.Company).Select(c => c.Id).ToList();
         var members = await AssignableMembersAsync(companyIds, ct).ConfigureAwait(false);
+        var booked = await BookedTimesAsync(providerIds, fromDate, toDate, ct).ConfigureAwait(false);
 
         return candidates.Select(candidate => new ProviderCalendar
             {
@@ -47,7 +73,37 @@ public sealed class EligibleProviderFinder(IAppDbContext db)
                         daysOff.Where(d => d.ProviderId == candidate.Id && d.MemberUserId == m.UserId)
                             .Select(d => d.OffDate).ToHashSet()))
                     .ToList(),
+                Booked = booked.Where(b => b.ProviderId == candidate.Id).Select(b => b.Time).ToList(),
             })
+            .ToList();
+    }
+
+    /// <summary>
+    /// Requests waiting for an answer and accepted jobs in the date range (with a day either side, for jobs that
+    /// cross midnight), each with the member assigned to it, if any.
+    /// </summary>
+    private async Task<List<(long ProviderId, BookedTime Time)>> BookedTimesAsync(List<long> providerIds,
+        DateOnly fromDate, DateOnly toDate, CancellationToken ct)
+    {
+        var windowStart = NepalCalendar.StartOfDayUtc(fromDate.AddDays(-1));
+        var windowEnd = NepalCalendar.StartOfDayUtc(toDate.AddDays(2));
+        var statuses = BookingStatuses.HoldingTime.Append(BookingStatus.Requested).ToList();
+        var rows = await (from booking in db.Set<Booking>().AsNoTracking()
+                          join assignment in db.Set<BookingAssignment>().AsNoTracking().Where(a => a.IsActive)
+                              on booking.Id equals assignment.BookingId into assignments
+                          from assignment in assignments.DefaultIfEmpty()
+                          where providerIds.Contains(booking.ProviderId)
+                                && statuses.Contains(booking.Status)
+                                && booking.SlotStart < windowEnd
+                                && booking.SlotEnd > windowStart
+                          select new
+                          {
+                              booking.ProviderId, booking.Id, booking.SlotStart, booking.SlotEnd, booking.Status,
+                              MemberUserId = assignment == null ? null : assignment.MemberUserId,
+                          })
+            .ToListAsync(ct).ConfigureAwait(false);
+        return rows.Select(r => (r.ProviderId,
+                new BookedTime(r.Id, new TimeSlot(r.SlotStart, r.SlotEnd), r.Status, r.MemberUserId)))
             .ToList();
     }
 

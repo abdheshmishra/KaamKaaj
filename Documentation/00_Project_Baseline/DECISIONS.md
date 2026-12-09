@@ -534,3 +534,35 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
 - Type names: `BookingPricePreview` and `BookingPreviewRequest`, because the catalog already has `PricePreview`
   types (Swagger needs unique names).
 - Left for later steps and modules: KI-017.
+
+### D-058 | 2026-12-09 | ACCEPTED — Assigning jobs and stopping double bookings (step 4.3)
+- New table `bkg.BookingAssignments` (migration 013): who does each job and when. An individual's job gets its row
+  when accepted; a company job gets one when the admin picks a member. Rows are never deleted: a reassigned row is
+  kept with `IsActive = 0`, `EndedAt` and `EndReason = Reassigned`.
+- The database is the last guard against double booking: three filtered unique indexes allow only one current
+  assignment per booking, one job per start time for an individual worker and one per start time for a member.
+  Jobs that overlap but start at different times are refused by the application, which works under the provider's
+  lock (`sp_getapplock`).
+- One class decides availability for search, booking, accept and assign (`ProviderCalendar`). It now loads the
+  provider's booked times (requests waiting for an answer, accepted jobs and the member doing each one):
+  - an individual is not free while a request or job overlaps;
+  - a company has room when its free members (working then, no day off, no other job then) outnumber its accepted jobs
+    still waiting for a member. Requests not yet accepted don't use up a member.
+  - So booked times now leave search, bookable times and free times (KI-015).
+- `POST /bookings/{id}/assign` and `/reassign` (company admin, idempotency key). Assigning moves the job from
+  `Assigned` to `Accepted`; allowed until the start time, also after the "assign by" time (`assignmentOverdue: true`).
+  Reassigning keeps the status and works until the member starts travelling. Errors as in the API file:
+  `ALREADY_ASSIGNED`, `MEMBER_NOT_ELIGIBLE` with `reason` (`ID_NOT_APPROVED`, `DEACTIVATED`, `OFF_DUTY`, `DAY_OFF`,
+  `OUTSIDE_HOURS`), `SLOT_TAKEN` for a member with another job then, 404 for someone outside the company,
+  422 `SAME_MEMBER` on `memberUserId` when reassigning to the same person.
+- Timers (same background job, every 60 seconds): once the "assign by" time passes, one reminder per job is queued in
+  the outbox (`booking.assignment-overdue`); at the start time a company job with no member is cancelled — the company
+  counts as the side that cancelled (`CancelledByRole` Provider, policy `company-unassigned-at-slot-start`, no fee),
+  history action `cancel-unassigned` by System.
+- Members see the jobs assigned to them in `/provider/jobs` (today / upcoming / past), the job detail (no commission)
+  and the timeline; a job moved to someone else disappears for the first member (404). The member's first name shows
+  in the customer's and company's views, and the member's phone in the customer's contact details while the job is
+  under way.
+- Concurrent accept: the test set-up shares one database transaction, so two truly parallel requests can't be run
+  in tests. The test instead proves the database refuses a second job for the same worker at the same start time,
+  which is what two racing accepts would hit after the lock.

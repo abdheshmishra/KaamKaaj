@@ -130,7 +130,8 @@ Exit criteria (checked 2026-12-01 on the dev database, evidence in PROGRESS_LOG 
       customer, provider and company, status history (migration 012, D-057).
 - [ ] Custom job request + provider quotation submission.
 - [ ] Quote items, expiry, approval, revisions.
-- [ ] Assignment and conflict prevention.
+- [x] Step 4.3 Assignment and conflict prevention — assign / reassign, double-booking guards, unassigned-at-start
+      timer, member job views, booked times out of search (migration 013, D-058).
 - [ ] Arrival verification, work evidence, completion OTP.
 - [ ] Cancellation, status history, dispute entry points.
 

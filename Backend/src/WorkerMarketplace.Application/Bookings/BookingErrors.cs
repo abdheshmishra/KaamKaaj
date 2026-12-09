@@ -16,6 +16,8 @@ public static class BookingErrors
     public const string AlreadyAccepted = "ALREADY_ACCEPTED";
     public const string InvalidStateTransition = "INVALID_STATE_TRANSITION";
     public const string ResponseWindowExpired = "RESPONSE_WINDOW_EXPIRED";
+    public const string AlreadyAssigned = "ALREADY_ASSIGNED";
+    public const string MemberNotEligible = "MEMBER_NOT_ELIGIBLE";
 
     public static AppException ProfileNotFinished() =>
         new(ErrorKind.Forbidden, ProfileIncomplete, "Please add your name and accept the terms before booking.");
@@ -54,4 +56,21 @@ public static class BookingErrors
             .WithDetail("currentStatus", currentStatus.ToString())
             .WithDetail("allowedActions", allowedActions);
     }
+
+    /// <summary>
+    /// The action doesn't fit where the booking is now; the body says where it is and what can be done.
+    /// </summary>
+    public static AppException InvalidState(BookingStatus currentStatus, IReadOnlyList<string> allowedActions,
+        string message = "This booking has changed. Please refresh.") =>
+        new AppException(ErrorKind.Conflict, InvalidStateTransition, message)
+            .WithDetail("currentStatus", currentStatus.ToString())
+            .WithDetail("allowedActions", allowedActions);
+
+    public static AppException HasMemberAlready() =>
+        new(ErrorKind.Conflict, AlreadyAssigned, "A team member is already assigned. Use reassign instead.");
+
+    /// <param name="reason">ID_NOT_APPROVED, DEACTIVATED, OFF_DUTY, DAY_OFF or OUTSIDE_HOURS.</param>
+    public static AppException MemberCannotTakeIt(string reason) =>
+        new AppException(ErrorKind.BusinessRule, MemberNotEligible, "This team member can't take this job.")
+            .WithDetail("reason", reason);
 }

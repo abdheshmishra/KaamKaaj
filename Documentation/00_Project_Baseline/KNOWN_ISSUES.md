@@ -113,7 +113,7 @@ version labels before launch. Submit notifications to applicants and the review 
   (bookings, Phase 4).
 
 ### KI-015 | 2026-12-01 | Low — Search pieces waiting for other modules (D-053)
-- Booked or held times are not yet taken out of search, slots and free times (bookings, Phase 4).
+- ~~Booked or held times are not yet taken out of search, slots and free times~~ — done in step 4.3 (D-058).
 - `GET /providers/{id}/reviews` is not built yet (reviews module); ratings come from the provider's stored totals.
 - Search and profile-view events (`ops.ProductEvents`) are not recorded yet.
 - Search settings live in configuration until `ops.SystemSettings` exists.
@@ -126,8 +126,8 @@ version labels before launch. Submit notifications to applicants and the review 
   (quote-reject: step 4.5).
 
 ### KI-017 | 2026-12-09 | Low — Booking pieces waiting for later steps or modules (D-057)
-- Step 4.3: assigning members, member job views (`/provider/jobs` is empty for members), the "still unassigned at the
-  start time" timer and reminders, `bkg.BookingAssignments`, booked times taken out of search (KI-015).
+- ~~Step 4.3 pieces~~ — done (D-058): assignments, member job views, the start-time timer and reminder, booked
+  times out of search.
 - Payments: the unpaid-visit-fee check before booking (`UNPAID_FEE_BLOCKS_BOOKING`), payment status fields,
   `actionNeeded` and `visitFeeToCollect` flags, the payment-method change.
 - Chat (conversation created on accept), notifications and SignalR: outbox rows are written but nothing sends them yet.
@@ -135,3 +135,10 @@ version labels before launch. Submit notifications to applicants and the review 
 - List filters not built yet: `GET /bookings?status=` and the `serviceId` / `memberUserId` / `from` / `to` filters on
   `GET /company/jobs`; job-request items in the inboxes come with quotations (step 4.5).
 - Viewing a booking photo through `GET /files/{id}/view-link` is not open to the provider side yet.
+
+### KI-018 | 2026-12-09 | Low — Company admins without their own worker ID can't open a job's detail page (D-058)
+- `GET /provider/jobs/{id}` uses the `ProviderWorker` access rule, which lets a company admin in only when they are
+  themselves an assignable member with a checked ID. An admin who only runs the office gets
+  `PROVIDER_NOT_APPROVED`. They can still use `/company/jobs`, assign and reassign. Fix when the company web screens
+  are built (Phase 6): either open the detail to every company admin or add a company job-detail endpoint.
+- Reminders and other outbox rows are written but nothing sends them yet (notifications module).

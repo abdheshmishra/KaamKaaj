@@ -14,4 +14,6 @@ public sealed record BookingSummary(
     IReadOnlyList<string> AllowedActions,
     DateTime? ResponseDueAtUtc = null,
     DateTime? AssignDueAtUtc = null,
-    decimal? EstimatedTotal = null);
+    decimal? EstimatedTotal = null,
+    MemberRef? Member = null,
+    bool? AssignmentOverdue = null);

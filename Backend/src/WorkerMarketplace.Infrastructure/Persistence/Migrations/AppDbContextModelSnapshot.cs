@@ -277,6 +277,107 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WorkerMarketplace.Core.Bookings.BookingAssignment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long>("AssignedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("BookingId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("EndReason")
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<long?>("MemberUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ProviderId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ProviderType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime>("SlotEnd")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<DateTime>("SlotStart")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedByUserId");
+
+                    b.HasIndex("BookingId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_BookingAssignments_BookingId_Active")
+                        .HasFilter("[IsActive] = 1");
+
+                    b.HasIndex("MemberUserId", "SlotStart")
+                        .IsUnique()
+                        .HasDatabaseName("UX_BookingAssignments_Member_SlotStart")
+                        .HasFilter("[IsActive] = 1 AND [MemberUserId] IS NOT NULL");
+
+                    b.HasIndex("ProviderId", "SlotStart")
+                        .IsUnique()
+                        .HasDatabaseName("UX_BookingAssignments_Individual_SlotStart")
+                        .HasFilter("[IsActive] = 1 AND [ProviderType] = 'Individual'");
+
+                    b.ToTable("BookingAssignments", "bkg", t =>
+                        {
+                            t.HasCheckConstraint("CK_BookingAssignments_EndReason", "[EndReason] IS NULL OR [EndReason] IN ('Reassigned', 'Cancelled', 'Completed')");
+
+                            t.HasCheckConstraint("CK_BookingAssignments_Ended", "([IsActive] = 1 AND [EndedAt] IS NULL AND [EndReason] IS NULL) OR ([IsActive] = 0 AND [EndedAt] IS NOT NULL AND [EndReason] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_BookingAssignments_Member", "([ProviderType] = 'Individual' AND [MemberUserId] IS NULL) OR ([ProviderType] = 'Company' AND [MemberUserId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_BookingAssignments_ProviderType", "[ProviderType] IN ('Individual', 'Company')");
+
+                            t.HasCheckConstraint("CK_BookingAssignments_Slot", "[SlotStart] < [SlotEnd]");
+                        });
+                });
+
             modelBuilder.Entity("WorkerMarketplace.Core.Bookings.BookingFile", b =>
                 {
                     b.Property<long>("Id")
@@ -3838,6 +3939,32 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.HasOne("WorkerMarketplace.Core.Geography.Ward", null)
                         .WithMany()
                         .HasForeignKey("WardId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Bookings.BookingAssignment", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Bookings.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("MemberUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Providers.Provider", null)
+                        .WithMany()
+                        .HasForeignKey("ProviderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

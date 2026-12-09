@@ -62,7 +62,9 @@ public sealed class CustomerBookingQueries(
         var addressLabel = await db.Set<Address>().Where(a => a.Id == booking.AddressId).Select(a => a.Label)
             .FirstOrDefaultAsync(ct).ConfigureAwait(false);
         var photos = await lookups.PhotosAsync(booking.Id, ct).ConfigureAwait(false);
-        var contact = await ContactAsync(booking, ct).ConfigureAwait(false);
+        var members = await lookups.MembersAsync([booking.Id], ct).ConfigureAwait(false);
+        (long UserId, MemberRef Ref)? member = members.TryGetValue(booking.Id, out var found) ? found : null;
+        var contact = await ContactAsync(booking, member?.UserId, ct).ConfigureAwait(false);
         var cancellation = await lookups.CancellationAsync(booking, language, ct).ConfigureAwait(false);
 
         return new CustomerBookingDetail(
@@ -79,7 +81,7 @@ public sealed class CustomerBookingQueries(
             booking.Description,
             photos,
             providers[booking.ProviderId],
-            Member: null,
+            member?.Ref,
             contact,
             booking.PaymentMethod,
             new CustomerPrice(booking.EstimatedTotal, booking.FinalAmount ?? booking.EstimatedTotal, booking.VisitFee),
@@ -93,10 +95,10 @@ public sealed class CustomerBookingQueries(
     }
 
     /// <summary>
-    /// Phones only while the job is under way. A company shows its office phone; the member's phone comes with
-    /// assignments.
+    /// Phones only while the job is under way. A company shows its office phone and, once one is assigned, the
+    /// member's phone.
     /// </summary>
-    private async Task<ContactPhones> ContactAsync(Booking booking, CancellationToken ct)
+    private async Task<ContactPhones> ContactAsync(Booking booking, long? memberUserId, CancellationToken ct)
     {
         if (!BookingStatuses.ShowsPhones(booking.Status))
         {
@@ -113,6 +115,9 @@ public sealed class CustomerBookingQueries(
 
         var companyPhone = await db.Set<CompanyProfile>().Where(c => c.ProviderId == provider.Id)
             .Select(c => c.ContactPhone).FirstOrDefaultAsync(ct).ConfigureAwait(false);
-        return new ContactPhones(null, null, companyPhone);
+        var memberPhone = memberUserId is { } memberId
+            ? await lookups.PhoneOfAsync(memberId, ct).ConfigureAwait(false)
+            : null;
+        return new ContactPhones(null, memberPhone, companyPhone);
     }
 }

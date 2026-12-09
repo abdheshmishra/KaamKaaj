@@ -26,8 +26,9 @@ public static class BookingApi
     {
         var response = await client.Post(customer.Account, BookingsUrl, request);
         var body = await Json(response);
-        return body.GetProperty("publicId").GetString()
-               ?? throw new InvalidOperationException("Booking failed: " + body);
+        return body.TryGetProperty("publicId", out var publicId)
+            ? publicId.GetString()!
+            : throw new InvalidOperationException("Booking failed: " + body);
     }
 
     public static async Task<JsonElement> Json(HttpResponseMessage response) =>

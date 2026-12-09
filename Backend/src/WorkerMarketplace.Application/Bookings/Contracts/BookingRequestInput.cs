@@ -28,3 +28,9 @@ public sealed record CreateBookingRequest(
 
 /// <summary>Body of POST /bookings/{id}/reject: a reason from the provider-reject list.</summary>
 public sealed record RejectRequest(string? ReasonCode, string? Note);
+
+/// <summary>Body of POST /bookings/{id}/assign: the member's user id.</summary>
+public sealed record AssignRequest(Guid? MemberUserId);
+
+/// <summary>Body of POST /bookings/{id}/reassign: the new member and an optional note ("Bikash is unwell").</summary>
+public sealed record ReassignRequest(Guid? MemberUserId, string? Note);

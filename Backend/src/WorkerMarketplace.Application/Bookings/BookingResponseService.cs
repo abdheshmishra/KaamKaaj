@@ -26,7 +26,6 @@ public sealed class BookingResponseService(
     CurrentProviderLookup providers,
     CurrentCompanyLookup companies,
     EligibleProviderFinder finder,
-    BookingClashes clashes,
     BookingHistory history)
 {
     public const string ProviderRejectPolicy = "provider-reject";
@@ -41,8 +40,25 @@ public sealed class BookingResponseService(
         return await AnswerAsync(bookingId, provider, caller, async booking =>
         {
             await EnsureCanTakeAsync(booking, provider, ct).ConfigureAwait(false);
-            booking.Status = provider.Type == ProviderType.Company ? BookingStatus.Assigned : BookingStatus.Accepted;
-            booking.AcceptedAt = clock.UtcNow.UtcDateTime;
+            var now = clock.UtcNow.UtcDateTime;
+            booking.AcceptedAt = now;
+            if (provider.Type == ProviderType.Company)
+            {
+                // The company admin picks the member next.
+                booking.Status = BookingStatus.Assigned;
+            }
+            else
+            {
+                // An individual does the job themself, so the time is theirs from now on.
+                booking.Status = BookingStatus.Accepted;
+                db.Set<BookingAssignment>().Add(new BookingAssignment
+                {
+                    BookingId = booking.Id, ProviderId = provider.Id, ProviderType = ProviderType.Individual,
+                    SlotStart = booking.SlotStart, SlotEnd = booking.SlotEnd,
+                    AssignedByUserId = currentUser.RequireUserId(), AssignedAt = now,
+                });
+            }
+
             return (BookingActions.Accept, null, null);
         }, ct).ConfigureAwait(false);
     }
@@ -128,16 +144,14 @@ public sealed class BookingResponseService(
         var day = SlotGrid.NepalDateOf(slot.StartUtc);
         var found = await finder.FindAsync(service, booking.WardId, day, day, provider.Id, ct).ConfigureAwait(false);
         var calendarOfProvider = found.FirstOrDefault() ?? throw BookingErrors.Unavailable();
-
         if (provider.Type == ProviderType.Individual)
         {
-            if (await clashes.IndividualIsBusyAsync(provider.Id, slot, booking.Id, countWaitingRequests: false, ct)
-                    .ConfigureAwait(false))
+            if (calendarOfProvider.IsBookedAt(slot, booking.Id))
             {
                 throw BookingErrors.Taken();
             }
         }
-        else if (!await clashes.CompanyHasRoomAsync(calendarOfProvider, slot, booking.Id, ct).ConfigureAwait(false))
+        else if (!calendarOfProvider.HasRoomAt(slot, booking.Id))
         {
             throw BookingErrors.NoFreeMember();
         }

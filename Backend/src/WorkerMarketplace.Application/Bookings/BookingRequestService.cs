@@ -28,7 +28,6 @@ public sealed class BookingRequestService(
     IBookingCalendar calendar,
     BookingRequestChecks checks,
     EligibleProviderFinder finder,
-    BookingClashes clashes,
     BookingHistory history,
     FileService files,
     IOptions<DiscoveryOptions> discoveryOptions,
@@ -209,13 +208,12 @@ public sealed class BookingRequestService(
 
         if (provider.Provider.Type == ProviderType.Individual)
         {
-            if (await clashes.IndividualIsBusyAsync(providerId, slot, null, countWaitingRequests: true, ct)
-                    .ConfigureAwait(false))
+            if (provider.IsBookedAt(slot, exceptBookingId: null))
             {
                 throw BookingErrors.Taken();
             }
         }
-        else if (!await clashes.CompanyHasRoomAsync(provider, slot, null, ct).ConfigureAwait(false))
+        else if (!provider.HasRoomAt(slot, exceptBookingId: null))
         {
             throw BookingErrors.NoFreeMember();
         }
