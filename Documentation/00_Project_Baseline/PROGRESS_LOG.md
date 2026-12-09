@@ -4,6 +4,33 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-09 (27)
+Phase / milestone: Phase 4 — step 4.2 fixed-price bookings
+Status: Phase 4 IN PROGRESS; step 4.2 DONE
+
+### Completed
+- Step 4.2 (D-057): price preview, sending a booking request, accept / decline, the answer timer (background job),
+  the customer's list / detail / timeline, the provider's job list and detail, the company job inbox.
+- Migration 012 `BookingsAndOutbox` + reviewed script `012_BookingsAndOutbox.sql`.
+
+### Tests performed
+- `dotnet build` → 0 warnings, 0 errors. `has-pending-model-changes` → no changes.
+- Script 012 applied to `WorkerMarketplace_Dev` twice → both OK (`sqlcmd -I`); afterwards 47 tables, 37 reasons,
+  12 migrations, 9 triggers, 1 sequence. (A first version of 012 was applied, then rolled back with
+  `dotnet ef database update CustomersAndReasonLists` and rebuilt because slot times must be `datetime2(3)` like every
+  other time column; the rollback left 43 tables / 35 reasons, then the final script was applied twice.)
+- `dotnet test` with `WM_TEST_DB` → **296 passed, 0 failed, 0 skipped** (19 new: 10 request/preview/list,
+  9 accept/decline/timer/company/privacy).
+
+### Decisions made
+- D-057 fixed-price bookings, including the new `system-cancel` reason list.
+
+### Open issues / blockers
+- New KI-017 (booking pieces for step 4.3, payments, chat, notifications, events, list filters).
+- OD-06b is needed before step 4.5; Nepali reason labels (KI-016).
+
+---
+
 ## Session 2026-12-07 (26)
 Phase / milestone: Phase 4 — step plan + step 4.1 customer account and booking groundwork
 Status: Phase 4 IN PROGRESS; step 4.1 DONE

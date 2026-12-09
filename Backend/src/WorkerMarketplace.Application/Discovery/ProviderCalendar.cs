@@ -22,7 +22,7 @@ internal sealed class ProviderCalendar
     /// <summary>
     /// True when the slot fits the provider's weekly hours and is not a day off. A company also needs at least one
     /// member free at that time (inside their own hours, or the company's when they have none, and not on a day off).
-    /// Bookings already taken are checked here once bookings exist.
+    /// Bookings already taken are checked by the booking code.
     /// </summary>
     public bool IsFreeAt(TimeSlot slot)
     {
@@ -38,9 +38,29 @@ internal sealed class ProviderCalendar
             return true;
         }
 
-        return Members.Any(member => !member.DaysOff.Contains(date)
-                                     && FitsHours(member.Hours.Count > 0 ? member.Hours : Hours, slot));
+        return CountFreeMembersAt(slot) > 0;
     }
+
+    /// <summary>
+    /// Company members whose own hours (or the company's, when they have none) cover the slot and who are not on a day
+    /// off. Jobs they already have are checked by the caller.
+    /// </summary>
+    public int CountFreeMembersAt(TimeSlot slot)
+    {
+        if (!IsOpenAt(slot))
+        {
+            return 0;
+        }
+
+        var date = DateOnly.FromDateTime(SlotGrid.ToNepal(slot.StartUtc));
+
+        return Members.Count(member => !member.DaysOff.Contains(date)
+                                       && FitsHours(member.Hours.Count > 0 ? member.Hours : Hours, slot));
+    }
+
+    /// <summary>The slot fits the provider's own weekly hours and is not one of its days off.</summary>
+    public bool IsOpenAt(TimeSlot slot) =>
+        !DaysOff.Contains(DateOnly.FromDateTime(SlotGrid.ToNepal(slot.StartUtc))) && FitsHours(Hours, slot);
 
     /// <summary>The slot lies inside one weekly range on its day (Kathmandu time).</summary>
     private static bool FitsHours(IReadOnlyList<AvailabilityRule> hours, TimeSlot slot)

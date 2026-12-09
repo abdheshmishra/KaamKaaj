@@ -1,0 +1,211 @@
+using Microsoft.EntityFrameworkCore;
+using WorkerMarketplace.Application.Abstractions;
+using WorkerMarketplace.Application.Bookings.Contracts;
+using WorkerMarketplace.Application.Common;
+using WorkerMarketplace.Application.Companies;
+using WorkerMarketplace.Application.Providers;
+using WorkerMarketplace.Core.Bookings;
+using WorkerMarketplace.Core.Common;
+using WorkerMarketplace.Core.Identity;
+using WorkerMarketplace.Core.Providers;
+
+namespace WorkerMarketplace.Application.Bookings;
+
+/// <summary>
+/// Jobs as the provider side sees them: the worker's own list, the company inbox and one job's details.
+/// Lists never show the street, the pin or a phone number; details show them only once the job is accepted.
+/// Company members see jobs assigned to them, which arrive with assignments.
+/// </summary>
+public sealed class ProviderJobQueries(
+    IAppDbContext db,
+    ICurrentUser currentUser,
+    IClock clock,
+    CurrentProviderLookup providers,
+    CurrentCompanyLookup companies,
+    BookingLookups lookups)
+{
+    public const string Inbox = "inbox";
+    public const string Today = "today";
+    public const string Upcoming = "upcoming";
+    public const string Past = "past";
+    public const string New = "new";
+    public const string NeedsAction = "needs-action";
+    public const string Active = "active";
+
+    /// <summary>GET /provider/jobs?view=inbox|today|upcoming|past.</summary>
+    public async Task<JobList> ListMyJobsAsync(string? view, string? cursor, int? limit, string language,
+        CancellationToken ct)
+    {
+        var chosen = view ?? Inbox;
+        if (chosen is not (Inbox or Today or Upcoming or Past))
+        {
+            throw FieldErrors.Invalid("view", "INVALID_VALUE");
+        }
+
+        var (provider, membership) = await providers.FindMyWorkplaceAsync(ct).ConfigureAwait(false);
+        if (membership is not null)
+        {
+            // Company admins answer requests in the company inbox; members never see requests.
+            if (chosen == Inbox)
+            {
+                throw new AppException(ErrorKind.Forbidden, ErrorCodes.Forbidden,
+                    "Company requests are answered in the company inbox.");
+            }
+
+            return new JobList([], null, membership.IsOnDuty);
+        }
+
+        var today = NepalCalendar.Today(clock);
+        var startOfToday = NepalCalendar.StartOfDayUtc(today);
+        var startOfTomorrow = startOfToday.AddDays(1);
+        var mine = db.Set<Booking>().Where(b => b.ProviderId == provider.Id);
+        var (query, order) = chosen switch
+        {
+            // A suspended provider gets no new requests, but keeps the jobs already accepted.
+            Inbox => (mine.Where(b => b.Status == BookingStatus.Requested
+                                      && provider.Status == ProviderStatus.Approved), BookingOrder.AnswerDueFirst),
+            Today => (mine.Where(b => BookingStatuses.HoldingTime.Contains(b.Status)
+                                      && b.SlotStart >= startOfToday && b.SlotStart < startOfTomorrow),
+                BookingOrder.SoonestFirst),
+            Upcoming => (mine.Where(b => BookingStatuses.HoldingTime.Contains(b.Status)
+                                         && b.SlotStart >= startOfTomorrow), BookingOrder.SoonestFirst),
+            _ => (mine.Where(b => BookingStatuses.ProviderPast.Contains(b.Status)), BookingOrder.LatestFirst),
+        };
+
+        var (page, nextCursor) = await BookingLookups.PageAsync(query, order, cursor, limit, ct).ConfigureAwait(false);
+        var items = await ItemsAsync(page, BookingCaller.IndividualWorker, language, ct).ConfigureAwait(false);
+        return new JobList(items, nextCursor, provider.IsOnDuty);
+    }
+
+    /// <summary>GET /company/jobs?view=new|needs-action|active|past (company admins).</summary>
+    public async Task<JobList> ListCompanyJobsAsync(string? view, string? cursor, int? limit, string language,
+        CancellationToken ct)
+    {
+        var company = await companies.FindMyCompanyAsync(ct).ConfigureAwait(false);
+        var ours = db.Set<Booking>().Where(b => b.ProviderId == company.Id);
+        var (query, order) = (view ?? New) switch
+        {
+            New => (ours.Where(b => b.Status == BookingStatus.Requested), BookingOrder.AnswerDueFirst),
+            NeedsAction => (ours.Where(b => b.Status == BookingStatus.Assigned), BookingOrder.SoonestFirst),
+            Active => (ours.Where(b => BookingStatuses.Active.Contains(b.Status)
+                                       && b.Status != BookingStatus.Requested
+                                       && b.Status != BookingStatus.Assigned), BookingOrder.SoonestFirst),
+            Past => (ours.Where(b => BookingStatuses.ProviderPast.Contains(b.Status)), BookingOrder.LatestFirst),
+            _ => throw FieldErrors.Invalid("view", "INVALID_VALUE"),
+        };
+
+        var (page, nextCursor) = await BookingLookups.PageAsync(query, order, cursor, limit, ct).ConfigureAwait(false);
+        var items = await ItemsAsync(page, BookingCaller.CompanyAdmin, language, ct).ConfigureAwait(false);
+        return new JobList(items, nextCursor);
+    }
+
+    /// <summary>GET /provider/jobs/{bookingId}.</summary>
+    public async Task<ProviderJobDetail> GetJobAsync(Guid bookingId, string language, CancellationToken ct)
+    {
+        var (provider, membership) = await providers.FindMyWorkplaceAsync(ct).ConfigureAwait(false);
+        var caller = CallerOf(membership);
+        var booking = await db.Set<Booking>().AsNoTracking()
+            .FirstOrDefaultAsync(b => b.PublicId == bookingId && b.ProviderId == provider.Id, ct)
+            .ConfigureAwait(false);
+        if (booking is null || caller == BookingCaller.CompanyMember)
+        {
+            throw caller == BookingCaller.CompanyAdmin
+                ? await companies.DenyOtherCompanyAsync("Booking", bookingId, ct).ConfigureAwait(false)
+                : AppException.NotFound();
+        }
+
+        var now = clock.UtcNow.UtcDateTime;
+        var services = await lookups.ServicesAsync([booking.ServiceId], language, ct).ConfigureAwait(false);
+        var areas = await lookups.AreasAsync([booking.WardId], language, ct).ConfigureAwait(false);
+        var firstNames = await lookups.FirstNamesAsync([booking.CustomerUserId], ct).ConfigureAwait(false);
+        var phone = BookingStatuses.ShowsPhones(booking.Status)
+            ? await lookups.PhoneOfAsync(booking.CustomerUserId, ct).ConfigureAwait(false)
+            : null;
+        var photos = await lookups.PhotosAsync(booking.Id, ct).ConfigureAwait(false);
+        var cancellation = await lookups.CancellationAsync(booking, language, ct).ConfigureAwait(false);
+
+        // The street, landmark and pin are shown once the job has been accepted.
+        var area = areas[booking.WardId];
+        var accepted = booking.AcceptedAt is not null;
+        var address = new JobAddress(accepted ? booking.AddressText : null, area.Municipality, area.WardNo,
+            accepted ? booking.Latitude : null, accepted ? booking.Longitude : null);
+
+        return new ProviderJobDetail(
+            booking.PublicId,
+            booking.BookingNumber,
+            booking.BookingType,
+            booking.Status,
+            AllowedActions.For(booking, caller, now),
+            services[booking.ServiceId],
+            booking.Quantity,
+            booking.SlotStart,
+            booking.SlotEnd,
+            address,
+            new JobCustomer(firstNames.GetValueOrDefault(booking.CustomerUserId), phone),
+            booking.Description,
+            photos,
+            Member: null,
+            booking.AssignDueAt,
+            AssignmentOverdue: IsAssignmentOverdue(booking, now),
+            PriceFor(booking, caller),
+            booking.PaymentMethod,
+            cancellation,
+            booking.Status == BookingStatus.Requested ? booking.ResponseDueAt : null);
+    }
+
+    private async Task<List<JobItem>> ItemsAsync(List<Booking> page, BookingCaller caller, string language,
+        CancellationToken ct)
+    {
+        var services = await lookups.ServicesAsync(page.Select(b => b.ServiceId), language, ct).ConfigureAwait(false);
+        var areas = await lookups.AreasAsync(page.Select(b => b.WardId), language, ct).ConfigureAwait(false);
+        var firstNames = await lookups.FirstNamesAsync(page.Select(b => b.CustomerUserId), ct).ConfigureAwait(false);
+        var now = clock.UtcNow.UtcDateTime;
+        var isCompany = caller == BookingCaller.CompanyAdmin;
+        return page.Select(b => new JobItem(
+                "booking",
+                b.PublicId,
+                b.BookingNumber,
+                b.BookingType,
+                b.Status,
+                "Direct",
+                services[b.ServiceId],
+                areas[b.WardId],
+                new CustomerFirstName(firstNames.GetValueOrDefault(b.CustomerUserId)),
+                b.SlotStart,
+                b.FinalAmount ?? b.EstimatedTotal,
+                b.Status == BookingStatus.Requested ? b.ResponseDueAt : null,
+                VisitFeeToCollect: false,
+                AllowedActions.For(b, caller, now),
+                Member: null,
+                NeedsAction: isCompany ? NeedsActionOf(b, now) : null))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Commission and the estimated net amount are for the worker or company admin, never for members.
+    /// </summary>
+    private static ProviderPrice PriceFor(Booking booking, BookingCaller caller)
+    {
+        var total = booking.FinalAmount ?? booking.EstimatedTotal;
+        if (caller == BookingCaller.CompanyMember)
+        {
+            return new ProviderPrice(booking.EstimatedTotal, total, booking.VisitFee, null, null);
+        }
+
+        decimal? net = total is { } amount ? Math.Round(amount * (100 - booking.CommissionPercent) / 100, 2) : null;
+        return new ProviderPrice(booking.EstimatedTotal, total, booking.VisitFee, booking.CommissionPercent, net);
+    }
+
+    private static bool IsAssignmentOverdue(Booking booking, DateTime nowUtc) =>
+        booking.Status == BookingStatus.Assigned && booking.AssignDueAt is { } due && nowUtc > due;
+
+    private static string? NeedsActionOf(Booking booking, DateTime nowUtc) =>
+        booking.Status != BookingStatus.Assigned
+            ? null
+            : IsAssignmentOverdue(booking, nowUtc) ? "assignment-overdue" : "assign-member";
+
+    private BookingCaller CallerOf(CompanyMember? membership) =>
+        membership is null ? BookingCaller.IndividualWorker
+        : currentUser.Role == nameof(RoleId.CompanyAdmin) ? BookingCaller.CompanyAdmin
+        : BookingCaller.CompanyMember;
+}

@@ -74,6 +74,9 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
             ["Otp:HashKey"] = TestKeys.OtpHashKey,
             ["Files:LinkSigningKey"] = TestKeys.FileLinkKey,
             ["Files:LocalRoot"] = FileRoot,
+
+            // Tests run the booking timers by hand, at the moment they choose.
+            ["Bookings:TimersEnabled"] = "false",
         }));
         builder.ConfigureTestServices(services =>
         {

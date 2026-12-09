@@ -5,6 +5,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Configurations.Operations
 /// <summary>
 /// The starting reason lists, copied from the design system (section 5.7). English only: an admin adds the Nepali
 /// labels. Lists the design system does not fill in yet (quote-reject, admin-cancel and others) start empty.
+/// The system-cancel reasons are recorded by timers and never offered as a choice.
 /// </summary>
 internal static class ReasonCodeSeed
 {
@@ -53,6 +54,9 @@ internal static class ReasonCodeSeed
             ("under-18", "Under 18"),
             ("duplicate-account", "Duplicate account"),
             ("other", "Other")),
+        .. List(ReasonLists.SystemCancel,
+            ("provider-no-response", "The provider did not answer in time"),
+            ("company-unassigned-at-slot-start", "No team member was assigned before the start time")),
     ];
 
     private static IEnumerable<Row> List(string listCode, params (string Code, string LabelEn)[] reasons) =>

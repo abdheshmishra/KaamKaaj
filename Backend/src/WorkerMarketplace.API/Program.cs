@@ -1,6 +1,7 @@
 using System.Globalization;
 using Serilog;
 using Serilog.Formatting.Compact;
+using WorkerMarketplace.API.Bookings;
 using WorkerMarketplace.API.Foundation;
 using WorkerMarketplace.API.Identity;
 using WorkerMarketplace.Application;
@@ -36,6 +37,7 @@ builder.Services.AddApiFoundation(builder.Environment);
 builder.Services.AddApplication(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApiAuthentication();
+builder.Services.AddHostedService<BookingTimerWorker>();
 
 var app = builder.Build();
 

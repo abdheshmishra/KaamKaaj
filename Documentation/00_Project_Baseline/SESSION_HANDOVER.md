@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-07 (Phase 4 step 4.1)
+Last updated: 2026-12-09 (Phase 4 step 4.2)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -54,23 +54,27 @@ Full truth: `PROJECT_CONTEXT.md`.
 - Phase 4 — Booking and quotation engine: **IN PROGRESS** (started 2026-12-07, step plan D-055).
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
+  - Step 4.2 DONE: fixed-price bookings — price preview, request, accept / decline, answer timer (background job),
+    lists and detail for customer, provider and company, status history (migration 012, D-057). 296 tests pass.
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
 - Checks: every inventory screen has one spec with all 11 template fields; all 231 screen endpoints are covered by the
   API files; every table the API uses exists in the schema; all 7 database diagrams render.
-- SQL Server 192.168.9.85 (CCOMS-UAT, SQL 2016 SP3): database `WorkerMarketplace_Dev` has migrations 001–010
+- SQL Server 192.168.9.85 (CCOMS-UAT, SQL 2016 SP3): database `WorkerMarketplace_Dev` has migrations 001–012
   applied (KI-006).
 
 ## Not done / not verified
-- No bookings, payments, reviews or events yet (Phase 4 onward). Location rows are empty (KI-009).
-- Sign-in gaps waiting for other modules: KI-010.
+- Fixed-price bookings exist up to accept / decline; assignment, doing the job, quotations, cancellation and
+  disputes are steps 4.3–4.6. No payments, reviews or events yet. Location rows are empty (KI-009).
+- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-06b (before step 4.5), OD-09, OD-15; follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
 
 ## Next 3 actions (in order)
-1. Step 4.2: fixed-price bookings — price preview, request, accept/reject, response timer, lists and detail (D-055).
+1. Step 4.3: assignment and clashes — assign / reassign, unassigned-at-start timer, BookingAssignments, concurrent-accept
+   test, booked times out of search (D-055, KI-015, KI-017).
 2. Owner: answer OD-06b before step 4.5; Nepali reason labels (KI-016).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 

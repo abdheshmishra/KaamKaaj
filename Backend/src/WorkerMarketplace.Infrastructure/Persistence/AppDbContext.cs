@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Core.Common;
+using WorkerMarketplace.Infrastructure.Persistence.Configurations.Bookings;
 
 namespace WorkerMarketplace.Infrastructure.Persistence;
 
@@ -32,6 +33,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        modelBuilder.HasSequence<long>(BookingTables.NumberSequence, BookingTables.Schema)
+            .StartsAt(BookingTables.FirstNumber);
 
         foreach (var entity in modelBuilder.Model.GetEntityTypes())
         {

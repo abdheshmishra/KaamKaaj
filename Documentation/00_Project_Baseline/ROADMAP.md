@@ -126,7 +126,8 @@ Exit criteria (checked 2026-12-01 on the dev database, evidence in PROGRESS_LOG 
 ## Phase 4 — Booking and quotation engine  (2–4 weeks) — IN PROGRESS (started 2026-12-07, step plan D-055)
 - [x] Step 4.1 Customer account and booking groundwork — finishing a new account (name + terms → Active),
       profile, saved addresses, reason lists (migration 011, D-056).
-- [ ] Fixed-price booking creation and acceptance.
+- [x] Step 4.2 Fixed-price bookings — price preview, request, accept / decline, answer timer, lists and detail for
+      customer, provider and company, status history (migration 012, D-057).
 - [ ] Custom job request + provider quotation submission.
 - [ ] Quote items, expiry, approval, revisions.
 - [ ] Assignment and conflict prevention.

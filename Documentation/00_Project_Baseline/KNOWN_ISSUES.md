@@ -124,3 +124,14 @@ version labels before launch. Submit notifications to applicants and the review 
 - The design system gives no reasons yet for: quote-reject, admin-cancel, restriction, review-hide, refund,
   message-report, company-member-unavailable, support-escalation. Each must be filled before the step that uses it
   (quote-reject: step 4.5).
+
+### KI-017 | 2026-12-09 | Low — Booking pieces waiting for later steps or modules (D-057)
+- Step 4.3: assigning members, member job views (`/provider/jobs` is empty for members), the "still unassigned at the
+  start time" timer and reminders, `bkg.BookingAssignments`, booked times taken out of search (KI-015).
+- Payments: the unpaid-visit-fee check before booking (`UNPAID_FEE_BLOCKS_BOOKING`), payment status fields,
+  `actionNeeded` and `visitFeeToCollect` flags, the payment-method change.
+- Chat (conversation created on accept), notifications and SignalR: outbox rows are written but nothing sends them yet.
+- Product events (`ops.ProductEvents` `booking-submitted`) are not recorded.
+- List filters not built yet: `GET /bookings?status=` and the `serviceId` / `memberUserId` / `from` / `to` filters on
+  `GET /company/jobs`; job-request items in the inboxes come with quotations (step 4.5).
+- Viewing a booking photo through `GET /files/{id}/view-link` is not open to the provider side yet.

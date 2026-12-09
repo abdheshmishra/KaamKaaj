@@ -6,6 +6,7 @@ Never edit a script or migration after it has been applied; make a new migration
 
 | # | Script | What it creates | Applied to dev |
 |---|---|---|---|
+| 012 | `012_BookingsAndOutbox.sql` | Schemas `bkg` and `com`: `bkg.Bookings` (status, slot, price, address and cancellation checks; timer indexes), `bkg.BookingStatusHistory` (append-only trigger), `bkg.BookingFiles`, `com.OutboxMessages`, sequence `bkg.BookingNumberSeq` (from 10001); new reason list `system-cancel` with 2 reasons | 2026-12-09 |
 | 011 | `011_CustomersAndReasonLists.sql` | Schema `cus`: `cus.CustomerProfiles` (filled for existing customers) and `cus.Addresses` (one default per customer, pin both-or-neither); `ops.ReasonCodes` with 35 reasons in 6 lists; reason foreign keys on `ops.AuditLogs` (column now int) and `prv.ProviderApplications` | 2026-12-07 |
 | 010 | `010_CompanyInvitations.sql` | `prv.CompanyInvitations`: invitations by phone (token hash only, one pending per company and phone, status check) | 2026-12-01 |
 | 009 | `009_ClearerColumnNames.sql` | Renames 5 columns to plainer names: `AvailabilityRules.StartLocalTime/EndLocalTime` → `StartTime/EndTime`, `DaysOff.LocalDate` → `OffDate`, `TermsAcceptances.AgeConfirmed18` → `ConfirmedOver18`, `WorkerProfiles.IdDocumentChangedPendingReview` → `IdChangePendingReview`; rebuilds the terms append-only trigger | 2026-12-01 |

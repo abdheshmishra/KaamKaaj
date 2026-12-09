@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.AddOptions<Providers.ProviderOptions>().Bind(configuration.GetSection(Providers.ProviderOptions.Section));
         services.AddOptions<TermsOptions>().Bind(configuration.GetSection(TermsOptions.Section));
         services.AddOptions<Discovery.DiscoveryOptions>().Bind(configuration.GetSection(Discovery.DiscoveryOptions.Section));
+        services.AddOptions<Bookings.BookingOptions>().Bind(configuration.GetSection(Bookings.BookingOptions.Section));
         services.AddOptions<Companies.CompanyOptions>().Bind(configuration.GetSection(Companies.CompanyOptions.Section));
         services.AddOptions<StaffOptions>().Bind(configuration.GetSection(StaffOptions.Section))
             .ValidateDataAnnotations().ValidateOnStart();
@@ -56,10 +57,26 @@ public static class DependencyInjection
         AddProviderServices(services);
         AddCompanyServices(services);
         AddDiscoveryServices(services);
+        AddBookingServices(services);
 
         // ASP.NET Core Identity v3 password hashing (PBKDF2), as specified for Users.PasswordHash.
         services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
         return services;
+    }
+
+    /// <summary>Bookings: requests, answers, timers and the lists both sides see.</summary>
+    private static void AddBookingServices(IServiceCollection services)
+    {
+        services.AddScoped<Communication.OutboxWriter>();
+        services.AddScoped<Bookings.BookingHistory>();
+        services.AddScoped<Bookings.BookingClashes>();
+        services.AddScoped<Bookings.BookingLookups>();
+        services.AddScoped<Bookings.BookingRequestService>();
+        services.AddScoped<Bookings.BookingResponseService>();
+        services.AddScoped<Bookings.BookingTimers>();
+        services.AddScoped<Bookings.CustomerBookingQueries>();
+        services.AddScoped<Bookings.ProviderJobQueries>();
+        services.AddScoped<Bookings.BookingTimelineQuery>();
     }
 
     /// <summary>Provider sign-up, verification review and provider settings.</summary>

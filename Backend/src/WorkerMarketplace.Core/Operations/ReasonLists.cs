@@ -18,9 +18,13 @@ public static class ReasonLists
     public const string CompanyMemberUnavailable = "company-member-unavailable";
     public const string SupportEscalation = "support-escalation";
 
+    /// <summary>Reasons the system records itself (never shown as a choice), e.g. a request nobody answered.</summary>
+    public const string SystemCancel = "system-cancel";
+
     public static readonly IReadOnlyList<string> All =
     [
         CustomerCancel, ProviderReject, ProviderCancel, ProblemReport, ContactSupport, KycDecision, RestrictionReason,
         ReviewHide, Refund, AdminCancel, QuoteReject, MessageReport, CompanyMemberUnavailable, SupportEscalation,
+        SystemCancel,
     ];
 }

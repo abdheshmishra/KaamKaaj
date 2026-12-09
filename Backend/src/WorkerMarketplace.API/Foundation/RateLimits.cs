@@ -1,9 +1,10 @@
 using System.Threading.RateLimiting;
+using WorkerMarketplace.API.Identity;
 
 namespace WorkerMarketplace.API.Foundation;
 
 /// <summary>
-/// Request limits for pages anyone can open without signing in. A limited caller gets 429 RATE_LIMITED.
+/// Request limits. A limited caller gets 429 RATE_LIMITED.
 /// </summary>
 public static class RateLimits
 {
@@ -13,7 +14,11 @@ public static class RateLimits
     /// <summary>Provider search, bookable times and a provider's free times: 60 requests per minute from one IP.</summary>
     public const string ProviderSearch = "provider-search";
 
+    /// <summary>Booking requests: 10 per hour for one signed-in customer.</summary>
+    public const string BookingRequests = "booking-requests";
+
     private const int InvitationPreviewsPerMinute = 30;
+    private const int BookingRequestsPerHour = 10;
     private const int SearchesPerMinute = 60;
 
     public static IServiceCollection AddApiRateLimits(this IServiceCollection services) =>
@@ -22,6 +27,7 @@ public static class RateLimits
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(InvitationPreview, context => PerAddress(context, InvitationPreviewsPerMinute));
             options.AddPolicy(ProviderSearch, context => PerAddress(context, SearchesPerMinute));
+            options.AddPolicy(BookingRequests, PerUserPerHour);
         });
 
     private static RateLimitPartition<string> PerAddress(HttpContext context, int perMinute) =>
@@ -31,6 +37,19 @@ public static class RateLimits
             {
                 PermitLimit = perMinute,
                 Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            });
+
+    /// <summary>Counted per signed-in user (the token's subject), falling back to the IP address.</summary>
+    private static RateLimitPartition<string> PerUserPerHour(HttpContext context) =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirst(AuthClaims.Subject)?.Value
+            ?? context.Connection.RemoteIpAddress?.ToString()
+            ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = BookingRequestsPerHour,
+                Window = TimeSpan.FromHours(1),
                 QueueLimit = 0,
             });
 }

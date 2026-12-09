@@ -501,3 +501,36 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
 - Small tidy: the terms versions moved to `Application/Identity/TermsOptions`; "find a file that passed the virus
   scan" moved to `Application/Files/FileQueries`; one shared `TERMS_VERSION_OUTDATED` error.
 - Not built in this step (not needed for bookings): account deletion, notification settings, push device tokens.
+
+### D-057 | 2026-12-09 | ACCEPTED — Fixed-price bookings (step 4.2)
+- New endpoints: `POST /bookings/price-preview`, `POST /bookings` (201; 10 per hour per customer), `GET /bookings`
+  (`group=upcoming|past|cancelled`), `GET /bookings/{id}`, `GET /bookings/{id}/timeline`, `POST /bookings/{id}/accept`,
+  `POST /bookings/{id}/reject`, `GET /provider/jobs` (`view=inbox|today|upcoming|past`), `GET /provider/jobs/{id}`,
+  `GET /company/jobs` (`view=new|needs-action|active|past`).
+- Migration 012: `bkg.Bookings`, `bkg.BookingStatusHistory` (append-only), `bkg.BookingFiles`, `com.OutboxMessages`,
+  booking numbers `WM-10001`, `WM-10002`, ... from a database sequence.
+- New reason list `system-cancel` (`provider-no-response`, `company-unassigned-at-slot-start`): reasons the system
+  records itself, never offered as a choice. Needed because every cancelled booking must have a reason.
+- Rules:
+  - Requests and answers for the same provider take turns (a database lock per provider), so two can't both take one
+    time.
+  - An individual worker can't hold two overlapping requests or jobs (`SLOT_TAKEN`).
+  - A company can take a job when it has more free members at that time than accepted jobs still waiting for a member
+    (checked when the request is sent and again on accept; `COMPANY_NO_AVAILABLE_MEMBER`). Requests not yet accepted
+    don't count.
+  - The provider has 30 minutes to answer a same-day request and 4 hours otherwise, but never past the start time.
+    A background job (every 60 seconds) cancels unanswered requests (`ActorRole` System). Late accepts get
+    `RESPONSE_WINDOW_EXPIRED`.
+  - Company accept → `Assigned`, a member to be picked 120 minutes before the start; individual accept → `Accepted`.
+  - The price, visit fee, commission and address are copied into the booking when it is made. With no commission rule
+    the commission is 0.
+- What each side sees: phones only from acceptance until the work is submitted; the street and pin only after
+  acceptance; customers' first names only; commission never to company members.
+- `allowedActions` only offers buttons whose endpoints exist, so customers get none until cancelling and the payment
+  method change are built.
+- Small differences from the API file: a company that is open but has no free member answers
+  `COMPANY_NO_AVAILABLE_MEMBER` (not `PROVIDER_UNAVAILABLE`); a time that is off the half-hour grid, in the past or the
+  wrong length is a 422 on `slotStartUtc` / `slotEndUtc`; a quantity sent for a fixed-price service is 422 `NOT_ALLOWED`.
+- Type names: `BookingPricePreview` and `BookingPreviewRequest`, because the catalog already has `PricePreview`
+  types (Swagger needs unique names).
+- Left for later steps and modules: KI-017.

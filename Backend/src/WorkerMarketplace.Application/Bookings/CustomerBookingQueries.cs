@@ -1,0 +1,118 @@
+using Microsoft.EntityFrameworkCore;
+using WorkerMarketplace.Application.Abstractions;
+using WorkerMarketplace.Application.Bookings.Contracts;
+using WorkerMarketplace.Application.Common;
+using WorkerMarketplace.Application.Providers;
+using WorkerMarketplace.Core.Bookings;
+using WorkerMarketplace.Core.Common;
+using WorkerMarketplace.Core.Customers;
+using WorkerMarketplace.Core.Providers;
+
+namespace WorkerMarketplace.Application.Bookings;
+
+/// <summary>The customer's bookings: the list, one booking, and its status history.</summary>
+public sealed class CustomerBookingQueries(
+    IAppDbContext db,
+    ICurrentUser currentUser,
+    IClock clock,
+    BookingLookups lookups)
+{
+    public const string Upcoming = "upcoming";
+    public const string Past = "past";
+    public const string Cancelled = "cancelled";
+
+    /// <summary>
+    /// GET /bookings?group=upcoming|past|cancelled. Upcoming shows the soonest first; the other groups the latest
+    /// first.
+    /// </summary>
+    public async Task<BookingPage<CustomerBookingItem>> ListAsync(string? group, string? cursor, int? limit,
+        string language, CancellationToken ct)
+    {
+        var customerId = currentUser.RequireUserId();
+        var mine = db.Set<Booking>().Where(b => b.CustomerUserId == customerId);
+        var (query, order) = (group ?? Upcoming) switch
+        {
+            Upcoming => (mine.Where(b => BookingStatuses.Active.Contains(b.Status)), BookingOrder.SoonestFirst),
+            Past => (mine.Where(b => BookingStatuses.Finished.Contains(b.Status)), BookingOrder.LatestFirst),
+            Cancelled => (mine.Where(b => b.Status == BookingStatus.Cancelled), BookingOrder.LatestFirst),
+            _ => throw FieldErrors.Invalid("group", "INVALID_VALUE"),
+        };
+
+        var (page, nextCursor) = await BookingLookups.PageAsync(query, order, cursor, limit, ct).ConfigureAwait(false);
+        var services = await lookups.ServicesAsync(page.Select(b => b.ServiceId), language, ct).ConfigureAwait(false);
+        var providers = await lookups.ProvidersAsync(page.Select(b => b.ProviderId), ct).ConfigureAwait(false);
+        var items = page.Select(b => new CustomerBookingItem(b.PublicId, b.BookingNumber, b.BookingType, b.Status,
+                services[b.ServiceId], providers[b.ProviderId], b.SlotStart, b.FinalAmount ?? b.EstimatedTotal,
+                ActionNeeded: null))
+            .ToList();
+        return new BookingPage<CustomerBookingItem>(items, nextCursor);
+    }
+
+    /// <summary>GET /bookings/{id}: one of the caller's own bookings.</summary>
+    public async Task<CustomerBookingDetail> GetAsync(Guid bookingId, string language, CancellationToken ct)
+    {
+        var customerId = currentUser.RequireUserId();
+        var booking = await db.Set<Booking>().AsNoTracking()
+                          .FirstOrDefaultAsync(b => b.PublicId == bookingId && b.CustomerUserId == customerId, ct)
+                          .ConfigureAwait(false)
+                      ?? throw AppException.NotFound();
+
+        var services = await lookups.ServicesAsync([booking.ServiceId], language, ct).ConfigureAwait(false);
+        var providers = await lookups.ProvidersAsync([booking.ProviderId], ct).ConfigureAwait(false);
+        var addressLabel = await db.Set<Address>().Where(a => a.Id == booking.AddressId).Select(a => a.Label)
+            .FirstOrDefaultAsync(ct).ConfigureAwait(false);
+        var photos = await lookups.PhotosAsync(booking.Id, ct).ConfigureAwait(false);
+        var contact = await ContactAsync(booking, ct).ConfigureAwait(false);
+        var cancellation = await lookups.CancellationAsync(booking, language, ct).ConfigureAwait(false);
+
+        return new CustomerBookingDetail(
+            booking.PublicId,
+            booking.BookingNumber,
+            booking.BookingType,
+            booking.Status,
+            AllowedActions.For(booking, BookingCaller.Customer, clock.UtcNow.UtcDateTime),
+            services[booking.ServiceId],
+            booking.Quantity,
+            booking.SlotStart,
+            booking.SlotEnd,
+            new CustomerAddress(addressLabel, booking.AddressText, booking.WardId, booking.Latitude, booking.Longitude),
+            booking.Description,
+            photos,
+            providers[booking.ProviderId],
+            Member: null,
+            contact,
+            booking.PaymentMethod,
+            new CustomerPrice(booking.EstimatedTotal, booking.FinalAmount ?? booking.EstimatedTotal, booking.VisitFee),
+            booking.Status == BookingStatus.Requested ? booking.ResponseDueAt : null,
+            booking.AssignDueAt,
+            cancellation,
+            booking.CompletedAt)
+        {
+            Etag = Concurrency.ETag(booking.RowVersion),
+        };
+    }
+
+    /// <summary>
+    /// Phones only while the job is under way. A company shows its office phone; the member's phone comes with
+    /// assignments.
+    /// </summary>
+    private async Task<ContactPhones> ContactAsync(Booking booking, CancellationToken ct)
+    {
+        if (!BookingStatuses.ShowsPhones(booking.Status))
+        {
+            return new ContactPhones(null, null, null);
+        }
+
+        var provider = await db.Set<Provider>().AsNoTracking().FirstAsync(p => p.Id == booking.ProviderId, ct)
+            .ConfigureAwait(false);
+        if (provider.Type == ProviderType.Individual)
+        {
+            return new ContactPhones(await lookups.PhoneOfAsync(provider.OwnerUserId, ct).ConfigureAwait(false),
+                null, null);
+        }
+
+        var companyPhone = await db.Set<CompanyProfile>().Where(c => c.ProviderId == provider.Id)
+            .Select(c => c.ContactPhone).FirstOrDefaultAsync(ct).ConfigureAwait(false);
+        return new ContactPhones(null, null, companyPhone);
+    }
+}
