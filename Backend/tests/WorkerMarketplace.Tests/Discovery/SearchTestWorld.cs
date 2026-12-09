@@ -223,7 +223,7 @@ public sealed class SearchTestWorld(AuthApiFactory factory, ProviderTestData dat
         return user;
     }
 
-    private static WorkerProfile VerifiedWorker(long userId) => new()
+    public static WorkerProfile VerifiedWorker(long userId) => new()
     {
         UserId = userId,
         LegalFullName = "Test Worker",

@@ -73,6 +73,8 @@ public static class DependencyInjection
         services.AddScoped<Bookings.BookingRequestService>();
         services.AddScoped<Bookings.BookingResponseService>();
         services.AddScoped<Bookings.BookingAssignmentService>();
+        services.AddScoped<Bookings.BookingCodes>();
+        services.AddScoped<Bookings.BookingWorkService>();
         services.AddScoped<Bookings.BookingTimers>();
         services.AddScoped<Bookings.CustomerBookingQueries>();
         services.AddScoped<Bookings.ProviderJobQueries>();

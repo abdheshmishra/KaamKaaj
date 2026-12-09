@@ -142,3 +142,14 @@ version labels before launch. Submit notifications to applicants and the review 
   `PROVIDER_NOT_APPROVED`. They can still use `/company/jobs`, assign and reassign. Fix when the company web screens
   are built (Phase 6): either open the detail to every company admin or add a company job-detail endpoint.
 - Reminders and other outbox rows are written but nothing sends them yet (notifications module).
+
+### KI-019 | 2026-12-09 | Low — Doing-the-job pieces waiting for later steps or modules (D-059)
+- Payments: recording cash, the customer's cash amount check (`CashMismatch`), payment and commission records on
+  completion, `record-cash` in `allowedActions`.
+- The 48-hour "work submitted but not confirmed" follow-up case and reminders (`trs.Cases`, support module).
+- Wrong-code fraud rule (`trs.FraudFlags`), notifications and SignalR `OtpIssued`: outbox rows are written, nothing
+  sends them yet.
+- Chat read-only 7 days after completion, review and dispute windows, `report-problem` (steps 4.6 and later).
+- Inspection and quote jobs (`start-inspection`, on-site quotes, extra-work blocking `submit-work`) — step 4.5.
+- `GET /bookings/{id}/files` (seeing work photos) is not built yet.
+- A test that scans the logs for codes is not written; the code never passes through a log call.

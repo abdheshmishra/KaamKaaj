@@ -430,6 +430,76 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WorkerMarketplace.Core.Bookings.BookingOtp", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<byte>("AttemptCount")
+                        .HasColumnType("tinyint");
+
+                    b.Property<long>("BookingId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("CodeEncrypted")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varbinary(128)");
+
+                    b.Property<byte[]>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varbinary(32)");
+
+                    b.Property<DateTime?>("ConsumedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("ConsumedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<DateTime?>("InvalidatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<byte>("MaxAttempts")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConsumedByUserId");
+
+                    b.HasIndex("BookingId", "Purpose")
+                        .IsUnique()
+                        .HasDatabaseName("UX_BookingOtps_BookingId_Purpose_Live")
+                        .HasFilter("[ConsumedAt] IS NULL AND [InvalidatedAt] IS NULL");
+
+                    b.ToTable("BookingOtps", "bkg", t =>
+                        {
+                            t.HasCheckConstraint("CK_BookingOtps_Attempts", "[AttemptCount] <= [MaxAttempts]");
+
+                            t.HasCheckConstraint("CK_BookingOtps_Purpose", "[Purpose] IN ('Arrival', 'Completion')");
+                        });
+                });
+
             modelBuilder.Entity("WorkerMarketplace.Core.Bookings.BookingStatusChange", b =>
                 {
                     b.Property<long>("Id")
@@ -3987,6 +4057,20 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UploadedByUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Bookings.BookingOtp", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Bookings.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("ConsumedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("WorkerMarketplace.Core.Bookings.BookingStatusChange", b =>

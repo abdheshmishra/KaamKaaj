@@ -17,7 +17,11 @@ public static class RateLimits
     /// <summary>Booking requests: 10 per hour for one signed-in customer.</summary>
     public const string BookingRequests = "booking-requests";
 
+    /// <summary>Checking or renewing a booking's arrival or completion code: 30 per hour for one user.</summary>
+    public const string BookingCodeChecks = "booking-code-checks";
+
     private const int InvitationPreviewsPerMinute = 30;
+    private const int BookingCodeChecksPerHour = 30;
     private const int BookingRequestsPerHour = 10;
     private const int SearchesPerMinute = 60;
 
@@ -27,7 +31,8 @@ public static class RateLimits
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(InvitationPreview, context => PerAddress(context, InvitationPreviewsPerMinute));
             options.AddPolicy(ProviderSearch, context => PerAddress(context, SearchesPerMinute));
-            options.AddPolicy(BookingRequests, PerUserPerHour);
+            options.AddPolicy(BookingRequests, context => PerUserPerHour(context, BookingRequestsPerHour));
+            options.AddPolicy(BookingCodeChecks, context => PerUserPerHour(context, BookingCodeChecksPerHour));
         });
 
     private static RateLimitPartition<string> PerAddress(HttpContext context, int perMinute) =>
@@ -41,14 +46,14 @@ public static class RateLimits
             });
 
     /// <summary>Counted per signed-in user (the token's subject), falling back to the IP address.</summary>
-    private static RateLimitPartition<string> PerUserPerHour(HttpContext context) =>
+    private static RateLimitPartition<string> PerUserPerHour(HttpContext context, int perHour) =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.User.FindFirst(AuthClaims.Subject)?.Value
             ?? context.Connection.RemoteIpAddress?.ToString()
             ?? "unknown",
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = BookingRequestsPerHour,
+                PermitLimit = perHour,
                 Window = TimeSpan.FromHours(1),
                 QueueLimit = 0,
             });

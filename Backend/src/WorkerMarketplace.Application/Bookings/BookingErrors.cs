@@ -18,6 +18,11 @@ public static class BookingErrors
     public const string ResponseWindowExpired = "RESPONSE_WINDOW_EXPIRED";
     public const string AlreadyAssigned = "ALREADY_ASSIGNED";
     public const string MemberNotEligible = "MEMBER_NOT_ELIGIBLE";
+    public const string MemberNotAssigned = "MEMBER_NOT_ASSIGNED";
+    public const string CodeInvalid = "OTP_INVALID";
+    public const string CodeHasExpired = "OTP_EXPIRED";
+    public const string CodeAttemptsExceeded = "OTP_ATTEMPTS_EXCEEDED";
+    public const string CodeNotAvailable = "OTP_NOT_AVAILABLE";
 
     public static AppException ProfileNotFinished() =>
         new(ErrorKind.Forbidden, ProfileIncomplete, "Please add your name and accept the terms before booking.");
@@ -73,4 +78,25 @@ public static class BookingErrors
     public static AppException MemberCannotTakeIt(string reason) =>
         new AppException(ErrorKind.BusinessRule, MemberNotEligible, "This team member can't take this job.")
             .WithDetail("reason", reason);
+
+    public static AppException NoMemberYet() =>
+        new(ErrorKind.Conflict, MemberNotAssigned, "Assign a team member to this job first.");
+
+    /// <summary>A company admin or member acting on a job that isn't theirs to do.</summary>
+    public static AppException NotYourJob() =>
+        new(ErrorKind.Forbidden, ErrorCodes.Forbidden, "Only the person doing this job can do that.");
+
+    public static AppException CodeWrong(int attemptsLeft) =>
+        new AppException(ErrorKind.BusinessRule, CodeInvalid, "That code is not correct.")
+            .WithDetail("attemptsLeft", attemptsLeft);
+
+    public static AppException CodeExpired() =>
+        new(ErrorKind.BusinessRule, CodeHasExpired, "This code has expired. Ask the customer to get a new one.");
+
+    public static AppException CodeLocked() =>
+        new(ErrorKind.BusinessRule, CodeAttemptsExceeded,
+            "Too many wrong tries. Ask the customer to get a new code.");
+
+    public static AppException NoCodeNow() =>
+        new(ErrorKind.Conflict, CodeNotAvailable, "There is no code to show at this stage of the booking.");
 }

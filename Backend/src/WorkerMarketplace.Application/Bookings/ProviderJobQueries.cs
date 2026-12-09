@@ -127,7 +127,10 @@ public sealed class ProviderJobQueries(
             : null;
         var photos = await lookups.PhotosAsync(booking.Id, ct).ConfigureAwait(false);
         var cancellation = await lookups.CancellationAsync(booking, language, ct).ConfigureAwait(false);
-        var member = await lookups.MemberOfBookingAsync(booking.Id, ct).ConfigureAwait(false);
+        var members = await lookups.MembersAsync([booking.Id], ct).ConfigureAwait(false);
+        (long UserId, MemberRef Ref)? assigned = members.TryGetValue(booking.Id, out var found) ? found : null;
+        var member = assigned?.Ref;
+        var assignedToCaller = assigned?.UserId == currentUser.RequireUserId();
 
         // The street, landmark and pin are shown once the job has been accepted.
         var area = areas[booking.WardId];
@@ -140,7 +143,7 @@ public sealed class ProviderJobQueries(
             booking.BookingNumber,
             booking.BookingType,
             booking.Status,
-            AllowedActions.For(booking, caller, now, hasMember: member is not null),
+            AllowedActions.For(booking, caller, now, hasMember: member is not null, assignedToCaller),
             services[booking.ServiceId],
             booking.Quantity,
             booking.SlotStart,
@@ -166,6 +169,7 @@ public sealed class ProviderJobQueries(
         var firstNames = await lookups.FirstNamesAsync(page.Select(b => b.CustomerUserId), ct).ConfigureAwait(false);
         var members = await lookups.MembersAsync(page.Select(b => b.Id), ct).ConfigureAwait(false);
         var now = clock.UtcNow.UtcDateTime;
+        var me = currentUser.RequireUserId();
         var isCompany = caller == BookingCaller.CompanyAdmin;
         return page.Select(b => new JobItem(
                 "booking",
@@ -181,7 +185,8 @@ public sealed class ProviderJobQueries(
                 b.FinalAmount ?? b.EstimatedTotal,
                 b.Status == BookingStatus.Requested ? b.ResponseDueAt : null,
                 VisitFeeToCollect: false,
-                AllowedActions.For(b, caller, now, hasMember: members.ContainsKey(b.Id)),
+                AllowedActions.For(b, caller, now, hasMember: members.ContainsKey(b.Id),
+                    assignedToCaller: members.TryGetValue(b.Id, out var assigned) && assigned.UserId == me),
                 members.TryGetValue(b.Id, out var member) ? member.Ref : null,
                 NeedsAction: isCompany ? NeedsActionOf(b, now) : null))
             .ToList();
@@ -210,8 +215,5 @@ public sealed class ProviderJobQueries(
             ? null
             : IsAssignmentOverdue(booking, nowUtc) ? "assignment-overdue" : "assign-member";
 
-    private BookingCaller CallerOf(CompanyMember? membership) =>
-        membership is null ? BookingCaller.IndividualWorker
-        : currentUser.Role == nameof(RoleId.CompanyAdmin) ? BookingCaller.CompanyAdmin
-        : BookingCaller.CompanyMember;
+    private BookingCaller CallerOf(CompanyMember? membership) => BookingCallers.Of(membership, currentUser);
 }

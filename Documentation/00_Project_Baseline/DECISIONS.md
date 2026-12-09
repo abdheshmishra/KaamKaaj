@@ -566,3 +566,35 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
 - Concurrent accept: the test set-up shares one database transaction, so two truly parallel requests can't be run
   in tests. The test instead proves the database refuses a second job for the same worker at the same start time,
   which is what two racing accepts would hit after the lock.
+
+### D-059 | 2026-12-09 | ACCEPTED — Doing the job: travel, codes, work and completion (step 4.4)
+- New table `bkg.BookingOtps` (migration 014). Each code is 6 digits, tied to one booking and one purpose (arrival or
+  completion), lasts 300 seconds and allows 5 wrong tries (the same `Otp` settings as sign-in codes).
+- How codes are kept: an AES-GCM encrypted copy, so the customer's app can show the code again, and an HMAC, to check
+  what the worker types. Both keys are made from the existing server secret `Otp:HashKey`, one key per use, so no new
+  secret is needed. Codes are never logged and never shown to the provider side; code answers are sent with
+  `Cache-Control: no-store`.
+- Endpoints (all for fixed-price jobs; inspection and quote jobs come with step 4.5):
+  - `start-travel` (Accepted → WorkerEnRoute; issues the arrival code).
+  - `verify-arrival` (code → Arrived).
+  - `start-work` (Arrived → InProgress). Refused for a "starting from" service until on-site quotes exist; this uses
+    the service's current price basis because bookings don't store it.
+  - `submit-work` (InProgress → WorkSubmitted): up to 10 work photos (kept as evidence) and/or notes. Issues the
+    completion code.
+  - `verify-completion` (completion code → Completed, method CustomerCodeViaProvider).
+  - `confirm-completion` (customer in the app → Completed, method CustomerApp; the live code stops working).
+  - `GET /bookings/{id}/otp/{purpose}` and `POST …/regenerate` for the customer.
+- Who may act: the individual worker, or in a company the member (or admin) on the current assignment. In a company:
+  - an admin who isn't assigned gets 403, or 409 `MEMBER_NOT_ASSIGNED` when nobody is assigned yet;
+  - a member who never had the job gets 404, and a member who had it before gets 403.
+- Wrong codes are counted straight away, outside the booking's transaction, so the count stays even though the request
+  fails. The 5th wrong try locks the code: `OTP_ATTEMPTS_EXCEEDED`, even for the right code, until the customer gets a
+  new one. A code is used up in the same transaction as the status change, so two requests can't both use it.
+- Completing a job: `CompletedAt`, `CompletionMethod`, `FinalAmount` = the estimated total, the assignment ends with
+  `EndReason = Completed`, and the provider's `CompletedJobCount` goes up by 1.
+- Code checks and new codes are limited to 30 per hour per user (`RateLimits.BookingCodeChecks`).
+- Differences from the API file:
+  - Work notes are kept in the status history note, which holds 500 characters, so notes are limited to 500 (not
+    1000).
+  - The "need evidence" error is `EVIDENCE_REQUIRED` on `notes`.
+  - `cashAmountConfirmed` must be left out until cash recording exists (payments) — 422 `NOT_ALLOWED`.

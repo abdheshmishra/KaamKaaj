@@ -4,6 +4,35 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-09 (29)
+Phase / milestone: Phase 4 — step 4.4 doing the job
+Status: Phase 4 IN PROGRESS; step 4.4 DONE
+
+### Completed
+- Step 4.4 (D-059): start travel, the arrival code, start work, hand in work (photos and/or notes), finish with the
+  completion code or the customer's in-app confirmation; the customer can see and renew codes.
+- Migration 014 `BookingCodes` + reviewed script `014_BookingCodes.sql`.
+- Company jobs: only the member (or admin) on the current assignment can do the work steps.
+- Code checks have their own rate limit (30 per hour per user).
+
+### Tests performed
+- `dotnet build` → 0 warnings, 0 errors. `has-pending-model-changes` → no changes.
+- Script 014 applied to `WorkerMarketplace_Dev` twice → both OK (`sqlcmd -I`); afterwards 49 tables, 14 migrations,
+  the live-code filtered unique index present.
+- `dotnet test` with `WM_TEST_DB` → **309 passed, 0 failed, 0 skipped** (6 new: whole job with both codes, 5 wrong
+  codes lock + renew, expired code and wrong-purpose code, in-app confirmation, no skipped steps / wrong side,
+  company assigned-member rules).
+- Dev database clean after tests: 0 bookings, 0 codes, 1 user.
+
+### Decisions made
+- D-059 doing the job and booking codes.
+
+### Open issues / blockers
+- New KI-019 (payments, follow-up case, notifications, files list, inspection/quote jobs). KI-018 unchanged.
+- OD-06b is needed before step 4.5; Nepali reason labels (KI-016).
+
+---
+
 ## Session 2026-12-09 (28)
 Phase / milestone: Phase 4 — step 4.3 assignment and clashes
 Status: Phase 4 IN PROGRESS; step 4.3 DONE

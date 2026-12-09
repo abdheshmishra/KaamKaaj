@@ -132,7 +132,8 @@ Exit criteria (checked 2026-12-01 on the dev database, evidence in PROGRESS_LOG 
 - [ ] Quote items, expiry, approval, revisions.
 - [x] Step 4.3 Assignment and conflict prevention — assign / reassign, double-booking guards, unassigned-at-start
       timer, member job views, booked times out of search (migration 013, D-058).
-- [ ] Arrival verification, work evidence, completion OTP.
+- [x] Step 4.4 Doing the job — start travel, arrival code, start work, work photos, completion code or in-app
+      confirmation, customer code display / renewal (migration 014, D-059).
 - [ ] Cancellation, status history, dispute entry points.
 
 Exit: all allowed/forbidden transitions tested · concurrent accept can't double-assign · price changes need approval · completion needs customer confirmation.

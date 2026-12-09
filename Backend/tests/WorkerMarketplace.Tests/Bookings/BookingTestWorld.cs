@@ -102,6 +102,17 @@ public sealed class BookingTestWorld
         return await SignInAsync(userId, RoleId.CompanyMember, ClientApp.ProviderApp, fullName);
     }
 
+    /// <summary>The company admin also does jobs: ID checked, assignable and on duty.</summary>
+    public Task MakeAdminAWorkerAsync(TestProvider company) =>
+        _factory.WithDbAsync(async db =>
+        {
+            db.Add(SearchTestWorld.VerifiedWorker(company.Account.UserId));
+            var admin = await db.Set<CompanyMember>().SingleAsync(m => m.UserId == company.Account.UserId);
+            admin.CanBeAssigned = true;
+            admin.IsOnDuty = true;
+            await db.SaveChangesAsync();
+        });
+
     /// <summary>Changes a member's team record, e.g. to take them off duty.</summary>
     public Task ChangeMemberAsync(TestAccount member, Action<CompanyMember> change) =>
         _factory.WithDbAsync(async db =>

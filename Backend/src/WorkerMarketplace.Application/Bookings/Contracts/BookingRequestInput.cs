@@ -34,3 +34,15 @@ public sealed record AssignRequest(Guid? MemberUserId);
 
 /// <summary>Body of POST /bookings/{id}/reassign: the new member and an optional note ("Bikash is unwell").</summary>
 public sealed record ReassignRequest(Guid? MemberUserId, string? Note);
+
+/// <summary>Body of POST /bookings/{id}/verify-arrival and /verify-completion: the customer's code.</summary>
+public sealed record BookingCodeInput(string? Code);
+
+/// <summary>Body of POST /bookings/{id}/submit-work: photos of the finished work and/or notes.</summary>
+public sealed record SubmitWorkRequest(IReadOnlyList<Guid>? PhotoUploadIds, string? Notes);
+
+/// <summary>
+/// Body of POST /bookings/{id}/confirm-completion. The cash amount is only for cash jobs where the worker has recorded
+/// cash, which comes with payments; until then it must be left out.
+/// </summary>
+public sealed record ConfirmCompletionRequest(decimal? CashAmountConfirmed);

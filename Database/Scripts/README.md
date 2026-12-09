@@ -6,6 +6,7 @@ Never edit a script or migration after it has been applied; make a new migration
 
 | # | Script | What it creates | Applied to dev |
 |---|---|---|---|
+| 014 | `014_BookingCodes.sql` | `bkg.BookingOtps`: the customer's arrival and completion codes (encrypted copy + HMAC, expiry, attempt count); one live code per booking and purpose (filtered unique index); attempts never above the limit (check) | 2026-12-09 |
 | 013 | `013_BookingAssignments.sql` | `bkg.BookingAssignments`: who does each job and when (individual worker, or the company member picked by the admin); 3 filtered unique indexes stop two current assignments per booking and two jobs at the same start time for one worker or member; checks for member/provider type and ended rows | 2026-12-09 |
 | 012 | `012_BookingsAndOutbox.sql` | Schemas `bkg` and `com`: `bkg.Bookings` (status, slot, price, address and cancellation checks; timer indexes), `bkg.BookingStatusHistory` (append-only trigger), `bkg.BookingFiles`, `com.OutboxMessages`, sequence `bkg.BookingNumberSeq` (from 10001); new reason list `system-cancel` with 2 reasons | 2026-12-09 |
 | 011 | `011_CustomersAndReasonLists.sql` | Schema `cus`: `cus.CustomerProfiles` (filled for existing customers) and `cus.Addresses` (one default per customer, pin both-or-neither); `ops.ReasonCodes` with 35 reasons in 6 lists; reason foreign keys on `ops.AuditLogs` (column now int) and `prv.ProviderApplications` | 2026-12-07 |
