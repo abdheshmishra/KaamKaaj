@@ -34,12 +34,13 @@ internal static class AllowedActions
         // A company admin picks a member until the start time, and can move the job until the member sets off.
         if (caller == BookingCaller.CompanyAdmin)
         {
-            if (booking.Status == BookingStatus.Assigned && !hasMember && nowUtc < booking.SlotStart)
+            if (NeedsMember(booking) && !hasMember && nowUtc < booking.SlotStart)
             {
                 actions.Add(BookingActions.Assign);
             }
 
-            if (booking.Status == BookingStatus.Accepted && hasMember && booking.EnRouteAt is null)
+            if (booking.Status is BookingStatus.Accepted or BookingStatus.QuotationApproved
+                && hasMember && booking.EnRouteAt is null)
             {
                 actions.Add(BookingActions.Reassign);
             }
@@ -53,6 +54,16 @@ internal static class AllowedActions
         return actions;
     }
 
+    /// <summary>
+    /// A company job waiting for a team member: a fixed-price job in Assigned, or an accepted inspection or quoted
+    /// job before anyone has set off (the caller checks there is no member yet).
+    /// </summary>
+    public static bool NeedsMember(Booking booking) =>
+        booking.Status == BookingStatus.Assigned
+        || (booking.BookingType != BookingType.FixedPrice
+            && booking.Status is BookingStatus.Accepted or BookingStatus.QuotationApproved
+            && booking.EnRouteAt is null);
+
     /// <summary>The history role written for a caller.</summary>
     public static string ActorRoleOf(BookingCaller caller) => caller switch
     {
@@ -65,9 +76,11 @@ internal static class AllowedActions
     /// <summary>The next step for the person doing the job.</summary>
     private static IEnumerable<string> WorkSteps(Booking booking) => booking.Status switch
     {
-        BookingStatus.Accepted when booking.EnRouteAt is null => [BookingActions.StartTravel],
+        BookingStatus.Accepted or BookingStatus.QuotationApproved when booking.EnRouteAt is null =>
+            [BookingActions.StartTravel],
         BookingStatus.WorkerEnRoute => [BookingActions.VerifyArrival],
-        BookingStatus.Arrived when booking.BookingType == BookingType.FixedPrice => [BookingActions.StartWork],
+        BookingStatus.Arrived when booking.BookingType == BookingType.FixedPrice
+                                   || booking.ApprovedQuoteVersionId is not null => [BookingActions.StartWork],
         BookingStatus.InProgress => [BookingActions.SubmitWork],
         BookingStatus.WorkSubmitted => [BookingActions.VerifyCompletion],
         _ => [],

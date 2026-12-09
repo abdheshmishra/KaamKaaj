@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-09 (Phase 4 step 4.4)
+Last updated: 2026-12-09 (Phase 4 step 4.5a)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -61,25 +61,29 @@ Full truth: `PROJECT_CONTEXT.md`.
     303 tests pass.
   - Step 4.4 DONE: doing the job — start travel, arrival code, start work, work photos and notes, completion code or
     in-app confirmation, customer code display / renewal (migration 014, D-059). 309 tests pass.
+  - Step 4.5 split in two (D-061). Step 4.5a DONE: asking for quotes — requests to up to 5 providers, quotes with
+    lines and versions (sent prices can't change, database trigger), inspection offers, choosing one makes a booking
+    request, reopening when it falls through, request expiry (migration 015). 317 tests pass.
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
 - Checks: every inventory screen has one spec with all 11 template fields; all 231 screen endpoints are covered by the
   API files; every table the API uses exists in the schema; all 7 database diagrams render.
-- SQL Server 192.168.9.85 (CCOMS-UAT, SQL 2016 SP3): database `WorkerMarketplace_Dev` has migrations 001–014
+- SQL Server 192.168.9.85 (CCOMS-UAT, SQL 2016 SP3): database `WorkerMarketplace_Dev` has migrations 001–015
   applied (KI-006).
 
 ## Not done / not verified
 - Fixed-price bookings work end to end (request → accept → assign → travel → arrival code → work → completion).
-  Quotations, cancellation and disputes are steps 4.5–4.6. No payments, reviews or events yet. Location rows are empty (KI-009).
-- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019.
+  Quoted jobs work from request to completion; prices on a booking (after inspection, on site, extra work) are
+  step 4.5b; cancellation and disputes step 4.6. No payments, reviews or events yet. Location rows are empty (KI-009).
+- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
 
 ## Next 3 actions (in order)
-1. Step 4.5: quotations — job requests, quotes with items and versions, inspection offers, approval, expiry, extra
-   work (D-055). Rejected prices follow D-060 (customer chooses end or ask for a new price).
+1. Step 4.5b: prices on a booking — after-inspection and on-site quotes, extra work and flags, approve / reject /
+   withdraw, the 24-hour new-price timer (D-060, D-061). Needs the quote reject reasons (KI-016).
 2. Owner: Nepali reason labels (KI-016).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 

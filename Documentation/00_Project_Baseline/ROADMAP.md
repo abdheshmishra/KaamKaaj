@@ -128,8 +128,10 @@ Exit criteria (checked 2026-12-01 on the dev database, evidence in PROGRESS_LOG 
       profile, saved addresses, reason lists (migration 011, D-056).
 - [x] Step 4.2 Fixed-price bookings — price preview, request, accept / decline, answer timer, lists and detail for
       customer, provider and company, status history (migration 012, D-057).
-- [ ] Custom job request + provider quotation submission.
-- [ ] Quote items, expiry, approval, revisions.
+- [x] Step 4.5a Asking for quotes — job requests, invitations, quotes with lines and versions, inspection offers,
+      choosing one (booking request), reopening, request expiry (migration 015, D-061).
+- [ ] Step 4.5b Prices on a booking — after-inspection, on-site and extra-work quotes; approve / reject / withdraw
+      (D-060); new-price timer; extra-work flags.
 - [x] Step 4.3 Assignment and conflict prevention — assign / reassign, double-booking guards, unassigned-at-start
       timer, member job views, booked times out of search (migration 013, D-058).
 - [x] Step 4.4 Doing the job — start travel, arrival code, start work, work photos, completion code or in-app

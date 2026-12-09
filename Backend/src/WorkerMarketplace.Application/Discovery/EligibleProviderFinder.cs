@@ -14,7 +14,8 @@ namespace WorkerMarketplace.Application.Discovery;
 /// check any time slot. The rules:
 /// <list type="bullet">
 /// <item>approved provider whose owner's account is active (suspended or restricted owners are hidden);</item>
-/// <item>offers the service with an active rate inside the allowed range, and covers the (enabled) ward;</item>
+/// <item>offers the service with an active rate inside the allowed range (for quotes, a rate is not needed), and covers
+/// the (enabled) ward;</item>
 /// <item>an individual is on duty and is not waiting for an ID change to be checked;</item>
 /// <item>a company has at least one member who can take jobs (see <see cref="ProviderCalendar.IsFreeAt"/>).</item>
 /// <item>times already booked are not free (see <see cref="ProviderCalendar.Booked"/>).</item>
@@ -23,10 +24,14 @@ namespace WorkerMarketplace.Application.Discovery;
 /// </summary>
 public sealed class EligibleProviderFinder(IAppDbContext db)
 {
+    /// <summary>
+    /// The providers that can take the job. With forQuotes the price comes from a quote, so no rate is needed.
+    /// </summary>
     internal async Task<List<ProviderCalendar>> FindAsync(Service service, int wardId, DateOnly fromDate,
-        DateOnly toDate, long? onlyProviderId, CancellationToken ct)
+        DateOnly toDate, long? onlyProviderId, CancellationToken ct, bool forQuotes = false)
     {
-        var candidates = await CandidatesAsync(service.Id, wardId, onlyProviderId, ct).ConfigureAwait(false);
+        var candidates = await CandidatesAsync(service.Id, wardId, onlyProviderId, forQuotes, ct)
+            .ConfigureAwait(false);
         return await CalendarsOfAsync(candidates, fromDate, toDate, ct).ConfigureAwait(false);
     }
 
@@ -108,7 +113,7 @@ public sealed class EligibleProviderFinder(IAppDbContext db)
     }
 
     private Task<List<CandidateProvider>> CandidatesAsync(int serviceId, int wardId, long? onlyProviderId,
-        CancellationToken ct)
+        bool forQuotes, CancellationToken ct)
     {
         var query = from provider in db.Set<Provider>().AsNoTracking()
                     join owner in db.Set<User>().AsNoTracking() on provider.OwnerUserId equals owner.Id
@@ -122,7 +127,7 @@ public sealed class EligibleProviderFinder(IAppDbContext db)
                           && offered.ServiceId == serviceId
                           && offered.IsActive
                           && offered.RateStatus == RateStatus.Active
-                          && offered.Rate != null
+                          && (forQuotes || offered.Rate != null)
                           && area.WardId == wardId
                           && area.IsActive
                           && (provider.Type == ProviderType.Company
@@ -136,7 +141,7 @@ public sealed class EligibleProviderFinder(IAppDbContext db)
         return query
             .Select(row => new CandidateProvider(row.provider.Id, row.provider.PublicId, row.provider.Type,
                 row.provider.DisplayName, row.provider.ProfilePhotoFileId, row.provider.RatingAverage,
-                row.provider.RatingCount, row.provider.CompletedJobCount, row.provider.MemberSince, row.Rate!.Value))
+                row.provider.RatingCount, row.provider.CompletedJobCount, row.provider.MemberSince, row.Rate ?? 0))
             .ToListAsync(ct);
     }
 

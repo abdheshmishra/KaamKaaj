@@ -26,6 +26,8 @@ public static class DependencyInjection
         services.AddOptions<TermsOptions>().Bind(configuration.GetSection(TermsOptions.Section));
         services.AddOptions<Discovery.DiscoveryOptions>().Bind(configuration.GetSection(Discovery.DiscoveryOptions.Section));
         services.AddOptions<Bookings.BookingOptions>().Bind(configuration.GetSection(Bookings.BookingOptions.Section));
+        services.AddOptions<Quotes.QuoteOptions>()
+            .Bind(configuration.GetSection(Quotes.QuoteOptions.Section));
         services.AddOptions<Companies.CompanyOptions>().Bind(configuration.GetSection(Companies.CompanyOptions.Section));
         services.AddOptions<StaffOptions>().Bind(configuration.GetSection(StaffOptions.Section))
             .ValidateDataAnnotations().ValidateOnStart();
@@ -69,6 +71,7 @@ public static class DependencyInjection
     {
         services.AddScoped<Communication.OutboxWriter>();
         services.AddScoped<Bookings.BookingHistory>();
+        services.AddScoped<Bookings.BookingSnapshots>();
         services.AddScoped<Bookings.BookingLookups>();
         services.AddScoped<Bookings.BookingRequestService>();
         services.AddScoped<Bookings.BookingResponseService>();
@@ -79,6 +82,15 @@ public static class DependencyInjection
         services.AddScoped<Bookings.CustomerBookingQueries>();
         services.AddScoped<Bookings.ProviderJobQueries>();
         services.AddScoped<Bookings.BookingTimelineQuery>();
+
+        // Requests for quotes, quotes and inspection offers.
+        services.AddScoped<Quotes.QuoteVersions>();
+        services.AddScoped<Quotes.JobRequestService>();
+        services.AddScoped<Quotes.JobRequestAnswerService>();
+        services.AddScoped<Quotes.JobRequestQueries>();
+        services.AddScoped<Quotes.QuoteSelectionService>();
+        services.AddScoped<Quotes.JobRequestReopener>();
+        services.AddScoped<Quotes.JobRequestTimers>();
     }
 
     /// <summary>Provider sign-up, verification review and provider settings.</summary>

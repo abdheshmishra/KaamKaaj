@@ -620,3 +620,38 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
 - Settings (24 hours, 3 prices) are configuration values until `ops.SystemSettings` exists.
 - Why: lets the customer and provider agree a price without the booking hanging open, keeps fees fair for an
   inspection the provider already did, and avoids automatic punishment before there is real data.
+
+### D-061 | 2026-12-09 | ACCEPTED — Step 4.5 split in two; part 1 = asking for quotes and choosing one
+- Step 4.5 (quotations) is too big for one checked step, so it is split:
+  - **4.5a (done):** a customer asks for prices; up to 5 providers are invited; each answers once (a price, an
+    inspection offer or "not interested"); prices are changed only by sending a new version; the customer compares
+    and chooses one, which makes a booking request at the provider's proposed time; the provider accepts or declines
+    as usual; if that booking falls through before acceptance the customer gets the request back.
+  - **4.5b (next):** prices on a booking — after an inspection, on site for "starting from" services and extra work —
+    with approve / reject (D-060) / withdraw, the 24-hour new-price timer and extra-work flags.
+- New tables (migration 015): `bkg.JobRequests`, `bkg.JobRequestRecipients`, `bkg.InspectionOffers`, `bkg.Quotes`,
+  `bkg.QuoteVersions` and `bkg.QuoteItems`, plus links from `bkg.Bookings` and `bkg.BookingFiles`. A database trigger
+  refuses any change to a sent price (amounts, lines, validity, terms, proposed time); only its status and the
+  customer's decision can change. Line amounts are worked out by the database.
+- Who is invited: the same rules as search (approved, account active, offers the service in the ward, rate not out of
+  range, individuals on duty), except that no fixed rate is needed because the price comes from the quote. Best
+  rated, then most completed jobs, first. Zero invitations is allowed (the app shows an empty state).
+- The customer's preferred dates are required (the API file had them optional), because a quote's proposed time must
+  fall inside them.
+- Accepting a booking chosen from quotes: a price → `QuotationApproved` and the chosen version becomes `Approved`;
+  an inspection visit → `Accepted`. For a company these have no team member yet; the admin assigns one as for
+  fixed-price jobs (the status stays the same), the "assign by" reminder and the cancel-at-start timer cover them
+  too, and they show in the company's "needs action" list.
+- After a quoted job's arrival the worker can start work straight away (the price is already approved). Inspection
+  bookings stop at `Arrived` until step 4.5b adds the inspection steps.
+- When a chosen booking is declined or not answered in time, the request reopens (if not expired); the other
+  providers' prices and offers can be chosen again (expired ones become `Expired`). A provider who already had a
+  booking from the request doesn't come back.
+- Differences from the API file:
+  - Open requests appear in the provider inbox (and the company "new" list) as a separate `jobRequests` list on the
+    first page, not mixed into the booking items.
+  - A provider's decline note is not stored (the table has no column for it); the reason is.
+  - Who decided a quote is always shown as `Customer` (only customers decide).
+- Settings (`Quotes` section): request open 7 days, 5 invitations, price valid 7 days by default and 30 at most,
+  50 lines, 5 photos.
+- Why: lets the owner check the request-and-choose flow on its own before the harder on-booking price changes.

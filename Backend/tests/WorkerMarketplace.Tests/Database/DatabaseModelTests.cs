@@ -80,7 +80,9 @@ public sealed class DatabaseModelTests : IDisposable
         {
             var entity = Model.GetEntityTypes().Single(e =>
                 e.GetSchema() == definition.Schema && e.GetTableName() == definition.Table);
-            var columns = entity.GetProperties().Select(p => p.GetColumnName()).Order().ToList();
+            // Columns worked out by the database (e.g. QuoteItems.Amount) can never be written, so aren't listed.
+            var columns = entity.GetProperties().Where(p => p.GetComputedColumnSql() is null)
+                .Select(p => p.GetColumnName()).Order().ToList();
             var listed = definition.ProtectedColumns.Concat(definition.ChangeableColumns).Order().ToList();
 
             Assert.Equal(columns, listed);

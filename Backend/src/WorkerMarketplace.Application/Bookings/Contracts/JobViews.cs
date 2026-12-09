@@ -1,3 +1,4 @@
+using WorkerMarketplace.Application.Quotes.Contracts;
 using WorkerMarketplace.Core.Bookings;
 
 namespace WorkerMarketplace.Application.Bookings.Contracts;
@@ -28,7 +29,15 @@ public sealed record JobArea(string Municipality, int WardNo);
 
 public sealed record CustomerFirstName(string? FirstName);
 
-public sealed record JobList(IReadOnlyList<JobItem> Items, string? NextCursor, bool? OnDuty = null);
+/// <summary>
+/// A page of jobs. On the first page of the inbox (and the company's "new" list), <c>jobRequests</c> lists the open
+/// requests for quotes the provider was invited to answer.
+/// </summary>
+public sealed record JobList(
+    IReadOnlyList<JobItem> Items,
+    string? NextCursor,
+    bool? OnDuty = null,
+    IReadOnlyList<OpenJobRequestItem>? JobRequests = null);
 
 /// <summary>A job as the provider side sees it.</summary>
 public sealed record ProviderJobDetail(

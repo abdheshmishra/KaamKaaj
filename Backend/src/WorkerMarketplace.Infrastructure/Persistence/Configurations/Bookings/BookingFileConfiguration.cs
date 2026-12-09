@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using WorkerMarketplace.Core.Bookings;
 using WorkerMarketplace.Core.Files;
 using WorkerMarketplace.Core.Identity;
+using WorkerMarketplace.Core.Quotes;
 
 namespace WorkerMarketplace.Infrastructure.Persistence.Configurations.Bookings;
 
@@ -21,6 +22,7 @@ internal sealed class BookingFileConfiguration : IEntityTypeConfiguration<Bookin
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Kind).IsEnumText();
         builder.HasOne<Booking>().WithMany().HasForeignKey(x => x.BookingId);
+        builder.HasOne<JobRequest>().WithMany().HasForeignKey(x => x.JobRequestId);
         builder.HasOne<StoredFile>().WithMany().HasForeignKey(x => x.FileId);
         builder.HasOne<User>().WithMany().HasForeignKey(x => x.UploadedByUserId);
         builder.HasIndex(x => x.FileId).IsUnique().HasDatabaseName("UX_BookingFiles_FileId");

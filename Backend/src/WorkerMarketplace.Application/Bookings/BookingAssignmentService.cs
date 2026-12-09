@@ -44,7 +44,7 @@ public sealed class BookingAssignmentService(
                 throw BookingErrors.HasMemberAlready();
             }
 
-            if (booking.Status != BookingStatus.Assigned || now >= booking.SlotStart)
+            if (!AllowedActions.NeedsMember(booking) || now >= booking.SlotStart)
             {
                 throw BookingErrors.InvalidState(booking.Status,
                     AllowedActions.For(booking, BookingCaller.CompanyAdmin, now));
@@ -52,8 +52,15 @@ public sealed class BookingAssignmentService(
 
             await EnsureMemberCanTakeAsync(member, company, booking, ct).ConfigureAwait(false);
             AddAssignment(booking, company, member.UserId, now);
-            booking.Status = BookingStatus.Accepted;
-            history.Record(booking, BookingStatus.Assigned, BookingActions.Assign, currentUser.RequireUserId(),
+
+            // A fixed-price job moves on to Accepted; accepted inspection and quoted jobs keep their status.
+            var fromStatus = booking.Status;
+            if (booking.Status == BookingStatus.Assigned)
+            {
+                booking.Status = BookingStatus.Accepted;
+            }
+
+            history.Record(booking, fromStatus, BookingActions.Assign, currentUser.RequireUserId(),
                 ActorRoles.CompanyAdmin, now);
         }, ct).ConfigureAwait(false);
     }
@@ -72,7 +79,8 @@ public sealed class BookingAssignmentService(
 
         return await ChangeAsync(bookingId, company, async (booking, current, now) =>
         {
-            if (current is null || booking.Status != BookingStatus.Accepted || booking.EnRouteAt is not null)
+            if (current is null || booking.Status is not (BookingStatus.Accepted or BookingStatus.QuotationApproved)
+                || booking.EnRouteAt is not null)
             {
                 var message = booking.EnRouteAt is null
                     ? "This booking has changed. Please refresh."

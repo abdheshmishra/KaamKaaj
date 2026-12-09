@@ -170,6 +170,17 @@ public sealed class BookingLookups(IAppDbContext db, FileService files)
             && a.MemberUserId == memberUserId
             && (a.IsActive || (includePast && a.EndReason != AssignmentEndReason.Reassigned))));
 
+    /// <summary>
+    /// Company jobs accepted but with no team member yet: fixed-price jobs waiting in Assigned, and accepted
+    /// inspection or quoted jobs that have no member.
+    /// </summary>
+    public IQueryable<Booking> WaitingForMember(IQueryable<Booking> bookings) =>
+        bookings.Where(b => b.Status == BookingStatus.Assigned
+                            || (b.AssignDueAt != null
+                                && (b.Status == BookingStatus.Accepted || b.Status == BookingStatus.QuotationApproved)
+                                && b.EnRouteAt == null
+                                && !db.Set<BookingAssignment>().Any(a => a.BookingId == b.Id && a.IsActive)));
+
     public Task<string?> PhoneOfAsync(long userId, CancellationToken ct) =>
         db.Set<User>().Where(u => u.Id == userId).Select(u => u.PhoneNumber).FirstOrDefaultAsync(ct);
 

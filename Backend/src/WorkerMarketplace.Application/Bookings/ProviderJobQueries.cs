@@ -4,6 +4,7 @@ using WorkerMarketplace.Application.Bookings.Contracts;
 using WorkerMarketplace.Application.Common;
 using WorkerMarketplace.Application.Companies;
 using WorkerMarketplace.Application.Providers;
+using WorkerMarketplace.Application.Quotes;
 using WorkerMarketplace.Core.Bookings;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Core.Identity;
@@ -22,7 +23,8 @@ public sealed class ProviderJobQueries(
     IClock clock,
     CurrentProviderLookup providers,
     CurrentCompanyLookup companies,
-    BookingLookups lookups)
+    BookingLookups lookups,
+    JobRequestQueries jobRequestQueries)
 {
     public const string Inbox = "inbox";
     public const string Today = "today";
@@ -74,7 +76,10 @@ public sealed class ProviderJobQueries(
 
         var (page, nextCursor) = await BookingLookups.PageAsync(query, order, cursor, limit, ct).ConfigureAwait(false);
         var items = await ItemsAsync(page, caller, language, ct).ConfigureAwait(false);
-        return new JobList(items, nextCursor, membership?.IsOnDuty ?? provider.IsOnDuty);
+        var jobRequests = chosen == Inbox && cursor is null
+            ? await jobRequestQueries.OpenForAsync(provider, language, ct).ConfigureAwait(false)
+            : null;
+        return new JobList(items, nextCursor, membership?.IsOnDuty ?? provider.IsOnDuty, jobRequests);
     }
 
     /// <summary>GET /company/jobs?view=new|needs-action|active|past (company admins).</summary>
@@ -86,17 +91,21 @@ public sealed class ProviderJobQueries(
         var (query, order) = (view ?? New) switch
         {
             New => (ours.Where(b => b.Status == BookingStatus.Requested), BookingOrder.AnswerDueFirst),
-            NeedsAction => (ours.Where(b => b.Status == BookingStatus.Assigned), BookingOrder.SoonestFirst),
+            NeedsAction => (lookups.WaitingForMember(ours), BookingOrder.SoonestFirst),
             Active => (ours.Where(b => BookingStatuses.Active.Contains(b.Status)
                                        && b.Status != BookingStatus.Requested
-                                       && b.Status != BookingStatus.Assigned), BookingOrder.SoonestFirst),
+                                       && !lookups.WaitingForMember(ours).Any(waiting => waiting.Id == b.Id)),
+                BookingOrder.SoonestFirst),
             Past => (ours.Where(b => BookingStatuses.ProviderPast.Contains(b.Status)), BookingOrder.LatestFirst),
             _ => throw FieldErrors.Invalid("view", "INVALID_VALUE"),
         };
 
         var (page, nextCursor) = await BookingLookups.PageAsync(query, order, cursor, limit, ct).ConfigureAwait(false);
         var items = await ItemsAsync(page, BookingCaller.CompanyAdmin, language, ct).ConfigureAwait(false);
-        return new JobList(items, nextCursor);
+        var jobRequests = (view ?? New) == New && cursor is null
+            ? await jobRequestQueries.OpenForAsync(company, language, ct).ConfigureAwait(false)
+            : null;
+        return new JobList(items, nextCursor, JobRequests: jobRequests);
     }
 
     /// <summary>GET /provider/jobs/{bookingId}.</summary>
@@ -154,7 +163,7 @@ public sealed class ProviderJobQueries(
             photos,
             member,
             booking.AssignDueAt,
-            AssignmentOverdue: IsAssignmentOverdue(booking, now),
+            AssignmentOverdue: IsAssignmentOverdue(booking, member is not null, now),
             PriceFor(booking, caller),
             booking.PaymentMethod,
             cancellation,
@@ -177,7 +186,9 @@ public sealed class ProviderJobQueries(
                 b.BookingNumber,
                 b.BookingType,
                 b.Status,
-                "Direct",
+                b.InspectionOfferId is not null ? "SelectedInspectionOffer"
+                : b.JobRequestId is not null ? "SelectedQuote"
+                : "Direct",
                 services[b.ServiceId],
                 areas[b.WardId],
                 new CustomerFirstName(firstNames.GetValueOrDefault(b.CustomerUserId)),
@@ -188,7 +199,7 @@ public sealed class ProviderJobQueries(
                 AllowedActions.For(b, caller, now, hasMember: members.ContainsKey(b.Id),
                     assignedToCaller: members.TryGetValue(b.Id, out var assigned) && assigned.UserId == me),
                 members.TryGetValue(b.Id, out var member) ? member.Ref : null,
-                NeedsAction: isCompany ? NeedsActionOf(b, now) : null))
+                NeedsAction: isCompany ? NeedsActionOf(b, members.ContainsKey(b.Id), now) : null))
             .ToList();
     }
 
@@ -207,13 +218,13 @@ public sealed class ProviderJobQueries(
         return new ProviderPrice(booking.EstimatedTotal, total, booking.VisitFee, booking.CommissionPercent, net);
     }
 
-    private static bool IsAssignmentOverdue(Booking booking, DateTime nowUtc) =>
-        booking.Status == BookingStatus.Assigned && booking.AssignDueAt is { } due && nowUtc > due;
+    private static bool IsAssignmentOverdue(Booking booking, bool hasMember, DateTime nowUtc) =>
+        AllowedActions.NeedsMember(booking) && !hasMember && booking.AssignDueAt is { } due && nowUtc > due;
 
-    private static string? NeedsActionOf(Booking booking, DateTime nowUtc) =>
-        booking.Status != BookingStatus.Assigned
+    private static string? NeedsActionOf(Booking booking, bool hasMember, DateTime nowUtc) =>
+        !AllowedActions.NeedsMember(booking) || hasMember
             ? null
-            : IsAssignmentOverdue(booking, nowUtc) ? "assignment-overdue" : "assign-member";
+            : IsAssignmentOverdue(booking, hasMember, nowUtc) ? "assignment-overdue" : "assign-member";
 
     private BookingCaller CallerOf(CompanyMember? membership) => BookingCallers.Of(membership, currentUser);
 }

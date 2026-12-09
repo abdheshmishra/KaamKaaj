@@ -34,7 +34,8 @@ public sealed class BookingWorkService(
     public const int MaxWorkPhotos = 10;
 
     /// <summary>
-    /// POST /bookings/{id}/start-travel: Accepted → WorkerEnRoute; the customer gets an arrival code.
+    /// POST /bookings/{id}/start-travel: Accepted (or QuotationApproved) → WorkerEnRoute; the customer gets an
+    /// arrival code.
     /// </summary>
     public Task<BookingSummary> StartTravelAsync(Guid bookingId, CancellationToken ct) =>
         WorkStepAsync(bookingId, BookingActions.StartTravel, async (booking, now) =>
@@ -58,14 +59,14 @@ public sealed class BookingWorkService(
 
     /// <summary>
     /// POST /bookings/{id}/start-work: Arrived → InProgress. From here the booking can't be cancelled, only disputed.
-    /// A "starting from" service needs an on-site quote first (quotations step).
+    /// A "starting from" service needs an on-site quote first; a quoted job needs its approved price.
     /// </summary>
     public Task<BookingSummary> StartWorkAsync(Guid bookingId, CancellationToken ct) =>
         WorkStepAsync(bookingId, BookingActions.StartWork, async (booking, now) =>
         {
             var priceBasis = await db.Set<Service>().Where(s => s.Id == booking.ServiceId).Select(s => s.PriceBasis)
                 .FirstAsync(ct).ConfigureAwait(false);
-            if (priceBasis == PriceBasis.StartingFrom)
+            if (booking.BookingType == BookingType.FixedPrice && priceBasis == PriceBasis.StartingFrom)
             {
                 throw BookingErrors.InvalidState(booking.Status, [],
                     "This job needs an approved on-site quote before work starts.");

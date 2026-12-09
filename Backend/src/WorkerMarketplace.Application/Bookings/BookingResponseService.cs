@@ -5,11 +5,13 @@ using WorkerMarketplace.Application.Common;
 using WorkerMarketplace.Application.Companies;
 using WorkerMarketplace.Application.Discovery;
 using WorkerMarketplace.Application.Providers;
+using WorkerMarketplace.Application.Quotes;
 using WorkerMarketplace.Core.Bookings;
 using WorkerMarketplace.Core.Catalog;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Core.Operations;
 using WorkerMarketplace.Core.Providers;
+using WorkerMarketplace.Core.Quotes;
 
 namespace WorkerMarketplace.Application.Bookings;
 
@@ -26,13 +28,15 @@ public sealed class BookingResponseService(
     CurrentProviderLookup providers,
     CurrentCompanyLookup companies,
     EligibleProviderFinder finder,
-    BookingHistory history)
+    BookingHistory history,
+    JobRequestReopener reopener)
 {
     public const string ProviderRejectPolicy = "provider-reject";
 
     /// <summary>
-    /// POST /bookings/{id}/accept. An individual's booking becomes Accepted; a company's becomes Assigned (waiting
-    /// for the admin to pick a member).
+    /// POST /bookings/{id}/accept. A fixed-price job becomes Accepted for an individual, or Assigned for a company
+    /// (waiting for the admin to pick a member). A job chosen from quotes becomes QuotationApproved, with the chosen
+    /// price approved; an inspection visit becomes Accepted. A company picks the member for those next.
     /// </summary>
     public async Task<BookingSummary> AcceptAsync(Guid bookingId, CancellationToken ct)
     {
@@ -41,16 +45,22 @@ public sealed class BookingResponseService(
         {
             await EnsureCanTakeAsync(booking, provider, ct).ConfigureAwait(false);
             var now = clock.UtcNow.UtcDateTime;
+            var isCompany = provider.Type == ProviderType.Company;
             booking.AcceptedAt = now;
-            if (provider.Type == ProviderType.Company)
+            booking.Status = booking.BookingType switch
             {
-                // The company admin picks the member next.
-                booking.Status = BookingStatus.Assigned;
+                BookingType.Quotation => BookingStatus.QuotationApproved,
+                BookingType.Inspection => BookingStatus.Accepted,
+                _ => isCompany ? BookingStatus.Assigned : BookingStatus.Accepted,
+            };
+            if (booking.BookingType == BookingType.Quotation)
+            {
+                await ApproveChosenQuoteAsync(booking, ct).ConfigureAwait(false);
             }
-            else
+
+            // An individual does the job themself, so the time is theirs from now on.
+            if (!isCompany)
             {
-                // An individual does the job themself, so the time is theirs from now on.
-                booking.Status = BookingStatus.Accepted;
                 db.Set<BookingAssignment>().Add(new BookingAssignment
                 {
                     BookingId = booking.Id, ProviderId = provider.Id, ProviderType = ProviderType.Individual,
@@ -63,14 +73,17 @@ public sealed class BookingResponseService(
         }, ct).ConfigureAwait(false);
     }
 
-    /// <summary>POST /bookings/{id}/reject: the request is cancelled with the provider's reason. No fee.</summary>
+    /// <summary>
+    /// POST /bookings/{id}/reject: the request is cancelled with the provider's reason. No fee. A booking chosen from
+    /// quotes gives the customer their request back.
+    /// </summary>
     public async Task<BookingSummary> RejectAsync(Guid bookingId, RejectRequest input, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(input);
         var (provider, caller) = await CallerAsync(ct).ConfigureAwait(false);
         var reason = await RejectReasonAsync(input, ct).ConfigureAwait(false);
         var note = string.IsNullOrWhiteSpace(input.Note) ? null : input.Note.Trim();
-        return await AnswerAsync(bookingId, provider, caller, booking =>
+        return await AnswerAsync(bookingId, provider, caller, async booking =>
         {
             booking.Status = BookingStatus.Cancelled;
             booking.CancelledAt = clock.UtcNow.UtcDateTime;
@@ -79,7 +92,8 @@ public sealed class BookingResponseService(
             booking.CancelReasonCodeId = reason.Id;
             booking.CancelNote = note;
             booking.CancelPolicyCode = ProviderRejectPolicy;
-            return Task.FromResult<(string, int?, string?)>((BookingActions.Reject, reason.Id, note));
+            await reopener.ReopenAsync(booking, ct).ConfigureAwait(false);
+            return (BookingActions.Reject, (int?)reason.Id, note);
         }, ct).ConfigureAwait(false);
     }
 
@@ -142,7 +156,8 @@ public sealed class BookingResponseService(
             .ConfigureAwait(false);
         var slot = new TimeSlot(booking.SlotStart, booking.SlotEnd);
         var day = SlotGrid.NepalDateOf(slot.StartUtc);
-        var found = await finder.FindAsync(service, booking.WardId, day, day, provider.Id, ct).ConfigureAwait(false);
+        var found = await finder.FindAsync(service, booking.WardId, day, day, provider.Id, ct,
+            forQuotes: booking.BookingType != BookingType.FixedPrice).ConfigureAwait(false);
         var calendarOfProvider = found.FirstOrDefault() ?? throw BookingErrors.Unavailable();
         if (provider.Type == ProviderType.Individual)
         {
@@ -155,6 +170,21 @@ public sealed class BookingResponseService(
         {
             throw BookingErrors.NoFreeMember();
         }
+    }
+
+    /// <summary>
+    /// The price the customer chose becomes the approved price. The decision on it stays the customer's choice.
+    /// </summary>
+    private async Task ApproveChosenQuoteAsync(Booking booking, CancellationToken ct)
+    {
+        var chosen = await (from version in db.Set<QuoteVersion>()
+                            join quote in db.Set<Quote>() on version.QuoteId equals quote.Id
+                            where quote.JobRequestId == booking.JobRequestId && quote.ProviderId == booking.ProviderId
+                                  && version.Status == QuoteVersionStatus.Selected
+                            select version)
+            .FirstAsync(ct).ConfigureAwait(false);
+        chosen.Status = QuoteVersionStatus.Approved;
+        booking.ApprovedQuoteVersionId = chosen.Id;
     }
 
     private async Task<(Provider Provider, BookingCaller Caller)> CallerAsync(CancellationToken ct)

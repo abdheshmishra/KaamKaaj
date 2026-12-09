@@ -43,6 +43,14 @@ public static class AppendOnlyTables
             ["Id", "BookingId", "FromStatus", "ToStatus", "Action", "ActorUserId", "ActorRole", "ReasonCodeId", "Note",
              "OccurredAt", "CorrelationId", "CreatedAt", "CreatedByUserId"],
             []),
+        new("bkg", "QuoteVersions",
+            ["Id", "QuoteId", "VersionNo", "Subtotal", "Discount", "Total", "EstimatedDuration", "TermsText",
+             "ProposedSlotStart", "ProposedSlotEnd", "ValidUntil", "SubmittedByUserId", "SubmittedAt", "CreatedAt",
+             "CreatedByUserId"],
+            ["Status", "DecidedByUserId", "DecidedAt", "DecisionChannel"]),
+        new("bkg", "QuoteItems",
+            ["Id", "QuoteVersionId", "LineNo", "ItemType", "Description", "Quantity", "Unit", "UnitPrice"],
+            []),
     ];
 
     public static Definition Get(string schema, string table) =>

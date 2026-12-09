@@ -29,9 +29,8 @@ public sealed class BookingRequestService(
     BookingRequestChecks checks,
     EligibleProviderFinder finder,
     BookingHistory history,
-    FileService files,
-    IOptions<DiscoveryOptions> discoveryOptions,
-    IOptions<BookingOptions> bookingOptions)
+    BookingSnapshots snapshots,
+    FileService files)
 {
     /// <summary>POST /bookings/price-preview.</summary>
     public async Task<BookingPricePreview> PreviewAsync(BookingPreviewRequest input, CancellationToken ct)
@@ -112,19 +111,7 @@ public sealed class BookingRequestService(
         var provider = await AvailableProviderAsync(service, address.WardId, input.ProviderId!.Value, slot, ct)
             .ConfigureAwait(false);
 
-        var now = clock.UtcNow.UtcDateTime;
-        var sameDay = SlotGrid.NepalDateOf(slot.StartUtc) == SlotGrid.NepalDateOf(now);
-        var windowMinutes = sameDay
-            ? discoveryOptions.Value.SameDayResponseMinutes
-            : discoveryOptions.Value.ScheduledResponseMinutes;
-
-        // The provider must answer before the job would start, whichever comes first.
-        var responseDue = now.AddMinutes(windowMinutes);
-        if (responseDue > slot.StartUtc)
-        {
-            responseDue = slot.StartUtc;
-        }
-
+        var (windowMinutes, responseDue) = snapshots.ResponseWindow(slot);
         var price = BookingPricing.Calculate(service, provider.Provider.Rate, quantity);
         return new BookingPlan(service, address, provider, slot, quantity, price, windowMinutes, responseDue);
     }
@@ -259,13 +246,6 @@ public sealed class BookingRequestService(
     private async Task<Booking> NewBookingAsync(BookingPlan plan, CreateBookingRequest input, long customerId,
         CancellationToken ct)
     {
-        var area = await (from ward in db.Set<Ward>().AsNoTracking()
-                          join municipality in db.Set<Municipality>().AsNoTracking()
-                              on ward.MunicipalityId equals municipality.Id
-                          where ward.Id == plan.Address.WardId
-                          select new { municipality.NameEn, ward.WardNo })
-            .FirstAsync(ct).ConfigureAwait(false);
-        var isCompany = plan.Provider.Provider.Type == ProviderType.Company;
         return new Booking
         {
             BookingNumber = await calendar.NextBookingNumberAsync(ct).ConfigureAwait(false),
@@ -275,7 +255,7 @@ public sealed class BookingRequestService(
             ServiceId = plan.Service.Id,
             AddressId = plan.Address.Id,
             WardId = plan.Address.WardId,
-            AddressText = $"{plan.Address.StreetLandmark}, {area.NameEn}-{area.WardNo}",
+            AddressText = await snapshots.AddressTextAsync(plan.Address, ct).ConfigureAwait(false),
             Latitude = plan.Address.Latitude,
             Longitude = plan.Address.Longitude,
             SlotStart = plan.Slot.StartUtc,
@@ -285,25 +265,12 @@ public sealed class BookingRequestService(
             UnitPrice = plan.Price.UnitPrice,
             EstimatedTotal = plan.Price.EstimatedTotal,
             VisitFee = plan.Service.VisitFee,
-            CommissionPercent = await CommissionPercentAsync(plan.Service.CategoryId, ct).ConfigureAwait(false),
+            CommissionPercent = await snapshots.CommissionPercentAsync(plan.Service.CategoryId, ct)
+                .ConfigureAwait(false),
             PaymentMethod = Enum.Parse<PaymentMethod>(input.PaymentMethod!),
             ResponseDueAt = plan.ResponseDueAtUtc,
-            AssignDueAt = isCompany
-                ? plan.Slot.StartUtc.AddMinutes(-bookingOptions.Value.AssignBeforeSlotMinutes)
-                : null,
+            AssignDueAt = snapshots.AssignDueAt(plan.Provider.Provider.Type, plan.Slot.StartUtc),
         };
-    }
-
-    /// <summary>The category's commission in force now; 0 when none has been set.</summary>
-    private async Task<decimal> CommissionPercentAsync(int categoryId, CancellationToken ct)
-    {
-        var now = clock.UtcNow.UtcDateTime;
-        return await db.Set<CommissionRule>()
-            .Where(r => r.CategoryId == categoryId && r.EffectiveFrom <= now
-                                                   && (r.EffectiveTo == null || r.EffectiveTo > now))
-            .OrderByDescending(r => r.EffectiveFrom)
-            .Select(r => (decimal?)r.CommissionPercent)
-            .FirstOrDefaultAsync(ct).ConfigureAwait(false) ?? 0m;
     }
 
     private static BookingPricePreview PreviewOf(BookingPlan plan)

@@ -7,6 +7,7 @@ using WorkerMarketplace.Core.Geography;
 using WorkerMarketplace.Core.Identity;
 using WorkerMarketplace.Core.Operations;
 using WorkerMarketplace.Core.Providers;
+using WorkerMarketplace.Core.Quotes;
 
 namespace WorkerMarketplace.Infrastructure.Persistence.Configurations.Bookings;
 
@@ -67,6 +68,9 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.HasOne<Ward>().WithMany().HasForeignKey(x => x.WardId);
         builder.HasOne<ReasonCode>().WithMany().HasForeignKey(x => x.CancelReasonCodeId);
         builder.HasOne<Booking>().WithMany().HasForeignKey(x => x.ParentBookingId);
+        builder.HasOne<JobRequest>().WithMany().HasForeignKey(x => x.JobRequestId);
+        builder.HasOne<InspectionOffer>().WithMany().HasForeignKey(x => x.InspectionOfferId);
+        builder.HasOne<QuoteVersion>().WithMany().HasForeignKey(x => x.ApprovedQuoteVersionId);
 
         builder.HasIndex(x => new { x.CustomerUserId, x.CreatedAt })
             .IsDescending(false, true)

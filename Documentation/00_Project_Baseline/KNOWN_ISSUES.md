@@ -150,6 +150,16 @@ version labels before launch. Submit notifications to applicants and the review 
 - Wrong-code fraud rule (`trs.FraudFlags`), notifications and SignalR `OtpIssued`: outbox rows are written, nothing
   sends them yet.
 - Chat read-only 7 days after completion, review and dispute windows, `report-problem` (steps 4.6 and later).
-- Inspection and quote jobs (`start-inspection`, on-site quotes, extra-work blocking `submit-work`) — step 4.5.
+- Inspection and quote jobs (`start-inspection`, on-site quotes, extra-work blocking `submit-work`) — step 4.5b.
 - `GET /bookings/{id}/files` (seeing work photos) is not built yet.
 - A test that scans the logs for codes is not written; the code never passes through a log call.
+
+### KI-020 | 2026-12-09 | Low — Quote pieces waiting for step 4.5b or later modules (D-061)
+- Prices on a booking (after inspection, on site, extra work), approve / reject / withdraw, `GET /bookings/{id}/quotes`
+  and the inspection steps after arrival — step 4.5b.
+- If two customers' devices choose two different quotes at the same instant, the second gets the general
+  "changed, please refresh" conflict instead of `JOB_REQUEST_CLOSED`. The database stops both from winning.
+- A price past its validity shows as `Expired` straight away but its stored status only changes when the whole
+  request expires.
+- Notifications and SignalR events for requests and quotes: outbox rows are written, nothing sends them yet.
+- `UNPAID_FEE_BLOCKS_BOOKING` waits for payments; quote reject reasons list (`quote-reject`) is still empty (KI-016).

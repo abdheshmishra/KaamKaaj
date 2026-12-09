@@ -4,6 +4,38 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-09 (30)
+Phase / milestone: Phase 4 — step 4.5a asking for quotes
+Status: Phase 4 IN PROGRESS; step 4.5a DONE, step 4.5b next
+
+### Completed
+- Step 4.5 split in two (D-061). Part 1 built: customers ask for prices (up to 5 providers invited), providers
+  answer once with a price, an inspection offer or a decline, prices change only by new versions, customers compare
+  and choose one (booking request at the proposed time), accept / decline / timeout work for these bookings, the
+  request reopens if the booking falls through, requests expire after 7 days.
+- Migration 015 `QuoteRequests` + reviewed script `015_QuoteRequests.sql` (6 tables, 2 protection triggers).
+- Company quoted / inspection jobs: accepted without a member, admin assigns later, reminders and the
+  cancel-at-start timer cover them.
+- Open requests now show in the provider inbox and the company "new" list.
+
+### Tests performed
+- `dotnet build` → 0 warnings, 0 errors. `has-pending-model-changes` → no changes.
+- Script 015 applied to `WorkerMarketplace_Dev` twice → both OK (`sqlcmd -I`); afterwards 55 tables, 15 migrations,
+  11 triggers.
+- `dotnet test` with `WM_TEST_DB` → **317 passed, 0 failed, 0 skipped** (8 new: at most 5 eligible providers invited,
+  server totals and unchangeable versions (incl. the trigger refusing a SQL change), choosing a quote, reopening after
+  a decline, inspection offers, provider privacy and one answer, cancel and expiry, company quote with later
+  assignment). The trigger-list test now skips database-computed columns.
+- Dev database clean after tests: 0 bookings, 0 requests, 0 quote versions, 1 user.
+
+### Decisions made
+- D-061 step 4.5 split and the part 1 rules.
+
+### Next
+- Step 4.5b: prices on a booking with approve / reject / withdraw (D-060).
+
+---
+
 ## Session 2026-12-09 (29)
 Phase / milestone: Phase 4 — step 4.4 doing the job
 Status: Phase 4 IN PROGRESS; step 4.4 DONE
