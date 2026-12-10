@@ -14,6 +14,9 @@ public static class QuoteErrors
     public const string QuoteNotAvailable = "QUOTE_NOT_AVAILABLE";
     public const string OfferNotAvailable = "OFFER_NOT_AVAILABLE";
     public const string InspectionNotOffered = "INSPECTION_NOT_OFFERED";
+    public const string QuoteExists = "QUOTE_EXISTS";
+    public const string ExtraWorkPending = "EXTRA_WORK_QUOTE_PENDING";
+    public const string QuoteBelowStartingPrice = "QUOTE_BELOW_STARTING_PRICE";
 
     public static AppException AnsweredAlready() =>
         new(ErrorKind.Conflict, AlreadyResponded, "You have already answered this request.");
@@ -42,4 +45,12 @@ public static class QuoteErrors
 
     public static AppException NoInspectionFee() =>
         new(ErrorKind.Conflict, InspectionNotOffered, "This service has no inspection visit.");
+
+    public static AppException ThreadExists() =>
+        new(ErrorKind.Conflict, QuoteExists, "This booking already has this price. Send a new version instead.");
+
+    public static AppException BelowStartingPrice(decimal startingPrice) =>
+        new AppException(ErrorKind.BusinessRule, QuoteBelowStartingPrice,
+                "The price can't be lower than the starting price the customer was shown.")
+            .WithDetail("startingPrice", startingPrice);
 }

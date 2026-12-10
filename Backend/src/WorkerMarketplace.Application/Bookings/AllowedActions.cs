@@ -51,6 +51,17 @@ internal static class AllowedActions
             actions.AddRange(WorkSteps(booking));
         }
 
+        // Prices on the booking come from the worker or company admin; a company member flags extra work instead.
+        if (canAnswer && booking.Status is BookingStatus.Inspection or BookingStatus.InProgress)
+        {
+            actions.Add(BookingActions.SubmitQuote);
+        }
+
+        if (caller == BookingCaller.CompanyMember && assignedToCaller && booking.Status == BookingStatus.InProgress)
+        {
+            actions.Add(BookingActions.FlagExtraWork);
+        }
+
         return actions;
     }
 
@@ -79,6 +90,8 @@ internal static class AllowedActions
         BookingStatus.Accepted or BookingStatus.QuotationApproved when booking.EnRouteAt is null =>
             [BookingActions.StartTravel],
         BookingStatus.WorkerEnRoute => [BookingActions.VerifyArrival],
+        BookingStatus.QuotationApproved when booking.ArrivedAt is not null => [BookingActions.StartWork],
+        BookingStatus.Arrived when booking.BookingType == BookingType.Inspection => [BookingActions.StartInspection],
         BookingStatus.Arrived when booking.BookingType == BookingType.FixedPrice
                                    || booking.ApprovedQuoteVersionId is not null => [BookingActions.StartWork],
         BookingStatus.InProgress => [BookingActions.SubmitWork],

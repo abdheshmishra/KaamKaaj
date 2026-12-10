@@ -17,6 +17,14 @@ public static class BookingActions
     public const string SubmitWork = "submit-work";
     public const string VerifyCompletion = "verify-completion";
     public const string ConfirmCompletion = "confirm-completion";
+    public const string StartInspection = "start-inspection";
+    public const string SubmitQuote = "submit-quote";
+    public const string ReviseQuote = "revise-quote";
+    public const string ApproveQuote = "approve-quote";
+    public const string RejectQuote = "reject-quote";
+    public const string WithdrawQuote = "withdraw-quote";
+    public const string NoNewPrice = "no-new-price";
+    public const string FlagExtraWork = "flag-extra-work";
     public const string ShowArrivalCode = "show-arrival-code";
     public const string ShowCompletionCode = "show-completion-code";
 

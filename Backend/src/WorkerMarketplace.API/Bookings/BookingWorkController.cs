@@ -7,6 +7,7 @@ using WorkerMarketplace.API.Foundation;
 using WorkerMarketplace.API.Identity.Access;
 using WorkerMarketplace.Application.Bookings;
 using WorkerMarketplace.Application.Bookings.Contracts;
+using WorkerMarketplace.Application.Quotes.Contracts;
 
 namespace WorkerMarketplace.API.Bookings;
 
@@ -35,6 +36,25 @@ public sealed class BookingWorkController(BookingWorkService work) : ControllerB
     {
         await validator.ValidateOrThrowAsync(input, ct).ConfigureAwait(false);
         return Ok(await work.VerifyArrivalAsync(bookingId, input, ct).ConfigureAwait(false));
+    }
+
+    /// <summary>An inspection visit begins; the provider then sends the price for the work.</summary>
+    [HttpPost("{bookingId:guid}/start-inspection")]
+    [Authorize(Policy = AccessPolicies.ProviderWorker)]
+    [RequireIdempotencyKey]
+    public async Task<ActionResult<BookingSummary>> StartInspection(Guid bookingId, CancellationToken ct) =>
+        Ok(await work.StartInspectionAsync(bookingId, ct).ConfigureAwait(false));
+
+    /// <summary>A company member tells the company admin that more work is needed.</summary>
+    [HttpPost("{bookingId:guid}/extra-work-flags")]
+    [Authorize(Policy = AccessPolicies.CompanyMember)]
+    [RequireIdempotencyKey]
+    public async Task<ActionResult<ExtraWorkFlagCreated>> FlagExtraWork(Guid bookingId, ExtraWorkFlagRequest input,
+        [FromServices] IValidator<ExtraWorkFlagRequest> validator, CancellationToken ct)
+    {
+        await validator.ValidateOrThrowAsync(input, ct).ConfigureAwait(false);
+        var flag = await work.FlagExtraWorkAsync(bookingId, input, ct).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, flag);
     }
 
     [HttpPost("{bookingId:guid}/start-work")]

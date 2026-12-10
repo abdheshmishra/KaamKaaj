@@ -88,13 +88,17 @@ public sealed class ProviderJobQueries(
     {
         var company = await companies.FindMyCompanyAsync(ct).ConfigureAwait(false);
         var ours = db.Set<Booking>().Where(b => b.ProviderId == company.Id);
+        var waiting = lookups.WaitingForMember(ours);
+        var flaggedJobs = lookups.WithOpenExtraWorkFlag(ours);
         var (query, order) = (view ?? New) switch
         {
             New => (ours.Where(b => b.Status == BookingStatus.Requested), BookingOrder.AnswerDueFirst),
-            NeedsAction => (lookups.WaitingForMember(ours), BookingOrder.SoonestFirst),
+            NeedsAction => (ours.Where(b => waiting.Any(w => w.Id == b.Id) || flaggedJobs.Any(f => f.Id == b.Id)),
+                BookingOrder.SoonestFirst),
             Active => (ours.Where(b => BookingStatuses.Active.Contains(b.Status)
                                        && b.Status != BookingStatus.Requested
-                                       && !lookups.WaitingForMember(ours).Any(waiting => waiting.Id == b.Id)),
+                                       && !waiting.Any(w => w.Id == b.Id)
+                                       && !flaggedJobs.Any(f => f.Id == b.Id)),
                 BookingOrder.SoonestFirst),
             Past => (ours.Where(b => BookingStatuses.ProviderPast.Contains(b.Status)), BookingOrder.LatestFirst),
             _ => throw FieldErrors.Invalid("view", "INVALID_VALUE"),
@@ -180,6 +184,11 @@ public sealed class ProviderJobQueries(
         var now = clock.UtcNow.UtcDateTime;
         var me = currentUser.RequireUserId();
         var isCompany = caller == BookingCaller.CompanyAdmin;
+        var pageIds = page.Select(b => b.Id).ToList();
+        var flagged = isCompany
+            ? await lookups.WithOpenExtraWorkFlag(db.Set<Booking>().Where(b => pageIds.Contains(b.Id)))
+                .Select(b => b.Id).ToListAsync(ct).ConfigureAwait(false)
+            : [];
         return page.Select(b => new JobItem(
                 "booking",
                 b.PublicId,
@@ -199,7 +208,9 @@ public sealed class ProviderJobQueries(
                 AllowedActions.For(b, caller, now, hasMember: members.ContainsKey(b.Id),
                     assignedToCaller: members.TryGetValue(b.Id, out var assigned) && assigned.UserId == me),
                 members.TryGetValue(b.Id, out var member) ? member.Ref : null,
-                NeedsAction: isCompany ? NeedsActionOf(b, members.ContainsKey(b.Id), now) : null))
+                NeedsAction: isCompany
+                    ? NeedsActionOf(b, members.ContainsKey(b.Id), flagged.Contains(b.Id), now)
+                    : null))
             .ToList();
     }
 
@@ -221,10 +232,11 @@ public sealed class ProviderJobQueries(
     private static bool IsAssignmentOverdue(Booking booking, bool hasMember, DateTime nowUtc) =>
         AllowedActions.NeedsMember(booking) && !hasMember && booking.AssignDueAt is { } due && nowUtc > due;
 
-    private static string? NeedsActionOf(Booking booking, bool hasMember, DateTime nowUtc) =>
-        !AllowedActions.NeedsMember(booking) || hasMember
-            ? null
-            : IsAssignmentOverdue(booking, hasMember, nowUtc) ? "assignment-overdue" : "assign-member";
+    private static string? NeedsActionOf(Booking booking, bool hasMember, bool extraWorkFlagged, DateTime nowUtc) =>
+        extraWorkFlagged ? "extra-work-flagged"
+        : !AllowedActions.NeedsMember(booking) || hasMember ? null
+        : IsAssignmentOverdue(booking, hasMember, nowUtc) ? "assignment-overdue"
+        : "assign-member";
 
     private BookingCaller CallerOf(CompanyMember? membership) => BookingCallers.Of(membership, currentUser);
 }

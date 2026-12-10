@@ -58,6 +58,12 @@ public sealed class Booking : AuditedEntity
     /// <summary>Company bookings: a member should be assigned by then.</summary>
     public DateTime? AssignDueAt { get; set; }
 
+    /// <summary>
+    /// Set when the customer turned down a price and asked for a new one: the provider must send it by then, or the
+    /// booking is cancelled.
+    /// </summary>
+    public DateTime? NewPriceDueAt { get; set; }
+
     // ---------- milestones ----------
     public DateTime? AcceptedAt { get; set; }
     public DateTime? EnRouteAt { get; set; }

@@ -56,7 +56,10 @@ internal static class ReasonCodeSeed
             ("other", "Other")),
         .. List(ReasonLists.SystemCancel,
             ("provider-no-response", "The provider did not answer in time"),
-            ("company-unassigned-at-slot-start", "No team member was assigned before the start time")),
+            ("company-unassigned-at-slot-start", "No team member was assigned before the start time"),
+            ("customer-ended-after-price", "The customer ended the job instead of accepting the price"),
+            ("no-new-price", "The provider did not send a new price in time"),
+            ("third-price-rejected", "The customer turned down a third price")),
     ];
 
     private static IEnumerable<Row> List(string listCode, params (string Code, string LabelEn)[] reasons) =>

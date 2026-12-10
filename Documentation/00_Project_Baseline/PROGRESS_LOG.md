@@ -4,6 +4,39 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-10 (31)
+Phase / milestone: Phase 4 — step 4.5b prices on a booking
+Status: Phase 4 IN PROGRESS; step 4.5b DONE
+
+### Completed
+- Step 4.5b (D-062): inspection visit step, prices after an inspection, on-site prices for "starting from" services,
+  extra-work prices, new versions on a booking, customer approve / turn down (end the job or ask for a new price,
+  3rd turned-down price ends it), provider taking a price back, the 24-hour new-price timer, the list of prices on a
+  booking, extra-work flags from company members (shown in the company's "needs action" list), hand-in blocked while
+  extra work waits.
+- Migration 016 `BookingQuotes` + reviewed script `016_BookingQuotes.sql` (`bkg.ExtraWorkFlags`,
+  `bkg.Bookings.NewPriceDueAt`, 3 system cancel reasons).
+- Fixed: cancelling a job after acceptance now frees the worker's time slot; repeated quote actions on one booking
+  no longer clash on their message key.
+
+### Tests performed
+- `dotnet build` → 0 warnings, 0 errors. `has-pending-model-changes` → no changes.
+- Script 016 applied to `WorkerMarketplace_Dev` twice → both OK (`sqlcmd -I`); afterwards 56 tables, 16 migrations,
+  5 system cancel reasons.
+- `dotnet test` with `WM_TEST_DB` → **324 passed, 0 failed, 0 skipped** (7 new: inspection price changed and
+  approved then work starts, extra work blocks hand-in until decided, turning down ends / asks again / 3rd ends,
+  24-hour new-price timer, on-site price below starting price refused and withdraw cancels, withdrawing the
+  inspection price, company member flag answered by the admin).
+- Dev database clean after tests: 0 bookings, 0 flags, 0 quote versions, 1 user.
+
+### Decisions made
+- D-062 prices on a booking.
+
+### Next
+- Step 4.6: cancellation, status history, dispute entry points.
+
+---
+
 ## Session 2026-12-09 (30)
 Phase / milestone: Phase 4 — step 4.5a asking for quotes
 Status: Phase 4 IN PROGRESS; step 4.5a DONE, step 4.5b next

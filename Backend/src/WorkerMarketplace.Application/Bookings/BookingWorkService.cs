@@ -2,15 +2,19 @@ using Microsoft.EntityFrameworkCore;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Application.Bookings.Contracts;
 using WorkerMarketplace.Application.Common;
+using WorkerMarketplace.Application.Communication;
 using WorkerMarketplace.Application.Companies;
 using WorkerMarketplace.Application.Files;
 using WorkerMarketplace.Application.Providers;
+using WorkerMarketplace.Application.Quotes;
+using WorkerMarketplace.Application.Quotes.Contracts;
 using WorkerMarketplace.Core.Bookings;
 using WorkerMarketplace.Core.Catalog;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Core.Files;
 using WorkerMarketplace.Core.Identity;
 using WorkerMarketplace.Core.Providers;
+using WorkerMarketplace.Core.Quotes;
 
 namespace WorkerMarketplace.Application.Bookings;
 
@@ -29,7 +33,9 @@ public sealed class BookingWorkService(
     BookingCodes codes,
     BookingHistory history,
     BookingLookups lookups,
-    FileService files)
+    BookingQuoteLinks quotes,
+    FileService files,
+    OutboxWriter outbox)
 {
     public const int MaxWorkPhotos = 10;
 
@@ -58,7 +64,19 @@ public sealed class BookingWorkService(
     }
 
     /// <summary>
-    /// POST /bookings/{id}/start-work: Arrived → InProgress. From here the booking can't be cancelled, only disputed.
+    /// POST /bookings/{id}/start-inspection: an inspection visit begins (Arrived → Inspection). The provider then
+    /// sends the price for the work.
+    /// </summary>
+    public Task<BookingSummary> StartInspectionAsync(Guid bookingId, CancellationToken ct) =>
+        WorkStepAsync(bookingId, BookingActions.StartInspection, (booking, _) =>
+        {
+            booking.Status = BookingStatus.Inspection;
+            return Task.CompletedTask;
+        }, ct);
+
+    /// <summary>
+    /// POST /bookings/{id}/start-work: Arrived (or QuotationApproved after arrival) → InProgress. From here the
+    /// booking can't be cancelled, only disputed.
     /// A "starting from" service needs an on-site quote first; a quoted job needs its approved price.
     /// </summary>
     public Task<BookingSummary> StartWorkAsync(Guid bookingId, CancellationToken ct) =>
@@ -66,7 +84,8 @@ public sealed class BookingWorkService(
         {
             var priceBasis = await db.Set<Service>().Where(s => s.Id == booking.ServiceId).Select(s => s.PriceBasis)
                 .FirstAsync(ct).ConfigureAwait(false);
-            if (booking.BookingType == BookingType.FixedPrice && priceBasis == PriceBasis.StartingFrom)
+            if (booking.BookingType == BookingType.FixedPrice && priceBasis == PriceBasis.StartingFrom
+                && booking.ApprovedQuoteVersionId is null)
             {
                 throw BookingErrors.InvalidState(booking.Status, [],
                     "This job needs an approved on-site quote before work starts.");
@@ -86,6 +105,12 @@ public sealed class BookingWorkService(
         var notes = string.IsNullOrWhiteSpace(input.Notes) ? null : input.Notes.Trim();
         return WorkStepAsync(bookingId, BookingActions.SubmitWork, async (booking, now) =>
         {
+            if (await quotes.HasPendingExtraWorkAsync(booking.Id, ct).ConfigureAwait(false))
+            {
+                throw new AppException(ErrorKind.Conflict, QuoteErrors.ExtraWorkPending,
+                    "The customer hasn't decided on the extra work yet.");
+            }
+
             var userId = currentUser.RequireUserId();
             foreach (var uploadId in input.PhotoUploadIds ?? [])
             {
@@ -231,6 +256,55 @@ public sealed class BookingWorkService(
             history.Record(booking, fromStatus, action, userId, AllowedActions.ActorRoleOf(job.Caller), now);
         }, ct).ConfigureAwait(false);
         return await SummaryAsync(updated, job.Caller, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// POST /bookings/{id}/extra-work-flags: the company member on the job tells the company admin that more work is
+    /// needed, with photos if useful. The admin answers with an extra-work price; the flag alone holds nothing back.
+    /// </summary>
+    public async Task<ExtraWorkFlagCreated> FlagExtraWorkAsync(Guid bookingId, ExtraWorkFlagRequest input,
+        CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var job = await MyJobAsync(bookingId, ct).ConfigureAwait(false);
+        if (job.Caller != BookingCaller.CompanyMember)
+        {
+            throw new AppException(ErrorKind.Forbidden, ErrorCodes.Forbidden,
+                "Only a company member flags extra work; send the customer a price instead.");
+        }
+
+        var userId = currentUser.RequireUserId();
+        ExtraWorkFlag? flag = null;
+        var booking = await InTransactionAsync(job.BookingId, job.ProviderId, async (booking, now) =>
+        {
+            if (booking.Status != BookingStatus.InProgress)
+            {
+                throw BookingErrors.InvalidState(booking.Status, [], "Extra work can be flagged only during the work.");
+            }
+
+            flag = new ExtraWorkFlag { BookingId = booking.Id, FlaggedByUserId = userId, Note = input.Note!.Trim() };
+            db.Set<ExtraWorkFlag>().Add(flag);
+            foreach (var uploadId in input.UploadIds ?? [])
+            {
+                var photo = await files.ClaimUploadAsync(uploadId, FilePurpose.BookingPhoto, userId, null,
+                    "uploadIds", ct).ConfigureAwait(false);
+                if (await db.Set<BookingFile>().AnyAsync(f => f.FileId == photo.Id, ct).ConfigureAwait(false))
+                {
+                    throw FieldErrors.Invalid("uploadIds", "UPLOAD_INVALID", "That photo is already on a booking.");
+                }
+
+                db.Set<BookingFile>().Add(new BookingFile
+                {
+                    BookingId = booking.Id, FileId = photo.Id, Kind = BookingFileKind.ExtraWorkPhoto,
+                    UploadedByUserId = userId,
+                });
+            }
+
+            outbox.Add("extra-work.flagged", new { bookingId = booking.PublicId, flagId = flag.PublicId },
+                $"extra-work.flagged:{flag.PublicId}");
+        }, ct).ConfigureAwait(false);
+
+        return new ExtraWorkFlagCreated(flag!.PublicId, booking.PublicId, flag.CreatedAt, Resolved: false);
     }
 
     /// <summary>The action must be the job's next step right now, or the answer says where the booking is.</summary>

@@ -655,3 +655,33 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
 - Settings (`Quotes` section): request open 7 days, 5 invitations, price valid 7 days by default and 30 at most,
   50 lines, 5 photos.
 - Why: lets the owner check the request-and-choose flow on its own before the harder on-booking price changes.
+
+### D-062 | 2026-12-10 | ACCEPTED — Step 4.5b: prices on a booking
+- Built per the API file and D-060: the inspection step (`start-inspection`), prices on a booking
+  (`POST /bookings/{id}/quotes` with purpose `AfterInspection`, `Initial` = on-site price for a "starting from"
+  service, or `ExtraWork`), new versions of those prices, the customer's approve / turn down, the provider taking a
+  price back, `GET /bookings/{id}/quotes`, and extra-work flags from company members.
+- New table `bkg.ExtraWorkFlags` and column `bkg.Bookings.NewPriceDueAt` (migration 016). Three new system cancel
+  reasons: `customer-ended-after-price`, `no-new-price`, `third-price-rejected`.
+- The on-site price is sent as `Initial` (as the API file says) but stored and shown as `OnSite`, so it can't be
+  mixed up with a first quote on a request.
+- Turning down a price: the customer's reason is **optional** while the `quote-reject` list is empty (KI-016); a
+  reason sent must come from that list. For the main price the customer must choose `end` or `ask-new-price`.
+  `end` → `Cancelled` as the customer's choice with the inspection fee (inspection job) or visit fee (on-site job)
+  recorded as the fee; `ask-new-price` → back to `Inspection` (or `Arrived` for on site) with 24 hours for a new
+  price; the third turned-down price ends the job. A changed price on a job whose price was already approved, when
+  turned down, leaves the approved price in force (the API file does not cover this case).
+- No new price within 24 hours → the job is cancelled on the **provider's** side, no fee for the customer.
+- Taking a price back: after-inspection price → back to `Inspection` with 24 hours for a new one; any other main price
+  (a changed quoted price, an on-site price) → cancelled by the provider, fee 0, reason from the provider-cancel list
+  required. Extra work or a request-stage price is just withdrawn.
+- Approving a changed price marks the one approved before as `Superseded` (it never changes otherwise). Approved extra
+  work adds to the booking's estimated total; a changed extra-work price replaces the earlier one in the total.
+- `submit-work` answers 409 `EXTRA_WORK_QUOTE_PENDING` while an extra-work price waits for the customer. A flag alone
+  holds nothing back. Jobs with an open flag show in the company's "needs action" list as `extra-work-flagged`.
+- Found while testing: a job cancelled after acceptance kept the worker's time slot held. Every cancellation after
+  acceptance (these new ones and the timers) now ends the job's assignment, so the time is free again.
+- Booking messages for actions that can repeat on one booking (sending, changing, approving, turning down a price)
+  now carry the quote and version in their key, so a second one is not taken for a duplicate.
+- Settings added to `Quotes`: new price due within 24 hours, job ends at the 3rd turned-down price.
+- Why: completes quotation jobs end to end — inspection, on-site pricing and extra work — as agreed in D-060.

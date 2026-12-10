@@ -78,6 +78,11 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.HasIndex(x => new { x.ProviderId, x.Status, x.SlotStart })
             .HasDatabaseName("IX_Bookings_ProviderId_Status_SlotStart");
 
+        // For the timer: bookings waiting for a new price after the customer turned one down.
+        builder.HasIndex(x => x.NewPriceDueAt)
+            .HasDatabaseName("IX_Bookings_NewPriceDueAt")
+            .HasFilter("[NewPriceDueAt] IS NOT NULL");
+
         // For the timers: requests waiting for an answer, and submitted work waiting for the customer.
         builder.HasIndex(x => new { x.Status, x.ResponseDueAt })
             .HasDatabaseName("IX_Bookings_Status_ResponseDueAt")

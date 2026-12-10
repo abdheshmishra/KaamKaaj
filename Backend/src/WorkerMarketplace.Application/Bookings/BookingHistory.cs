@@ -18,8 +18,12 @@ public sealed class BookingHistory(IAppDbContext db, OutboxWriter outbox, IReque
     /// <param name="occurredAtUtc">When it happened.</param>
     /// <param name="reasonCodeId">The reason chosen, if any.</param>
     /// <param name="note">The text typed with an "other" reason.</param>
+    /// <param name="repeatKey">
+    /// For actions that can happen more than once on a booking (prices and their versions): what makes this one
+    /// different, so its message isn't mistaken for a repeat of the last.
+    /// </param>
     public void Record(Booking booking, BookingStatus? fromStatus, string action, long? actorUserId, string actorRole,
-        DateTime occurredAtUtc, int? reasonCodeId = null, string? note = null)
+        DateTime occurredAtUtc, int? reasonCodeId = null, string? note = null, string? repeatKey = null)
     {
         ArgumentNullException.ThrowIfNull(booking);
         db.Set<BookingStatusChange>().Add(new BookingStatusChange
@@ -40,7 +44,7 @@ public sealed class BookingHistory(IAppDbContext db, OutboxWriter outbox, IReque
         var messageType = "booking." + EventNameFor(action);
         outbox.Add(messageType,
             new { bookingId = booking.PublicId, booking.BookingNumber, status = booking.Status.ToString(), action },
-            messageType + ":" + booking.PublicId);
+            messageType + ":" + booking.PublicId + (repeatKey is null ? "" : ":" + repeatKey));
     }
 
     private static string EventNameFor(string action) => action switch

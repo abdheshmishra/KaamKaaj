@@ -80,8 +80,9 @@ public sealed class QuoteVersions(IAppDbContext db, IClock clock, IOptions<Quote
 
     /// <summary>
     /// Checks a quote before anything is saved: the discount is not above the subtotal and the validity is allowed.
+    /// Returns the total.
     /// </summary>
-    internal void Check(QuoteInput input)
+    internal decimal Check(QuoteInput input)
     {
         var subtotal = input.Items!.Sum(line => Math.Round(line.Quantity!.Value * line.UnitPrice!.Value, 2,
             MidpointRounding.AwayFromZero));
@@ -91,6 +92,7 @@ public sealed class QuoteVersions(IAppDbContext db, IClock clock, IOptions<Quote
         }
 
         ValidUntil(input.ValidUntilUtc, clock.UtcNow.UtcDateTime);
+        return subtotal - (input.Discount ?? 0);
     }
 
     /// <summary>

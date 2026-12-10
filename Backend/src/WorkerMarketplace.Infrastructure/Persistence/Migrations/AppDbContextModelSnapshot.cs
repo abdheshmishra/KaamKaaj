@@ -154,6 +154,9 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasPrecision(9, 6)
                         .HasColumnType("decimal(9,6)");
 
+                    b.Property<DateTime?>("NewPriceDueAt")
+                        .HasColumnType("datetime2(3)");
+
                     b.Property<long?>("ParentBookingId")
                         .HasColumnType("bigint");
 
@@ -237,6 +240,10 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.HasIndex("InspectionOfferId");
 
                     b.HasIndex("JobRequestId");
+
+                    b.HasIndex("NewPriceDueAt")
+                        .HasDatabaseName("IX_Bookings_NewPriceDueAt")
+                        .HasFilter("[NewPriceDueAt] IS NOT NULL");
 
                     b.HasIndex("ParentBookingId");
 
@@ -2975,6 +2982,39 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                             ListCode = "system-cancel",
                             RequiresText = false,
                             SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 38,
+                            Code = "customer-ended-after-price",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "The customer ended the job instead of accepting the price",
+                            ListCode = "system-cancel",
+                            RequiresText = false,
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 39,
+                            Code = "no-new-price",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "The provider did not send a new price in time",
+                            ListCode = "system-cancel",
+                            RequiresText = false,
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 40,
+                            Code = "third-price-rejected",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "The customer turned down a third price",
+                            ListCode = "system-cancel",
+                            RequiresText = false,
+                            SortOrder = 5
                         });
                 });
 
@@ -3971,6 +4011,61 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.HasIndex("HomeWardId");
 
                     b.ToTable("WorkerProfiles", "prv");
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Quotes.ExtraWorkFlag", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("BookingId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("FlaggedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("ResolvedQuoteVersionId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId")
+                        .HasDatabaseName("IX_ExtraWorkFlags_BookingId");
+
+                    b.HasIndex("FlaggedByUserId");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExtraWorkFlags_PublicId");
+
+                    b.HasIndex("ResolvedQuoteVersionId");
+
+                    b.ToTable("ExtraWorkFlags", "bkg", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExtraWorkFlags_Resolved", "([ResolvedQuoteVersionId] IS NULL AND [ResolvedAt] IS NULL) OR ([ResolvedQuoteVersionId] IS NOT NULL AND [ResolvedAt] IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("WorkerMarketplace.Core.Quotes.InspectionOffer", b =>
@@ -5039,6 +5134,26 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasForeignKey("WorkerMarketplace.Core.Providers.WorkerProfile", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Quotes.ExtraWorkFlag", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Bookings.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("FlaggedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Quotes.QuoteVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ResolvedQuoteVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("WorkerMarketplace.Core.Quotes.InspectionOffer", b =>

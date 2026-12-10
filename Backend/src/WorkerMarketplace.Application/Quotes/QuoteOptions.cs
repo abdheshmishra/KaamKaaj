@@ -22,4 +22,10 @@ public sealed class QuoteOptions
 
     /// <summary>The most photos a customer can add to a request.</summary>
     public int MaxPhotos { get; set; } = 5;
+
+    /// <summary>After the customer asks for a new price, the provider has this long to send it.</summary>
+    public int NewPriceHours { get; set; } = 24;
+
+    /// <summary>The job ends when the customer turns down this many main prices.</summary>
+    public int MaxRejectedPrices { get; set; } = 3;
 }

@@ -82,12 +82,17 @@ public static class DependencyInjection
         services.AddScoped<Bookings.CustomerBookingQueries>();
         services.AddScoped<Bookings.ProviderJobQueries>();
         services.AddScoped<Bookings.BookingTimelineQuery>();
+        services.AddScoped<Bookings.VisibleBookings>();
 
         // Requests for quotes, quotes and inspection offers.
         services.AddScoped<Quotes.QuoteVersions>();
         services.AddScoped<Quotes.JobRequestService>();
         services.AddScoped<Quotes.JobRequestAnswerService>();
         services.AddScoped<Quotes.JobRequestQueries>();
+        services.AddScoped<Quotes.BookingQuoteLinks>();
+        services.AddScoped<Quotes.BookingQuoteService>();
+        services.AddScoped<Quotes.BookingQuoteQuery>();
+        services.AddScoped<Quotes.QuoteDecisionService>();
         services.AddScoped<Quotes.QuoteSelectionService>();
         services.AddScoped<Quotes.JobRequestReopener>();
         services.AddScoped<Quotes.JobRequestTimers>();

@@ -25,6 +25,8 @@ public sealed class JobRequestAnswerService(
     CurrentProviderLookup providers,
     CurrentCompanyLookup companies,
     QuoteVersions versions,
+    BookingQuoteLinks links,
+    BookingQuoteService bookingQuotes,
     OutboxWriter outbox)
 {
     /// <summary>POST /job-requests/{id}/decline.</summary>
@@ -83,19 +85,25 @@ public sealed class JobRequestAnswerService(
     }
 
     /// <summary>
-    /// POST /quotes/{quoteId}/versions: a changed price while the customer hasn't chosen yet. The earlier version
-    /// stays exactly as it was, marked superseded.
+    /// POST /quotes/{quoteId}/versions: a changed price. The earlier version stays exactly as it was, marked
+    /// superseded. A price that is already on a booking follows the booking's rules.
     /// </summary>
     public async Task<RevisedQuote> ReviseQuoteAsync(Guid quoteId, QuoteInput input, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(input);
         var provider = await ApprovedProviderAsync(ct).ConfigureAwait(false);
         var quote = await db.Set<Quote>().FirstOrDefaultAsync(q => q.PublicId == quoteId, ct).ConfigureAwait(false);
-        if (quote is null || quote.ProviderId != provider.Id || quote.JobRequestId is null)
+        if (quote is null || quote.ProviderId != provider.Id)
         {
             throw quote is not null && provider.Type == ProviderType.Company
                 ? await companies.DenyOtherCompanyAsync("Quote", quoteId, ct).ConfigureAwait(false)
                 : AppException.NotFound();
+        }
+
+        var booking = await links.BookingOfAsync(quote, ct).ConfigureAwait(false);
+        if (booking is not null)
+        {
+            return await bookingQuotes.ReviseAsync(quote, booking.PublicId, input, ct).ConfigureAwait(false);
         }
 
         var request = await db.Set<JobRequest>().FirstAsync(r => r.Id == quote.JobRequestId, ct)

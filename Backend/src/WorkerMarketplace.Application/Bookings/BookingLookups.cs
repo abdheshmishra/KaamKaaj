@@ -10,6 +10,7 @@ using WorkerMarketplace.Core.Geography;
 using WorkerMarketplace.Core.Identity;
 using WorkerMarketplace.Core.Operations;
 using WorkerMarketplace.Core.Providers;
+using WorkerMarketplace.Core.Quotes;
 
 namespace WorkerMarketplace.Application.Bookings;
 
@@ -169,6 +170,27 @@ public sealed class BookingLookups(IAppDbContext db, FileService files)
             a.BookingId == b.Id
             && a.MemberUserId == memberUserId
             && (a.IsActive || (includePast && a.EndReason != AssignmentEndReason.Reassigned))));
+
+    /// <summary>
+    /// A cancelled job frees the time it held: its current assignment ends, so the worker or member can be booked
+    /// for that slot again.
+    /// </summary>
+    public async Task EndAssignmentOnCancelAsync(long bookingId, DateTime now, CancellationToken ct)
+    {
+        var assignment = await db.Set<BookingAssignment>()
+            .FirstOrDefaultAsync(a => a.BookingId == bookingId && a.IsActive, ct).ConfigureAwait(false);
+        if (assignment is not null)
+        {
+            assignment.IsActive = false;
+            assignment.EndedAt = now;
+            assignment.EndReason = AssignmentEndReason.Cancelled;
+        }
+    }
+
+    /// <summary>Jobs in progress where a member flagged extra work that has no price yet.</summary>
+    public IQueryable<Booking> WithOpenExtraWorkFlag(IQueryable<Booking> bookings) =>
+        bookings.Where(b => b.Status == BookingStatus.InProgress
+                            && db.Set<ExtraWorkFlag>().Any(f => f.BookingId == b.Id && f.ResolvedAt == null));
 
     /// <summary>
     /// Company jobs accepted but with no team member yet: fixed-price jobs waiting in Assigned, and accepted

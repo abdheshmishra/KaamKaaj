@@ -24,8 +24,12 @@ public sealed class BookingTimers(
 {
     public const string NoResponsePolicy = "provider-no-response";
     public const string UnassignedPolicy = "company-unassigned-at-slot-start";
+    public const string NoNewPricePolicy = "no-new-price";
     public const string AssignmentOverdueMessage = "booking.assignment-overdue";
     private const int BatchSize = 100;
+
+    /// <summary>Where a booking waits for a new price: back at the inspection, or on site.</summary>
+    private static readonly BookingStatus[] WaitingForPrice = [BookingStatus.Inspection, BookingStatus.Arrived];
 
     /// <summary>
     /// Requests the provider did not answer in time are cancelled, so the customer can choose someone else (a booking
@@ -65,6 +69,26 @@ public sealed class BookingTimers(
             booking => lookups.WaitingForMember(db.Set<Booking>().Where(b => b.Id == booking.Id))
                 .AnyAsync(b => b.SlotStart <= now, ct),
             BookingActions.CancelUnassigned, ActorRoles.Provider, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// The customer turned down a price and asked for a new one, but none came in time: the job is cancelled on the
+    /// provider's side (no fee for the customer). Returns how many were cancelled.
+    /// </summary>
+    public async Task<int> CancelWithoutNewPriceAsync(CancellationToken ct)
+    {
+        var now = clock.UtcNow.UtcDateTime;
+        var overdue = await db.Set<Booking>().AsNoTracking()
+            .Where(b => WaitingForPrice.Contains(b.Status) && b.NewPriceDueAt < now)
+            .OrderBy(b => b.NewPriceDueAt)
+            .Select(b => new BookingKey(b.Id, b.ProviderId))
+            .Take(BatchSize)
+            .ToListAsync(ct).ConfigureAwait(false);
+
+        return await CancelEachAsync(overdue, NoNewPricePolicy,
+            booking => Task.FromResult(WaitingForPrice.Contains(booking.Status)
+                                       && booking.NewPriceDueAt < clock.UtcNow.UtcDateTime),
+            BookingActions.NoNewPrice, ActorRoles.Provider, ct).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -146,6 +170,8 @@ public sealed class BookingTimers(
             booking.CancelledByRole = change.CancelledByRole;
             booking.CancelReasonCodeId = change.ReasonId;
             booking.CancelPolicyCode = change.Policy;
+            booking.NewPriceDueAt = null;
+            await lookups.EndAssignmentOnCancelAsync(booking.Id, now, attemptToken).ConfigureAwait(false);
             if (fromStatus == BookingStatus.Requested)
             {
                 await reopener.ReopenAsync(booking, attemptToken).ConfigureAwait(false);

@@ -31,6 +31,7 @@ internal sealed partial class BookingTimerWorker(
                 var unanswered = await timers.CancelUnansweredRequestsAsync(stoppingToken).ConfigureAwait(false);
                 await timers.RemindOverdueAssignmentsAsync(stoppingToken).ConfigureAwait(false);
                 var unassigned = await timers.CancelUnassignedJobsAsync(stoppingToken).ConfigureAwait(false);
+                await timers.CancelWithoutNewPriceAsync(stoppingToken).ConfigureAwait(false);
                 await scope.ServiceProvider.GetRequiredService<JobRequestTimers>()
                     .ExpireRequestsAsync(stoppingToken).ConfigureAwait(false);
                 if (unanswered + unassigned > 0)
