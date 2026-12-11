@@ -166,3 +166,6 @@ version labels before launch. Submit notifications to applicants and the review 
   request expires.
 - Notifications and SignalR events for requests and quotes: outbox rows are written, nothing sends them yet.
 - `UNPAID_FEE_BLOCKS_BOOKING` waits for payments; quote reject reasons list (`quote-reject`) is still empty (KI-016).
+- Cancellation fees (D-063) are only recorded: paying them, the `pay` button and blocking new bookings until paid
+  wait for payments; chat read-only after cancel waits for chat; the `company-member-unavailable` reason list is
+  empty (KI-016).

@@ -33,4 +33,5 @@ public static class BookingActions
 
     /// <summary>History only: the provider did not answer in time.</summary>
     public const string Expire = "expire";
+    public const string Cancel = "cancel";
 }

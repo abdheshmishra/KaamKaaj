@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-10 (Phase 4 step 4.5b)
+Last updated: 2026-12-11 (Phase 4 step 4.6a)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -67,6 +67,8 @@ Full truth: `PROJECT_CONTEXT.md`.
   - Step 4.5b DONE: prices on a booking — inspection step, after-inspection / on-site / extra-work prices, approve,
     turn down (end or ask for a new price), withdraw, 24-hour new-price timer, extra-work flags (migration 016,
     D-062). 324 tests pass.
+  - Step 4.6 split in two (D-063). Step 4.6a DONE: cancellation — preview with fee and reasons, customer and provider
+    cancel, visit / inspection fee after travel, slot freed. No database change. 330 tests pass.
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
@@ -77,15 +79,15 @@ Full truth: `PROJECT_CONTEXT.md`.
 
 ## Not done / not verified
 - Fixed-price bookings work end to end (request → accept → assign → travel → arrival code → work → completion).
-  Quoted, inspection and "starting from" jobs work from request to completion, including extra work; cancellation
-  and disputes are step 4.6. No payments, reviews or events yet. Location rows are empty (KI-009).
+  Quoted, inspection and "starting from" jobs work from request to completion, including extra work. Cancellation
+  works (fees recorded, not collected). Problem reports / disputes are step 4.6b. No payments, reviews or events yet. Location rows are empty (KI-009).
 - Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
 
 ## Next 3 actions (in order)
-1. Step 4.6: cancellation, status history, dispute entry points (ROADMAP Phase 4).
+1. Step 4.6b: problem reports into `Disputed` (support case tables), then the Phase 4 exit check.
 2. Owner: quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 

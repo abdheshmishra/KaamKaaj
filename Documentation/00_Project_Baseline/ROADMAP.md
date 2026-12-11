@@ -136,7 +136,9 @@ Exit criteria (checked 2026-12-01 on the dev database, evidence in PROGRESS_LOG 
       timer, member job views, booked times out of search (migration 013, D-058).
 - [x] Step 4.4 Doing the job — start travel, arrival code, start work, work photos, completion code or in-app
       confirmation, customer code display / renewal (migration 014, D-059).
-- [ ] Cancellation, status history, dispute entry points.
+- [x] Step 4.6a Cancellation — cancel preview with fee and reasons, cancel for customer and provider, slot freed
+      (D-063).
+- [ ] Step 4.6b Problem reports into `Disputed` (support case tables), then the Phase 4 exit check.
 
 Exit: all allowed/forbidden transitions tested · concurrent accept can't double-assign · price changes need approval · completion needs customer confirmation.
 

@@ -44,7 +44,7 @@ public sealed class BookingResponseTests : IDisposable
         var detail = await Json(await _client.Get(worker.Account, $"{ProviderJobs}/{bookingId}"));
 
         var item = Assert.Single(inbox.GetProperty("items").EnumerateArray());
-        Assert.Equal(["accept", "reject"], Strings(item.GetProperty("allowedActions")));
+        Assert.Equal(["accept", "reject", "cancel"], Strings(item.GetProperty("allowedActions")));
         Assert.Equal("Sita", item.GetProperty("customer").GetProperty("firstName").GetString());
         Assert.Equal("Test Metro", item.GetProperty("area").GetProperty("municipality").GetString());
         Assert.True(inbox.GetProperty("onDuty").GetBoolean());

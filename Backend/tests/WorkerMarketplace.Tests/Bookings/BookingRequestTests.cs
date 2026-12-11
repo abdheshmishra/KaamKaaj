@@ -103,7 +103,7 @@ public sealed class BookingRequestTests : IDisposable
         Assert.StartsWith("WM-", summary.GetProperty("bookingNumber").GetString());
         Assert.Equal("Requested", summary.GetProperty("status").GetString());
         Assert.Equal(600m, summary.GetProperty("estimatedTotal").GetDecimal());
-        Assert.Empty(summary.GetProperty("allowedActions").EnumerateArray());
+        Assert.Equal(["cancel"], Strings(summary.GetProperty("allowedActions")));
 
         var saved = await _factory.WithDbValueAsync(db =>
             db.Set<Booking>().SingleAsync(b => b.PublicId == Guid.Parse(bookingId)));

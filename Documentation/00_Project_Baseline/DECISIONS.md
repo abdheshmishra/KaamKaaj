@@ -685,3 +685,26 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
   now carry the quote and version in their key, so a second one is not taken for a duplicate.
 - Settings added to `Quotes`: new price due within 24 hours, job ends at the 3rd turned-down price.
 - Why: completes quotation jobs end to end — inspection, on-site pricing and extra work — as agreed in D-060.
+
+### D-063 | 2026-12-11 | ACCEPTED — Step 4.6 split in two; part 1 = cancellation
+- Step 4.6 is split like 4.5 (D-061):
+  - **4.6a (done):** `GET /bookings/{id}/cancel-preview` and `POST /bookings/{id}/cancel` for the customer and the
+    provider side, and the `cancel` button in `allowedActions`.
+  - **4.6b (next):** problem reports into `Disputed` (`POST /bookings/{id}/report-problem`), which needs the support
+    case tables (`trs.Cases`, `trs.CaseMessages`), then the Phase 4 exit check.
+- Who can cancel: the customer and the provider side (individual worker, company admin — also while the provider is
+  suspended), from `Requested` up to `QuotationApproved` (never once work has started; report a problem instead).
+  Company members get 403 and ask their admin.
+- Customer fee: free until the worker sets off; after that the booking's visit fee, or the inspection fee for an
+  inspection visit. The customer sends the fee shown in the preview; if it has changed (the worker set off in
+  between) the answer is 409 `CANCELLATION_FEE_CHANGED` with the new preview.
+- Provider side: no fee; reason from `provider-cancel` (company admins may also use `company-member-unavailable`,
+  which is still empty — KI-016); `CancelledByRole` = `Provider` (the history row says `CompanyAdmin` when the admin
+  did it). The preview says the cancellation is recorded and reviewed (D-060).
+- Every cancel ends the job's assignment (the time is free again), ends live arrival / completion codes, takes back
+  prices still waiting for the customer (`Withdrawn`), and reopens the request for a booking chosen from quotes that
+  was still `Requested`.
+- Not built yet (no payments module): the fee is only recorded (`feeStatus` `Unpaid`); taking payment, the `pay`
+  button and `UNPAID_FEE_BLOCKS_BOOKING` come with payments. Chat read-only after cancel comes with chat.
+- Existing tests now expect `cancel` in `allowedActions` where a booking can be cancelled.
+- Why: cancellation is self-contained and needed by every booking type; disputes need a new module's tables.

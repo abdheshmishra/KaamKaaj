@@ -62,6 +62,11 @@ internal static class AllowedActions
             actions.Add(BookingActions.FlagExtraWork);
         }
 
+        if (canAnswer && BookingStatuses.Cancellable.Contains(booking.Status))
+        {
+            actions.Add(BookingActions.Cancel);
+        }
+
         return actions;
     }
 
@@ -99,11 +104,18 @@ internal static class AllowedActions
         _ => [],
     };
 
-    /// <summary>The customer shows codes while the worker is on the way and after the work is submitted.</summary>
-    private static IReadOnlyList<string> ForCustomer(Booking booking) => booking.Status switch
+    /// <summary>
+    /// The customer shows codes while the worker is on the way and after the work is submitted, and can cancel until
+    /// the work starts.
+    /// </summary>
+    private static IReadOnlyList<string> ForCustomer(Booking booking)
     {
-        BookingStatus.WorkerEnRoute => [BookingActions.ShowArrivalCode],
-        BookingStatus.WorkSubmitted => [BookingActions.ShowCompletionCode, BookingActions.ConfirmCompletion],
-        _ => [],
-    };
+        IEnumerable<string> codes = booking.Status switch
+        {
+            BookingStatus.WorkerEnRoute => [BookingActions.ShowArrivalCode],
+            BookingStatus.WorkSubmitted => [BookingActions.ShowCompletionCode, BookingActions.ConfirmCompletion],
+            _ => [],
+        };
+        return BookingStatuses.Cancellable.Contains(booking.Status) ? [.. codes, BookingActions.Cancel] : [.. codes];
+    }
 }

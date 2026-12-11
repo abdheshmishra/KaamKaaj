@@ -4,6 +4,33 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-11 (32)
+Phase / milestone: Phase 4 — step 4.6a cancellation
+Status: Phase 4 IN PROGRESS; step 4.6a DONE, step 4.6b next
+
+### Completed
+- Step 4.6 split in two (D-063). Part 1 built: cancel preview (fee, reasons, why a fee applies) and cancel for the
+  customer and the provider side; free until the worker sets off, then visit fee (inspection fee for inspection
+  visits); fee-changed check; slot freed, codes ended, waiting prices withdrawn, request reopened for a quote booking
+  still waiting for the provider; `cancel` added to `allowedActions`.
+- No database change in this step.
+
+### Tests performed
+- `dotnet build` → 0 warnings, 0 errors.
+- `dotnet test` with `WM_TEST_DB` → **330 passed, 0 failed, 0 skipped** (6 new: free cancel frees the slot, visit fee
+  after travel with the fee-changed check and "other" needing a note, provider cancel with its own reasons and no fee,
+  no cancel once work starts / stranger 404 / company member 403 / admin can, quote booking cancel reopens the
+  request, inspection fee rule). 7 existing tests updated to expect the new `cancel` button.
+- Dev database clean after tests: 0 bookings, 0 requests, 1 user.
+
+### Decisions made
+- D-063 step 4.6 split and the cancellation rules.
+
+### Next
+- Step 4.6b: problem reports into `Disputed` (support case tables), then the Phase 4 exit check.
+
+---
+
 ## Session 2026-12-10 (31)
 Phase / milestone: Phase 4 — step 4.5b prices on a booking
 Status: Phase 4 IN PROGRESS; step 4.5b DONE

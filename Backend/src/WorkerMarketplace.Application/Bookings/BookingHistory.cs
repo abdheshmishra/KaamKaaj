@@ -53,6 +53,7 @@ public sealed class BookingHistory(IAppDbContext db, OutboxWriter outbox, IReque
         BookingActions.Accept => "accepted",
         BookingActions.Reject => "rejected",
         BookingActions.Expire => "expired",
+        BookingActions.Cancel => "cancelled",
         BookingActions.StartTravel => "en-route",
         BookingActions.VerifyArrival => "arrived",
         BookingActions.StartWork => "in-progress",

@@ -56,11 +56,11 @@ public sealed class BookingWorkTests : IDisposable
             new { code = completionCode }));
 
         Assert.Equal("WorkerEnRoute", travelling.GetProperty("status").GetString());
-        Assert.Equal(["verify-arrival"], Strings(travelling.GetProperty("allowedActions")));
+        Assert.Equal(["verify-arrival", "cancel"], Strings(travelling.GetProperty("allowedActions")));
         Assert.Equal("no-store", arrivalAnswer.Headers.CacheControl?.ToString());
-        Assert.Equal(["show-arrival-code"], Strings(customerView.GetProperty("allowedActions")));
+        Assert.Equal(["show-arrival-code", "cancel"], Strings(customerView.GetProperty("allowedActions")));
         Assert.Equal("Arrived", arrived.GetProperty("status").GetString());
-        Assert.Equal(["start-work"], Strings(arrived.GetProperty("allowedActions")));
+        Assert.Equal(["start-work", "cancel"], Strings(arrived.GetProperty("allowedActions")));
         Assert.Equal("InProgress", working.GetProperty("status").GetString());
         Assert.Equal("WorkSubmitted", submitted.GetProperty("status").GetString());
         Assert.Equal("Completed", completed.GetProperty("status").GetString());
@@ -204,7 +204,7 @@ public sealed class BookingWorkTests : IDisposable
         Assert.Equal(HttpStatusCode.Conflict, skipToWork.StatusCode);
         var conflict = await Json(skipToWork);
         Assert.Equal("Accepted", conflict.GetProperty("currentStatus").GetString());
-        Assert.Equal(["start-travel"], Strings(conflict.GetProperty("allowedActions")));
+        Assert.Equal(["start-travel", "cancel"], Strings(conflict.GetProperty("allowedActions")));
         Assert.Equal(HttpStatusCode.Forbidden, customerTravels.StatusCode);
         Assert.Equal("OTP_NOT_AVAILABLE", await Code(noCodeYet));
         Assert.Equal(HttpStatusCode.NotFound, wrongPurpose.StatusCode);

@@ -17,6 +17,14 @@ public static class BookingStatuses
     /// <summary>The customer's "past" list.</summary>
     public static readonly IReadOnlyList<BookingStatus> Finished = [BookingStatus.Completed, BookingStatus.Refunded];
 
+    /// <summary>Statuses a booking can be cancelled from: everything before the work starts.</summary>
+    public static readonly IReadOnlyList<BookingStatus> Cancellable =
+    [
+        BookingStatus.Requested, BookingStatus.Assigned, BookingStatus.Accepted, BookingStatus.WorkerEnRoute,
+        BookingStatus.Arrived, BookingStatus.Inspection, BookingStatus.QuotationPending,
+        BookingStatus.QuotationApproved,
+    ];
+
     /// <summary>The provider's "past" list.</summary>
     public static readonly IReadOnlyList<BookingStatus> ProviderPast =
         [BookingStatus.Completed, BookingStatus.Cancelled, BookingStatus.Disputed, BookingStatus.Refunded];

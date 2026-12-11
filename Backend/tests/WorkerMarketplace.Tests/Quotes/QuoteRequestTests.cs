@@ -148,7 +148,7 @@ public sealed class QuoteRequestTests : IDisposable
         Assert.Equal("Quotation", selectedBody.GetProperty("bookingType").GetString());
         Assert.Equal("JOB_REQUEST_CLOSED", await Code(tooLate));
         Assert.Equal("QuotationApproved", accepted.GetProperty("status").GetString());
-        Assert.Equal(["start-travel"], Strings(accepted.GetProperty("allowedActions")));
+        Assert.Equal(["start-travel", "cancel"], Strings(accepted.GetProperty("allowedActions")));
         Assert.Equal("Booked", detail.GetProperty("status").GetString());
         Assert.Equal(bookingId, detail.GetProperty("bookedBookingId").GetString());
         Assert.Empty(detail.GetProperty("allowedActions").EnumerateArray());
@@ -339,7 +339,7 @@ public sealed class QuoteRequestTests : IDisposable
 
         Assert.Equal(HttpStatusCode.Forbidden, memberQuote.StatusCode);
         Assert.Equal("QuotationApproved", accepted.GetProperty("status").GetString());
-        Assert.Equal(["assign"], Strings(accepted.GetProperty("allowedActions")));
+        Assert.Equal(["assign", "cancel"], Strings(accepted.GetProperty("allowedActions")));
         var item = needsAction.GetProperty("items")[0];
         Assert.Equal(bookingId, item.GetProperty("publicId").GetString());
         Assert.Equal("assign-member", item.GetProperty("needsAction").GetString());

@@ -51,14 +51,14 @@ public sealed class BookingAssignmentTests : IDisposable
         var memberTimeline = await _client.Get(bikash, Booking(bookingId) + "/timeline");
         var customerDetail = await Json(await _client.Get(customer.Account, Booking(bookingId)));
 
-        Assert.Equal(["assign"], Strings(Assert.Single(needsAction.GetProperty("items").EnumerateArray())
+        Assert.Equal(["assign", "cancel"], Strings(Assert.Single(needsAction.GetProperty("items").EnumerateArray())
             .GetProperty("allowedActions")));
         Assert.Equal(HttpStatusCode.OK, assigned.StatusCode);
         var summary = await Json(assigned);
         Assert.Equal("Accepted", summary.GetProperty("status").GetString());
         Assert.Equal("Bikash", summary.GetProperty("member").GetProperty("firstName").GetString());
         Assert.False(summary.GetProperty("assignmentOverdue").GetBoolean());
-        Assert.Equal(["reassign"], Strings(summary.GetProperty("allowedActions")));
+        Assert.Equal(["reassign", "cancel"], Strings(summary.GetProperty("allowedActions")));
         Assert.Single(memberList.GetProperty("items").EnumerateArray());
         Assert.NotEqual(JsonValueKind.Null, memberDetail.GetProperty("address").GetProperty("text").ValueKind);
         var memberPrice = memberDetail.GetProperty("priceSummary");
