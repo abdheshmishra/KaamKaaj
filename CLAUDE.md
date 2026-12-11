@@ -19,6 +19,7 @@ The owner reads commit history to understand what changed, so every commit messa
 - **Body**: a short "What changed" list naming the files/areas and what each change means for the project,
   then "Why" in one line, then anything not done or still waiting ("Not done yet: …").
 - One topic per commit; never mention only the commit hash when telling the owner about a commit — give the title.
+- No `Co-Authored-By: Claude` line (or any Claude attribution) in commits or PRs — the author is abdheshmishra only.
 
 ## Environment notes
 - Windows; PowerShell is blocked by group policy — use Git Bash.
