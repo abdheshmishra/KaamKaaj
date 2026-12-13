@@ -67,6 +67,18 @@ and `-p:EnforceCodeStyleInBuild=false` (not committed).
 Action: install a .NET 9 SDK from the 9.0.1xx band, 9.0.101 or later (https://dotnet.microsoft.com/download/dotnet/9.0),
 then check `dotnet --version` in the repo and a clean `dotnet build` from `Backend/`. Needed before the Phase 4 exit check.
 
+### KI-022 | 2026-12-13 | Low — Dispute pieces waiting for later modules (D-064)
+- Nobody can read a case yet: `GET /cases`, case detail, adding messages, and showing the open case on the booking
+  come with the support work (Phase 10), as do `POST /cases` (complaints, no-shows, support contacts) and the
+  48-hour completion follow-up case.
+- Resolving a dispute (rework, refund, price reduction, back to `Completed`) and finishing or ending the worker's
+  assignment of a job disputed at hand-in come with the admin module.
+- `HasOpenDispute` is set, but nothing reads it until payments and payouts exist.
+- Notifications to the other side, the company admins and the support queue: the outbox row is written, nothing
+  sends it yet. SignalR `BookingStatusChanged` / `CaseUpdated` wait for Phase 8.
+- The `problem-report` list has no Nepali labels (KI-016) and still offers "No-show", which really belongs to the
+  separate no-show report.
+
 ## Resolved
 
 ### KI-003 | 2026-11-30 | Low — Git identity
@@ -160,7 +172,8 @@ version labels before launch. Submit notifications to applicants and the review 
 - The 48-hour "work submitted but not confirmed" follow-up case and reminders (`trs.Cases`, support module).
 - Wrong-code fraud rule (`trs.FraudFlags`), notifications and SignalR `OtpIssued`: outbox rows are written, nothing
   sends them yet.
-- Chat read-only 7 days after completion, review and dispute windows, `report-problem` (steps 4.6 and later).
+- Chat read-only 7 days after completion and the review window (later modules). The dispute window and
+  `report-problem` are done (step 4.6b, D-064).
 - Inspection and quote jobs (`start-inspection`, on-site quotes, extra-work blocking `submit-work`) — done in
   step 4.5b (D-062).
 - `GET /bookings/{id}/files` (seeing work photos) is not built yet.

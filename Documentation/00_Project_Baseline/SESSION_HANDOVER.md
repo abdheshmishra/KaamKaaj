@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-11 (Phase 4 step 4.6a)
+Last updated: 2026-12-13 (new PC, Phase 4 step 4.6b)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -69,29 +69,36 @@ Full truth: `PROJECT_CONTEXT.md`.
     D-062). 324 tests pass.
   - Step 4.6 split in two (D-063). Step 4.6a DONE: cancellation — preview with fee and reasons, customer and provider
     cancel, visit / inspection fee after travel, slot freed. No database change. 330 tests pass.
+  - Step 4.6b DONE: problem reports — `report-problem` puts the booking in `Disputed` and opens a dispute case with
+    the description and photos (`trs.Cases`, `trs.CaseMessages`, migration 017, D-064). 338 tests pass.
+  - Phase 4 exit check: NOT DONE yet (needs the SDK fix, KI-021).
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
 - Checks: every inventory screen has one spec with all 11 template fields; all 231 screen endpoints are covered by the
   API files; every table the API uses exists in the schema; all 7 database diagrams render.
-- SQL Server 192.168.9.85 (CCOMS-UAT, SQL 2016 SP3): database `WorkerMarketplace_Dev` has migrations 001–016
-  applied (KI-006).
+- New PC (2026-12-13, D-065): repo at `C:\KaamKaaj`; database `WorkerMarketplace_Dev` restored into local
+  `localhost\SQLEXPRESS` (SQL Server 2022 Express, Windows sign-in), migrations 001–017 applied. Connection string and
+  keys are in `dotnet user-secrets` on this PC. The old UAT server 192.168.9.85 is not used from here.
 
 ## Not done / not verified
 - Fixed-price bookings work end to end (request → accept → assign → travel → arrival code → work → completion).
   Quoted, inspection and "starting from" jobs work from request to completion, including extra work. Cancellation
-  works (fees recorded, not collected). Problem reports / disputes are step 4.6b. No payments, reviews or events yet. Location rows are empty (KI-009).
-- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020.
+  works (fees recorded, not collected). Problem reports open dispute cases, but nobody can read or resolve a case yet
+  (KI-022). No payments, reviews or events yet. Location rows are empty (KI-009).
+- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
-- Risks: KI-001 (.NET 9 support window), KI-006 (shared UAT server, sysadmin login — ask the DBA for a project-only login).
+- Risks: KI-001 (.NET 9 support window), KI-021 (this PC has only SDK 9.0.100, whose style checker is broken — install
+  9.0.101 or later in the 9.0.1xx band before relying on `dotnet build`).
 
 ## Next 3 actions (in order)
-1. Step 4.6b: problem reports into `Disputed` (support case tables), then the Phase 4 exit check.
+1. Install a newer .NET 9 SDK (KI-021), then the Phase 4 exit check: fresh throwaway database from scripts 001–017
+   twice and from EF, all tests on it, then delete it.
 2. Owner: quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
-"Continue the Worker Marketplace project in D:\KaamKaaj (branch develop). Read
+"Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue with the next unfinished Phase 4 step only."
+then do the Phase 4 exit check only."

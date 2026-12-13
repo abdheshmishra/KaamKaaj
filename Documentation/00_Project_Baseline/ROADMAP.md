@@ -1,6 +1,6 @@
 # ROADMAP — Worker Marketplace
 
-Last updated: 2026-11-30
+Last updated: 2026-12-13
 
 Checkbox `[~]` = drafted, not yet approved.
 
@@ -18,8 +18,8 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 | 0 | Project control and setup | M00 | Phase 0 | DONE |
 | 1 | Requirements and UX design (SRS, journeys, screens, ERD, API contracts) | M01, M02, M03 | Phases 1–4 | DONE |
 | 2 | Backend foundation and identity | M04 | Phase 5 | DONE |
-| 3 | Catalog, worker and company onboarding | M05 | Phase 6 | IN PROGRESS |
-| 4 | Booking and quotation engine | M06 | Phase 7 | NOT STARTED |
+| 3 | Catalog, worker and company onboarding | M05 | Phase 6 | DONE |
+| 4 | Booking and quotation engine | M06 | Phase 7 | IN PROGRESS |
 | 5 | Customer web application | M07 | Phase 8 | NOT STARTED |
 | 6 | Worker web and company portal | M07 | Phase 9 | NOT STARTED |
 | 7 | Mobile applications | M08 | Phase 10 | NOT STARTED |
@@ -138,7 +138,9 @@ Exit criteria (checked 2026-12-01 on the dev database, evidence in PROGRESS_LOG 
       confirmation, customer code display / renewal (migration 014, D-059).
 - [x] Step 4.6a Cancellation — cancel preview with fee and reasons, cancel for customer and provider, slot freed
       (D-063).
-- [ ] Step 4.6b Problem reports into `Disputed` (support case tables), then the Phase 4 exit check.
+- [x] Step 4.6b Problem reports into `Disputed` — report-problem, dispute case with description and photos,
+      payout hold flag (migration 017, D-064).
+- [ ] Phase 4 exit check (fresh database from scripts 001–017 and EF, all tests).
 
 Exit: all allowed/forbidden transitions tested · concurrent accept can't double-assign · price changes need approval · completion needs customer confirmation.
 

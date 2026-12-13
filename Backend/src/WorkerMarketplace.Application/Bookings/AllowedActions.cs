@@ -18,7 +18,7 @@ internal static class AllowedActions
     {
         if (caller == BookingCaller.Customer)
         {
-            return ForCustomer(booking);
+            return ForCustomer(booking, nowUtc);
         }
 
         var actions = new List<string>();
@@ -67,6 +67,11 @@ internal static class AllowedActions
             actions.Add(BookingActions.Cancel);
         }
 
+        if (CanReportProblem(booking, caller, nowUtc))
+        {
+            actions.Add(BookingActions.ReportProblem);
+        }
+
         return actions;
     }
 
@@ -79,6 +84,16 @@ internal static class AllowedActions
         || (booking.BookingType != BookingType.FixedPrice
             && booking.Status is BookingStatus.Accepted or BookingStatus.QuotationApproved
             && booking.EnRouteAt is null);
+
+    /// <summary>
+    /// The customer can report a problem instead of confirming handed-in work. After completion either side (not a
+    /// company member) can, for a few days.
+    /// </summary>
+    public static bool CanReportProblem(Booking booking, BookingCaller caller, DateTime nowUtc) =>
+        caller != BookingCaller.CompanyMember
+        && ((booking.Status == BookingStatus.WorkSubmitted && caller == BookingCaller.Customer)
+            || (booking.Status == BookingStatus.Completed && booking.CompletedAt is not null
+                && nowUtc <= booking.CompletedAt.Value.AddDays(BookingProblemService.DisputeWindowDays)));
 
     /// <summary>The history role written for a caller.</summary>
     public static string ActorRoleOf(BookingCaller caller) => caller switch
@@ -106,9 +121,9 @@ internal static class AllowedActions
 
     /// <summary>
     /// The customer shows codes while the worker is on the way and after the work is submitted, and can cancel until
-    /// the work starts.
+    /// the work starts. They can report a problem with handed-in or completed work.
     /// </summary>
-    private static IReadOnlyList<string> ForCustomer(Booking booking)
+    private static List<string> ForCustomer(Booking booking, DateTime nowUtc)
     {
         IEnumerable<string> codes = booking.Status switch
         {
@@ -116,6 +131,17 @@ internal static class AllowedActions
             BookingStatus.WorkSubmitted => [BookingActions.ShowCompletionCode, BookingActions.ConfirmCompletion],
             _ => [],
         };
-        return BookingStatuses.Cancellable.Contains(booking.Status) ? [.. codes, BookingActions.Cancel] : [.. codes];
+        var actions = codes.ToList();
+        if (BookingStatuses.Cancellable.Contains(booking.Status))
+        {
+            actions.Add(BookingActions.Cancel);
+        }
+
+        if (CanReportProblem(booking, BookingCaller.Customer, nowUtc))
+        {
+            actions.Add(BookingActions.ReportProblem);
+        }
+
+        return actions;
     }
 }

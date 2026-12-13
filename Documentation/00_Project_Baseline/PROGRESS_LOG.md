@@ -4,6 +4,49 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-13 (33)
+Phase / milestone: Phase 4 — new PC set-up, step 4.6b problem reports
+Status: Phase 4 IN PROGRESS; step 4.6b DONE, Phase 4 exit check next
+
+### Completed
+- New PC: the owner restored `WorkerMarketplace_Dev` into the local SQL Server 2022 Express (`localhost\SQLEXPRESS`).
+  Checked it matches: 56 tables, 16 migrations, 1 user. Connection string (Windows sign-in) and three new random
+  keys stored with `dotnet user-secrets` (D-065). `dotnet tool restore` needed the tool list re-saved first (Windows
+  had marked it as downloaded from another computer).
+- Step 4.6b (D-064): `POST /bookings/{id}/report-problem` — booking → `Disputed`, dispute case with description and
+  photos, payout hold flag, completion code ended, history and outbox rows; `report-problem` in `allowedActions`.
+- Migration 017 `SupportCases` + reviewed script `017_SupportCases.sql` (`trs.Cases`, `trs.CaseMessages` with
+  append-only trigger, sequence `trs.CaseNumberSeq`).
+
+### Tests performed
+- Before any change, on the restored database: `dotnet test` with `WM_TEST_DB` → 330 passed, 0 failed, 0 skipped;
+  API `GET /health/ready` → `{"status":"Healthy","checks":{"database":"Healthy"}}`.
+- Script 017 applied to `WorkerMarketplace_Dev` twice (`sqlcmd -E -C -b -I`) → both OK; afterwards 58 tables,
+  17 migrations, trigger `TR_CaseMessages_AppendOnly`, sequence `CaseNumberSeq` from 1001.
+  `migrations has-pending-model-changes` → no changes.
+- `dotnet test` with `WM_TEST_DB` → **338 passed, 0 failed, 0 skipped** (8 new: customer report at hand-in with
+  photo, case row, messages, due dates, code stops working, phones hidden; provider only after completion and
+  within 7 days; refusals and bad input; evidence cannot be changed; 4 due-date cases). 1 existing test updated
+  (a completed job now offers `report-problem`).
+- Dev database clean after tests: 0 bookings, 0 cases, 0 case messages, 1 user.
+- Build: this PC has only .NET SDK 9.0.100, whose code-style checker wrongly reports hundreds of errors in code that
+  built clean on 9.0.101 (KI-021). Builds and tests above ran with `-p:EnforceCodeStyleInBuild=false` and a
+  temporary `global.json` pin of 9.0.100 (not committed). Compiler and quality rules still ran: 0 warnings, 0 errors.
+
+### Decisions made
+- D-064 problem reports and dispute cases. D-065 local development database on this PC.
+
+### Open issues / blockers
+- KI-021: install a newer .NET 9 SDK (9.0.1xx band, 9.0.101 or later) on this PC.
+- KI-022: dispute pieces waiting for later modules.
+
+### Next 3 actions
+1. Install a newer .NET 9 SDK, then confirm a clean `dotnet build` with code-style checks on.
+2. Phase 4 exit check (fresh throwaway database from scripts 001–017 and EF, all tests, then delete).
+3. Owner: reason labels (KI-016), fee amounts (OD-04b), ward list (KI-009), catalog content (KI-011).
+
+---
+
 ## Session 2026-12-11 (32)
 Phase / milestone: Phase 4 — step 4.6a cancellation
 Status: Phase 4 IN PROGRESS; step 4.6a DONE, step 4.6b next

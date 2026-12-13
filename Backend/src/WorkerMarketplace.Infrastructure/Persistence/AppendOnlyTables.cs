@@ -51,6 +51,9 @@ public static class AppendOnlyTables
         new("bkg", "QuoteItems",
             ["Id", "QuoteVersionId", "LineNo", "ItemType", "Description", "Quantity", "Unit", "UnitPrice"],
             []),
+        new("trs", "CaseMessages",
+            ["Id", "PublicId", "CaseId", "AuthorUserId", "Visibility", "Body", "FileId", "CreatedAt", "CreatedByUserId"],
+            []),
     ];
 
     public static Definition Get(string schema, string table) =>

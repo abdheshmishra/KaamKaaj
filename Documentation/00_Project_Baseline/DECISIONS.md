@@ -709,6 +709,27 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
 - Existing tests now expect `cancel` in `allowedActions` where a booking can be cancelled.
 - Why: cancellation is self-contained and needed by every booking type; disputes need a new module's tables.
 
+### D-064 | 2026-12-13 | ACCEPTED — Step 4.6b: problem reports open a dispute case
+- New endpoint `POST /bookings/{id}/report-problem` and the `report-problem` button in `allowedActions`.
+- Who and when: the customer instead of confirming handed-in work (`WorkSubmitted`); the customer or the provider side
+  (individual worker, company admin) up to 7 days after `CompletedAt`. Company members get 403 and tell their admin.
+  Provider at `WorkSubmitted` → 403; after 7 days → 422 `DISPUTE_WINDOW_CLOSED`; other statuses → 409.
+- Effects, in one transaction: booking → `Disputed`, `HasOpenDispute = 1` (holds payout/refund once payments exist),
+  live completion code ended, a `trs.Cases` row (`Dispute`, `Open`, number `CS-1001` upwards from the sequence
+  `trs.CaseNumberSeq`), the description and each photo as `trs.CaseMessages` rows (`Parties`, append-only trigger),
+  a status-history row (`report-problem`, the category as reason) and an outbox row `booking.disputed`.
+- The case is "against" the other side: the provider's owner (individual worker or company owner) when the customer
+  reports, the customer when the provider reports.
+- Due dates (D-023 support 9:00–18:00 Kathmandu every day): first answer 4 support hours after the report; settled
+  within 3 support days = 27 support hours. Support works every day, so "working days" are support days.
+- Photos: up to 5, uploaded with purpose `CaseEvidence`; a photo can be on only one case.
+- At `WorkSubmitted` the worker's assignment stays current; the outcome (admin module) finishes or ends it.
+- Only `trs.Cases` and `trs.CaseMessages` are built now (migration 017). Reading cases (`GET /cases`, case detail),
+  `POST /cases` for complaints / no-shows / support contacts, recommendations and resolutions come with the support
+  and admin work (Phase 10). The C# class for `trs.Cases` is `SupportCase` because `Case` is a reserved word in
+  other .NET languages (analyzer rule CA1716).
+- Why: completes the booking state machine's dispute entry so Phase 4 can be closed.
+
 ### D-065 | 2026-12-13 | ACCEPTED — Development database on this PC is a local SQL Server 2022 Express (adds to D-030)
 - The project moved to a new PC. The owner restored `WorkerMarketplace_Dev` into the local instance
   `localhost\SQLEXPRESS` (SQL Server 2022 Express, database compatibility level 130 kept from the backup).

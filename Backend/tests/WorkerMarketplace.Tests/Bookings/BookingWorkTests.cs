@@ -64,7 +64,7 @@ public sealed class BookingWorkTests : IDisposable
         Assert.Equal("InProgress", working.GetProperty("status").GetString());
         Assert.Equal("WorkSubmitted", submitted.GetProperty("status").GetString());
         Assert.Equal("Completed", completed.GetProperty("status").GetString());
-        Assert.Empty(completed.GetProperty("allowedActions").EnumerateArray());
+        Assert.Equal(["report-problem"], Strings(completed.GetProperty("allowedActions")));
 
         var booking = await StoredAsync(bookingId);
         Assert.Equal(CompletionMethod.CustomerCodeViaProvider, booking.CompletionMethod);
