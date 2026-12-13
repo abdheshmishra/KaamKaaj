@@ -708,3 +708,11 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
   button and `UNPAID_FEE_BLOCKS_BOOKING` come with payments. Chat read-only after cancel comes with chat.
 - Existing tests now expect `cancel` in `allowedActions` where a booking can be cancelled.
 - Why: cancellation is self-contained and needed by every booking type; disputes need a new module's tables.
+
+### D-065 | 2026-12-13 | ACCEPTED — Development database on this PC is a local SQL Server 2022 Express (adds to D-030)
+- The project moved to a new PC. The owner restored `WorkerMarketplace_Dev` into the local instance
+  `localhost\SQLEXPRESS` (SQL Server 2022 Express, database compatibility level 130 kept from the backup).
+- The connection uses Windows sign-in (`Integrated Security=True`), so there is no password; it is still kept in
+  `dotnet user-secrets`, not in Git. New random signing keys were generated for this PC (old sign-in tokens from
+  the other PC no longer work, which is fine for development).
+- The shared UAT server 192.168.9.85 (D-030, KI-006) is no longer used from this PC.

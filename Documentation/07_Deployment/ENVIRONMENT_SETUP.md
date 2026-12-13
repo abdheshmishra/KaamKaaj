@@ -32,6 +32,24 @@ Files: `C:\Program Files\Microsoft SQL Server\MSSQL13.MSSQLSERVER\MSSQL\DATA\Wor
 Development connection string (password via `dotnet user-secrets` only):
 `Data Source=192.168.9.85;Initial Catalog=WorkerMarketplace_Dev;User Id=sanima;Password=<secret>;TrustServerCertificate=True;Encrypt=True`
 
+### This PC (from 2026-12-13, D-065)
+The project moved to a new PC. The database was restored from a backup into the local instance:
+
+| Item | Result |
+|---|---|
+| Server | `localhost\SQLEXPRESS` — SQL Server 2022 Express (MSSQL16) |
+| Sign-in | Windows (`Integrated Security=True`) — no password |
+| Database | `WorkerMarketplace_Dev` (compatibility level 130, as restored) |
+| SSMS | Server `localhost\SQLEXPRESS`, Windows Authentication, "Trust server certificate" ticked |
+| .NET SDK | only 9.0.100 installed — install 9.0.101 or later in the 9.0.1xx band (KI-021) |
+
+Connection string (in `dotnet user-secrets` and `WM_TEST_DB`):
+`Data Source=localhost\SQLEXPRESS;Initial Catalog=WorkerMarketplace_Dev;Integrated Security=True;TrustServerCertificate=True;Encrypt=True`
+Apply scripts with `sqlcmd -S "localhost\SQLEXPRESS" -E -C -d WorkerMarketplace_Dev -b -I -i Database/Scripts/NNN_<Name>.sql`.
+No Python here: generate random keys with `openssl rand -base64 48` in Git Bash.
+If `dotnet tool restore` says `.config/dotnet-tools.json` "came from another computer", save the file again (copy it
+over itself) to clear the downloaded-file mark.
+
 ## Required before Phase 2
 1. **.NET SDK 9.0.101** (already installed; pinned by `global.json`, D-031). Verify inside the repo: `dotnet --version` → `9.0.101`. Do not install .NET 10 on this PC (owner decision).
 2. **SQL Server 2022 Developer Edition** (free) + **SSMS**. Verify:

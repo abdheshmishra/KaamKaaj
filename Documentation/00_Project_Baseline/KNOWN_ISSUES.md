@@ -39,6 +39,9 @@ app store developer accounts.
   consider masked calling later.
 
 ### KI-006 | 2026-11-30 | Medium — Proposed SQL Server is a shared UAT server with a sysadmin login
+**Update 2026-12-13 (D-065):** on the new PC development uses a local SQL Server 2022 Express with Windows sign-in, so
+the shared server and its sysadmin login are no longer used from here. The points below still apply if anyone goes back
+to 192.168.9.85.
 Owner supplied `192.168.9.85` (`CCOMS-UAT`), login `sanima`, database `SwiftVerification`. Connection works.
 Concerns before using it for Phase 2:
 - DONE 2026-11-30: separate database `WorkerMarketplace_Dev` created (empty, SIMPLE recovery). Migrations must
@@ -55,6 +58,14 @@ Concerns before using it for Phase 2:
 The SRS doesn't say how many bookings a company may hold at the same time. Proposed rule in DATABASE_SCHEMA §7:
 a company can accept a booking only if at least one active, on-duty, available member exists for that slot.
 Must be decided before Phase 4 (booking engine).
+
+### KI-021 | 2026-12-13 | Medium — This PC has .NET SDK 9.0.100, whose code-style checker is broken
+Only SDK 9.0.100 is installed here; `global.json` asks for 9.0.101 (rolling forward within 9.0.x), so `dotnet` refuses
+to run. With 9.0.100 the build's code-style checks report about 1,500 errors in code that built clean on 9.0.101
+(rules IDE0022, IDE0008, IDE0046, IDE0055 on long-standing files). Session 33 worked around it with a temporary pin
+and `-p:EnforceCodeStyleInBuild=false` (not committed).
+Action: install a .NET 9 SDK from the 9.0.1xx band, 9.0.101 or later (https://dotnet.microsoft.com/download/dotnet/9.0),
+then check `dotnet --version` in the repo and a clean `dotnet build` from `Backend/`. Needed before the Phase 4 exit check.
 
 ## Resolved
 
