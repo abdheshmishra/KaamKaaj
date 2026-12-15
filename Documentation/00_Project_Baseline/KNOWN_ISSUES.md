@@ -80,8 +80,7 @@ Action (Phase 11 QA): add a load-style test with separate connections against a 
 ### KI-024 | 2026-12-15 | Low — Frontend tools still to settle in later Phase 5 steps (D-067)
 - The API type generator (openapi-typescript 7) does not support TypeScript 7 yet, so `npm run api-types` runs it
   through npx with TypeScript 5. It is not a project dependency. Action: switch back when it supports TypeScript 7.
-- The Nepali (BS) date converter is not chosen yet; no screen shows dates so far. Action: choose it (with a licence
-  check) in step 5.4, when booking dates first appear.
+- ~~The Nepali (BS) date converter is not chosen yet.~~ Closed 2026-12-15: `nepali-date-converter` chosen (D-069).
 - Node 22 is a portable copy on this PC, not on PATH (D-068). Action: owner may install Node 22 LTS normally later.
 - No end-to-end browser test yet (Playwright). Action: step 5.8 exit check.
 - Step 5.2 left out: profile photo (C-12; with the uploads work in 5.4, which first needs photo upload), map pin on
@@ -89,6 +88,10 @@ Action (Phase 11 QA): add a load-style test with separate connections against a 
   buttons on the account notice (5.7 and Phase 9), Notifications & language screen (C-13, Phase 8). Provider roles are
   listed on the role screen but can be chosen only when the provider web exists (Phase 6).
 - Terms of service and Privacy policy pages say the text is being prepared (KI-013).
+- Step 5.3 left out: on the home page, recent bookings and quote requests (with 5.4 and 5.5), notifications (Phase 8),
+  the unpaid-fee banner (Phase 9) and the area chip (visitors choose the area on the booking form instead); reviews on
+  the provider profile (step 5.6, shows "No reviews yet"); "Get quotes" buttons (5.5); choosing a provider (5.4).
+  Category icons show the first letter until an admin uploads icons.
 
 ## Resolved
 

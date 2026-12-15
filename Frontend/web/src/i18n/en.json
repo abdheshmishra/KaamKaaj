@@ -16,7 +16,15 @@
   },
   "home": {
     "title": "Find help at home",
-    "intro": "Book trusted workers for repairs, cleaning and more."
+    "intro": "Book trusted workers for repairs, cleaning and more.",
+    "greeting": "Namaste, {{name}}",
+    "searchLabel": "Search services",
+    "searchPlaceholder": "e.g. tap, wiring, cleaning",
+    "searchOffline": "Search needs an internet connection.",
+    "categories": "Services",
+    "results": "Search results",
+    "noResults": "No services match '{{q}}'.",
+    "noCategories": "Services aren't available right now. Please check back later."
   },
   "bookings": {
     "title": "My bookings",
@@ -220,5 +228,134 @@
     "ward": "Ward",
     "choose": "Choose…",
     "wardNo": "Ward {{no}}"
+  },
+  "price": {
+    "byQuote": "Price by quote",
+    "unit": "unit",
+    "from": "From {{money}}",
+    "fromPerUnit": "From {{money}} per {{unit}}",
+    "fromPerHour": "From {{money}}/hour (min {{hours}} h)",
+    "fromPlusQuote": "From {{money}} + on-site quote",
+    "quoteOnly": "Providers send you a quote; you choose one before any work starts.",
+    "rangeFixed": "Providers charge {{min}} – {{max}} for this job.",
+    "rangePerUnit": "{{min}} – {{max}} per {{unit}}. You'll enter how many {{unit}} you need.",
+    "rangePerHour": "{{min}} – {{max}} per hour, minimum {{hours}} hours. You'll enter the estimated hours.",
+    "rangeStartingFrom": "From {{min}}. The final price is agreed on a quote you approve.",
+    "rateFixed": "{{money}} fixed",
+    "ratePerUnit": "{{money}} per {{unit}}",
+    "ratePerHour": "{{money}} per hour",
+    "rateFrom": "From {{money}}"
+  },
+  "category": {
+    "empty": "No services in this category right now.",
+    "fixedPrice": "Fixed price",
+    "getQuotes": "Get quotes"
+  },
+  "service": {
+    "howPrice": "How the price works",
+    "included": "What's included",
+    "visitFee": "Visit fee",
+    "cancellation": "Cancellation",
+    "cancellationText": "Free to cancel until the provider starts travelling. After that, the visit fee applies and must be paid before you can book again.",
+    "payAfter": "Pay after the work is done. No extra charge without your approval.",
+    "bookNow": "Book now",
+    "inactive": "This service is no longer available.",
+    "otherServices": "See other services",
+    "offline": "You're offline. Connect to the internet to continue.",
+    "quotesSoon": "Asking for quotes opens soon on the web."
+  },
+  "book": {
+    "step": "Step {{n}} of {{total}}",
+    "title": "Book {{service}}",
+    "where": "Where",
+    "when": "Date & time",
+    "day": "Day",
+    "time": "Time",
+    "today": "Today",
+    "addAddress": "Add a new address",
+    "noAddresses": "Add an address to continue.",
+    "areaHelper": "You'll add your exact address after you sign in.",
+    "chooseWhere": "Choose where the work is.",
+    "chooseWhereFirst": "Choose where the work is to see free times.",
+    "chooseSlot": "Choose a time.",
+    "noProvider": "No one free",
+    "noSlotsDay": "No times left on this day. Try another day.",
+    "hours": "Estimated hours (minimum {{min}})",
+    "units": "How many {{unit}}?",
+    "quantityHelper": "Used to estimate your total.",
+    "quantityInvalid": "Enter a whole number from {{min}} to {{max}}.",
+    "respondSameDay": "Providers have {{minutes}} minutes to respond to same-day requests.",
+    "respondScheduled": "Providers have up to {{hours}} hours to respond.",
+    "seeProviders": "See available providers"
+  },
+  "providers": {
+    "title": "Choose a provider",
+    "sort": "Sort",
+    "sortRecommended": "Recommended",
+    "sortRating": "Rating",
+    "sortPrice": "Price",
+    "recommendedExplained": "Sorted by soonest availability, then rating (after 3 reviews), then completed jobs. New providers are sometimes shown near the top so they get a fair start.",
+    "filters": "Filters ({{n}})",
+    "type": "Provider type",
+    "any": "Any",
+    "individual": "Individual",
+    "company": "Company",
+    "minRating": "Minimum rating",
+    "ratingAtLeast": "{{n}}★ and up",
+    "labelsFilter": "Verification",
+    "clearFilters": "Clear filters",
+    "count_one": "{{n}} provider",
+    "count_other": "{{n}} providers",
+    "noMatch": "No providers match your filters.",
+    "noneFree": "No providers are free for this slot in your area.",
+    "tryAnotherTime": "Try another time",
+    "loadMore": "Load more",
+    "about": "about {{money}}",
+    "freeAt": "Free at {{time}}",
+    "nextFree": "Next free: {{when}}",
+    "hoursShort": "h",
+    "missingDetails": "Choose the place and time first.",
+    "chooseDetails": "Choose place and time",
+    "offlineNote": "Availability may have changed."
+  },
+  "provider": {
+    "labels": "Verification",
+    "new": "New",
+    "ratingLabel": "Rated {{rating}} out of 5 from {{count}} reviews",
+    "reviews_one": "{{n}} review",
+    "reviews_other": "{{n}} reviews",
+    "jobs_one": "{{n}} job completed",
+    "jobs_other": "{{n}} jobs completed",
+    "memberSince": "Member since {{date}}",
+    "backToResults": "Back to results",
+    "notTakingBookings": "Not taking new bookings right now.",
+    "services": "Services and rates",
+    "noServices": "No services listed.",
+    "minHours": "min {{n}} h",
+    "areas": "Areas served",
+    "wards": "Ward {{list}}",
+    "showAll": "Show all",
+    "nextAvailable": "Next available",
+    "noFreeSlots": "No free slots in the next 14 days.",
+    "reviewsTitle": "Reviews",
+    "noReviews": "No reviews yet."
+  },
+  "badge": {
+    "IdVerified": {
+      "name": "ID verified",
+      "what": "An administrator compared the citizenship certificate or national ID with a live selfie."
+    },
+    "BusinessVerified": {
+      "name": "Business verified",
+      "what": "An administrator checked the company registration and PAN/VAT documents."
+    },
+    "SkillChecked": {
+      "name": "Skill checked",
+      "what": "An administrator checked a skill certificate or proof of work for this category."
+    },
+    "PhoneVerified": {
+      "name": "Phone verified",
+      "what": "The mobile number was confirmed with a one-time code."
+    }
   }
 }

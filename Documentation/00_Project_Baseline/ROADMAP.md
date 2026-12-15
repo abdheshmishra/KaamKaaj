@@ -170,7 +170,9 @@ service · 5.4 fixed-price booking · 5.5 quotes · 5.6 reviews · 5.7 complaint
   API types, tests, `seed-dev-data` sample data. Evidence: PROGRESS_LOG session 35.
 - [x] 5.2 Sign-in and account (2026-12-15): A-01…A-04, A-06, C-01, C-11, C-12, C-28 + signed-in devices. Evidence:
   PROGRESS_LOG session 36.
-- [ ] 5.3 Finding a service · [ ] 5.4 Fixed-price booking · [ ] 5.5 Quotes
+- [x] 5.3 Finding a service (2026-12-15): C-02, C-03, C-04, C-06, C-07 and the place-and-time part of C-05 (D-069).
+  Evidence: PROGRESS_LOG session 37.
+- [ ] 5.4 Fixed-price booking · [ ] 5.5 Quotes
 - [ ] 5.6 Reviews · [ ] 5.7 Complaints · [ ] 5.8 Exit check
 
 Phase scope (from the baseline):

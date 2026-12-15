@@ -4,6 +4,51 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-15 (37)
+Phase / milestone: Phase 5 — step 5.3 finding a service
+Status: DONE (step 5.3)
+
+### Completed
+- C-02 home: categories, search (300 ms pause, 2+ letters, Nepali text works), greeting by first name.
+- C-03 services in a category: price line by basis (fixed, per unit, per hour with minimum, starting-from, by quote)
+  and Fixed price / Get quotes tags. C-04 service detail: how the price works, what's included, visit fee with the
+  admin's own wording, cancellation and pay-after-work notes, Book now; withdrawn service message.
+- C-05 first part (D-069): saved address or area picker, 14 day chips, slots in Nepal time marked "No one free",
+  hours or units with limits, response-time note; kept in the browser tab only.
+- C-06 provider results: sort, filters (type, minimum rating, verification), count, Load more, empty states;
+  card with labels, "New" under 3 reviews, rate and estimated total, free time.
+- C-07 provider profile: labels that explain what was checked, member since, jobs, services and rates, areas,
+  next 5 free times, back to results. No phone, full name or address.
+- Money in Nepali grouping (Rs. 1,50,000 / रु.), BS dates first in Nepali mode (`nepali-date-converter`, D-069).
+- Area picker moved to its own file; after "Add a new address" from booking, the customer comes back to booking
+  with the new address chosen. Booking and provider pages load on demand.
+
+### Tests performed
+- `npx tsc -b` clean; `npm run lint` no findings; `npm test` → 9 files, **59 passed** (17 new: money and Nepal
+  dates incl. the BS day, home search, category price lines, service page, quote-only and withdrawn services,
+  visitor place-and-time to results, per-hour limits, saved address, filters, empty results, provider profile);
+  `npm run build` → built, no size warning (main 492 kB / 152 kB compressed).
+- Browser against the real API and sample data: search "tap" → Tap repair from Rs. 400; Plumbing and Cleaning
+  lists; Home cleaning page (Rs. 300 – Rs. 600 per hour, min 2 h); as a visitor Sample Metro ward 3, 3 hours →
+  today's free times 10:30 AM–3:00 PM, the same as the API answered for 3 hours; Wed 16 Dec 9:00 AM →
+  3 providers (Rs. 360 / 450 / 540 per hour, about Rs. 1,080 / 1,350 / 1,620); Company filter → "No providers match
+  your filters."; Maya G. profile with 5 services, wards 1–5, next free times; Nepali mode shows
+  "बुधबार ०१ पौष (16 Dec), ८:०० AM" (leading zero then removed and covered by a test), रु. ५४०, मंसिर २०८३ देखि सदस्य.
+- Signed-in booking with a saved address was checked by the automated test only, not in the browser.
+
+### Decisions made
+- D-069 Nepali date library chosen; step 5.3 includes the place-and-time part of C-05; booking pages load on demand.
+
+### Open issues / blockers
+- KI-024: date converter closed; 5.3 leftovers listed. Owner inputs unchanged.
+
+### Next 3 actions
+1. Step 5.4: fixed-price booking (needs photo upload).
+2. Step 5.5: quotes.
+3. Owner inputs still open: KI-013 legal texts, KI-016, OD-04b, KI-009, KI-011.
+
+---
+
 ## Session 2026-12-15 (36)
 Phase / milestone: Phase 5 — step 5.2 sign-in and account
 Status: DONE (step 5.2)

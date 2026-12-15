@@ -14,17 +14,27 @@ import { AccountPage } from '../pages/AccountPage'
 import { BookingsPage } from '../pages/BookingsPage'
 import { HomePage } from '../pages/HomePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
+import { LoadingState } from '../components/States'
 import { AppShell } from './AppShell'
 import { FocusLayout } from './FocusLayout'
+import { CategoryPage } from '../catalog/CategoryPage'
+import { ServicePage } from '../catalog/ServicePage'
 
 export const routes: RouteObject[] = [
   {
     element: <AppShell />,
+    HydrateFallback: LoadingState,
     children: [
       { index: true, element: <HomePage /> },
       { path: 'account', element: <AccountPage /> },
       { path: 'help', element: <HelpPage /> },
       { path: 'help/:topic', element: <HelpPage /> },
+      { path: 'categories/:categoryId', element: <CategoryPage /> },
+      { path: 'services/:serviceId', element: <ServicePage /> },
+      // Booking and provider pages load on demand: they bring the Nepali calendar converter.
+      { path: 'services/:serviceId/book', lazy: async () => ({ Component: (await import('../booking/WhereWhenPage')).WhereWhenPage }) },
+      { path: 'services/:serviceId/providers', lazy: async () => ({ Component: (await import('../booking/ProvidersPage')).ProvidersPage }) },
+      { path: 'providers/:providerId', lazy: async () => ({ Component: (await import('../providers/ProviderProfilePage')).ProviderProfilePage }) },
       {
         element: <RequireSignIn reason="bookings" />,
         children: [{ path: 'bookings', element: <BookingsPage /> }],
@@ -44,6 +54,7 @@ export const routes: RouteObject[] = [
   },
   {
     element: <FocusLayout />,
+    HydrateFallback: LoadingState,
     children: [
       { path: 'welcome', element: <WelcomePage /> },
       { path: 'sign-in', element: <SignInPage /> },

@@ -801,3 +801,17 @@ clearly fake areas, services and providers. It refuses to run outside Developmen
   zip (v22.24.0, checked against the nodejs.org SHA-256 list) is unpacked in `C:\Users\ACER\tools\node22`. Commands
   add it to `PATH` for the session. Installing it properly later changes nothing in the project.
 - The owner should still look over D-067 when back; any change becomes a new decision.
+
+### D-069 | 2026-12-15 | ACCEPTED — Nepali date library chosen; step 5.3 includes choosing place and time
+- **Nepali (BS) dates:** `nepali-date-converter` 3.4.2 (MIT licence, no dependencies of its own, updated 2026-10).
+  It turns AD dates into Bikram Sambat for Nepali mode (D-024), e.g. 15 Dec 2026 → २९ मंसिर २०८३. It is chosen in
+  step 5.3, not 5.4 as KI-024 said, because the day picker and provider free times already show dates here. Other
+  candidates: `bikram-sambat` (Apache-2.0, one extra dependency), `nepali-datetime` (GPL-3.0, not suitable for a
+  closed app).
+- **Step 5.3 scope:** the provider results (C-06) need a place, a time and, for per-hour or per-unit services, how
+  many. So 5.3 also builds the first part of C-05: where (saved address, or area for visitors), day and time (14
+  days, slots marked when nobody is free) and quantity. The problem description, photos, choosing a provider and
+  confirming (C-05 rest, C-08) stay in 5.4. Nothing is sent to the server before confirming; the choices live in the
+  browser tab only.
+- **Bundle size:** the booking and provider pages load on demand, so the first download stays under Vite's 500 kB
+  warning line (main file 492 kB, 152 kB compressed).

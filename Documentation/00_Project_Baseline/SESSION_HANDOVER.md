@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-15 (Phase 5 step 5.2 done)
+Last updated: 2026-12-15 (Phase 5 step 5.3 done)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -52,8 +52,8 @@ Full truth: `PROJECT_CONTEXT.md`.
   - Exit check DONE: fresh throwaway database built from zero two ways (scripts 001–010 twice, and EF), same
     counts as dev, 262/262 tests, then deleted.
 - Phase 4 — Booking and quotation engine: **DONE** 2026-12-15 (D-066; started 2026-12-07, step plan D-055).
-- Phase 5 — Customer web: **IN PROGRESS** (started 2026-12-15; plan D-067, accepted D-068). Steps 5.1 foundation and
-  5.2 sign-in and account DONE: `Frontend/web`, 42 web tests; backend `seed-dev-data`; 344 backend tests.
+- Phase 5 — Customer web: **IN PROGRESS** (started 2026-12-15; plan D-067, accepted D-068; date library and 5.3 scope D-069). Steps 5.1 foundation,
+  5.2 sign-in and account and 5.3 finding a service DONE: `Frontend/web`, 59 web tests; backend `seed-dev-data`; 344 backend tests.
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
   - Step 4.2 DONE: fixed-price bookings — price preview, request, accept / decline, answer timer (background job),
@@ -96,7 +96,7 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 5.3 finding a service (C-02 home, C-03, C-04, C-06, C-07). Owner may still change D-067
+1. Step 5.4 fixed-price booking (C-05 description and photos, C-08, C-25, C-15, C-22, C-18). Owner may still change D-067
    (record a new decision). Node 22 is at `C:\Users\ACER\tools\node22` (not on PATH; see ENVIRONMENT_SETUP).
 2. Owner: quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
@@ -104,4 +104,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then do step 5.3 only."
+then do step 5.4 only."
