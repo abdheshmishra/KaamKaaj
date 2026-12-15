@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-15 (Phase 5 step 5.3 done)
+Last updated: 2026-12-15 (Phase 5 step 5.4 done)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -52,8 +52,11 @@ Full truth: `PROJECT_CONTEXT.md`.
   - Exit check DONE: fresh throwaway database built from zero two ways (scripts 001–010 twice, and EF), same
     counts as dev, 262/262 tests, then deleted.
 - Phase 4 — Booking and quotation engine: **DONE** 2026-12-15 (D-066; started 2026-12-07, step plan D-055).
-- Phase 5 — Customer web: **IN PROGRESS** (started 2026-12-15; plan D-067, accepted D-068; date library and 5.3 scope D-069). Steps 5.1 foundation,
-  5.2 sign-in and account and 5.3 finding a service DONE: `Frontend/web`, 59 web tests; backend `seed-dev-data`; 344 backend tests.
+- Phase 5 — Customer web: **IN PROGRESS** (started 2026-12-15; plan D-067, accepted D-068; date library and 5.3 scope D-069; 5.4 details D-070).
+  Steps 5.1 foundation, 5.2 sign-in and account, 5.3 finding a service and 5.4 fixed-price booking DONE:
+  `Frontend/web`, 70 web tests; backend `seed-dev-data` (sample workers now have the worker role); 345 backend tests.
+  Customers can book a provider with a description and photos, follow the booking (codes, history), cancel, confirm
+  the work and report a problem — checked in the browser against the real API (PROGRESS_LOG session 38).
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
   - Step 4.2 DONE: fixed-price bookings — price preview, request, accept / decline, answer timer (background job),
@@ -89,19 +92,21 @@ Full truth: `PROJECT_CONTEXT.md`.
   Quoted, inspection and "starting from" jobs work from request to completion, including extra work. Cancellation
   works (fees recorded, not collected). Problem reports open dispute cases, but nobody can read or resolve a case yet
   (KI-022). No payments, reviews or events yet. Location rows are empty (KI-009).
-- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023; web: KI-024.
+- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023; web: KI-024, KI-025.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window). This PC builds with SDK 9.0.124 (KI-021 resolved). KI-023: no test sends
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 5.4 fixed-price booking (C-05 description and photos, C-08, C-25, C-15, C-22, C-18). Owner may still change D-067
-   (record a new decision). Node 22 is at `C:\Users\ACER\tools\node22` (not on PATH; see ENVIRONMENT_SETUP).
+1. Step 5.5 quotes on the web (ask several providers, compare quotes, choose one; approve or turn down new prices on a
+   booking). Owner may still change D-067 (record a new decision). Node 22 is at `C:\Users\ACER\tools\node22`
+   (not on PATH; see ENVIRONMENT_SETUP). Dev check: customer +9779800000151; sample worker Sita S. +9779800000101 can
+   act as provider through the API (dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt`).
 2. Owner: quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then do step 5.4 only."
+then do step 5.5 only."

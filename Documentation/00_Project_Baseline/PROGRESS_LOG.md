@@ -4,6 +4,59 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-15 (38)
+Phase / milestone: Phase 5 — step 5.4 fixed-price booking
+Status: DONE (step 5.4)
+
+### Completed
+- C-05 rest: problem description (required, up to 2000 characters) and up to 5 photos, made smaller in the browser
+  and uploaded at once with Retry / Remove; visitors are asked to sign in for photos. The only address in a served
+  area is now chosen by itself.
+- "Select" on provider cards and the provider profile takes the customer to C-08 Review and send: address (same
+  area only), job, photos, price preview with lines, cancellation and response time, cash or online, a confirm box,
+  then the request. Price changed → new price shown; slot taken / provider busy → links to choose again.
+- C-25 My bookings: Upcoming / Past / Cancelled tabs, status chips, "Action needed", Load more.
+- C-15 Booking detail: status, the one next step, arrival / completion code with countdown and "Get a new code",
+  call link only while the job is under way, photos, price, payment method, history; refreshes every 20 s.
+  "Request sent" style messages show once (not again after a reload).
+- C-22 Cancel: fee or free, reasons, note, confirm box. C-18 Check the work: provider's photos, total, confirm box,
+  completion code, Report a problem. Report a problem: category, what happened (10+ characters), photos → case number.
+- Build: libraries go into their own file the browser can keep between releases; the Nepali date converter still
+  loads only with the booking pages (D-070). Tests wait up to 3 s for pages that load on demand.
+- Dev sample data: sample workers now get the individual-worker role, and `seed-dev-data` gives it back to sample
+  data made before this fix (D-070).
+
+### Tests performed
+- Web: `npx tsc -b` clean; `npm run lint` exit 0, no findings; `npm test` → 10 files, **70 passed** (11 new: confirm and
+  send, price changed then slot taken, no draft, sign-in first, photo upload, bookings tabs, arrival code and phone,
+  cancel, confirm completion, report problem, only address chosen by itself); `npm run build` → no size warning
+  (app 48.6 kB, libraries 412 kB / 129 kB compressed, date converter 18.5 kB on demand).
+- Backend: new test `Sample_workers_have_the_worker_role_and_a_later_run_gives_back_a_missing_one`; DevSampleData
+  tests 6/6 pass with `WM_TEST_DB`; `dotnet build` 0 warnings, 0 errors; full suite `dotnet test` → **345 passed**, 0 failed.
+- `dotnet run --project src/WorkerMarketplace.API -- seed-dev-data` on the dev database → "Sample data is already there;
+  gave 3 sample workers their worker role."
+- Browser against the real API, as customer +9779800000151, with Sita S. acting through the API as the provider:
+  Tap repair, Wed 16 Dec 9:00 AM, description + a test photo (upload 201) → Sita S. → review shows Rs. 500, cash →
+  sent → WM-10882 "Waiting for provider". Sita accepts and starts travel → page shows "On the way", arrival code
+  901092 with countdown, call link. Sita uses that code (200), starts and submits work → list shows "Action needed",
+  check page shows completion code → Confirm → "Completed", 7 history lines, call link gone. Report a problem
+  "Poor quality" → case CS-1019, status "Problem reported". Second booking WM-10883 (Hari T., Thu 17 Dec 10:00 AM,
+  Rs. 650) → Cancel, "Free cancellation", "Wrong time/date" → "Cancelled by You", in the Cancelled tab.
+  Nepali mode: बुधबार १ पौष (16 Dec), ९:०० AM, रु. ५००, Nepali status and history labels.
+
+### Decisions made
+- D-070 build file split, short report-a-problem page in 5.4, sample-worker role fix.
+
+### Open issues / blockers
+- KI-024: 5.4 leftovers listed. New KI-025: booking API gaps found by the web app.
+
+### Next 3 actions
+1. Step 5.5: quotes.
+2. Step 5.6: reviews.
+3. Owner inputs still open: KI-013 legal texts, KI-016, OD-04b, KI-009, KI-011.
+
+---
+
 ## Session 2026-12-15 (37)
 Phase / milestone: Phase 5 — step 5.3 finding a service
 Status: DONE (step 5.3)

@@ -1,4 +1,4 @@
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import styles from './Form.module.css'
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -94,3 +94,30 @@ export function Banner({ tone, children }: { tone: 'danger' | 'warning' | 'info'
   )
 }
 
+
+interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  label: string
+  helper?: ReactNode
+  error?: string
+}
+
+/** Multi-line text with a character counter when `maxLength` is set. */
+export function TextArea({ label, helper, error, id, maxLength, value, ...input }: TextAreaProps) {
+  const autoId = useId()
+  const inputId = id ?? autoId
+  const helperId = `${inputId}-helper`
+  const errorId = `${inputId}-error`
+  const count = typeof value === 'string' ? value.length : 0
+  return (
+    <div className={styles.field}>
+      <label className={styles.label} htmlFor={inputId}>{label}</label>
+      <textarea id={inputId} className={`${styles.input} ${styles.textarea}`} aria-invalid={error ? true : undefined}
+        aria-describedby={[helperId, error ? errorId : null].filter(Boolean).join(' ')} maxLength={maxLength}
+        value={value} {...input} />
+      <span id={helperId} className={styles.helper}>
+        {helper}{helper && maxLength ? ' · ' : ''}{maxLength ? `${count}/${maxLength}` : ''}
+      </span>
+      {error && <span id={errorId} className={styles.error} role="alert">{error}</span>}
+    </div>
+  )
+}

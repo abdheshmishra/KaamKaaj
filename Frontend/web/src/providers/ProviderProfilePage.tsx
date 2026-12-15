@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { chooseProvider } from '../booking/draft'
+import { useOnline } from '../components/useOnline'
 import { catalogApi } from '../api/catalog'
 import { rateText } from '../catalog/price'
 import { Button } from '../components/Button'
@@ -15,7 +17,7 @@ import styles from './Providers.module.css'
 /**
  * C-07 Provider public profile: labels with what was checked, rating, jobs, services and rates, areas served, and
  * (when opened from results) the next free times for that service. Never shows phone, full name or address
- * (FR-WRK-011). Reviews come with Phase 7; selecting the provider to book comes with step 5.4.
+ * (FR-WRK-011). Reviews come with step 5.6. Opened from results, it offers "Select" for that booking.
  */
 export function ProviderProfilePage() {
   const { t, i18n } = useTranslation()
@@ -25,6 +27,8 @@ export function ProviderProfilePage() {
   const wardId = params.get('wardId') ? Number(params.get('wardId')) : undefined
   const start = params.get('start') ?? undefined
   const [allAreas, setAllAreas] = useState(false)
+  const navigate = useNavigate()
+  const online = useOnline()
 
   const profile = useQuery({
     queryKey: ['provider', providerId, i18n.language], queryFn: () => catalogApi.provider(providerId),
@@ -108,6 +112,14 @@ export function ProviderProfilePage() {
               </ul>
             )}
         </section>
+      )}
+
+      {serviceId && wardId && start && p.isBookable && (
+        <div style={{ marginTop: 'var(--space-6)' }}>
+          <Button disabled={!online} onClick={() => void navigate(chooseProvider(params.toString(), p.providerId))}>
+            {t('provider.select', { name: p.displayName })}
+          </Button>
+        </div>
       )}
 
       <section aria-labelledby="reviews-title" style={{ marginTop: 'var(--space-6)' }}>

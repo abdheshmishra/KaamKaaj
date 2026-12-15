@@ -1,7 +1,10 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach } from 'vitest'
 import { i18n } from '../i18n'
+
+// Pages that load on demand can take more than the default second on a cold first run.
+configure({ asyncUtilTimeout: 3000 })
 
 afterEach(async () => {
   cleanup()

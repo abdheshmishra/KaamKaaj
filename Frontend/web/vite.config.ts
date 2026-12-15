@@ -9,6 +9,15 @@ const apiTarget = process.env.WM_API_URL ?? 'http://localhost:5080'
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Libraries change rarely, so they get their own file that browsers keep cached between app releases.
+        // The Nepali date converter stays out: it loads with the booking pages only.
+        codeSplitting: { groups: [{ name: 'vendor', test: /node_modules[\\/](?!nepali-date-converter)/ }] },
+      },
+    },
+  },
   server: {
     port: 5173,
     strictPort: true,

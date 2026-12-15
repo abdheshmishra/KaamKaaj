@@ -44,7 +44,7 @@ describe('addresses (C-11)', () => {
     await user.click(screen.getByRole('button', { name: 'Save address' }))
 
     expect(await screen.findByText('Address saved.')).toBeInTheDocument()
-    expect(screen.getByText('Sample Metro-4, Sample District')).toBeInTheDocument()
+    expect(await screen.findByText('Sample Metro-4, Sample District')).toBeInTheDocument()
     const post = api.find('POST', '/me/addresses')[0]
     expect(post.body).toEqual({ label: 'Home', wardId: 11, streetLandmark: 'Near the temple', isDefault: false })
     expect(post.headers['Idempotency-Key']).toBeTruthy()

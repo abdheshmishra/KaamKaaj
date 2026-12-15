@@ -11,7 +11,6 @@ import { SignInPage } from '../account/SignInPage'
 import { WelcomePage } from '../account/WelcomePage'
 import { RequireSignIn } from '../auth/RequireSignIn'
 import { AccountPage } from '../pages/AccountPage'
-import { BookingsPage } from '../pages/BookingsPage'
 import { HomePage } from '../pages/HomePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { LoadingState } from '../components/States'
@@ -37,7 +36,17 @@ export const routes: RouteObject[] = [
       { path: 'providers/:providerId', lazy: async () => ({ Component: (await import('../providers/ProviderProfilePage')).ProviderProfilePage }) },
       {
         element: <RequireSignIn reason="bookings" />,
-        children: [{ path: 'bookings', element: <BookingsPage /> }],
+        children: [
+          { path: 'bookings', lazy: async () => ({ Component: (await import('../pages/BookingsPage')).BookingsPage }) },
+          { path: 'bookings/:bookingId', lazy: async () => ({ Component: (await import('../booking/BookingDetailPage')).BookingDetailPage }) },
+          { path: 'bookings/:bookingId/cancel', lazy: async () => ({ Component: (await import('../booking/CancelPage')).CancelPage }) },
+          { path: 'bookings/:bookingId/check', lazy: async () => ({ Component: (await import('../booking/CheckWorkPage')).CheckWorkPage }) },
+          { path: 'bookings/:bookingId/report', lazy: async () => ({ Component: (await import('../booking/ReportProblemPage')).ReportProblemPage }) },
+        ],
+      },
+      {
+        element: <RequireSignIn reason="booking" />,
+        children: [{ path: 'services/:serviceId/confirm', lazy: async () => ({ Component: (await import('../booking/ConfirmPage')).ConfirmPage }) }],
       },
       {
         element: <RequireSignIn reason="account" />,

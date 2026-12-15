@@ -10,6 +10,9 @@ export interface BookingDraft {
   slotStartUtc: string
   slotEndUtc: string
   quantity?: number
+  description?: string
+  photos?: { uploadId: string; name: string }[]
+  providerId?: string
 }
 
 const key = 'wm.bookingDraft'
@@ -38,4 +41,39 @@ export function providersUrl(draft: BookingDraft): string {
   })
   if (draft.quantity) params.set('quantity', String(draft.quantity))
   return `/services/${draft.serviceId}/providers?${params.toString()}`
+}
+
+/** Merges changes into the saved draft for this service. */
+export function updateDraft(serviceId: string, patch: Partial<BookingDraft>): BookingDraft | null {
+  const draft = loadDraft(serviceId)
+  if (!draft) return null
+  const next = { ...draft, ...patch }
+  saveDraft(next)
+  return next
+}
+
+export function clearDraft(): void {
+  try {
+    sessionStorage.removeItem(key)
+  } catch {
+    // Nothing to clear.
+  }
+}
+
+/**
+ * Keeps the chosen provider and returns the review page address. Works from a provider-results context string
+ * (service, wardId, start, end, quantity) even when this tab has no draft yet, e.g. after opening a shared link.
+ */
+export function chooseProvider(context: string, providerId: string): string {
+  const params = new URLSearchParams(context)
+  const serviceId = params.get('service') ?? ''
+  const fromLink: BookingDraft = {
+    serviceId, wardId: Number(params.get('wardId')), slotStartUtc: params.get('start') ?? '', slotEndUtc: params.get('end') ?? '',
+    date: '', quantity: params.get('quantity') ? Number(params.get('quantity')) : undefined,
+  }
+  const draft = loadDraft(serviceId)
+  const sameJob = draft && draft.wardId === fromLink.wardId && draft.slotStartUtc === fromLink.slotStartUtc
+    && draft.quantity === fromLink.quantity
+  saveDraft({ ...(sameJob ? draft : fromLink), providerId })
+  return `/services/${serviceId}/confirm`
 }

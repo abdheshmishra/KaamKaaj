@@ -29,7 +29,14 @@
   "bookings": {
     "title": "My bookings",
     "empty": "You have no bookings yet.",
-    "emptyAction": "Find a service"
+    "emptyAction": "Find a service",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "cancelled": "Cancelled",
+    "actionNeeded": "Action needed",
+    "empty_upcoming": "No upcoming bookings.",
+    "empty_past": "No past bookings yet.",
+    "empty_cancelled": "No cancelled bookings."
   },
   "account": {
     "title": "Account",
@@ -64,7 +71,8 @@
     "cancel": "Cancel",
     "edit": "Edit",
     "delete": "Delete",
-    "keep": "Keep it"
+    "keep": "Keep it",
+    "retry": "Try again"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -119,7 +127,8 @@
     "intro": "We'll send a 6-digit code by SMS.",
     "reason": {
       "bookings": "Sign in to see your bookings.",
-      "account": "Sign in to see your account."
+      "account": "Sign in to see your account.",
+      "booking": "Sign in to send your booking request. Your choices are kept."
     },
     "phoneLabel": "Mobile number",
     "phoneInvalid": "Enter a 10-digit Nepal mobile number starting with 97 or 98.",
@@ -286,7 +295,11 @@
     "quantityInvalid": "Enter a whole number from {{min}} to {{max}}.",
     "respondSameDay": "Providers have {{minutes}} minutes to respond to same-day requests.",
     "respondScheduled": "Providers have up to {{hours}} hours to respond.",
-    "seeProviders": "See available providers"
+    "seeProviders": "See available providers",
+    "problem": "The problem",
+    "describe": "Describe the problem",
+    "describeHelper": "What needs doing, and anything the provider should know.",
+    "describeRequired": "Describe the problem."
   },
   "providers": {
     "title": "Choose a provider",
@@ -316,7 +329,9 @@
     "hoursShort": "h",
     "missingDetails": "Choose the place and time first.",
     "chooseDetails": "Choose place and time",
-    "offlineNote": "Availability may have changed."
+    "offlineNote": "Availability may have changed.",
+    "select": "Select",
+    "selectNamed": "Select {{name}}"
   },
   "provider": {
     "labels": "Verification",
@@ -338,7 +353,8 @@
     "nextAvailable": "Next available",
     "noFreeSlots": "No free slots in the next 14 days.",
     "reviewsTitle": "Reviews",
-    "noReviews": "No reviews yet."
+    "noReviews": "No reviews yet.",
+    "select": "Select {{name}}"
   },
   "badge": {
     "IdVerified": {
@@ -356,6 +372,215 @@
     "PhoneVerified": {
       "name": "Phone verified",
       "what": "The mobile number was confirmed with a one-time code."
+    }
+  },
+  "photos": {
+    "label": "Photos (optional)",
+    "summary": "Photos",
+    "helper": "Up to {{max}} photos, {{mb}} MB each. They are made smaller before upload.",
+    "add": "Add photos",
+    "remove": "Remove",
+    "removeNamed": "Remove {{name}}",
+    "uploading": "Uploading…",
+    "uploaded": "Uploaded",
+    "failed": "Upload failed.",
+    "tooMany": "You can add up to {{max}} photos.",
+    "wrongType": "Use a JPG, PNG or WebP photo.",
+    "tooBig": "This photo is larger than {{mb}} MB.",
+    "waitForUploads": "Wait for the photos to finish uploading, or remove the failed ones.",
+    "signInFirst": "Sign in to add photos. You can add them on the next steps."
+  },
+  "confirm": {
+    "title": "Review and send",
+    "startAgain": "Please start your booking again.",
+    "toService": "Back to the service",
+    "describeFirst": "Describe the problem first.",
+    "addDetails": "Add the details",
+    "change": "Change",
+    "address": "Address",
+    "chooseAddress": "Choose the address.",
+    "choosePayment": "Choose how you will pay.",
+    "otherWard": "Providers change with the area. Please choose again.",
+    "noAddressInArea": "You have no saved address in this ward yet. Add one to continue.",
+    "job": "The job",
+    "service": "Service",
+    "when": "Date & time",
+    "problem": "Problem",
+    "price": "Price",
+    "priceAfterAddress": "Choose the address to see the price.",
+    "estimatedTotal": "Estimated total",
+    "startingPrice": "Starting price. The final price will be on a quote you approve.",
+    "visitFee": "Visit fee: {{money}}.",
+    "cancelTerms": "Free to cancel until {{name}} starts travelling. After that, the visit fee of {{money}} applies and must be paid before your next booking.",
+    "cancelFree": "Free to cancel until {{name}} starts travelling.",
+    "payment": "How will you pay?",
+    "cash": "Cash to the provider",
+    "online": "Pay online after the work is done",
+    "paymentHelper": "You pay after the work is done. Online payment opens later; until then you can switch to cash.",
+    "respondBy": "{{name}} will respond by {{when}}.",
+    "send": "Send booking request",
+    "sure": "Send a booking request to {{name}} for an estimated {{money}}? You pay after the work is done.",
+    "priceChanged": "The price changed. Please check and confirm again.",
+    "noLongerFree": "{{name}} is no longer free at this time.",
+    "areaNotServed": "We don't serve this address's area yet.",
+    "chooseAnotherProvider": "Choose another provider",
+    "pickAnotherTime": "Pick another time",
+    "hours_one": "{{n}} hour",
+    "hours_other": "{{n}} hours"
+  },
+  "bookingStatus": {
+    "Requested": "Waiting for provider",
+    "Assigned": "Provider found",
+    "Accepted": "Confirmed",
+    "WorkerEnRoute": "On the way",
+    "Arrived": "Provider arrived",
+    "Inspection": "Inspecting",
+    "QuotationPending": "Quote to review",
+    "QuotationApproved": "Quote approved",
+    "InProgress": "Work in progress",
+    "WorkSubmitted": "Check and confirm",
+    "Completed": "Completed",
+    "Disputed": "Problem reported",
+    "Cancelled": "Cancelled",
+    "Refunded": "Refunded"
+  },
+  "bookingType": {
+    "FixedPrice": "Fixed price",
+    "Quotation": "Quote job",
+    "Inspection": "Inspection visit"
+  },
+  "detail": {
+    "title": "Booking {{number}}",
+    "sent": "Request sent to {{name}}",
+    "cancelled": "Booking cancelled.",
+    "confirmed": "Thank you. The booking is completed.",
+    "reported": "Problem reported — case {{number}}. Our support team will contact you.",
+    "nextStep": "Next step",
+    "checkAndConfirm": "Check and confirm",
+    "bookAgain": "Book again",
+    "contact": "Contact",
+    "call": "Call {{name}}",
+    "callCompany": "Call the company",
+    "member": "Team member",
+    "notAssigned": "Not assigned yet",
+    "provider": "Provider",
+    "quantity": "Quantity",
+    "total": "Total",
+    "paymentMethod": "Payment",
+    "timeline": "History",
+    "cancel": "Cancel booking",
+    "cantCancelWorking": "You can't cancel while work is in progress. Report a problem instead.",
+    "reportProblem": "Report a problem"
+  },
+  "next": {
+    "requested": "Waiting for {{name}} to respond — by {{time}}.",
+    "requestedNoTime": "Waiting for {{name}} to respond.",
+    "assigned": "{{name}} accepted. They're assigning a team member.",
+    "accepted": "Confirmed. Your arrival code will be ready when {{name}} is on the way.",
+    "quoteApproved": "Quote approved — {{name}} will come on {{when}}.",
+    "enRoute": "{{name}} is on the way.",
+    "arrived": "{{name}} has arrived.",
+    "inspection": "Inspecting — {{name}} will send a quote after inspecting.",
+    "quotePending": "A quote is waiting for your decision. Reviewing quotes on the web opens soon.",
+    "inProgress": "{{name}} is working on the job.",
+    "workSubmitted": "{{name}} says the work is done. Check it, then confirm or report a problem. If we don't hear from you, our support team will contact you.",
+    "completed": "Completed on {{when}}.",
+    "disputed": "Problem reported. Our support team is looking into it.",
+    "refunded": "This booking was refunded.",
+    "rejected": "{{name}} couldn't take this booking.",
+    "expired": "No response in time.",
+    "cancelledBy": "Cancelled by {{who}}",
+    "feeDue": "Visit fee {{money}} (travel started before {{time}}). Paying it opens with online payments."
+  },
+  "codes": {
+    "arrival": {
+      "title": "Arrival code",
+      "share": "Only share it when the worker is with you."
+    },
+    "completion": {
+      "title": "Completion code",
+      "share": "Only share it when you're happy with the work. Giving the code confirms completion."
+    },
+    "expiresIn": "Expires in {{time}}",
+    "expired": "This code has expired. Get a new one.",
+    "newCode": "Get a new code",
+    "offline": "This code may have expired — reconnect to get a new one."
+  },
+  "timeline": {
+    "you": "You",
+    "provider": "Provider",
+    "support": "Support",
+    "system": "System",
+    "action": {
+      "create": "Booking request sent",
+      "accept": "Accepted",
+      "reject": "Turned down",
+      "assign": "Team member assigned",
+      "reassign": "Team member changed",
+      "start-travel": "On the way",
+      "verify-arrival": "Arrived",
+      "start-work": "Work started",
+      "submit-work": "Work submitted",
+      "verify-completion": "Completed with code",
+      "confirm-completion": "Completion confirmed",
+      "report-problem": "Problem reported",
+      "expire": "No response in time",
+      "cancel": "Cancelled",
+      "cancel-unassigned": "Cancelled (no team member)",
+      "submit-quote": "Quote sent",
+      "approve-quote": "Quote approved",
+      "reject-quote": "Quote turned down",
+      "start-inspection": "Inspection started"
+    }
+  },
+  "cancel": {
+    "title": "Cancel booking",
+    "notNow": "This booking can't be cancelled now.",
+    "backToBooking": "Back to the booking",
+    "free": "Free cancellation — {{name}} hasn't started travelling.",
+    "fee": "A visit fee of {{money}} applies because {{name}} started travelling at {{time}}. You can't make new bookings until it's paid.",
+    "reason": "Reason (required)",
+    "note": "Anything else? (optional)",
+    "noteRequired": "Please explain (required)",
+    "chooseReason": "Choose a reason.",
+    "explain": "Please explain the reason.",
+    "confirm": "Cancel booking",
+    "keep": "Keep booking",
+    "sureFree": "Cancel this booking? Free of charge.",
+    "sureFee": "Cancel this booking? A visit fee of {{money}} is due.",
+    "changed": "The booking or the cancellation fee changed. Please check and confirm again."
+  },
+  "check": {
+    "title": "Check the work",
+    "evidence": "Provider's photos",
+    "noEvidence": "{{name}} didn't add photos.",
+    "total": "Total to pay: {{money}}",
+    "cashLater": "Confirming the cash amount opens with payments.",
+    "intro": "Check the work before confirming. Once you confirm, the booking is completed.",
+    "confirm": "Confirm work is complete",
+    "sure": "Confirm the work is complete? Total {{money}}.",
+    "orCode": "Or read this code to {{name}}",
+    "changed": "This booking changed. It no longer waits for your check."
+  },
+  "report": {
+    "title": "Report a problem",
+    "intro": "Tell us what went wrong with the work by {{name}}. Our support team will look into it.",
+    "notNow": "A problem can't be reported on this booking now.",
+    "type": "What kind of problem?",
+    "chooseType": "Choose the kind of problem.",
+    "whatHappened": "What happened?",
+    "minLength": "At least 10 characters.",
+    "describe": "Describe what happened (at least 10 characters).",
+    "send": "Report problem",
+    "category": {
+      "work-not-completed": "Work not completed",
+      "poor-quality": "Poor quality",
+      "charged-more-than-agreed": "Charged more than agreed",
+      "no-show": "Provider did not come",
+      "damage-to-property": "Damage to property",
+      "rude-or-unsafe": "Rude or unsafe behaviour",
+      "payment-issue": "Payment issue",
+      "other": "Something else"
     }
   }
 }

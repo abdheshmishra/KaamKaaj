@@ -1,0 +1,150 @@
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { bookingsApi, type BookingStatus } from '../api/bookings'
+import { buttonClass } from '../components/buttonClass'
+import { Banner } from '../components/Form'
+import { formStyles } from '../components/formStyles'
+import { ErrorState, LoadingState } from '../components/States'
+import { useOnline } from '../components/useOnline'
+import { formatDayTime } from '../format/dates'
+import { formatMoney, formatNumber } from '../format/format'
+import { BookingPhotos, NextStep, Timeline } from './BookingParts'
+import styles from './BookingDetail.module.css'
+import { StatusChip } from './StatusChip'
+
+const finished: BookingStatus[] = ['Completed', 'Cancelled', 'Refunded']
+const working: BookingStatus[] = ['InProgress', 'WorkSubmitted']
+
+/**
+ * C-15 Booking detail: status and the one next step, contact (only while the job is under way, D-017), provider,
+ * job, price, payment method and the timeline. Refreshes itself every 20 seconds while the booking is still going.
+ */
+type Flash = { sentTo?: string; cancelled?: boolean; confirmed?: boolean; reported?: string }
+
+export function BookingDetailPage() {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
+  const online = useOnline()
+  const location = useLocation()
+  const { bookingId = '' } = useParams()
+  const navigate = useNavigate()
+  // A message from the step before (sent, cancelled, …) shows once: a reload or a later visit should not repeat it.
+  const [state] = useState(() => location.state as Flash | null)
+  useEffect(() => {
+    if (location.state) void navigate(location.pathname, { replace: true, state: null })
+  }, [location.state, location.pathname, navigate])
+  const live = (status?: BookingStatus) => (online && status && !finished.includes(status) ? 20_000 : false)
+  const booking = useQuery({
+    queryKey: ['booking', bookingId, lang], queryFn: () => bookingsApi.get(bookingId),
+    refetchInterval: (q) => live(q.state.data?.status),
+  })
+  const timeline = useQuery({
+    queryKey: ['booking-timeline', bookingId, lang, booking.data?.status], queryFn: () => bookingsApi.timeline(bookingId),
+    enabled: booking.isSuccess,
+  })
+
+  if (booking.isPending) return <LoadingState />
+  if (booking.isError) return <ErrorState error={booking.error} onRetry={() => void booking.refetch()} />
+  const b = booking.data
+  const items = timeline.data?.items ?? []
+  const canCancel = b.allowedActions.includes('cancel')
+  const contact = b.contact
+  const issuePhotos = b.photos.filter((p) => p.kind === 'CustomerIssuePhoto').map((p) => p.fileId)
+  const workPhotos = b.photos.filter((p) => p.kind === 'WorkEvidence').map((p) => p.fileId)
+
+  return (
+    <>
+      <Link className={formStyles.helper} to="/bookings">{t('bookings.title')}</Link>
+      <h1>{t('detail.title', { number: b.bookingNumber })}</h1>
+      <div className={styles.header}>
+        <StatusChip status={b.status} />
+        <span className={formStyles.helper}>{t(`bookingType.${b.bookingType}`)}</span>
+      </div>
+      <div aria-live="polite">
+        {state?.sentTo && <Banner tone="success">{t('detail.sent', { name: state.sentTo })}</Banner>}
+        {state?.cancelled && <Banner tone="success">{t('detail.cancelled')}</Banner>}
+        {state?.confirmed && <Banner tone="success">{t('detail.confirmed')}</Banner>}
+        {state?.reported && <Banner tone="info">{t('detail.reported', { number: state.reported })}</Banner>}
+      </div>
+
+      <section className={`${styles.card} ${styles.next}`} aria-label={t('detail.nextStep')}>
+        <NextStep booking={b} timeline={items} />
+        {b.status === 'WorkSubmitted' && b.allowedActions.includes('confirm-completion') && (
+          <Link className={buttonClass()} to={`/bookings/${b.publicId}/check`}>{t('detail.checkAndConfirm')}</Link>
+        )}
+        {b.status === 'Cancelled' && b.bookingType === 'FixedPrice' && (
+          <Link className={buttonClass('secondary')} to={`/services/${b.service.publicId}/book`}>{t('detail.bookAgain')}</Link>
+        )}
+      </section>
+
+      {(contact.providerPhone || contact.memberPhone || contact.companyPhone) && (
+        <section className={styles.card} aria-labelledby="contact-title">
+          <h2 id="contact-title">{t('detail.contact')}</h2>
+          <div className={styles.contact}>
+            {contact.providerPhone && <a href={`tel:${contact.providerPhone}`}>{t('detail.call', { name: b.provider.displayName })} · {contact.providerPhone}</a>}
+            {b.provider.type === 'Company' && (
+              <span>{t('detail.member')}: {b.member?.firstName ?? t('detail.notAssigned')}
+                {contact.memberPhone && <> · <a href={`tel:${contact.memberPhone}`}>{contact.memberPhone}</a></>}</span>
+            )}
+            {contact.companyPhone && <a href={`tel:${contact.companyPhone}`}>{t('detail.callCompany')} · {contact.companyPhone}</a>}
+          </div>
+        </section>
+      )}
+
+      <section className={styles.card} aria-labelledby="provider-title">
+        <h2 id="provider-title">{t('detail.provider')}</h2>
+        <Link to={`/providers/${b.provider.publicId}`}>{b.provider.displayName}</Link>
+      </section>
+
+      <section className={styles.card} aria-labelledby="job-title">
+        <h2 id="job-title">{t('confirm.job')}</h2>
+        <dl className={formStyles.form} style={{ gap: 'var(--space-2)' }}>
+          <div><dt className={formStyles.label}>{t('confirm.service')}</dt>
+            <dd style={{ margin: 0 }}>{b.service.name}</dd></div>
+          {b.quantity !== null && <div><dt className={formStyles.label}>{t('detail.quantity')}</dt>
+            <dd style={{ margin: 0 }}>{formatNumber(b.quantity, lang)}</dd></div>}
+          <div><dt className={formStyles.label}>{t('confirm.when')}</dt><dd style={{ margin: 0 }}>{formatDayTime(b.slotStartUtc, lang)}</dd></div>
+          <div><dt className={formStyles.label}>{t('confirm.address')}</dt>
+            <dd style={{ margin: 0 }}>{b.address.label ? `${b.address.label} — ` : ''}{b.address.text}</dd></div>
+          {b.description && <div><dt className={formStyles.label}>{t('confirm.problem')}</dt>
+            <dd style={{ margin: 0, whiteSpace: 'pre-line' }}>{b.description}</dd></div>}
+        </dl>
+        <BookingPhotos fileIds={issuePhotos} label={t('photos.label')} />
+      </section>
+
+      {workPhotos.length > 0 && (
+        <section className={styles.card} aria-labelledby="evidence-title">
+          <h2 id="evidence-title">{t('check.evidence')}</h2>
+          <BookingPhotos fileIds={workPhotos} label={t('check.evidence')} />
+        </section>
+      )}
+
+      <section className={styles.card} aria-labelledby="price-title">
+        <h2 id="price-title">{t('confirm.price')}</h2>
+        {b.priceSummary.currentTotal !== null && (
+          <p><strong>{t(b.status === 'Completed' ? 'detail.total' : 'confirm.estimatedTotal')}: {formatMoney(b.priceSummary.currentTotal, lang)}</strong></p>
+        )}
+        {b.priceSummary.visitFee !== null && <p>{t('confirm.visitFee', { money: formatMoney(b.priceSummary.visitFee, lang) })}</p>}
+        <p>{t('detail.paymentMethod')}: {t(b.paymentMethod === 'Cash' ? 'confirm.cash' : 'confirm.online')}</p>
+        <p className={formStyles.helper}>{t('service.payAfter')}</p>
+      </section>
+
+      <section className={styles.card} aria-labelledby="timeline-title">
+        <h2 id="timeline-title">{t('detail.timeline')}</h2>
+        {timeline.isPending ? <LoadingState /> : <Timeline items={items} />}
+      </section>
+
+      <div className={styles.footer}>
+        {canCancel && (online
+          ? <Link className={buttonClass('secondary')} to={`/bookings/${b.publicId}/cancel`}>{t('detail.cancel')}</Link>
+          : <p className={formStyles.helper}>{t('service.offline')}</p>)}
+        {working.includes(b.status) && <p className={formStyles.helper}>{t('detail.cantCancelWorking')}</p>}
+        {b.allowedActions.includes('report-problem') && b.status !== 'WorkSubmitted' && (
+          <Link to={`/bookings/${b.publicId}/report`}>{t('detail.reportProblem')}</Link>
+        )}
+      </div>
+    </>
+  )
+}

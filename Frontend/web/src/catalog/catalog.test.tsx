@@ -158,6 +158,10 @@ describe('choosing place and time (C-05 first part)', () => {
     await user.click(ten)
     expect(screen.getByText('Providers have 30 minutes to respond to same-day requests.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'See available providers' }))
+    expect(screen.getByText('Describe the problem.')).toBeInTheDocument()
+    expect(screen.getByText('Sign in to add photos. You can add them on the next steps.')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Describe the problem'), 'Kitchen tap drips all night')
+    await user.click(screen.getByRole('button', { name: 'See available providers' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/services/s1/providers'))
     expect(await screen.findByText('1 provider')).toBeInTheDocument()

@@ -20,7 +20,8 @@ export function fakeApi(routes: Record<string, Reply | Handler>) {
     const full = url.replace(/^\/api\/v1/, '')
     const method = (init.method ?? 'GET').toUpperCase()
     const call: FakeCall = {
-      method, path: full, body: init.body ? JSON.parse(String(init.body)) : undefined,
+      method, path: full,
+      body: init.body instanceof FormData ? Object.fromEntries(init.body.entries()) : init.body ? JSON.parse(String(init.body)) : undefined,
       headers: (init.headers ?? {}) as Record<string, string>,
     }
     calls.push(call)

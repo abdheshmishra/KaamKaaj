@@ -10,7 +10,9 @@ import { catalogApi, type ServiceDetail, type Slot } from '../api/catalog'
 import { useSession } from '../api/session'
 import { Button } from '../components/Button'
 import { buttonClass } from '../components/buttonClass'
-import { Banner, TextField } from '../components/Form'
+import { Banner, TextArea, TextField } from '../components/Form'
+import { PhotoPicker } from '../components/PhotoPicker'
+import { photosReady, type PickedPhoto } from '../components/photos'
 import { formStyles } from '../components/formStyles'
 import { EmptyState, ErrorState, LoadingState } from '../components/States'
 import { useOnline } from '../components/useOnline'
@@ -25,7 +27,7 @@ const days = 14
 
 /**
  * C-05, first part: where (a saved address, or an area for visitors), when (next 14 days, slots that show whether
- * any provider is free) and how many units or hours. The problem description and photos are added in step 5.4.
+ * any provider is free), how many units or hours, the problem and photos (photos need sign-in: uploads belong to an account).
  */
 export function WhereWhenPage() {
   const { i18n } = useTranslation()
@@ -49,14 +51,19 @@ function WhereWhenForm({ service }: { service: ServiceDetail }) {
   const [addressId, setAddressId] = useState<string | undefined>(newAddressId ?? draft?.addressId)
   const [area, setArea] = useState<AreaPath>({ wardId: draft && !draft.addressId ? draft.wardId : undefined })
   const [date, setDate] = useState(draft?.date && draft.date >= today ? draft.date : today)
-  const [slot, setSlot] = useState<Slot | null>(null)
+  const [slot, setSlot] = useState<Slot | null>(() => draft?.slotStartUtc && draft.date >= today
+    ? { slotStartUtc: draft.slotStartUtc, slotEndUtc: draft.slotEndUtc, localStart: '', hasAvailableProvider: true } : null)
   const minQuantity = service.priceBasis === 'PerHour' ? Math.ceil(service.minHours ?? 1) : 1
   const [quantityText, setQuantityText] = useState(String(draft?.quantity ?? minQuantity))
+  const [description, setDescription] = useState(draft?.description ?? '')
+  const [photos, setPhotos] = useState<PickedPhoto[]>(() => (draft?.photos ?? []).map((p) => ({ key: p.uploadId, name: p.name, uploadId: p.uploadId, status: 'done' as const })))
   const [problem, setProblem] = useState<string | null>(null)
 
   const addresses = useQuery({ queryKey: addressesKey, queryFn: accountApi.addresses, enabled: signedIn })
+  // Until the customer picks one: the main address, or the only address we serve.
+  const usable = addresses.data?.items.filter((a) => a.ward.isEnabled) ?? []
   const chosenAddress = addresses.data?.items.find((a) => a.addressId === addressId)
-    ?? addresses.data?.items.find((a) => a.isDefault && a.ward.isEnabled && addressId === undefined)
+    ?? (addressId === undefined ? usable.find((a) => a.isDefault) ?? (usable.length === 1 ? usable[0] : undefined) : undefined)
   const wardId = signedIn ? chosenAddress?.ward.wardId : area.wardId
 
   const quantity = needsQuantity(service.priceBasis) ? Number(westernDigits(quantityText)) : undefined
@@ -73,12 +80,14 @@ function WhereWhenForm({ service }: { service: ServiceDetail }) {
     event.preventDefault()
     const missing = !wardId ? t('book.chooseWhere') : !quantityValid ? t('book.quantityInvalid', {
       min: localDigits(minQuantity, i18n.language), max: localDigits(service.maxQuantity, i18n.language) })
-      : !slot ? t('book.chooseSlot') : null
+      : !slot ? t('book.chooseSlot') : !description.trim() ? t('book.describeRequired')
+        : !photosReady(photos) ? t('photos.waitForUploads') : null
     setProblem(missing)
     if (missing || !wardId || !slot) return
     const next = {
       serviceId: service.serviceId, wardId, addressId: signedIn ? chosenAddress?.addressId : undefined, date,
-      slotStartUtc: slot.slotStartUtc, slotEndUtc: slot.slotEndUtc, quantity,
+      slotStartUtc: slot.slotStartUtc, slotEndUtc: slot.slotEndUtc, quantity, description: description.trim(),
+      photos: photos.map((p) => ({ uploadId: p.uploadId!, name: p.name })),
     }
     saveDraft(next)
     void navigate(providersUrl(next))
@@ -165,6 +174,17 @@ function WhereWhenForm({ service }: { service: ServiceDetail }) {
               : t('book.respondScheduled', { hours: localDigits(Math.round(slots.data.responseWindows.scheduledMinutes / 60), i18n.language) })}
           </p>
         )}
+      </section>
+
+      <section className={styles.section} aria-labelledby="problem-title">
+        <h2 id="problem-title">{t('book.problem')}</h2>
+        <div className={formStyles.form}>
+          <TextArea label={t('book.describe')} helper={t('book.describeHelper')} maxLength={2000} value={description}
+            onChange={(e) => setDescription(e.target.value)} />
+          {signedIn
+            ? <PhotoPicker label={t('photos.label')} photos={photos} onChange={setPhotos} purpose="BookingPhoto" />
+            : <p className={formStyles.helper}>{t('photos.signInFirst')}</p>}
+        </div>
       </section>
 
       <Button type="submit" disabled={!online}>{t('book.seeProviders')}</Button>

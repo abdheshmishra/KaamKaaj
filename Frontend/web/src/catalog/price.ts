@@ -44,3 +44,9 @@ export function rateText(t: TFunction, rate: number, basis: PriceBasis | null, u
 export function needsQuantity(basis: PriceBasis | null): boolean {
   return basis === 'PerUnit' || basis === 'PerHour'
 }
+
+/** "3 hours" for per-hour jobs, "4 rooms" for per-unit ones. */
+export function qtyText(t: TFunction, qty: number, basis: PriceBasis | null, unitName: string | null, language: string): string {
+  return basis === 'PerHour' ? t('confirm.hours', { count: qty, n: formatNumber(qty, language) })
+    : `${formatNumber(qty, language)} ${unitName ?? t('price.unit')}`
+}

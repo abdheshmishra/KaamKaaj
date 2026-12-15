@@ -172,7 +172,9 @@ service · 5.4 fixed-price booking · 5.5 quotes · 5.6 reviews · 5.7 complaint
   PROGRESS_LOG session 36.
 - [x] 5.3 Finding a service (2026-12-15): C-02, C-03, C-04, C-06, C-07 and the place-and-time part of C-05 (D-069).
   Evidence: PROGRESS_LOG session 37.
-- [ ] 5.4 Fixed-price booking · [ ] 5.5 Quotes
+- [x] 5.4 Fixed-price booking (2026-12-15): C-05 problem and photos, C-08, C-25, C-15, C-22, C-18 and a short
+  report-a-problem page (D-070). Evidence: PROGRESS_LOG session 38.
+- [ ] 5.5 Quotes
 - [ ] 5.6 Reviews · [ ] 5.7 Complaints · [ ] 5.8 Exit check
 
 Phase scope (from the baseline):

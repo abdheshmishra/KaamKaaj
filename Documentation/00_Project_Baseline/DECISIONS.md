@@ -815,3 +815,15 @@ clearly fake areas, services and providers. It refuses to run outside Developmen
   browser tab only.
 - **Bundle size:** the booking and provider pages load on demand, so the first download stays under Vite's 500 kB
   warning line (main file 492 kB, 152 kB compressed).
+
+### D-070 | 2026-12-15 | ACCEPTED — Step 5.4 details: file split, short problem report, sample-worker role
+- **Build:** libraries (React, router, query, i18next) go into their own `vendor` file, so the app file stays small
+  (48.6 kB) and browsers keep the libraries between releases. The Nepali date converter is left out of it and still
+  loads only with the booking pages. This replaces the "main file under 500 kB" note in D-069; no new tool.
+- **Report a problem in 5.4:** C-18 links to "Report a problem", so 5.4 has a short page that calls the existing
+  `report-problem` endpoint (category, what happened, photos → case number). The categories come from the seeded
+  "problem-report" list, copied in the web app because no endpoint lists them (KI-025). Reading and following cases
+  (My cases, messages) stays in step 5.7.
+- **Sample data:** sample workers had no provider role, so they could not act on bookings in a dev check. The
+  development-only `seed-dev-data` now gives them the individual-worker role, and gives it to existing sample data.
+  Development only; no migration.

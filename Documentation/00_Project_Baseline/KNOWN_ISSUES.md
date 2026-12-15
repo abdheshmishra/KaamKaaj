@@ -92,8 +92,18 @@ Action (Phase 11 QA): add a load-style test with separate connections against a 
   the unpaid-fee banner (Phase 9) and the area chip (visitors choose the area on the booking form instead); reviews on
   the provider profile (step 5.6, shows "No reviews yet"); "Get quotes" buttons (5.5); choosing a provider (5.4).
   Category icons show the first letter until an admin uploads icons.
+- Step 5.4 left out: changing the payment method, confirming the cash amount and the unpaid-fee block (Phase 9,
+  payments); quotes and price approvals on the web (5.5); My cases and case messages (5.7); profile photo (C-12) still
+  open. A booking with a reported problem stays under Upcoming until its case is closed (API grouping).
 
 ## Resolved
+
+### KI-025 | 2026-12-15 | Low — Customer booking API gaps found by the web app (D-070)
+- The worker's notes on submitted work are saved only in the status history; the customer's booking detail does
+  not return them, so C-18 cannot show them. Action: add them to the customer detail in a later backend step.
+- No endpoint lists problem categories; the web app carries the seeded list. The history line's reason label comes
+  back in English in Nepali mode (e.g. "Poor quality"). Action: list endpoint + Nepali labels (with KI-016).
+- `actionNeeded` on booking list items is always empty; the web app works it out from the status.
 
 ### KI-021 | 2026-12-13 | RESOLVED 2026-12-15 — This PC had .NET SDK 9.0.100, whose code-style checker is broken
 **Resolved:** SDK 9.0.124 installed with winget; `dotnet --version` in the repo → 9.0.124; `dotnet build --no-incremental`

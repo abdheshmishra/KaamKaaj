@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { catalogApi, type BadgeType, type ProviderCard, type ProviderSearchQuery, type ProviderType, type SearchSort } from '../api/catalog'
 import { rateText } from '../catalog/price'
 import { Button } from '../components/Button'
@@ -16,12 +16,13 @@ import { localDigits } from '../i18n'
 import { Badges, Rating } from '../providers/ProviderBits'
 import providerStyles from '../providers/Providers.module.css'
 import styles from './Booking.module.css'
+import { chooseProvider } from './draft'
 
 const filterBadges: BadgeType[] = ['IdVerified', 'BusinessVerified', 'SkillChecked']
 
 /**
  * C-06 Provider results for a service, ward and slot (from C-05). Sort and filters re-ask the server; "Load more"
- * follows the cursor. Choosing a provider to book (C-08) arrives with step 5.4.
+ * follows the cursor. "Select" keeps the provider in the booking draft and goes to review and send (C-08).
  */
 export function ProvidersPage() {
   const { t, i18n } = useTranslation()
@@ -149,6 +150,7 @@ export function ProvidersPage() {
 function ProviderResult({ provider: p, context, start }: { provider: ProviderCard; context: string; start: string }) {
   const { t, i18n } = useTranslation()
   const online = useOnline()
+  const navigate = useNavigate()
   const differentDay = nepalDateOf(p.nextAvailableAtUtc) !== nepalDateOf(start)
   return (
     <li className={providerStyles.card}>
@@ -174,6 +176,10 @@ function ProviderResult({ provider: p, context, start }: { provider: ProviderCar
           : t('providers.nextFree', { when: differentDay ? formatDayTime(p.nextAvailableAtUtc, i18n.language) : formatTime(p.nextAvailableAtUtc, i18n.language) })}
       </p>
       {!online && <p className={formStyles.helper}>{t('providers.offlineNote')}</p>}
+      {p.freeAtSlot && (
+        <Button disabled={!online} aria-label={t('providers.selectNamed', { name: p.displayName })}
+          onClick={() => void navigate(chooseProvider(context, p.providerId))}>{t('providers.select')}</Button>
+      )}
     </li>
   )
 }
