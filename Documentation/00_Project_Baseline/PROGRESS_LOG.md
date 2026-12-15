@@ -4,6 +4,44 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-15 (36)
+Phase / milestone: Phase 5 — step 5.2 sign-in and account
+Status: DONE (step 5.2)
+
+### Completed
+- Screens: A-01 phone (Devanagari digits, +977, 429 wait time), A-02 code (auto-submit, expiry and resend timers,
+  attempts left), A-03 finish profile (name, language, 18+, terms; then the remembered page or "Add your first
+  address"), A-04 role list, A-06 restricted banner and suspended/closed notice, C-01 welcome, C-11 addresses (area
+  picker that fills single-choice levels, add, edit with If-Match, delete after confirmation), C-12 profile (name, email,
+  language, saved with the ETag), C-28 account hub with signed-in devices and sign-out of other devices; Help page.
+- Sign-in gate: Bookings and personal account pages send signed-out visitors to A-01 and back afterwards; new accounts
+  must finish the profile; suspended or closed accounts see only the notice.
+- API client now sends `Accept-Language`, `If-Match`, and reads `Retry-After` and extra error details.
+
+### Tests performed
+- `npm test` → 7 files, **42 passed** (new: sign-in flow end to end with a fake API, invalid number, attempts left,
+  rate-limit wait, return to the page after sign-in, sign-in gate, suspended notice, restricted banner, add/edit/delete
+  address, profile save with ETag and language, devices, log out; phone helpers).
+- `npm run lint` → no findings; `npm run build` → built.
+- `dotnet test` on `WorkerMarketplace_Dev` → 344 passed.
+- Browser against the real API (Vite + API): new test number +9779800000151 → code from the dev SMS file → "Tell us
+  about you" → profile and terms saved → back on My bookings; after a full reload the session came back from the
+  cookie; address added in Sample Metro ward 3 and edited; profile email saved (PUT 200 with ETag); devices list; log
+  out → welcome page, and Account then shows the signed-out card. That test customer stays in the dev database.
+
+### Decisions made
+- None new (D-067 scope; leftovers recorded in KI-024).
+
+### Open issues / blockers
+- KI-024 extended (photo, map pin, support links, C-13, provider roles). Unchanged otherwise.
+
+### Next 3 actions
+1. Step 5.3: finding a service (C-02 home, C-03, C-04, C-06, C-07).
+2. Step 5.4: fixed-price booking (needs photo upload and the Nepali date converter).
+3. Owner inputs still open: KI-013 legal texts, KI-016, OD-04b, KI-009, KI-011.
+
+---
+
 ## Session 2026-12-15 (35)
 Phase / milestone: Phase 5 — step 5.1 foundation
 Status: DONE (step 5.1)

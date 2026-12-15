@@ -15,12 +15,6 @@
 }
 .brand { font: var(--font-h2); color: var(--color-primary); text-decoration: none; margin-right: auto; }
 
-.language { display: flex; align-items: center; gap: var(--space-2); font: var(--font-small); }
-.language select {
-  font: var(--font-small); min-height: 36px; padding: 0 var(--space-2);
-  border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface);
-}
-
 .main {
   flex: 1; width: 100%; max-width: var(--content-max); margin: 0 auto;
   padding: var(--space-6) var(--page-padding) calc(var(--bottom-nav-height) + var(--space-6));

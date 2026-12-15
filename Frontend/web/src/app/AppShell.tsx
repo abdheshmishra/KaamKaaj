@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet } from 'react-router'
+import { LanguageSelect } from '../components/LanguageSelect'
 import { OfflineBanner } from '../components/States'
-import { languages } from '../i18n'
+import { RestrictedBanner } from '../account/RestrictedBanner'
 import styles from './AppShell.module.css'
 
 /** Customer tabs (DESIGN_SYSTEM §5.6). Messages joins with chat in Phase 8. */
@@ -19,7 +20,7 @@ function NavLinks() {
 }
 
 export function AppShell() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
 
   return (
     <div className={styles.shell}>
@@ -28,15 +29,11 @@ export function AppShell() {
         <div className={styles.headerInner}>
           <Link className={styles.brand} to="/">{t('app.name')}</Link>
           <nav className={styles.topNav} aria-label={t('nav.label')}><NavLinks /></nav>
-          <label className={styles.language}>
-            <span>{t('language.label')}</span>
-            <select value={i18n.language} onChange={(e) => void i18n.changeLanguage(e.target.value)}>
-              {languages.map((code) => <option key={code} value={code}>{t(`language.${code}`)}</option>)}
-            </select>
-          </label>
+          <LanguageSelect />
         </div>
       </header>
       <OfflineBanner />
+      <RestrictedBanner />
       <main id="main" className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>

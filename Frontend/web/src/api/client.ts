@@ -1,3 +1,4 @@
+import { i18n } from '../i18n'
 import { session } from './session'
 import type { TokenBundle } from './types'
 
@@ -9,15 +10,22 @@ export class ApiError extends Error {
   readonly code: string
   readonly traceId: string | null
   readonly fieldErrors: Record<string, string[]>
+  /** Extra values the API adds for this error, e.g. `attemptsRemaining`. */
+  readonly details: Record<string, unknown>
+  /** Seconds to wait, from the Retry-After header of a 429 answer. */
+  readonly retryAfterSeconds: number | null
 
   constructor(status: number, code: string, message: string, traceId: string | null,
-    fieldErrors: Record<string, string[]> = {}) {
+    fieldErrors: Record<string, string[]> = {}, details: Record<string, unknown> = {},
+    retryAfterSeconds: number | null = null) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.code = code
     this.traceId = traceId
     this.fieldErrors = fieldErrors
+    this.details = details
+    this.retryAfterSeconds = retryAfterSeconds
   }
 
   /** No answer at all (offline, server down). Status 0. */
@@ -35,6 +43,8 @@ export interface RequestOptions {
    */
   idempotencyKey?: string
   signal?: AbortSignal
+  /** The ETag from the last read, for updates the API protects against lost changes (412 if it changed). */
+  ifMatch?: string
   /** Send the access token (default true). Sign-in calls turn it off. */
   auth?: boolean
 }
@@ -78,6 +88,8 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (options.body !== undefined) headers['Content-Type'] = 'application/json'
   if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey
+  if (options.ifMatch) headers['If-Match'] = options.ifMatch
+  headers['Accept-Language'] = i18n.language
   const token = options.auth === false ? null : session.accessToken()
   if (token) headers.Authorization = `Bearer ${token}`
 
@@ -107,14 +119,16 @@ async function toApiError(response: Response): Promise<ApiError> {
     : typeof problem.title === 'string' ? problem.title : response.statusText
   const traceId = typeof problem.traceId === 'string' ? problem.traceId : response.headers.get('X-Correlation-Id')
   const fieldErrors = (problem.errors ?? {}) as Record<string, string[]>
-  return new ApiError(response.status, code, message, traceId, fieldErrors)
+  const retryAfter = Number(response.headers.get('Retry-After'))
+  return new ApiError(response.status, code, message, traceId, fieldErrors, problem,
+    Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null)
 }
 
 /**
  * Calls the API. A 401 while signed in triggers one silent refresh and one retry (DESIGN_SYSTEM §5.2
  * "Session expired"); if the refresh fails the session ends and the 401 is thrown.
  */
-export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function request(path: string, options: RequestOptions): Promise<Response> {
   let response = await send(path, options)
 
   if (response.status === 401 && options.auth !== false && session.get().status === 'signedIn') {
@@ -122,6 +136,17 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   }
 
   if (!response.ok) throw await toApiError(response)
+  return response
+}
+
+export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await request(path, options)
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
+}
+
+/** Like `api`, and also returns the ETag the API sent, to pass back as `ifMatch` when saving changes. */
+export async function apiWithEtag<T>(path: string, options: RequestOptions = {}): Promise<{ data: T; etag: string | null }> {
+  const response = await request(path, options)
+  return { data: (await response.json()) as T, etag: response.headers.get('ETag') }
 }

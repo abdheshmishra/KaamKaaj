@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
+import { session } from '../api/session'
 import { createQueryClient } from './queryClient'
 import { routes } from './routes'
 
@@ -28,11 +29,12 @@ describe('app shell', () => {
   })
 
   it('marks the current tab and moves between pages', async () => {
+    session.signOut()
     const router = renderAt('/')
-    await userEvent.click(screen.getAllByRole('link', { name: 'Bookings' })[0])
-    expect(router.state.location.pathname).toBe('/bookings')
-    expect(screen.getAllByRole('link', { name: 'Bookings' })[0]).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByText('You have no bookings yet.')).toBeInTheDocument()
+    await userEvent.click(screen.getAllByRole('link', { name: 'Account' })[0])
+    expect(router.state.location.pathname).toBe('/account')
+    expect(screen.getAllByRole('link', { name: 'Account' })[0]).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByText('Sign in to see your bookings and account.')).toBeInTheDocument()
   })
 
   it('switches the whole page to Nepali', async () => {
