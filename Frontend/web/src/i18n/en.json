@@ -1,0 +1,40 @@
+{
+  "app": {
+    "name": "Worker Marketplace",
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "bookings": "Bookings",
+    "account": "Account"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "ne": "नेपाली"
+  },
+  "home": {
+    "title": "Find help at home",
+    "intro": "Book trusted workers for repairs, cleaning and more."
+  },
+  "bookings": {
+    "title": "My bookings",
+    "empty": "You have no bookings yet.",
+    "emptyAction": "Find a service"
+  },
+  "account": {
+    "title": "Account"
+  },
+  "state": {
+    "loading": "Loading…",
+    "offline": "You're offline. Some information may be out of date, and changes can't be saved until you're back online.",
+    "errorTitle": "Something went wrong",
+    "errorBody": "Please try again. If it keeps happening, contact support and quote this reference:",
+    "retry": "Try again",
+    "forbiddenTitle": "You don't have access to this",
+    "notFoundTitle": "We couldn't find this",
+    "goHome": "Go to home",
+    "goBack": "Go back"
+  }
+}

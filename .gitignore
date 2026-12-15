@@ -60,3 +60,6 @@ storage/
 
 # ---- Claude local settings ----
 .claude/settings.local.json
+
+# Local preview launcher (machine-specific paths)
+.claude/launch.json

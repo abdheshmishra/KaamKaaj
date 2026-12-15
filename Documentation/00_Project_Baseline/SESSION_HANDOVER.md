@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-15 (Phase 4 DONE)
+Last updated: 2026-12-15 (Phase 5 step 5.1 done)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -52,6 +52,8 @@ Full truth: `PROJECT_CONTEXT.md`.
   - Exit check DONE: fresh throwaway database built from zero two ways (scripts 001–010 twice, and EF), same
     counts as dev, 262/262 tests, then deleted.
 - Phase 4 — Booking and quotation engine: **DONE** 2026-12-15 (D-066; started 2026-12-07, step plan D-055).
+- Phase 5 — Customer web: **IN PROGRESS** (started 2026-12-15; plan D-067, accepted D-068). Step 5.1 foundation DONE:
+  `Frontend/web` (React + Vite + TypeScript), 17 web tests; backend `seed-dev-data` sample data; 344 backend tests.
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
   - Step 4.2 DONE: fixed-price bookings — price preview, request, accept / decline, answer timer (background job),
@@ -87,19 +89,19 @@ Full truth: `PROJECT_CONTEXT.md`.
   Quoted, inspection and "starting from" jobs work from request to completion, including extra work. Cancellation
   works (fees recorded, not collected). Problem reports open dispute cases, but nobody can read or resolve a case yet
   (KI-022). No payments, reviews or events yet. Location rows are empty (KI-009).
-- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023.
+- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023; web: KI-024.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window). This PC builds with SDK 9.0.124 (KI-021 resolved). KI-023: no test sends
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Owner approves the Phase 5 step plan and frontend tools (D-067, PROPOSED) and installs Node 22 LTS; then step 5.1.
-   If the owner changes the plan, record a new decision instead of editing D-067 silently.
+1. Step 5.2 sign-in and account screens (A-01…A-04, A-06, C-01, C-11, C-12, C-28). Owner may still change D-067
+   (record a new decision). Node 22 is at `C:\Users\ACER\tools\node22` (not on PATH; see ENVIRONMENT_SETUP).
 2. Owner: quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then propose the Phase 5 step plan and wait for the owner's approval."
+then do step 5.2 only."

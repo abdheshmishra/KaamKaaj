@@ -4,6 +4,53 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-15 (35)
+Phase / milestone: Phase 5 — step 5.1 foundation
+Status: DONE (step 5.1)
+
+### Completed
+- Owner (at the office) asked Claude to review the Phase 5 plan itself and go ahead: D-067 accepted, D-068 records how.
+- Node 22.24.0 LTS: official portable zip, SHA-256 matched the nodejs.org list, unpacked in
+  `C:\Users\ACER\tools\node22` (no admin prompt needed).
+- `Frontend/web`: React 19 + Vite 8 + TypeScript app. Design tokens; Noto Sans + Noto Sans Devanagari (OFL);
+  layout with bottom navigation on phones and tablets, top navigation from 1024 px; English/Nepali switch (saved,
+  sets the page language, Devanagari digit helpers); loading / empty / error / offline components; API client
+  (access token in memory, one shared silent refresh on 401, Problem Details into `ApiError`, Idempotency-Key);
+  API types generated from Swagger (120 paths). Libraries as approved: React Router, TanStack Query,
+  React Hook Form, i18next, Vitest, Testing Library (all MIT). `npm audit` → 0 vulnerabilities.
+- Backend: `seed-dev-data` command (`DevSampleData`): 5 wards in "Sample Metro" (area ids 801/8001/80001), 3 sample
+  categories, 5 sample services, 3 approved sample workers; refuses outside Development; a second run changes nothing.
+  Run once on `WorkerMarketplace_Dev`.
+
+### Tests performed
+- `npm test` → 4 files, **17 passed** (client: token, refresh and retry, refused refresh signs out, one shared
+  refresh, error parsing, network error; translations have the same keys, switching language, digits; layout and
+  navigation, Nepali switch, unknown page, offline banner; error state hides details on 403).
+- `npm run lint` → no findings. `npm run build` → built (JS 405 kB, 128 kB gzipped).
+- `dotnet build` → 0 warnings, 0 errors. `dotnet test` on `WorkerMarketplace_Dev` (sample data present) →
+  **344 passed** (339 + 5 new `DevSampleDataTests`).
+- `seed-dev-data` with the launch profile off and `ASPNETCORE_ENVIRONMENT=Staging` → "Not run", exit 1. In
+  Development: first run added the data, the next two said "already there".
+- Browser (built-in pane, API on 5080 + Vite on 5173): pages render; catalog through the proxy lists the 3 sample
+  categories; dev sign-in with a test number (+9779800000150, a customer account now in the dev database):
+  verify-otp 200 with no refresh token in the body and no cookie readable by JavaScript; page reload → the app's
+  refresh 200; logout 204, then refresh 401. Screenshots at 375 px (bottom navigation) and 1280 px (top navigation,
+  Nepali).
+
+### Decisions made
+- D-067 accepted; D-068 owner handed the approval to Claude; Node portable copy.
+
+### Open issues / blockers
+- New KI-024 (API type generator needs TypeScript 5 via npx; BS date converter not chosen yet; Node not on PATH;
+  no Playwright yet). Unchanged: KI-009, KI-011…KI-020, KI-022, KI-023.
+
+### Next 3 actions
+1. Owner: look over D-067/D-068 when back.
+2. Step 5.2: sign-in and account screens (A-01…A-04, A-06, C-01, C-11, C-12, C-28).
+3. Owner inputs still open: KI-016 reason labels, OD-04b fees, KI-009 ward list, KI-011 catalog.
+
+---
+
 ## Session 2026-12-15 (34)
 Phase / milestone: Phase 4 — exit check on a clean database
 Status: DONE (Phase 4)

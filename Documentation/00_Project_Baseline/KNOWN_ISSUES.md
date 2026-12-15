@@ -77,6 +77,14 @@ a second accept is refused, and the database refuses a second job for the same w
 The test set-up runs each test inside one database connection, so two requests can't truly run at once.
 Action (Phase 11 QA): add a load-style test with separate connections against a throwaway database.
 
+### KI-024 | 2026-12-15 | Low — Frontend tools still to settle in later Phase 5 steps (D-067)
+- The API type generator (openapi-typescript 7) does not support TypeScript 7 yet, so `npm run api-types` runs it
+  through npx with TypeScript 5. It is not a project dependency. Action: switch back when it supports TypeScript 7.
+- The Nepali (BS) date converter is not chosen yet; no screen shows dates so far. Action: choose it (with a licence
+  check) in step 5.4, when booking dates first appear.
+- Node 22 is a portable copy on this PC, not on PATH (D-068). Action: owner may install Node 22 LTS normally later.
+- No end-to-end browser test yet (Playwright). Action: step 5.8 exit check.
+
 ## Resolved
 
 ### KI-021 | 2026-12-13 | RESOLVED 2026-12-15 — This PC had .NET SDK 9.0.100, whose code-style checker is broken

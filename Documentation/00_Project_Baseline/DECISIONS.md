@@ -747,7 +747,7 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
 - Carried into later phases: KI-009, KI-011…KI-020, KI-022, KI-023.
 - Next: Phase 5 (customer web application), started only on the owner's go-ahead.
 
-### D-067 | 2026-12-15 | PROPOSED — Phase 5 (customer web) step plan and frontend tools — waiting for owner approval
+### D-067 | 2026-12-15 | ACCEPTED (D-068) — Phase 5 (customer web) step plan and frontend tools
 **Where the code goes.** One web app in `Frontend/web` (React + Vite + TypeScript, as agreed in the baseline).
 Customer screens now; provider and company screens join the same app in Phase 6, because one person can switch
 between customer and provider mode (screen A-04). The admin portal stays a separate app later. Design tokens live in
@@ -792,3 +792,12 @@ clearly fake areas, services and providers. It refuses to run outside Developmen
 **Not in Phase 5** (their backend comes later; the web shows nothing for them until then): chat and the messages list
 (C-26, C-29) and notifications (C-13, C-27) — Phase 8; payment and receipt (C-19, C-20) — Phase 9; account deletion
 (C-14) — Phase 10, with the data-retention decision (OD-09).
+
+### D-068 | 2026-12-15 | ACCEPTED — Owner handed the Phase 5 approval to Claude
+- The owner was at the office and asked Claude to check the D-067 plan itself and go ahead. Claude reviewed it again
+  and accepted it as written: it stays inside the approved stack (React + Vite + TypeScript) and adds only small,
+  free, widely used libraries.
+- Node 22 LTS: the normal installer needs a Windows admin prompt that nobody could answer, so the official portable
+  zip (v22.24.0, checked against the nodejs.org SHA-256 list) is unpacked in `C:\Users\ACER\tools\node22`. Commands
+  add it to `PATH` for the session. Installing it properly later changes nothing in the project.
+- The owner should still look over D-067 when back; any change becomes a new decision.

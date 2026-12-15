@@ -42,6 +42,7 @@ The project moved to a new PC. The database was restored from a backup into the 
 | Database | `WorkerMarketplace_Dev` (compatibility level 130, as restored) |
 | SSMS | Server `localhost\SQLEXPRESS`, Windows Authentication, "Trust server certificate" ticked |
 | .NET SDK | 9.0.124 (installed 2026-12-15 with `winget install --id Microsoft.DotNet.SDK.9 --version 9.0.124`); 9.0.100 is also present but has a broken style checker (KI-021) |
+| Node.js | 22.24.0 LTS, portable zip in `C:\Users\ACER\tools\node22` (checked against the nodejs.org SHA-256 list, D-068). The `node` on PATH is still 18 — in Git Bash run `export PATH="/c/Users/ACER/tools/node22:$PATH"` first |
 
 Connection string (in `dotnet user-secrets` and `WM_TEST_DB`):
 `Data Source=localhost\SQLEXPRESS;Initial Catalog=WorkerMarketplace_Dev;Integrated Security=True;TrustServerCertificate=True;Encrypt=True`
@@ -95,8 +96,19 @@ It prints a set-up token once; the admin sets a password with `POST /api/v1/auth
 Real-database tests (optional): set `WM_TEST_DB` to the dev connection string, then `dotnet test`.
 They run inside a transaction that is rolled back.
 
-## Required before Phase 5/7
-- Node 24 is fine for Vite. For Expo, check the current Expo SDK's supported Node version at that time.
+## Customer web app (Phase 5, from 2026-12-15)
+Code in `Frontend/web` (see its README). Node 22 or later.
+1. Start the API: `dotnet run --project Backend/src/WorkerMarketplace.API --launch-profile http` (port 5080).
+2. Start the web app: `cd Frontend/web && npm install && npm run dev`, then open http://localhost:5173. Vite forwards
+   `/api` to the API, so the sign-in cookie works with no CORS set-up.
+3. Sample data to try things by hand (Development only, safe to run again):
+   `dotnet run --project Backend/src/WorkerMarketplace.API -- seed-dev-data` — 5 wards in "Sample Metro", 5 sample
+   services in 3 categories, 3 approved sample workers. Everything is named "(sample)".
+4. Sign-in codes in development are written to `%TEMP%\WorkerMarketplace\dev-sms.txt` (no real SMS).
+5. After changing the API, regenerate the web types with the API running: `npm run api-types`.
+
+## Required before Phase 7
+- Node 22+ is fine for Vite. For Expo, check the current Expo SDK's supported Node version at that time.
 - Android Studio (emulator) and, for iOS builds, an Apple developer account / EAS Build.
 
 ## Secrets policy
