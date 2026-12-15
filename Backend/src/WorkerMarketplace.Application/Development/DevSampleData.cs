@@ -1,0 +1,205 @@
+using Microsoft.EntityFrameworkCore;
+using WorkerMarketplace.Application.Abstractions;
+using WorkerMarketplace.Application.Common;
+using WorkerMarketplace.Core.Catalog;
+using WorkerMarketplace.Core.Geography;
+using WorkerMarketplace.Core.Identity;
+using WorkerMarketplace.Core.Providers;
+
+namespace WorkerMarketplace.Application.Development;
+
+/// <summary>
+/// Clearly fake data so the web app can be tried by hand while the real ward list and catalog are not loaded yet
+/// (KI-009, KI-011; D-067). Everything is named "(sample)" and lives in the 8xx area range, apart from real Nepal
+/// areas (1–7 provinces) and from the tests' 9xx range. Run only in Development, by the <c>seed-dev-data</c> command;
+/// never for launch data. Running it again changes nothing.
+/// </summary>
+public sealed class DevSampleData(IAppDbContext db, IClock clock)
+{
+    public const short ProvinceId = 801;
+    public const short DistrictId = 8001;
+    public const int MunicipalityId = 80001;
+    public const int WardCount = 5;
+
+    private static readonly SampleService[] Services =
+    [
+        new("Plumbing (sample)", "प्लम्बिङ (नमुना)", "Tap repair (sample)", "धारा मर्मत (नमुना)",
+            BookingMode.Both, PriceBasis.Fixed, 400, 900, null),
+        new("Plumbing (sample)", "प्लम्बिङ (नमुना)", "Bathroom refit (sample)", "बाथरुम मर्मत (नमुना)",
+            BookingMode.Quotation, null, null, null, null),
+        new("Electrical (sample)", "बिजुली (नमुना)", "Ceiling fan fitting (sample)", "सिलिङ फ्यान जडान (नमुना)",
+            BookingMode.Both, PriceBasis.Fixed, 500, 1200, null),
+        new("Electrical (sample)", "बिजुली (नमुना)", "House wiring check (sample)", "घरको तार जाँच (नमुना)",
+            BookingMode.Quotation, null, null, null, null),
+        new("Cleaning (sample)", "सरसफाइ (नमुना)", "Home cleaning per hour (sample)", "घर सफाइ प्रति घण्टा (नमुना)",
+            BookingMode.FixedPrice, PriceBasis.PerHour, 300, 600, 2),
+    ];
+
+    private static readonly SampleWorker[] Workers =
+    [
+        new("Sita S. (sample)", "+9779800000101", 0.2m),
+        new("Hari T. (sample)", "+9779800000102", 0.5m),
+        new("Maya G. (sample)", "+9779800000103", 0.8m),
+    ];
+
+    /// <summary>Adds the sample data unless it is already there.</summary>
+    public async Task<DevSampleDataResult> SeedAsync(CancellationToken cancellationToken)
+    {
+        if (await db.Set<Province>().AnyAsync(p => p.Id == ProvinceId, cancellationToken).ConfigureAwait(false))
+        {
+            return new DevSampleDataResult(AlreadyPresent: true, 0, 0, 0);
+        }
+
+        var strategy = db.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async ct =>
+        {
+            await using var transaction = await db.BeginTransactionIfNoneAsync(ct).ConfigureAwait(false);
+
+            var wardIds = await AddAreaAsync(ct).ConfigureAwait(false);
+            var services = await AddCatalogAsync(ct).ConfigureAwait(false);
+            foreach (var worker in Workers)
+            {
+                await AddWorkerAsync(worker, wardIds, services, ct).ConfigureAwait(false);
+            }
+
+            await transaction.CommitIfStartedAsync(ct).ConfigureAwait(false);
+            return new DevSampleDataResult(false, wardIds.Count, services.Count, Workers.Length);
+        }, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<List<int>> AddAreaAsync(CancellationToken ct)
+    {
+        db.Set<Province>().Add(new Province { Id = ProvinceId, NameEn = "Sample Province", NameNe = "नमुना प्रदेश" });
+        db.Set<District>().Add(new District
+        {
+            Id = DistrictId, ProvinceId = ProvinceId, NameEn = "Sample District", NameNe = "नमुना जिल्ला",
+        });
+        db.Set<Municipality>().Add(new Municipality
+        {
+            Id = MunicipalityId,
+            DistrictId = DistrictId,
+            NameEn = "Sample Metro",
+            NameNe = "नमुना महानगर",
+            Type = MunicipalityType.Metropolitan,
+        });
+        var wards = Enumerable.Range(1, WardCount)
+            .Select(no => new Ward { MunicipalityId = MunicipalityId, WardNo = (byte)no, IsEnabled = true })
+            .ToList();
+        db.Set<Ward>().AddRange(wards);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return wards.Select(w => w.Id).ToList();
+    }
+
+    private async Task<List<Service>> AddCatalogAsync(CancellationToken ct)
+    {
+        var categories = new Dictionary<string, ServiceCategory>(StringComparer.Ordinal);
+        foreach (var item in Services.DistinctBy(s => s.CategoryEn))
+        {
+            var category = new ServiceCategory
+            {
+                NameEn = item.CategoryEn, NameNe = item.CategoryNe, IsActive = true, SortOrder = 900 + categories.Count,
+            };
+            categories[item.CategoryEn] = category;
+            db.Set<ServiceCategory>().Add(category);
+        }
+
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+
+        var services = Services.Select((item, index) => new Service
+        {
+            CategoryId = categories[item.CategoryEn].Id,
+            NameEn = item.NameEn,
+            NameNe = item.NameNe,
+            DescriptionEn = "Sample service for trying the app. Not a real offer.",
+            BookingMode = item.Mode,
+            PriceBasis = item.Basis,
+            MinPrice = item.MinPrice,
+            MaxPrice = item.MaxPrice,
+            MinHours = item.MinHours,
+            SortOrder = index,
+            IsActive = true,
+        }).ToList();
+        db.Set<Service>().AddRange(services);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return services;
+    }
+
+    /// <summary>
+    /// An approved, ID-checked, on-duty worker who offers every sample service in every sample ward, 08:00–18:00
+    /// every day. Each rate sits inside the service's allowed range, a set share of the way from min to max.
+    /// </summary>
+    private async Task AddWorkerAsync(SampleWorker sample, List<int> wardIds, List<Service> services,
+        CancellationToken ct)
+    {
+        var now = clock.UtcNow.UtcDateTime;
+        var user = new User { PhoneNumber = sample.Phone, FullName = sample.DisplayName, Status = UserStatus.Active };
+        db.Set<User>().Add(user);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+
+        db.Set<WorkerProfile>().Add(new WorkerProfile
+        {
+            UserId = user.Id,
+            LegalFullName = sample.DisplayName,
+            DateOfBirth = new DateOnly(1990, 1, 1),
+            AddressText = "Sample address",
+            EmergencyContactName = "Sample contact",
+            EmergencyContactPhone = "+9779800000199",
+            IdVerifiedAt = now,
+        });
+        var provider = new Provider
+        {
+            Type = ProviderType.Individual,
+            OwnerUserId = user.Id,
+            DisplayName = sample.DisplayName,
+            Status = ProviderStatus.Approved,
+            IsOnDuty = true,
+            MemberSince = DateOnly.FromDateTime(now),
+        };
+        db.Set<Provider>().Add(provider);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+
+        foreach (var service in services)
+        {
+            db.Set<ProviderService>().Add(new ProviderService
+            {
+                ProviderId = provider.Id, ServiceId = service.Id, Rate = RateFor(service, sample.PriceShare),
+            });
+        }
+
+        db.Set<ProviderServiceArea>().AddRange(
+            wardIds.Select(wardId => new ProviderServiceArea { ProviderId = provider.Id, WardId = wardId }));
+        for (byte day = 0; day < 7; day++)
+        {
+            db.Set<AvailabilityRule>().Add(new AvailabilityRule
+            {
+                ProviderId = provider.Id, DayOfWeek = day, StartTime = new TimeOnly(8, 0), EndTime = new TimeOnly(18, 0),
+            });
+        }
+
+        db.Set<ProviderBadge>().Add(new ProviderBadge
+        {
+            ProviderId = provider.Id, Badge = BadgeType.IdVerified, GrantedAt = now,
+        });
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Quotation-only services carry no rate; others stay inside the service's min–max range.</summary>
+    private static decimal? RateFor(Service service, decimal share)
+    {
+        if (service.BookingMode == BookingMode.Quotation || service.MinPrice is not { } min)
+        {
+            return null;
+        }
+
+        var max = service.MaxPrice ?? min;
+        return Math.Round((min + ((max - min) * share)) / 10, MidpointRounding.AwayFromZero) * 10;
+    }
+
+    private sealed record SampleService(string CategoryEn, string CategoryNe, string NameEn, string NameNe,
+        BookingMode Mode, PriceBasis? Basis, decimal? MinPrice, decimal? MaxPrice, int? MinHours);
+
+    private sealed record SampleWorker(string DisplayName, string Phone, decimal PriceShare);
+}
+
+/// <summary>What the sample-data command did.</summary>
+public sealed record DevSampleDataResult(bool AlreadyPresent, int Wards, int Services, int Workers);

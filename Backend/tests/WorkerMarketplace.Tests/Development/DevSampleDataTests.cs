@@ -1,0 +1,109 @@
+using System.Net;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting.Internal;
+using WorkerMarketplace.API.Identity;
+using WorkerMarketplace.Application.Development;
+using WorkerMarketplace.Core.Catalog;
+using WorkerMarketplace.Core.Geography;
+using WorkerMarketplace.Core.Providers;
+using WorkerMarketplace.Tests.Database;
+using WorkerMarketplace.Tests.Discovery;
+using WorkerMarketplace.Tests.Identity;
+
+namespace WorkerMarketplace.Tests.Development;
+
+/// <summary>The development-only sample data (D-067): bookable by hand, fake by name, never twice, never in production.</summary>
+public sealed class DevSampleDataTests : IDisposable
+{
+    private readonly AuthApiFactory _factory;
+    private readonly HttpClient _client;
+
+    public DevSampleDataTests()
+    {
+        _factory = new AuthApiFactory(DatabaseFactAttribute.ConnectionString ?? "Data Source=(none)");
+        _client = _factory.CreateHttpsClient();
+    }
+
+    public void Dispose()
+    {
+        _client.Dispose();
+        _factory.Dispose();
+    }
+
+    [DatabaseFact]
+    public async Task Sample_workers_can_be_found_for_a_sample_service_and_a_second_run_changes_nothing()
+    {
+        var first = await SeedAsync();
+        var second = await SeedAsync();
+
+        // A developer's database may already hold the sample data; then the first run is already a no-op.
+        Assert.True(first.AlreadyPresent || first == new DevSampleDataResult(false, 5, 5, 3), first.ToString());
+        Assert.True(second.AlreadyPresent);
+        Assert.Equal(5, await _factory.WithDbValueAsync(db =>
+            db.Set<Ward>().CountAsync(w => w.MunicipalityId == DevSampleData.MunicipalityId)));
+
+        var (tapRepair, minPrice, maxPrice) = await _factory.WithDbValueAsync(db => db.Set<Service>()
+            .Where(s => s.NameEn == "Tap repair (sample)")
+            .Select(s => new Tuple<Guid, decimal, decimal>(s.PublicId, s.MinPrice!.Value, s.MaxPrice!.Value))
+            .SingleAsync());
+        var ward = await _factory.WithDbValueAsync(db => db.Set<Ward>()
+            .Where(w => w.MunicipalityId == DevSampleData.MunicipalityId && w.WardNo == 1).Select(w => w.Id)
+            .SingleAsync());
+        var tomorrow = DateOnly.FromDateTime(_factory.Clock.UtcNow.UtcDateTime.AddMinutes(345)).AddDays(1);
+        var response = await _client.GetAsync(
+            $"/api/v1/providers/search?serviceId={tapRepair}&wardId={ward}"
+            + $"&slotStartUtc={SearchTestWorld.Iso(SearchTestWorld.NepalTimeToUtc(tomorrow, "10:00"))}"
+            + $"&slotEndUtc={SearchTestWorld.Iso(SearchTestWorld.NepalTimeToUtc(tomorrow, "11:00"))}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var items = body.RootElement.GetProperty("items").EnumerateArray().ToList();
+        Assert.Equal(3, items.Count);
+        Assert.All(items, item =>
+        {
+            Assert.EndsWith("(sample)", item.GetProperty("displayName").GetString(), StringComparison.Ordinal);
+            Assert.InRange(item.GetProperty("rate").GetDecimal(), minPrice, maxPrice);
+        });
+    }
+
+    [DatabaseFact]
+    public async Task Every_sample_rate_is_inside_its_service_range_and_quotation_services_have_none()
+    {
+        await SeedAsync();
+
+        var offers = await _factory.WithDbValueAsync(db => (
+                from offer in db.Set<ProviderService>()
+                join service in db.Set<Service>() on offer.ServiceId equals service.Id
+                where service.NameEn.EndsWith("(sample)")
+                select new { service.BookingMode, service.MinPrice, service.MaxPrice, offer.Rate })
+            .ToListAsync());
+
+        Assert.Equal(15, offers.Count);
+        Assert.All(offers, o =>
+        {
+            if (o.BookingMode == BookingMode.Quotation)
+            {
+                Assert.Null(o.Rate);
+            }
+            else
+            {
+                Assert.InRange(o.Rate!.Value, o.MinPrice!.Value, o.MaxPrice!.Value);
+            }
+        });
+    }
+
+    [Theory]
+    [InlineData("Development", true)]
+    [InlineData("Staging", false)]
+    [InlineData("Production", false)]
+    public void The_command_only_runs_in_development(string environment, bool allowed) =>
+        Assert.Equal(allowed, DevDataCommand.CanRunIn(new HostingEnvironment { EnvironmentName = environment }));
+
+    private async Task<DevSampleDataResult> SeedAsync()
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<DevSampleData>().SeedAsync(CancellationToken.None);
+    }
+}

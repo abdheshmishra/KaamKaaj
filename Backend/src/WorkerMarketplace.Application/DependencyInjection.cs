@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Identity;
+using WorkerMarketplace.Application.Development;
 using WorkerMarketplace.Application.Identity;
 using WorkerMarketplace.Application.Identity.Validators;
 using WorkerMarketplace.Application.Operations;
@@ -48,6 +49,7 @@ public static class DependencyInjection
         services.AddScoped<StaffSignInService>();
         services.AddScoped<StaffPasswordLinkService>();
         services.AddScoped<FirstAdminSetup>();
+        services.AddScoped<DevSampleData>();
         services.AddScoped<AuditTrail>();
         services.AddSingleton<Files.FileLinkSigner>();
         services.AddScoped<Files.FileService>();
