@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Application.Common;
+using WorkerMarketplace.Application.Identity;
 using WorkerMarketplace.Core.Catalog;
 using WorkerMarketplace.Core.Geography;
 using WorkerMarketplace.Core.Identity;
@@ -47,7 +48,9 @@ public sealed class DevSampleData(IAppDbContext db, IClock clock)
     {
         if (await db.Set<Province>().AnyAsync(p => p.Id == ProvinceId, cancellationToken).ConfigureAwait(false))
         {
-            return new DevSampleDataResult(AlreadyPresent: true, 0, 0, 0);
+            // Data from before the role fix: give sample workers their worker role if it is missing.
+            var fixedRoles = await EnsureWorkerRolesAsync(cancellationToken).ConfigureAwait(false);
+            return new DevSampleDataResult(AlreadyPresent: true, 0, 0, 0) { RolesAdded = fixedRoles };
         }
 
         var strategy = db.Database.CreateExecutionStrategy();
@@ -135,6 +138,7 @@ public sealed class DevSampleData(IAppDbContext db, IClock clock)
         var user = new User { PhoneNumber = sample.Phone, FullName = sample.DisplayName, Status = UserStatus.Active };
         db.Set<User>().Add(user);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        await db.GrantRoleAsync(user.Id, RoleId.IndividualWorker, now, ct).ConfigureAwait(false);
 
         db.Set<WorkerProfile>().Add(new WorkerProfile
         {
@@ -198,8 +202,35 @@ public sealed class DevSampleData(IAppDbContext db, IClock clock)
     private sealed record SampleService(string CategoryEn, string CategoryNe, string NameEn, string NameNe,
         BookingMode Mode, PriceBasis? Basis, decimal? MinPrice, decimal? MaxPrice, int? MinHours);
 
+    /// <summary>
+    /// The individual-worker role lets a sample worker sign in to the provider side (first missing in step 5.1's data).
+    /// </summary>
+    private async Task<int> EnsureWorkerRolesAsync(CancellationToken ct)
+    {
+        var phones = Workers.Select(w => w.Phone).ToList();
+        var userIds = await db.Set<User>()
+            .Where(u => u.PhoneNumber != null && phones.Contains(u.PhoneNumber)).Select(u => u.Id)
+            .ToListAsync(ct).ConfigureAwait(false);
+        var withRole = await db.Set<UserRole>()
+            .Where(r => userIds.Contains(r.UserId) && r.RoleId == RoleId.IndividualWorker && r.RevokedAt == null)
+            .Select(r => r.UserId).ToListAsync(ct).ConfigureAwait(false);
+        var missing = userIds.Except(withRole).ToList();
+        var now = clock.UtcNow.UtcDateTime;
+        foreach (var userId in missing)
+        {
+            await db.GrantRoleAsync(userId, RoleId.IndividualWorker, now, ct).ConfigureAwait(false);
+        }
+
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return missing.Count;
+    }
+
     private sealed record SampleWorker(string DisplayName, string Phone, decimal PriceShare);
 }
 
 /// <summary>What the sample-data command did.</summary>
-public sealed record DevSampleDataResult(bool AlreadyPresent, int Wards, int Services, int Workers);
+public sealed record DevSampleDataResult(bool AlreadyPresent, int Wards, int Services, int Workers)
+{
+    /// <summary>Worker roles added to sample data that was already there.</summary>
+    public int RolesAdded { get; init; }
+}

@@ -7,6 +7,7 @@ using WorkerMarketplace.API.Identity;
 using WorkerMarketplace.Application.Development;
 using WorkerMarketplace.Core.Catalog;
 using WorkerMarketplace.Core.Geography;
+using WorkerMarketplace.Core.Identity;
 using WorkerMarketplace.Core.Providers;
 using WorkerMarketplace.Tests.Database;
 using WorkerMarketplace.Tests.Discovery;
@@ -66,6 +67,32 @@ public sealed class DevSampleDataTests : IDisposable
             Assert.EndsWith("(sample)", item.GetProperty("displayName").GetString(), StringComparison.Ordinal);
             Assert.InRange(item.GetProperty("rate").GetDecimal(), minPrice, maxPrice);
         });
+    }
+
+    [DatabaseFact]
+    public async Task Sample_workers_have_the_worker_role_and_a_later_run_gives_back_a_missing_one()
+    {
+        await SeedAsync();
+        string[] phones = ["+9779800000101", "+9779800000102", "+9779800000103"];
+        Task<int> WorkersWithRoleAsync() => _factory.WithDbValueAsync(db => db.Set<UserRole>()
+            .CountAsync(r => r.RoleId == RoleId.IndividualWorker && r.RevokedAt == null
+                && db.Set<User>().Any(u => u.Id == r.UserId && u.PhoneNumber != null && phones.Contains(u.PhoneNumber))));
+        Assert.Equal(3, await WorkersWithRoleAsync());
+
+        // Data seeded before the fix had no roles: simulate that for one worker.
+        await _factory.WithDbAsync(async db =>
+        {
+            var role = await db.Set<UserRole>().SingleAsync(r => r.RoleId == RoleId.IndividualWorker
+                && db.Set<User>().Any(u => u.Id == r.UserId && u.PhoneNumber == "+9779800000101"));
+            role.RevokedAt = _factory.Clock.UtcNow.UtcDateTime;
+            await db.SaveChangesAsync();
+        });
+        Assert.Equal(2, await WorkersWithRoleAsync());
+
+        var again = await SeedAsync();
+        Assert.True(again.AlreadyPresent);
+        Assert.Equal(1, again.RolesAdded);
+        Assert.Equal(3, await WorkersWithRoleAsync());
     }
 
     [DatabaseFact]

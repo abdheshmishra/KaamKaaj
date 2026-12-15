@@ -26,7 +26,9 @@ internal static class DevDataCommand
             .SeedAsync(CancellationToken.None).ConfigureAwait(false);
 
         Console.WriteLine(result.AlreadyPresent
-            ? "Sample data is already there; nothing changed."
+            ? result.RolesAdded > 0
+                ? $"Sample data is already there; gave {result.RolesAdded} sample workers their worker role."
+                : "Sample data is already there; nothing changed."
             : $"Sample data added: {result.Wards} wards in Sample Metro, {result.Services} services, "
               + $"{result.Workers} approved sample workers.");
         return 0;
