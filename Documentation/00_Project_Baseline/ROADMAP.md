@@ -163,6 +163,8 @@ Exit criteria (checked 2026-12-15 on a throwaway local database, evidence in PRO
       as dev; 339/339 tests on it; database deleted afterwards.
 
 ## Phase 5 — Customer web  (2–3 weeks)
+Proposed step plan: D-067 (waiting for owner approval) — 5.1 foundation · 5.2 sign-in and account · 5.3 finding a
+service · 5.4 fixed-price booking · 5.5 quotes · 5.6 reviews · 5.7 complaints · 5.8 exit check.
 - [ ] Registration/login, profile/addresses. - [ ] Home, discovery, worker search.
 - [ ] Worker profile, prices, verification labels. - [ ] Fixed-price + quotation request flows.
 - [ ] Booking timeline, notifications, chat entry, history. - [ ] Reviews and complaints.

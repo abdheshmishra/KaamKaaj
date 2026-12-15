@@ -94,8 +94,8 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Owner reviews the Phase 4 result; then Phase 5 (customer web: React + Vite + TypeScript) on the owner's go-ahead.
-   Start with a step plan (new D-NNN), as for Phases 3 and 4.
+1. Owner approves the Phase 5 step plan and frontend tools (D-067, PROPOSED) and installs Node 22 LTS; then step 5.1.
+   If the owner changes the plan, record a new decision instead of editing D-067 silently.
 2. Owner: quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 

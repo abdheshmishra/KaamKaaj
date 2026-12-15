@@ -746,3 +746,49 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
   database connection per test) and is planned for the QA phase (KI-023).
 - Carried into later phases: KI-009, KI-011…KI-020, KI-022, KI-023.
 - Next: Phase 5 (customer web application), started only on the owner's go-ahead.
+
+### D-067 | 2026-12-15 | PROPOSED — Phase 5 (customer web) step plan and frontend tools — waiting for owner approval
+**Where the code goes.** One web app in `Frontend/web` (React + Vite + TypeScript, as agreed in the baseline).
+Customer screens now; provider and company screens join the same app in Phase 6, because one person can switch
+between customer and provider mode (screen A-04). The admin portal stays a separate app later. Design tokens live in
+`Frontend/web/src/styles/tokens.css` (CSS custom properties, as the design system says) so the mobile app can copy
+the same names in Phase 7.
+
+**Frontend tools to approve** (none are decided yet; all free and widely used):
+| Need | Proposal | Why |
+|---|---|---|
+| Node.js on this PC | Node 22 LTS (this PC has 18, which is out of support and too old for current Vite) | Owner installs it, like the .NET SDK |
+| Pages and links | React Router | Standard router for React |
+| Data from the API | TanStack Query | Caching, retries, and ready-made loading / error states every screen needs |
+| Forms | React Hook Form | Field checks and error messages without much code |
+| English / Nepali | i18next + react-i18next | Translation files per screen, as the design system requires |
+| Nepali (BS) dates | A small BS↔AD converter package, chosen in step 5.1 after a licence check | Nepali mode shows BS dates with AD |
+| API types | openapi-typescript (types generated from the backend's Swagger) | Web types can't drift from the API |
+| Styling | Plain CSS modules + the design tokens; no UI kit | Matches the approved visual design; nothing to fight |
+| Tests | Vitest + React Testing Library (screens); Playwright (end-to-end booking in a real browser) | The exit rule asks for an end-to-end web booking |
+
+**Sign-in on the web** uses what the backend already does: the access token is kept in memory only, and the refresh
+token is an HttpOnly cookie. In development Vite forwards `/api` to the local API, so no CORS set-up is needed.
+
+**Sample data for development.** The catalog is inactive and the ward list is empty (KI-009, KI-011), so nothing can
+be booked by hand. Step 5.1 adds a `seed-dev-data` command (like `create-first-admin`) that fills the dev database with
+clearly fake areas, services and providers. It refuses to run outside Development and is never used for launch data.
+
+**Steps**
+- 5.1 Foundation: Node 22, the Vite app, routing, layout (bottom nav on phones, top nav on wide screens), tokens,
+  English/Nepali switch, API client with sign-in refresh, generated API types, test set-up, dev sample data.
+- 5.2 Sign-in and account: A-01 phone, A-02 code, A-03 finish profile, A-04 role switch, A-06 restricted notice,
+  C-01 welcome/language, C-12 profile, C-11 addresses, C-28 account hub (devices signed in).
+- 5.3 Finding a service: C-02 home, C-03 services in a category, C-04 service detail, C-06 provider results,
+  C-07 provider profile (reviews shown from step 5.6).
+- 5.4 Fixed-price booking: C-05 booking details, C-08 review and confirm, C-25 my bookings, C-15 booking detail and
+  timeline (arrival code), C-22 cancel, C-18 confirm completion or report a problem.
+- 5.5 Quotes: C-09 ask for quotes, C-10 request status, C-16 compare, C-17 approve or turn down a price.
+- 5.6 Reviews (backend + web): write a review, a provider's reviews, my reviews (C-21, C-30, reviews on C-07).
+- 5.7 Complaints (backend + web): raise a complaint, my cases, case detail with messages (C-23, C-24).
+- 5.8 Exit check: Playwright end-to-end booking, phone / tablet / desktop checks, loading / empty / error / offline
+  states on every screen, permission checks.
+
+**Not in Phase 5** (their backend comes later; the web shows nothing for them until then): chat and the messages list
+(C-26, C-29) and notifications (C-13, C-27) — Phase 8; payment and receipt (C-19, C-20) — Phase 9; account deletion
+(C-14) — Phase 10, with the data-retention decision (OD-09).
