@@ -19,7 +19,7 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 | 1 | Requirements and UX design (SRS, journeys, screens, ERD, API contracts) | M01, M02, M03 | Phases 1–4 | DONE |
 | 2 | Backend foundation and identity | M04 | Phase 5 | DONE |
 | 3 | Catalog, worker and company onboarding | M05 | Phase 6 | DONE |
-| 4 | Booking and quotation engine | M06 | Phase 7 | IN PROGRESS |
+| 4 | Booking and quotation engine | M06 | Phase 7 | DONE |
 | 5 | Customer web application | M07 | Phase 8 | NOT STARTED |
 | 6 | Worker web and company portal | M07 | Phase 9 | NOT STARTED |
 | 7 | Mobile applications | M08 | Phase 10 | NOT STARTED |
@@ -123,7 +123,7 @@ Exit criteria (checked 2026-12-01 on the dev database, evidence in PROGRESS_LOG 
       run twice with no change, and `dotnet ef database update` on an empty one, both matching dev exactly; all 262
       tests pass on it; database deleted afterwards (PROGRESS_LOG session 25).
 
-## Phase 4 — Booking and quotation engine  (2–4 weeks) — IN PROGRESS (started 2026-12-07, step plan D-055)
+## Phase 4 — Booking and quotation engine  (2–4 weeks) — DONE (2026-12-15, D-066; started 2026-12-07, step plan D-055)
 - [x] Step 4.1 Customer account and booking groundwork — finishing a new account (name + terms → Active),
       profile, saved addresses, reason lists (migration 011, D-056).
 - [x] Step 4.2 Fixed-price bookings — price preview, request, accept / decline, answer timer, lists and detail for
@@ -140,9 +140,27 @@ Exit criteria (checked 2026-12-01 on the dev database, evidence in PROGRESS_LOG 
       (D-063).
 - [x] Step 4.6b Problem reports into `Disputed` — report-problem, dispute case with description and photos,
       payout hold flag (migration 017, D-064).
-- [ ] Phase 4 exit check (fresh database from scripts 001–017 and EF, all tests).
+- [x] Phase 4 exit check (fresh database from scripts 001–017 and EF, all tests) — 2026-12-15.
 
 Exit: all allowed/forbidden transitions tested · concurrent accept can't double-assign · price changes need approval · completion needs customer confirmation.
+
+Exit criteria (checked 2026-12-15 on a throwaway local database, evidence in PROGRESS_LOG session 34)
+- [x] Allowed and forbidden transitions tested — every Phase 4 row of the SRS state machine (6.3) has a test, and so
+      do the forbidden examples: provider can't complete (BookingWorkTests), no skipped steps
+      (`Steps_cant_be_skipped…`), no changes after completion and no cancelling handed-in work
+      (`Handed_in_work_cant_be_cancelled…`, new), no cancelling once work starts (BookingCancellationTests). The
+      `Disputed` → resolved and `Refunded` rows belong to the admin and payments phases.
+- [x] Concurrent accept can't double-assign — every accept locks the provider's calendar inside a transaction; a
+      second accept is refused (`Accepting_shows_both_sides…`); the database refuses a second job for the same worker
+      or member at the same start time (`The_database_refuses_a_second_job…`, `A_member_cant_be_given_two_jobs…`,
+      `A_company_with_one_free_member…`). Not tested: two accepts sent at the very same moment (KI-023).
+- [x] Price changes need approval — sent prices can't change (database trigger, QuoteRequestTests); inspection,
+      on-site and extra-work prices wait for the customer (BookingQuoteTests); a changed price is refused
+      (`A_request_is_refused_when_the_price_changed…`).
+- [x] Completion needs customer confirmation — only the customer's completion code or in-app confirmation completes a
+      job (BookingWorkTests); a reported problem stops completion (BookingProblemTests).
+- [x] Migrations apply to a clean database — scripts 001–017 run twice and `dotnet ef database update`, same objects
+      as dev; 339/339 tests on it; database deleted afterwards.
 
 ## Phase 5 — Customer web  (2–3 weeks)
 - [ ] Registration/login, profile/addresses. - [ ] Home, discovery, worker search.

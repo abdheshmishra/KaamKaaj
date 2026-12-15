@@ -737,3 +737,12 @@ Supersedes the "Time: UTC storage" convention of DATABASE_SCHEMA §1 (database d
   `dotnet user-secrets`, not in Git. New random signing keys were generated for this PC (old sign-in tokens from
   the other PC no longer work, which is fine for development).
 - The shared UAT server 192.168.9.85 (D-030, KI-006) is no longer used from this PC.
+
+### D-066 | 2026-12-15 | ACCEPTED — Phase 4 complete
+- All Phase 4 steps (4.1–4.6b) are done and every exit rule is met (ROADMAP), including a rebuild of a throwaway local
+  database from zero, two ways, deleted afterwards.
+- "Concurrent accept can't double-assign" rests on the provider calendar lock and the database's unique rules, each
+  tested; a test that sends two accepts at the very same moment is not possible in the current test set-up (one
+  database connection per test) and is planned for the QA phase (KI-023).
+- Carried into later phases: KI-009, KI-011…KI-020, KI-022, KI-023.
+- Next: Phase 5 (customer web application), started only on the owner's go-ahead.

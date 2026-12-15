@@ -4,6 +4,48 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-15 (34)
+Phase / milestone: Phase 4 — exit check on a clean database
+Status: DONE (Phase 4)
+
+### Completed
+- Installed .NET SDK 9.0.124 (owner approved the install and the Windows admin prompt); KI-021 resolved.
+- Phase 4 exit check on a throwaway local database `WorkerMarketplace_ExitCheck`; Phase 4 marked DONE (D-066).
+- New test `Handed_in_work_cant_be_cancelled_and_a_completed_job_cant_be_changed` for two forbidden moves from the
+  SRS that had no direct test.
+
+### Tests performed
+- `dotnet --version` in the repo → 9.0.124. `dotnet build --no-incremental` (all code-style checks on, `global.json`
+  unchanged) → 0 warnings, 0 errors.
+- Path A — created the database (SQL_Latin1_General_CP1_CI_AS, SIMPLE recovery, level 130); scripts `001`–`017`
+  with `sqlcmd -E -C -b -I`, run twice → all OK both times; counts identical to `WorkerMarketplace_Dev`: 57 tables,
+  91 checks, 117 foreign keys, 169 IX/UX indexes, 12 triggers, 2 sequences, 6 roles, 25 permissions, 40 reasons,
+  6 categories, 17 migrations. Column and check definitions identical (checksums); the 221 user indexes identical
+  (name, unique, filter).
+- Path B — database dropped and recreated empty, `dotnet dotnet-ef database update --connection …` → Done; same
+  counts, identical indexes, columns and checks. Trigger texts differ only in indentation (the idempotent scripts
+  indent each statement by 4 spaces); the logic is the same.
+- `dotnet test` with `WM_TEST_DB` = the fresh database → **339 passed, 0 failed, 0 skipped**; afterwards 0 users,
+  0 providers, 0 bookings, 0 requests, 0 cases, 0 audit rows, 0 outbox rows.
+- Same 339 tests on `WorkerMarketplace_Dev` → 339 passed; afterwards 1 user, 0 bookings, 0 cases.
+- Secrets: `git log -p --all` scan → only the tests' placeholder keys and a fake "do-not-leak" test value; no
+  `.env`, secrets or key files tracked.
+- Temporary database dropped; only `WorkerMarketplace_Dev` remains among WorkerMarketplace databases.
+
+### Decisions made
+- D-066 Phase 4 complete.
+
+### Open issues / blockers
+- New KI-023 (no test sends two accepts at the very same moment; planned for Phase 11). KI-021 resolved.
+- Unchanged: KI-009, KI-011…KI-020, KI-022.
+
+### Next 3 actions
+1. Owner reviews the Phase 4 result.
+2. Phase 5: customer web application (on the owner's go-ahead).
+3. Owner: reason labels (KI-016), fee amounts (OD-04b), ward list (KI-009), catalog content (KI-011).
+
+---
+
 ## Session 2026-12-13 (33)
 Phase / milestone: Phase 4 — new PC set-up, step 4.6b problem reports
 Status: Phase 4 IN PROGRESS; step 4.6b DONE, Phase 4 exit check next

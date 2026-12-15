@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-13 (new PC, Phase 4 step 4.6b)
+Last updated: 2026-12-15 (Phase 4 DONE)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -51,7 +51,7 @@ Full truth: `PROJECT_CONTEXT.md`.
     262 tests pass.
   - Exit check DONE: fresh throwaway database built from zero two ways (scripts 001–010 twice, and EF), same
     counts as dev, 262/262 tests, then deleted.
-- Phase 4 — Booking and quotation engine: **IN PROGRESS** (started 2026-12-07, step plan D-055).
+- Phase 4 — Booking and quotation engine: **DONE** 2026-12-15 (D-066; started 2026-12-07, step plan D-055).
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
   - Step 4.2 DONE: fixed-price bookings — price preview, request, accept / decline, answer timer (background job),
@@ -71,7 +71,8 @@ Full truth: `PROJECT_CONTEXT.md`.
     cancel, visit / inspection fee after travel, slot freed. No database change. 330 tests pass.
   - Step 4.6b DONE: problem reports — `report-problem` puts the booking in `Disputed` and opens a dispute case with
     the description and photos (`trs.Cases`, `trs.CaseMessages`, migration 017, D-064). 338 tests pass.
-  - Phase 4 exit check: NOT DONE yet (needs the SDK fix, KI-021).
+  - Exit check DONE: throwaway local database built from zero two ways (scripts 001–017 twice, and EF), same objects
+    as dev, 339/339 tests, then deleted. New test for changes after completion and cancelling handed-in work.
 
 ## Done (with evidence)
 - GitHub (private): https://github.com/abdheshmishra/KaamKaaj — `main` = Phase 0, `develop` = all Phase 1 work, pushed.
@@ -86,19 +87,19 @@ Full truth: `PROJECT_CONTEXT.md`.
   Quoted, inspection and "starting from" jobs work from request to completion, including extra work. Cancellation
   works (fees recorded, not collected). Problem reports open dispute cases, but nobody can read or resolve a case yet
   (KI-022). No payments, reviews or events yet. Location rows are empty (KI-009).
-- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022.
+- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
-- Risks: KI-001 (.NET 9 support window), KI-021 (this PC has only SDK 9.0.100, whose style checker is broken — install
-  9.0.101 or later in the 9.0.1xx band before relying on `dotnet build`).
+- Risks: KI-001 (.NET 9 support window). This PC builds with SDK 9.0.124 (KI-021 resolved). KI-023: no test sends
+  two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Install a newer .NET 9 SDK (KI-021), then the Phase 4 exit check: fresh throwaway database from scripts 001–017
-   twice and from EF, all tests on it, then delete it.
+1. Owner reviews the Phase 4 result; then Phase 5 (customer web: React + Vite + TypeScript) on the owner's go-ahead.
+   Start with a step plan (new D-NNN), as for Phases 3 and 4.
 2. Owner: quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then do the Phase 4 exit check only."
+then propose the Phase 5 step plan and wait for the owner's approval."

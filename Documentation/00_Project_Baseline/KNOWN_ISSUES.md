@@ -59,14 +59,6 @@ The SRS doesn't say how many bookings a company may hold at the same time. Propo
 a company can accept a booking only if at least one active, on-duty, available member exists for that slot.
 Must be decided before Phase 4 (booking engine).
 
-### KI-021 | 2026-12-13 | Medium — This PC has .NET SDK 9.0.100, whose code-style checker is broken
-Only SDK 9.0.100 is installed here; `global.json` asks for 9.0.101 (rolling forward within 9.0.x), so `dotnet` refuses
-to run. With 9.0.100 the build's code-style checks report about 1,500 errors in code that built clean on 9.0.101
-(rules IDE0022, IDE0008, IDE0046, IDE0055 on long-standing files). Session 33 worked around it with a temporary pin
-and `-p:EnforceCodeStyleInBuild=false` (not committed).
-Action: install a .NET 9 SDK from the 9.0.1xx band, 9.0.101 or later (https://dotnet.microsoft.com/download/dotnet/9.0),
-then check `dotnet --version` in the repo and a clean `dotnet build` from `Backend/`. Needed before the Phase 4 exit check.
-
 ### KI-022 | 2026-12-13 | Low — Dispute pieces waiting for later modules (D-064)
 - Nobody can read a case yet: `GET /cases`, case detail, adding messages, and showing the open case on the booking
   come with the support work (Phase 10), as do `POST /cases` (complaints, no-shows, support contacts) and the
@@ -79,7 +71,23 @@ then check `dotnet --version` in the repo and a clean `dotnet build` from `Backe
 - The `problem-report` list has no Nepali labels (KI-016) and still offers "No-show", which really belongs to the
   separate no-show report.
 
+### KI-023 | 2026-12-15 | Low — No test sends two accepts at the very same moment (D-066)
+The double-booking protection is tested piece by piece: every accept locks the provider's calendar in a transaction,
+a second accept is refused, and the database refuses a second job for the same worker or member at the same start time.
+The test set-up runs each test inside one database connection, so two requests can't truly run at once.
+Action (Phase 11 QA): add a load-style test with separate connections against a throwaway database.
+
 ## Resolved
+
+### KI-021 | 2026-12-13 | RESOLVED 2026-12-15 — This PC had .NET SDK 9.0.100, whose code-style checker is broken
+**Resolved:** SDK 9.0.124 installed with winget; `dotnet --version` in the repo → 9.0.124; `dotnet build --no-incremental`
+with all code-style checks → 0 warnings, 0 errors, using the unchanged `global.json`.
+Only SDK 9.0.100 is installed here; `global.json` asks for 9.0.101 (rolling forward within 9.0.x), so `dotnet` refuses
+to run. With 9.0.100 the build's code-style checks report about 1,500 errors in code that built clean on 9.0.101
+(rules IDE0022, IDE0008, IDE0046, IDE0055 on long-standing files). Session 33 worked around it with a temporary pin
+and `-p:EnforceCodeStyleInBuild=false` (not committed).
+Action: install a .NET 9 SDK from the 9.0.1xx band, 9.0.101 or later (https://dotnet.microsoft.com/download/dotnet/9.0),
+then check `dotnet --version` in the repo and a clean `dotnet build` from `Backend/`. Needed before the Phase 4 exit check.
 
 ### KI-003 | 2026-11-30 | Low — Git identity
 Global `user.name` is `11616633`; `init.defaultBranch` is not set globally (repo was initialised with `main`).

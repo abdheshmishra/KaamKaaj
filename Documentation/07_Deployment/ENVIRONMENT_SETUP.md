@@ -41,7 +41,7 @@ The project moved to a new PC. The database was restored from a backup into the 
 | Sign-in | Windows (`Integrated Security=True`) — no password |
 | Database | `WorkerMarketplace_Dev` (compatibility level 130, as restored) |
 | SSMS | Server `localhost\SQLEXPRESS`, Windows Authentication, "Trust server certificate" ticked |
-| .NET SDK | only 9.0.100 installed — install 9.0.101 or later in the 9.0.1xx band (KI-021) |
+| .NET SDK | 9.0.124 (installed 2026-12-15 with `winget install --id Microsoft.DotNet.SDK.9 --version 9.0.124`); 9.0.100 is also present but has a broken style checker (KI-021) |
 
 Connection string (in `dotnet user-secrets` and `WM_TEST_DB`):
 `Data Source=localhost\SQLEXPRESS;Initial Catalog=WorkerMarketplace_Dev;Integrated Security=True;TrustServerCertificate=True;Encrypt=True`

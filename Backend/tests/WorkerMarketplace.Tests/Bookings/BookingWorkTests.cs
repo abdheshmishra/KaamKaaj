@@ -213,6 +213,36 @@ public sealed class BookingWorkTests : IDisposable
     }
 
     [DatabaseFact]
+    public async Task Handed_in_work_cant_be_cancelled_and_a_completed_job_cant_be_changed()
+    {
+        var world = await BookingTestWorld.CreateAsync(_factory);
+        var customer = await world.CustomerAsync();
+        var worker = await world.WorkerAsync();
+        var bookingId = await AcceptedJobAsync(world, customer, worker);
+        await WorkUntilSubmittedAsync(customer, worker.Account, bookingId);
+
+        var cancelHandedIn = await _client.Post(customer.Account, Booking(bookingId) + "/cancel",
+            new { reasonCode = "changed-my-mind", expectedFee = 0 });
+        var workerConfirms = await _client.Post(worker.Account, Booking(bookingId) + "/confirm-completion", new { });
+        await _client.Post(customer.Account, Booking(bookingId) + "/confirm-completion", new { });
+        var afterCompletion = new[]
+        {
+            await Step(worker.Account, bookingId, "start-travel"),
+            await Step(worker.Account, bookingId, "start-work"),
+            await Step(worker.Account, bookingId, "submit-work", new { notes = "Fixed the leaking tap again." }),
+            await _client.Post(customer.Account, Booking(bookingId) + "/confirm-completion", new { }),
+            await _client.Post(customer.Account, Booking(bookingId) + "/cancel",
+                new { reasonCode = "changed-my-mind", expectedFee = 0 }),
+            await _client.Post(worker.Account, Booking(bookingId) + "/cancel", new { reasonCode = "transport-problem" }),
+        };
+
+        Assert.Equal("INVALID_STATE_TRANSITION", await Code(cancelHandedIn));
+        Assert.Equal(HttpStatusCode.Forbidden, workerConfirms.StatusCode);
+        Assert.All(afterCompletion, response => Assert.Equal(HttpStatusCode.Conflict, response.StatusCode));
+        Assert.Equal(BookingStatus.Completed, (await StoredAsync(bookingId)).Status);
+    }
+
+    [DatabaseFact]
     public async Task In_a_company_only_the_assigned_member_does_the_job()
     {
         var world = await BookingTestWorld.CreateAsync(_factory);
