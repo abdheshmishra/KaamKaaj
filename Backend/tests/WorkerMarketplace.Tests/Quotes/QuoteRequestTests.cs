@@ -7,6 +7,7 @@ using WorkerMarketplace.Core.Bookings;
 using WorkerMarketplace.Core.Catalog;
 using WorkerMarketplace.Core.Providers;
 using WorkerMarketplace.Core.Quotes;
+using WorkerMarketplace.Infrastructure.Persistence;
 using WorkerMarketplace.Tests.Bookings;
 using WorkerMarketplace.Tests.Database;
 using WorkerMarketplace.Tests.Identity;
@@ -61,7 +62,9 @@ public sealed class QuoteRequestTests : IDisposable
         var body = await Json(created);
         Assert.Equal(5, body.GetProperty("invitedCount").GetInt32());
         Assert.Equal("Open", body.GetProperty("status").GetString());
+        var requestId = Guid.Parse(body.GetProperty("publicId").GetString()!);
         var invited = await _factory.WithDbValueAsync(db => db.Set<JobRequestRecipient>()
+            .Where(r => db.Set<JobRequest>().Any(j => j.Id == r.JobRequestId && j.PublicId == requestId))
             .Select(r => r.ProviderId).ToListAsync());
         Assert.Equal(5, invited.Count);
         Assert.DoesNotContain(workers[0].Provider.Id, invited);
@@ -156,7 +159,7 @@ public sealed class QuoteRequestTests : IDisposable
         var stored = await _factory.WithDbValueAsync(async db => new
         {
             Booking = await db.Set<Booking>().SingleAsync(b => b.PublicId == Guid.Parse(bookingId)),
-            Statuses = await db.Set<QuoteVersion>().OrderBy(v => v.Id).Select(v => v.Status).ToListAsync(),
+            Statuses = await VersionsOf(db, requestId).OrderBy(v => v.Id).Select(v => v.Status).ToListAsync(),
         });
         Assert.Equal(start, stored.Booking.SlotStart);
         Assert.Equal(start.AddHours(2), stored.Booking.SlotEnd);
@@ -306,11 +309,14 @@ public sealed class QuoteRequestTests : IDisposable
         Assert.Equal("Cancelled", (await Json(cancelled)).GetProperty("status").GetString());
         Assert.Equal("JOB_REQUEST_CLOSED", await Code(quoteOnCancelled));
         Assert.Equal(HttpStatusCode.Forbidden, cancelAsProvider.StatusCode);
-        Assert.Equal(1, expiredCount);
+        // Other open requests already in the database may expire too; this test's one must be among them.
+        Assert.True(expiredCount >= 1);
         var stored = await _factory.WithDbValueAsync(async db => new
         {
-            Requests = await db.Set<JobRequest>().OrderBy(r => r.Id).Select(r => r.Status).ToListAsync(),
-            Version = await db.Set<QuoteVersion>().Select(v => v.Status).SingleAsync(),
+            Requests = await db.Set<JobRequest>()
+                .Where(r => r.PublicId == Guid.Parse(cancelledId) || r.PublicId == Guid.Parse(expiringId))
+                .OrderBy(r => r.Id).Select(r => r.Status).ToListAsync(),
+            Version = await VersionsOf(db, cancelledId, expiringId).Select(v => v.Status).SingleAsync(),
         });
         Assert.Equal([JobRequestStatus.Cancelled, JobRequestStatus.Expired], stored.Requests);
         Assert.Equal(QuoteVersionStatus.Expired, stored.Version);
@@ -357,4 +363,12 @@ public sealed class QuoteRequestTests : IDisposable
             service.InspectionFee = fee;
             await db.SaveChangesAsync();
         });
+
+    /// <summary>The quote versions sent for these requests only (the dev database keeps other rows).</summary>
+    private static IQueryable<QuoteVersion> VersionsOf(AppDbContext db, params string[] requestIds)
+    {
+        var ids = requestIds.Select(Guid.Parse).ToList();
+        return db.Set<QuoteVersion>().Where(v => db.Set<Quote>().Any(q => q.Id == v.QuoteId
+            && db.Set<JobRequest>().Any(j => j.Id == q.JobRequestId && ids.Contains(j.PublicId))));
+    }
 }
