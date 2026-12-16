@@ -95,6 +95,11 @@ Action (Phase 11 QA): add a load-style test with separate connections against a 
 - Step 5.4 left out: changing the payment method, confirming the cash amount and the unpaid-fee block (Phase 9,
   payments); quotes and price approvals on the web (5.5); My cases and case messages (5.7); profile photo (C-12) still
   open. A booking with a reported problem stays under Upcoming until its case is closed (API grouping).
+- Step 5.5 left out (D-071): service search inside the quote form; a lower budget figure; a reject reason picker
+  (KI-016); Nepali text for the server's "price turned down" message; unpaid-fee and restricted-account banners on
+  the quote pages (Phase 9); quote requests on the home page. The sample "Bathroom refit" service got its Rs. 500
+  inspection fee by hand in the dev database; `seed-dev-data` does not set it. Action: add it to the sample data
+  when the backend is next touched.
 
 ## Resolved
 

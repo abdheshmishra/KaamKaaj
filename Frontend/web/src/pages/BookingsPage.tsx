@@ -22,6 +22,7 @@ export function BookingsPage() {
   return (
     <>
       <h1>{t('bookings.title')}</h1>
+      <p><Link to="/quotes">{t('requests.title')}</Link></p>
       <div role="tablist" aria-label={t('bookings.title')} className={styles.tabs}>
         {groups.map((g) => (
           <button key={g} role="tab" type="button" id={`tab-${g}`} aria-selected={group === g} aria-controls="bookings-panel"

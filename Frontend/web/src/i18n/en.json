@@ -128,7 +128,8 @@
     "reason": {
       "bookings": "Sign in to see your bookings.",
       "account": "Sign in to see your account.",
-      "booking": "Sign in to send your booking request. Your choices are kept."
+      "booking": "Sign in to send your booking request. Your choices are kept.",
+      "quotes": "Sign in to ask for quotes."
     },
     "phoneLabel": "Mobile number",
     "phoneInvalid": "Enter a 10-digit Nepal mobile number starting with 97 or 98.",
@@ -271,7 +272,7 @@
     "inactive": "This service is no longer available.",
     "otherServices": "See other services",
     "offline": "You're offline. Connect to the internet to continue.",
-    "quotesSoon": "Asking for quotes opens soon on the web."
+    "getQuotes": "Get quotes"
   },
   "book": {
     "step": "Step {{n}} of {{total}}",
@@ -470,7 +471,11 @@
     "timeline": "History",
     "cancel": "Cancel booking",
     "cantCancelWorking": "You can't cancel while work is in progress. Report a problem instead.",
-    "reportProblem": "Report a problem"
+    "reportProblem": "Report a problem",
+    "priceApproved": "Price approved: {{money}}.",
+    "priceRejected": "Price turned down. {{outcome}}",
+    "reviewPrice": "Review the price",
+    "pricesLink": "Prices and approvals"
   },
   "next": {
     "requested": "Waiting for {{name}} to respond — by {{time}}.",
@@ -582,5 +587,167 @@
       "payment-issue": "Payment issue",
       "other": "Something else"
     }
+  },
+  "requestStatus": {
+    "Open": "Waiting for quotes",
+    "QuotesReceived": "Quotes to compare",
+    "Booked": "Provider chosen",
+    "Expired": "Expired — no provider chosen",
+    "Cancelled": "Cancelled"
+  },
+  "quoteStatus": {
+    "Submitted": "Sent",
+    "Selected": "Chosen",
+    "NotSelected": "Not chosen",
+    "Approved": "Approved",
+    "Rejected": "Turned down",
+    "Expired": "Expired",
+    "Superseded": "Replaced by a newer version",
+    "Withdrawn": "Withdrawn"
+  },
+  "offerStatus": {
+    "Offered": "Offered",
+    "Selected": "Chosen",
+    "NotSelected": "Not chosen",
+    "Withdrawn": "Withdrawn",
+    "Expired": "Expired"
+  },
+  "quoteItem": {
+    "Labour": "Labour",
+    "Materials": "Materials",
+    "Travel": "Travel",
+    "Other": "Other"
+  },
+  "quotePurpose": {
+    "Initial": "Main quote",
+    "AfterInspection": "Quote after inspection",
+    "ExtraWork": "Extra work",
+    "OnSite": "Price on site"
+  },
+  "timeOfDay": {
+    "Any": "Any time",
+    "Morning": "Morning",
+    "Afternoon": "Afternoon",
+    "Evening": "Evening"
+  },
+  "quote": {
+    "item": "Item",
+    "qty": "Qty",
+    "unitPrice": "Unit price",
+    "amount": "Amount",
+    "changed": "Changed",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "total": "Total",
+    "duration": "Estimated time",
+    "proposedTime": "Proposed time",
+    "validUntil": "Valid until",
+    "terms": "Terms",
+    "history": "Version history",
+    "version": "v{{n}}",
+    "decided": "{{who}} · {{when}} · via {{channel}}",
+    "channelWeb": "web",
+    "channelApp": "app"
+  },
+  "quoteForm": {
+    "title": "Get quotes — {{service}}",
+    "describe": "Describe the job",
+    "describeHelper": "Include sizes, materials and access details.",
+    "describeMore": "Please describe the job in at least 10 characters.",
+    "datesOrder": "The last day can’t be before the first day.",
+    "budgetInvalid": "Enter the budget as a number above zero, or leave it empty.",
+    "fixedOnly": "This service is booked at a fixed price, not by quotes.",
+    "addAddressFirst": "Add an address to continue.",
+    "when": "Preferred days",
+    "from": "From",
+    "to": "To",
+    "timeOfDay": "Time of day",
+    "budget": "Budget (optional)",
+    "budgetHelper": "Providers see this as a guide.",
+    "howItWorks": "We’ll invite up to 5 providers who serve your area. They can send a quote, or ask to inspect first for a fee. Your request stays open for 7 days. Providers see your area, not your exact address.",
+    "sure": "Send this request? Up to 5 providers will be invited.",
+    "send": "Send request"
+  },
+  "request": {
+    "title": "Quote request — {{service}}",
+    "openUntil_one": "Open until {{date}} · {{days}} day left",
+    "openUntil_other": "Open until {{date}} · {{days}} days left",
+    "sent": "Request sent. We’ll show the quotes here as they arrive.",
+    "progress": "Providers invited: {{invited}} · Quotes: {{quotes}} · Inspection offers: {{offers}}",
+    "booked": "You chose a provider.",
+    "openBooking": "Open the booking",
+    "expired": "This request expired on {{date}} without a choice.",
+    "newRequest": "Create a new request",
+    "cancelled": "You cancelled this request.",
+    "yourRequest": "Your request",
+    "budget": "Budget",
+    "budgetUpTo": "Up to {{money}}",
+    "noProviders": "No providers are available for this service in your area right now.",
+    "waiting": "We’ve invited providers in your area. Their answers will show here.",
+    "quotes": "Quotes",
+    "offers": "Want to inspect first",
+    "validUntil": "valid until {{date}}",
+    "inspectionFee": "Inspection fee {{money}}",
+    "compare": "Compare and choose",
+    "reviewOffers": "Review offers",
+    "cancelSure": "Cancel this request? Providers will no longer be able to answer.",
+    "cancel": "Cancel request"
+  },
+  "requests": {
+    "title": "My quote requests",
+    "empty": "You haven’t asked for quotes yet.",
+    "browse": "Find a service",
+    "counts": "Quotes: {{quotes}} · Inspection offers: {{offers}}",
+    "until": "open until {{date}}"
+  },
+  "compare": {
+    "back": "Back to the request",
+    "empty": "No responses to compare yet.",
+    "gone": "That response is no longer available. The list is up to date now.",
+    "total": "Total",
+    "versionRow": "Version",
+    "changedFrom": "v{{n}} · changed from v{{prev}}",
+    "title_one": "Compare responses ({{n}})",
+    "title_other": "Compare responses ({{n}})",
+    "sort": "Sort",
+    "sortTotal": "Total (low to high)",
+    "sortRating": "Rating",
+    "provider": "Provider",
+    "actions": "Actions",
+    "viewQuote": "View full quote",
+    "hideQuote": "Hide full quote",
+    "choose": "Choose this quote",
+    "expired": "This quote has expired.",
+    "fullQuote": "Quote from {{name}}",
+    "visitAt": "Visit: {{when}}",
+    "inspectSteps": "{{name}} will send a quote after inspecting. You approve it before any work starts.",
+    "chooseInspection": "Choose inspection",
+    "note": "When you choose a quote, the provider confirms the time. Your choice counts as approving that quote.",
+    "sureQuote": "Choose {{name}}’s quote v{{n}} for {{money}}? This counts as your approval once {{name}} confirms the time. The other responses will be closed.",
+    "sureInspection": "Book an inspection visit with {{name}} for a fee of {{money}}? {{name}} will quote after inspecting."
+  },
+  "bookingQuotes": {
+    "changed": "This price changed while you were looking. Here is the latest.",
+    "back": "Booking {{number}}",
+    "title": "Prices and approvals",
+    "empty": "No quotes on this booking.",
+    "heading": "Quote v{{n}} from {{name}}",
+    "extraTotal": "Current total {{now}} → new total {{next}} if approved",
+    "expired": "This quote has expired. Ask {{name}} for a new version.",
+    "approve": "Approve",
+    "reject": "Turn down",
+    "sureApprove": "Approve quote v{{n}} for {{money}}? The provider can start work.",
+    "sureExtra": "Approve quote v{{n}} for {{money}}? The provider can do the extra work.",
+    "rejectNote": "Why? (optional)",
+    "whatNext": "What should happen next?",
+    "askNewPrice": "Ask for a new price",
+    "endJob": "End the job",
+    "endNote": "An inspection or visit fee may still be due.",
+    "extraRejectNote": "{{name}} will finish only the original work.",
+    "sureEnd": "Turn down this price and end the job?",
+    "sureAskNew": "Turn down this price and ask {{name}} for a new one?",
+    "sureRejectMain": "Turn down this price?",
+    "sureRejectExtra": "Turn down the extra work? {{name}} will finish only the original work.",
+    "chooseNext": "Choose what should happen next."
   }
 }

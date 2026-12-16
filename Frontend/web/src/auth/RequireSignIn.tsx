@@ -6,7 +6,7 @@ import { useMe } from './useMe'
 /** Where to go back to after signing in (passed in navigation state, never in the URL). */
 export interface ReturnState {
   from?: string
-  reason?: 'bookings' | 'account' | 'booking'
+  reason?: 'bookings' | 'account' | 'booking' | 'quotes'
 }
 
 /**

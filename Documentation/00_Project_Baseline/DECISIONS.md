@@ -827,3 +827,15 @@ clearly fake areas, services and providers. It refuses to run outside Developmen
 - **Sample data:** sample workers had no provider role, so they could not act on bookings in a dev check. The
   development-only `seed-dev-data` now gives them the individual-worker role, and gives it to existing sample data.
   Development only; no migration.
+
+### D-071 | 2026-12-16 | ACCEPTED — Step 5.5 details: where quotes start, one budget figure, where quotes are read
+- **Service choice:** the quote form opens from a service page ("Get quotes"), so the service is fixed by where the
+  customer came from; C-09 has no separate service search. Searching stays on the home page (5.3).
+- **Budget:** the form asks for one optional "budget up to" figure and sends it as `budgetMax`; the API's lower
+  figure is not asked.
+- **Reading a quote:** quote rows on C-10 are not separate pages; the full quote and its versions open on the compare
+  page (C-16) and on the booking's price page (C-17). Same information, fewer pages.
+- **Turning down a price:** no reason picker yet, because the quote reject reason list is empty (KI-016); the note box
+  is optional. The result message from the server is shown as it comes (English).
+- **Prices on a booking** have their own page (`/bookings/:id/quotes`) reached from the booking detail.
+- No new tools or libraries.

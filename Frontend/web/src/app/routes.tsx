@@ -42,7 +42,15 @@ export const routes: RouteObject[] = [
           { path: 'bookings/:bookingId/cancel', lazy: async () => ({ Component: (await import('../booking/CancelPage')).CancelPage }) },
           { path: 'bookings/:bookingId/check', lazy: async () => ({ Component: (await import('../booking/CheckWorkPage')).CheckWorkPage }) },
           { path: 'bookings/:bookingId/report', lazy: async () => ({ Component: (await import('../booking/ReportProblemPage')).ReportProblemPage }) },
+          { path: 'bookings/:bookingId/quotes', lazy: async () => ({ Component: (await import('../quotes/BookingQuotesPage')).BookingQuotesPage }) },
+          { path: 'quotes', lazy: async () => ({ Component: (await import('../quotes/QuoteRequestsPage')).QuoteRequestsPage }) },
+          { path: 'quotes/:requestId', lazy: async () => ({ Component: (await import('../quotes/QuoteRequestPage')).QuoteRequestPage }) },
+          { path: 'quotes/:requestId/compare', lazy: async () => ({ Component: (await import('../quotes/ComparePage')).ComparePage }) },
         ],
+      },
+      {
+        element: <RequireSignIn reason="quotes" />,
+        children: [{ path: 'services/:serviceId/quotes/new', lazy: async () => ({ Component: (await import('../quotes/QuoteRequestFormPage')).QuoteRequestFormPage }) },],
       },
       {
         element: <RequireSignIn reason="booking" />,

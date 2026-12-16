@@ -4,6 +4,63 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-16 (39)
+Phase / milestone: Phase 5 — step 5.5 quotes
+Status: DONE (step 5.5)
+
+### Completed
+- "Get quotes" on services priced by quote (and as a second button on "both" services); visitors are asked to sign in.
+- C-09 Ask for quotes: what is needed (10–2000 characters), up to 5 photos, address in a served area (the only one is
+  chosen by itself, link to add one), preferred days (from today, up to 60 days, BS date shown), time of day, optional
+  budget, confirm box, then the request. What was typed is kept in the browser tab while adding an address.
+- C-10 Quote request: status, "Open until … · n days left", providers invited and answers so far, the request summary,
+  quotes and inspection offers as they arrive (refreshes every 30 s), booked / expired / cancelled messages, cancel
+  with a confirm box. New "My quote requests" list, linked from My bookings.
+- C-16 Compare: one column per quote (provider labels, rating, jobs done, total, labour / materials / travel / other,
+  discount, time, proposed time, valid until, version and "changed from"), sort by total or rating, the full quote
+  with its earlier versions, inspection offers, cash or online, confirm box → booking. A quote that changed or ran
+  out meanwhile shows a message and the fresh list.
+- C-17 Prices on a booking: "Review the price" on the booking when a price waits; approve, or turn down with a note.
+  Turning down the main price asks what should happen next (ask for a new price or end the job); extra work shows
+  the new total first. Version history; message on the booking afterwards.
+- English and Nepali text for all of it.
+
+### Tests performed
+- Web: `npx tsc -b` clean; `npm run lint` exit 0, no findings; `npm test` → 11 files, **80 passed** (10 new: sign-in
+  first, form checks and exact request body, request page and cancel, choose a quote, quote changed meanwhile, choose
+  an inspection, approve after inspection, turn down needs a "what next" choice, extra work, my requests);
+  `npm run build` → no size warning (app 50.5 kB, libraries 412 kB).
+- Browser against the real API (customer +9779800000151; Sita S. and Hari T. acting through the API):
+  - Request 1 sent from the web form (Bathroom refit, Morning, budget 20000) → "Waiting for quotes", 3 invited. Sita's
+    quote (Rs. 20,800 − 800 = Rs. 20,000, 3 lines) and Hari's inspection offer (Rs. 500) show on the request and
+    compare pages; full quote lines and totals match. Hari's inspection chosen with cash → WM-10940. Hari did not
+    answer before the response time ran out overnight; his late accept was refused (RESPONSE_WINDOW_EXPIRED) — correct.
+  - Request 2 → Hari's inspection chosen on the compare page → WM-10941; Hari accepts, travels, uses the arrival code
+    from the web page, starts the inspection and sends Rs. 7,500 → booking shows "Review the price". Turn down without
+    a choice → "Choose what should happen next."; with "Ask for a new price" → "Price turned down. The provider has
+    24 hours to send a new price." Hari sends v2 Rs. 7,000 → page shows v2 with "Changed" on the labour line and the
+    history → Approve → "Price approved: Rs. 7,000.", status "Quote approved", estimated total Rs. 7,000.
+  - The request then shows "Provider chosen", Sita's quote "Not chosen", Hari's offer "Chosen"; the compare page has
+    no choose buttons. Nepali mode: रु. ८,५००, मंगलबार ७ पौष (22 Dec), Nepali status labels.
+  - Fixed during the check: the turn-down confirm line said "ask for a new one" before anything was chosen; it now
+    says "Turn down this price?" until a choice is made.
+- Dev database only: "Bathroom refit (sample)" had no inspection fee, so inspection offers were refused
+  (NO_INSPECTION_FEE). Set to Rs. 500 by hand: `UPDATE cat.Services SET InspectionFee = 500 WHERE NameEn =
+  N'Bathroom refit (sample)' AND InspectionFee IS NULL` (1 row). Not in `seed-dev-data` yet (KI-024).
+
+### Decisions made
+- D-071 step 5.5 scope details.
+
+### Open issues / blockers
+- KI-024: 5.5 leftovers listed.
+
+### Next 3 actions
+1. Step 5.6: reviews.
+2. Step 5.7: complaints.
+3. Owner inputs still open: KI-013 legal texts, KI-016, OD-04b, KI-009, KI-011.
+
+---
+
 ## Session 2026-12-15 (38)
 Phase / milestone: Phase 5 — step 5.4 fixed-price booking
 Status: DONE (step 5.4)

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { bookingsApi, type BookingStatus } from '../api/bookings'
+import { quotesApi } from '../api/quotes'
 import { buttonClass } from '../components/buttonClass'
 import { Banner } from '../components/Form'
 import { formStyles } from '../components/formStyles'
@@ -21,7 +22,7 @@ const working: BookingStatus[] = ['InProgress', 'WorkSubmitted']
  * C-15 Booking detail: status and the one next step, contact (only while the job is under way, D-017), provider,
  * job, price, payment method and the timeline. Refreshes itself every 20 seconds while the booking is still going.
  */
-type Flash = { sentTo?: string; cancelled?: boolean; confirmed?: boolean; reported?: string }
+type Flash = { sentTo?: string; cancelled?: boolean; confirmed?: boolean; reported?: string; priceApproved?: string; priceRejected?: string }
 
 export function BookingDetailPage() {
   const { t, i18n } = useTranslation()
@@ -43,6 +44,12 @@ export function BookingDetailPage() {
   const timeline = useQuery({
     queryKey: ['booking-timeline', bookingId, lang, booking.data?.status], queryFn: () => bookingsApi.timeline(bookingId),
     enabled: booking.isSuccess,
+  })
+
+  // Prices on the booking (after inspection, on-site, extra work): fetched with the booking, refreshed with it.
+  const quotes = useQuery({
+    queryKey: ['booking-quotes', bookingId, lang, booking.data?.status], queryFn: () => quotesApi.bookingQuotes(bookingId),
+    enabled: booking.isSuccess, refetchInterval: (q) => live(booking.data?.status) && q.state.data !== undefined ? 20_000 : false,
   })
 
   if (booking.isPending) return <LoadingState />
@@ -67,12 +74,20 @@ export function BookingDetailPage() {
         {state?.cancelled && <Banner tone="success">{t('detail.cancelled')}</Banner>}
         {state?.confirmed && <Banner tone="success">{t('detail.confirmed')}</Banner>}
         {state?.reported && <Banner tone="info">{t('detail.reported', { number: state.reported })}</Banner>}
+        {state?.priceApproved && <Banner tone="success">{t('detail.priceApproved', { money: state.priceApproved })}</Banner>}
+        {state?.priceRejected && <Banner tone="info">{t('detail.priceRejected', { outcome: state.priceRejected })}</Banner>}
       </div>
 
       <section className={`${styles.card} ${styles.next}`} aria-label={t('detail.nextStep')}>
         <NextStep booking={b} timeline={items} />
         {b.status === 'WorkSubmitted' && b.allowedActions.includes('confirm-completion') && (
           <Link className={buttonClass()} to={`/bookings/${b.publicId}/check`}>{t('detail.checkAndConfirm')}</Link>
+        )}
+        {(quotes.data?.pendingCount ?? 0) > 0 && (
+          <Link className={buttonClass()} to={`/bookings/${b.publicId}/quotes`}>{t('detail.reviewPrice')}</Link>
+        )}
+        {(quotes.data?.items.length ?? 0) > 0 && (quotes.data?.pendingCount ?? 0) === 0 && (
+          <Link to={`/bookings/${b.publicId}/quotes`}>{t('detail.pricesLink')}</Link>
         )}
         {b.status === 'Cancelled' && b.bookingType === 'FixedPrice' && (
           <Link className={buttonClass('secondary')} to={`/services/${b.service.publicId}/book`}>{t('detail.bookAgain')}</Link>

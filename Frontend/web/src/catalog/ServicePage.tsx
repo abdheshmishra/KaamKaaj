@@ -11,7 +11,7 @@ import { priceExplained } from './price'
 
 /**
  * C-04 Service detail: how the price works, what's included, the visit fee in the admin's own words (FR-CAT-005),
- * cancellation and pay-after-work notes. "Book now" starts the booking flow; "Get quotes" arrives with step 5.5.
+ * cancellation and pay-after-work notes. "Book now" starts the booking flow; "Get quotes" starts a quote request (step 5.5).
  */
 export function ServicePage() {
   const { t, i18n } = useTranslation()
@@ -60,7 +60,9 @@ export function ServicePage() {
         {s.bookingMode !== 'Quotation' && (online
           ? <Link className={buttonClass()} to={`/services/${s.serviceId}/book`}>{t('service.bookNow')}</Link>
           : <p className={styles.muted}>{t('service.offline')}</p>)}
-        {s.bookingMode === 'Quotation' && <p className={styles.muted}>{t('service.quotesSoon')}</p>}
+        {s.bookingMode !== 'FixedPrice' && (online
+          ? <Link className={buttonClass(s.bookingMode === 'Both' ? 'secondary' : 'primary')} to={`/services/${s.serviceId}/quotes/new`}>{t('service.getQuotes')}</Link>
+          : s.bookingMode === 'Quotation' && <p className={styles.muted}>{t('service.offline')}</p>)}
       </div>
     </>
   )
