@@ -857,3 +857,18 @@ clearly fake areas, services and providers. It refuses to run outside Developmen
 - **Tooling on this PC:** Python is not installed, so the append-only trigger step
   (`Database/Tools/add_append_only_triggers.py`) was done by a Node copy of the same steps; the result is the same
   frozen SQL, checked by the existing trigger test. No new project tool.
+
+### D-073 | 2026-12-16 | ACCEPTED — Step 5.7 details: cases for the people involved
+- **Who raises now:** customers. Providers and company admins raise cases with the provider web (Phase 6); company
+  admins seeing all cases about their company's jobs comes then too. Already now the other side of a booking case
+  (the provider's owner) can list it as "about me", read it and reply.
+- **Due dates:** complaints, no-shows and support contacts use the same support-hour targets as disputes (first
+  answer within 4 support hours, settled within 3 support days, D-023).
+- **No-show:** 30 minutes after the booked time is a code constant (like the 7-day and 14-day windows), not a setting.
+  The booking does not change; support decides.
+- **Photos on a case:** the case answer carries short-lived signed links for the photos the reader may see, so the
+  general file access rule (uploader only) is not widened.
+- **Steps on a case:** worked out from the case row (opened, first answer, information asked, settled). A full status
+  history and the outcome card come with the support tools (Phase 10).
+- **Extra endpoint:** `GET /cases/categories` lists the problem and support topics (KI-025). The app shows its own
+  words for known codes because the server has no Nepali labels yet (KI-016).

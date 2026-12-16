@@ -105,13 +105,19 @@ Action (Phase 11 QA): add a load-style test with separate connections against a 
   KI-013); the "How did it go?" notification (Phase 8; the `review.received` outbox message is already written).
 - Python is not installed on this PC, so `Database/Tools/add_append_only_triggers.py` can't run here; a Node copy
   of the same steps was used for migration 018. Action: install Python or keep a Node version of the tool.
+- Step 5.7 left out (D-073): providers raising cases and company admins seeing company cases (Phase 6); the outcome
+  card and full case history (Phase 10, support tools); "case.created" / "case.message" notifications (Phase 8;
+  outbox messages are written); case photos open only through the case (signed links), not `/files/{id}/view-link`.
+  Case numbers jump in the dev database because test runs use the number sequence too (rolled-back rows keep their
+  numbers) — harmless.
 
 ## Resolved
 
 ### KI-025 | 2026-12-15 | Low — Customer booking API gaps found by the web app (D-070)
 - The worker's notes on submitted work are saved only in the status history; the customer's booking detail does
   not return them, so C-18 cannot show them. Action: add them to the customer detail in a later backend step.
-- No endpoint lists problem categories; the web app carries the seeded list. The history line's reason label comes
+- Problem categories: `GET /cases/categories` lists them since step 5.7; the 5.4 problem report page still carries
+  its own copy. The history line's reason label comes
   back in English in Nepali mode (e.g. "Poor quality"). Action: list endpoint + Nepali labels (with KI-016).
 - `actionNeeded` on booking list items only says "review-available" (step 5.6); for everything else the web app works
   it out from the status.

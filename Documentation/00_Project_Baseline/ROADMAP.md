@@ -178,7 +178,9 @@ service · 5.4 fixed-price booking · 5.5 quotes · 5.6 reviews · 5.7 complaint
   session 39.
 - [x] 5.6 Reviews (2026-12-16): backend (migration 018, 4 endpoints) and web C-21, C-30, reviews on C-07 (D-072).
   Evidence: PROGRESS_LOG session 40.
-- [ ] 5.7 Complaints · [ ] 5.8 Exit check
+- [x] 5.7 Complaints (2026-12-16): backend (5 case endpoints, no migration) and web C-23, C-24 (D-073).
+  Evidence: PROGRESS_LOG session 41.
+- [ ] 5.8 Exit check
 
 Phase scope (from the baseline):
 - [ ] Registration/login, profile/addresses. - [ ] Home, discovery, worker search.

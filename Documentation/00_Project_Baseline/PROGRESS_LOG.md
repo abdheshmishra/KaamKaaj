@@ -4,6 +4,56 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-16 (41)
+Phase / milestone: Phase 5 — step 5.7 complaints
+Status: DONE (step 5.7)
+
+### Completed
+- Backend (no database change; the case tables came with migration 017): `POST /cases` (Complaint on any booking
+  of the customer; NoShow only while Accepted / QuotationApproved / WorkerEnRoute and from 30 minutes after the booked
+  time, booking unchanged; Dispute does the same as reporting a problem; ContactSupport without a booking, open to
+  suspended accounts — other types answer ACCOUNT_SUSPENDED), `GET /cases` (open/closed, raised/about-me, newest
+  first, last update from messages), `GET /cases/{id}` (messages both sides may read, with short-lived photo links;
+  author shown as You / OtherParty / SupportTeam; internal notes never included), `POST /cases/{id}/messages` (text
+  and/or up to 5 photos, 20 per case, CASE_CLOSED once settled), `GET /cases/categories` (problem and support
+  topics from the seeded lists). Outbox messages `case.created` and `case.message`.
+- Web: C-23 "Make a complaint" from the booking (handed-in or recently completed work goes to the problem report,
+  which pauses payment; "Provider did not come" only when allowed), "Contact support" (from Help, or "Something
+  else"), booking picker; C-24 My cases (Open / Closed tabs, status in plain words, "About you"), case page
+  (messages with You / The provider / Support team, photos, reply with photos, "This case is closed.", steps and
+  reply targets). Links from the booking, the account menu and Help. English and Nepali.
+- The logout web test checked the welcome page a moment too early and failed when all tests ran together; it now
+  waits for it.
+
+### Tests performed
+- Backend: `dotnet build` 0 warnings, 0 errors; full suite `dotnet test` with `WM_TEST_DB` → **354 passed**, 0
+  failed (4 new case tests: complaint seen by both sides, replies, internal note hidden, stranger 404, photo and empty
+  message limits, closed case 409; no-show too early at +0 and +20 min, allowed at +31 min with the booking unchanged,
+  refused once cancelled; support contact without booking, wrong topic list, short text, system-only type, provider
+  refused, suspended customer can contact support but not complain; dispute through /cases disputes handed-in work).
+- Web: `npx tsc -b` clean; lint exit 0, no findings; `npm test` → 13 files, **96 passed** (7 new), twice in a row;
+  `npm run build` → no size warning (app 52.4 kB; case pages load on demand, 2.5–5.3 kB).
+- Browser against the real API (customer +9779800000151): My cases lists dispute CS-1019 (WM-10882) → case page
+  shows the first report; reply "It still drips today…" appears at once. Sita (provider, API) sees CS-1019 as
+  "AboutMe" and replies → customer sees "The provider · …". New case → About a booking → picking WM-10941
+  (completed, inside 7 days) opens the problem report; WM-10882 (disputed) → "Make a complaint" → Rude or unsafe
+  behaviour → CS-1049 "Report sent". Help → Contact support → Account or sign-in → CS-1050, "No booking".
+  Nepali: मेरा केसहरू with all three cases, सहयोग सम्पर्क / उजुरी / विवाद, खुला.
+
+### Decisions made
+- D-073 step 5.7 details.
+
+### Open issues / blockers
+- KI-024: 5.7 leftovers listed. KI-025: problem categories now have an endpoint; the 5.4 problem report still uses
+  its own copy.
+
+### Next 3 actions
+1. Step 5.8: exit check (Playwright end-to-end booking, phone / tablet / desktop, loading / empty / error / offline).
+2. Then Phase 6 (provider web).
+3. Owner inputs still open: KI-013 legal texts, KI-016, OD-04b, KI-009, KI-011.
+
+---
+
 ## Session 2026-12-16 (40)
 Phase / milestone: Phase 5 — step 5.6 reviews
 Status: DONE (step 5.6)

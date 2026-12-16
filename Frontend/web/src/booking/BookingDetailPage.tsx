@@ -167,6 +167,9 @@ export function BookingDetailPage() {
         {b.allowedActions.includes('report-problem') && b.status !== 'WorkSubmitted' && (
           <Link to={`/bookings/${b.publicId}/report`}>{t('detail.reportProblem')}</Link>
         )}
+        {!b.allowedActions.includes('report-problem') && (
+          <Link to={`/cases/new?booking=${b.publicId}`}>{t('detail.complain')}</Link>
+        )}
       </div>
     </>
   )

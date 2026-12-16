@@ -48,7 +48,8 @@
       "addresses": "Addresses",
       "switchRole": "Switch to provider mode",
       "workWithUs": "Work with us",
-      "reviews": "My reviews"
+      "reviews": "My reviews",
+      "cases": "My cases"
     }
   },
   "state": {
@@ -478,7 +479,8 @@
     "reviewPrice": "Review the price",
     "pricesLink": "Prices and approvals",
     "reviewed": "Thanks for your review.",
-    "yourReview": "Your review"
+    "yourReview": "Your review",
+    "complain": "Make a complaint"
   },
   "next": {
     "requested": "Waiting for {{name}} to respond — by {{time}}.",
@@ -785,5 +787,76 @@
     "writtenOn": "Written {{date}}",
     "aCustomer": "A customer",
     "seeAll": "See all reviews"
+  },
+  "cases": {
+    "newTitle": "Make a complaint",
+    "contactTitle": "Contact support",
+    "aboutLabel": "What is it about?",
+    "aboutBooking": "About a booking",
+    "aboutOther": "Something else",
+    "whichBooking": "Which booking?",
+    "chooseBooking": "Choose a booking",
+    "noBookings": "You have no bookings.",
+    "bookingLine": "Booking {{number}} · {{service}} with {{provider}}",
+    "whatWentWrong": "What went wrong?",
+    "topicLegend": "What do you need help with?",
+    "describe": "Describe the problem",
+    "keptRecords": "Chat, quotes, photos and payment records are kept with your case and can't be deleted.",
+    "noShowNote": "The booking stays as it is until support has looked into it.",
+    "replyTarget": "Support replies within 4 hours, 9:00–18:00 every day.",
+    "send": "Send report",
+    "myTitle": "My cases",
+    "newCase": "New case",
+    "tab": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "closed": "This case is closed.",
+    "empty_open": "You have no open cases.",
+    "empty_closed": "You have no closed cases.",
+    "noBooking": "No booking",
+    "aboutYou": "About you",
+    "lastUpdate": "Updated {{when}}",
+    "caseTitle": "Case {{number}}",
+    "raised": "Report sent. Case {{number}}.",
+    "needInfo": "Support asked for more information.",
+    "needInfoBy": "Please reply by {{when}}.",
+    "resolvedNote": "Support has resolved this case.",
+    "rejectedNote": "Support has closed this case without action.",
+    "booking": "Booking",
+    "messages": "Messages",
+    "photoAlt": "Photo added to the case",
+    "steps": "Case steps",
+    "targets": "First reply within 4 hours (9:00–18:00). Disputes are usually resolved within 3 working days.",
+    "reply": "Your reply",
+    "sendReply": "Send",
+    "writeSomething": "Write a message or add a photo.",
+    "photoLimit": "This case already has the most photos it can hold (20).",
+    "type": {
+      "Complaint": "Complaint",
+      "Dispute": "Dispute",
+      "ContactSupport": "Contact support",
+      "CompletionFollowUp": "Follow-up",
+      "NoShow": "No-show"
+    },
+    "status": {
+      "Open": "Open",
+      "UnderReview": "Being looked at",
+      "AwaitingInformation": "We need more information",
+      "Resolved": "Resolved",
+      "Rejected": "Closed"
+    },
+    "author": {
+      "you": "You",
+      "support": "Support team",
+      "provider": "The provider",
+      "customer": "The customer"
+    },
+    "topic": {
+      "account-or-login": "Account or sign-in",
+      "verification": "Verification",
+      "payments-or-payouts": "Payments",
+      "other": "Something else"
+    }
   }
 }
