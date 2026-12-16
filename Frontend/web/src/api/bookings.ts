@@ -77,6 +77,9 @@ export interface BookingDetail {
   assignDueAtUtc: string | null
   cancellation: { byRole: string; reasonLabel: string | null; cancelledAtUtc: string; fee: number | null } | null
   completedAtUtc: string | null
+  /** Last moment a review can be written (14 days after completion), and whether one was written. */
+  reviewDueAtUtc: string | null
+  reviewed: boolean
 }
 
 export interface TimelineItem {

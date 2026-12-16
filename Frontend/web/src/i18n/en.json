@@ -47,7 +47,8 @@
       "bookings": "My bookings",
       "addresses": "Addresses",
       "switchRole": "Switch to provider mode",
-      "workWithUs": "Work with us"
+      "workWithUs": "Work with us",
+      "reviews": "My reviews"
     }
   },
   "state": {
@@ -475,7 +476,9 @@
     "priceApproved": "Price approved: {{money}}.",
     "priceRejected": "Price turned down. {{outcome}}",
     "reviewPrice": "Review the price",
-    "pricesLink": "Prices and approvals"
+    "pricesLink": "Prices and approvals",
+    "reviewed": "Thanks for your review.",
+    "yourReview": "Your review"
   },
   "next": {
     "requested": "Waiting for {{name}} to respond — by {{time}}.",
@@ -749,5 +752,38 @@
     "sureRejectMain": "Turn down this price?",
     "sureRejectExtra": "Turn down the extra work? {{name}} will finish only the original work.",
     "chooseNext": "Choose what should happen next."
+  },
+  "reviews": {
+    "writeTitle": "Review {{name}}",
+    "ratingLegend": "How was the job?",
+    "starsLabel": "{{n}} out of 5 stars",
+    "meaning": {
+      "1": "Very poor",
+      "2": "Poor",
+      "3": "OK",
+      "4": "Good",
+      "5": "Excellent"
+    },
+    "comment": "Comment (optional)",
+    "commentHelper": "What went well, and what could be better?",
+    "companyNote": "Your review counts for {{name}} and is linked to the team member who did the job.",
+    "until": "You can review until {{date}}.",
+    "final": "You can't change a review after you submit it.",
+    "submit": "Submit review",
+    "chooseStars": "Choose 1 to 5 stars.",
+    "already": "You have already reviewed this job.",
+    "hidden": "Not shown publicly",
+    "windowClosed": "The review period ended on {{date}}.",
+    "notYet": "You can review a job once it is completed.",
+    "replyFrom": "Reply from {{name}}",
+    "myTitle": "My reviews",
+    "waiting": "Waiting for your review",
+    "reviewBy": "Review by {{date}}",
+    "write": "Write a review",
+    "yours": "Your reviews",
+    "noneWritten": "You haven't written any reviews yet.",
+    "writtenOn": "Written {{date}}",
+    "aCustomer": "A customer",
+    "seeAll": "See all reviews"
   }
 }

@@ -839,3 +839,21 @@ clearly fake areas, services and providers. It refuses to run outside Developmen
   is optional. The result message from the server is shown as it comes (English).
 - **Prices on a booking** have their own page (`/bookings/:id/quotes`) reached from the booking detail.
 - No new tools or libraries.
+
+### D-072 | 2026-12-16 | ACCEPTED — Step 5.6 details: reviews backend and web
+- **Customer side only now:** writing a review, my reviews, reviews waiting, and a provider's public reviews. The
+  provider's own review list and public reply (`GET /provider/reviews`, `POST /provider/reviews/{id}/reply`, P-19,
+  P-24) come with the provider web (Phase 6); hiding and showing reviews with the admin tools. The reply table exists
+  already so the customer pages show replies when they come.
+- **Never changed:** reviews and replies are append-only tables; only the three "hidden" columns can change, so they
+  have no "updated at" columns (same rule as other append-only tables).
+- **Rating:** worked out again from all visible reviews whenever a review is added (two decimals). The public review
+  summary follows the search and profile rule: no average while the provider has fewer than 3 reviews (D-022).
+- **Window:** 14 days after completion is a code constant (like the 7-day problem window), not a database setting.
+- **Booking detail and list:** `reviewDueAtUtc`, `reviewed` and a `review` action on the detail; the list's
+  `actionNeeded` is now "review-available" for such jobs.
+- **Tests on a used dev database:** tests must look only at the rows they make. Three quote-request tests counted
+  whole tables and broke after real browser checks; they were fixed, not the data.
+- **Tooling on this PC:** Python is not installed, so the append-only trigger step
+  (`Database/Tools/add_append_only_triggers.py`) was done by a Node copy of the same steps; the result is the same
+  frozen SQL, checked by the existing trigger test. No new project tool.

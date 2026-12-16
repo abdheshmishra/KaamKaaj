@@ -260,6 +260,7 @@ describe('provider results and profile (C-06, C-07)', () => {
         },
       },
       'GET /providers/p1/availability': { body: { items: [{ slotStartUtc: '2026-12-16T03:15:00Z', slotEndUtc: '2026-12-16T04:15:00Z' }] } },
+      'GET /providers/p1/reviews': { body: { summary: { ratingAverage: 4.6, ratingCount: 23 }, items: [], nextCursor: null } },
     })
     const user = userEvent.setup()
     renderApp('/providers/p1?service=s1&wardId=11&start=2026-12-15T04:15:00Z&end=2026-12-15T05:15:00Z')

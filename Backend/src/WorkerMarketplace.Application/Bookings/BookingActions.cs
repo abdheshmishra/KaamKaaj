@@ -28,6 +28,7 @@ public static class BookingActions
     public const string ShowArrivalCode = "show-arrival-code";
     public const string ShowCompletionCode = "show-completion-code";
     public const string ReportProblem = "report-problem";
+    public const string Review = "review";
 
     /// <summary>History only: a company job still had no member when its start time came.</summary>
     public const string CancelUnassigned = "cancel-unassigned";

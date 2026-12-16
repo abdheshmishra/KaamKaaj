@@ -72,6 +72,7 @@ function SignedInAccount() {
       </div>
       <ul className={styles.menu}>
         <li><Link to="/bookings">{t('account.menu.bookings')}</Link></li>
+        <li><Link to="/account/reviews">{t('account.menu.reviews')}</Link></li>
         <li><Link to="/account/addresses">{t('account.menu.addresses')}</Link></li>
         <li><Link to="/account/roles">{multiRole ? t('account.menu.switchRole') : t('account.menu.workWithUs')}</Link></li>
         <li><Link to="/help">{t('legal.title')}</Link></li>

@@ -11,13 +11,14 @@ import { EmptyState, ErrorState, LoadingState } from '../components/States'
 import { formatDayTime, formatMonthYear } from '../format/dates'
 import { addDays, formatNumber, nepalDateOf } from '../format/format'
 import { localDigits } from '../i18n'
+import { ProviderReviews } from '../reviews/ProviderReviews'
 import { Badges, Rating } from './ProviderBits'
 import styles from './Providers.module.css'
 
 /**
  * C-07 Provider public profile: labels with what was checked, rating, jobs, services and rates, areas served, and
  * (when opened from results) the next free times for that service. Never shows phone, full name or address
- * (FR-WRK-011). Reviews come with step 5.6. Opened from results, it offers "Select" for that booking.
+ * (FR-WRK-011). Reviews: newest five, then more on request (step 5.6). Opened from results, it offers "Select" for that booking.
  */
 export function ProviderProfilePage() {
   const { t, i18n } = useTranslation()
@@ -124,7 +125,7 @@ export function ProviderProfilePage() {
 
       <section aria-labelledby="reviews-title" style={{ marginTop: 'var(--space-6)' }}>
         <h2 id="reviews-title">{t('provider.reviewsTitle')}</h2>
-        <p>{t('provider.noReviews')}</p>
+        <ProviderReviews providerId={p.providerId} providerName={p.displayName} />
       </section>
     </>
   )

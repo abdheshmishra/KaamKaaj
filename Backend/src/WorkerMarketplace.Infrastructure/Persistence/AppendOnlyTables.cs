@@ -54,6 +54,15 @@ public static class AppendOnlyTables
         new("trs", "CaseMessages",
             ["Id", "PublicId", "CaseId", "AuthorUserId", "Visibility", "Body", "FileId", "CreatedAt", "CreatedByUserId"],
             []),
+
+        // Reviews and replies are never edited (FR-REV-002); moderators can only hide and show them again.
+        new("trs", "Reviews",
+            ["Id", "PublicId", "BookingId", "ReviewerUserId", "ProviderId", "MemberUserId", "Rating", "Comment",
+             "CreatedAt", "CreatedByUserId"],
+            ["HiddenAt", "HiddenByUserId", "HiddenReasonCodeId"]),
+        new("trs", "ReviewReplies",
+            ["Id", "ReviewId", "AuthorUserId", "Body", "CreatedAt", "CreatedByUserId"],
+            ["HiddenAt", "HiddenByUserId", "HiddenReasonCodeId"]),
     ];
 
     public static Definition Get(string schema, string table) =>

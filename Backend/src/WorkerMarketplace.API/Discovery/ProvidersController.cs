@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.RateLimiting;
 using WorkerMarketplace.API.Foundation;
 using WorkerMarketplace.Application.Discovery;
 using WorkerMarketplace.Application.Discovery.Contracts;
+using WorkerMarketplace.Application.Trust;
+using WorkerMarketplace.Application.Trust.Contracts;
 using WorkerMarketplace.Core.Providers;
 
 namespace WorkerMarketplace.API.Discovery;
@@ -16,7 +18,8 @@ namespace WorkerMarketplace.API.Discovery;
 [AllowAnonymous]
 [Route(ApiRoutes.Prefix + "/providers")]
 [Produces("application/json")]
-public sealed class ProvidersController(ProviderSearchService search, PublicProviderService publicProfiles)
+public sealed class ProvidersController(ProviderSearchService search, PublicProviderService publicProfiles,
+    ReviewService reviews)
     : ControllerBase
 {
     private const int DefaultSearchLimit = 20;
@@ -76,6 +79,13 @@ public sealed class ProvidersController(ProviderSearchService search, PublicProv
     [HttpGet("{providerId:guid}")]
     public async Task<ActionResult<PublicProviderProfile>> Profile(Guid providerId, CancellationToken ct) =>
         Ok(await publicProfiles.GetAsync(providerId, RequestLanguage.Of(HttpContext), ct).ConfigureAwait(false));
+
+    /// <summary>The provider's visible reviews, newest first, with the rating summary.</summary>
+    [HttpGet("{providerId:guid}/reviews")]
+    public async Task<ActionResult<PublicReviewPage>> Reviews(Guid providerId, [FromQuery] string? cursor,
+        [FromQuery] int? limit, CancellationToken ct) =>
+        Ok(await reviews.PublicAsync(providerId, cursor, limit, RequestLanguage.Of(HttpContext), ct)
+            .ConfigureAwait(false));
 
     /// <summary>The provider's next free start times for a service in a ward, between two local dates.</summary>
     [HttpGet("{providerId:guid}/availability")]

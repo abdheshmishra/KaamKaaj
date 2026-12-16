@@ -9,8 +9,8 @@ import { Banner } from '../components/Form'
 import { formStyles } from '../components/formStyles'
 import { ErrorState, LoadingState } from '../components/States'
 import { useOnline } from '../components/useOnline'
-import { formatDayTime } from '../format/dates'
-import { formatMoney, formatNumber } from '../format/format'
+import { formatDay, formatDayTime } from '../format/dates'
+import { formatMoney, formatNumber, nepalDateOf } from '../format/format'
 import { BookingPhotos, NextStep, Timeline } from './BookingParts'
 import styles from './BookingDetail.module.css'
 import { StatusChip } from './StatusChip'
@@ -22,7 +22,7 @@ const working: BookingStatus[] = ['InProgress', 'WorkSubmitted']
  * C-15 Booking detail: status and the one next step, contact (only while the job is under way, D-017), provider,
  * job, price, payment method and the timeline. Refreshes itself every 20 seconds while the booking is still going.
  */
-type Flash = { sentTo?: string; cancelled?: boolean; confirmed?: boolean; reported?: string; priceApproved?: string; priceRejected?: string }
+type Flash = { sentTo?: string; cancelled?: boolean; confirmed?: boolean; reported?: string; priceApproved?: string; priceRejected?: string; reviewed?: boolean }
 
 export function BookingDetailPage() {
   const { t, i18n } = useTranslation()
@@ -76,6 +76,7 @@ export function BookingDetailPage() {
         {state?.reported && <Banner tone="info">{t('detail.reported', { number: state.reported })}</Banner>}
         {state?.priceApproved && <Banner tone="success">{t('detail.priceApproved', { money: state.priceApproved })}</Banner>}
         {state?.priceRejected && <Banner tone="info">{t('detail.priceRejected', { outcome: state.priceRejected })}</Banner>}
+        {state?.reviewed && <Banner tone="success">{t('detail.reviewed')}</Banner>}
       </div>
 
       <section className={`${styles.card} ${styles.next}`} aria-label={t('detail.nextStep')}>
@@ -89,6 +90,13 @@ export function BookingDetailPage() {
         {(quotes.data?.items.length ?? 0) > 0 && (quotes.data?.pendingCount ?? 0) === 0 && (
           <Link to={`/bookings/${b.publicId}/quotes`}>{t('detail.pricesLink')}</Link>
         )}
+        {b.allowedActions.includes('review') && (
+          <>
+            <Link className={buttonClass()} to={`/bookings/${b.publicId}/review`}>{t('reviews.write')}</Link>
+            {b.reviewDueAtUtc && <p className={formStyles.helper}>{t('reviews.until', { date: formatDay(nepalDateOf(b.reviewDueAtUtc), lang) })}</p>}
+          </>
+        )}
+        {b.reviewed && <Link to={`/bookings/${b.publicId}/review`}>{t('detail.yourReview')}</Link>}
         {b.status === 'Cancelled' && b.bookingType === 'FixedPrice' && (
           <Link className={buttonClass('secondary')} to={`/services/${b.service.publicId}/book`}>{t('detail.bookAgain')}</Link>
         )}

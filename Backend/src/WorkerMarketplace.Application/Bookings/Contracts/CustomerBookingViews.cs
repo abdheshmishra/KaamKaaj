@@ -3,7 +3,10 @@ using WorkerMarketplace.Core.Bookings;
 
 namespace WorkerMarketplace.Application.Bookings.Contracts;
 
-/// <summary>One row of the customer's bookings list.</summary>
+/// <summary>
+/// One row of the customer's bookings list. <c>actionNeeded</c> is <c>review-available</c> for a completed job that
+/// can still be reviewed; other values are not worked out yet (KI-025).
+/// </summary>
 public sealed record CustomerBookingItem(
     Guid PublicId,
     string BookingNumber,
@@ -37,7 +40,9 @@ public sealed record CustomerBookingDetail(
     DateTime? ResponseDueAtUtc,
     DateTime? AssignDueAtUtc,
     CancellationInfo? Cancellation,
-    DateTime? CompletedAtUtc)
+    DateTime? CompletedAtUtc,
+    DateTime? ReviewDueAtUtc,
+    bool Reviewed)
 {
     /// <summary>Sent as the ETag header, not in the body.</summary>
     [JsonIgnore]

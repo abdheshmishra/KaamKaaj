@@ -4,6 +4,59 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-16 (40)
+Phase / milestone: Phase 5 — step 5.6 reviews
+Status: DONE (step 5.6)
+
+### Completed
+- Backend: `trs.Reviews` and `trs.ReviewReplies` (migration 018, applied to dev). Reviews and replies can never be
+  changed — only hidden — enforced by database triggers; one review per booking and customer (unique index);
+  stars 1–5 (check).
+- `POST /bookings/{id}/review`: only the booking's customer, only a Completed job, up to 14 days after completion,
+  once (DUPLICATE_REVIEW, REVIEW_WINDOW_CLOSED, REVIEW_NOT_ALLOWED while disputed or not completed). Company jobs
+  keep the member who did the job (not shown publicly). The provider's average and count are worked out again from
+  the visible reviews; a `review.received` message goes to the outbox.
+- `GET /me/reviews`, `GET /me/reviews/pending`, `GET /providers/{id}/reviews` (anonymous, approved providers,
+  newest first, reviewer first name only, hidden reviews and replies left out).
+- Customer booking detail now has `reviewDueAtUtc`, `reviewed` and the `review` action; the bookings list marks a
+  job that can be reviewed with `actionNeeded: review-available`.
+- Web: C-21 Write a review (star picker with meaning, optional comment with counter, company note, last day, "can't
+  change it" note; already reviewed → the review as written with any reply; too late / not completed → why), C-30 My
+  reviews (waiting list with "Review by", reviews written with reply and "Not shown publicly"), reviews on C-07
+  (newest 5, "See all reviews"), "Write a review" / "Your review" on the booking, "My reviews" in the account menu.
+  English and Nepali.
+- Tests made safe for a used dev database: 3 quote-request tests counted every row in the database and failed once
+  the 5.5 browser check had added real requests; they now look only at their own rows (D-072).
+
+### Tests performed
+- Backend: `dotnet build` 0 warnings, 0 errors; full suite `dotnet test` with `WM_TEST_DB` → **350 passed**, 0 failed
+  (5 new review tests: review once and rating 4.67 from 4/5/5 with "new" until 3 reviews; refusals before completion,
+  after 14 days, while disputed, for others, by the worker, bad stars/comment; company review keeps the member and a
+  hidden review leaves the profile; a review can't be changed (trigger); unknown provider → 404).
+- Database: `018_Reviews.sql` applied to `WorkerMarketplace_Dev` with sqlcmd (exit 0); both triggers present.
+- Web: `npx tsc -b` clean; lint exit 0, no findings; `npm test` → 12 files, **89 passed** (9 new); `npm run build` → no
+  size warning (app 51.2 kB; review pages load on demand, 2–3.5 kB each).
+- Browser against the real API (customer +9779800000151): My reviews first empty — WM-10882 has a reported problem,
+  so it can't be reviewed (correct). Hari T. finished WM-10941 through the API (start work, submit, completion code) →
+  My reviews "Waiting for your review · Review by Wed 30 Dec"; booking shows "Write a review" and the last day →
+  5 stars ("Excellent") + comment → "Thanks for your review."; booking shows "Your review"; My reviews lists it;
+  Hari's profile shows it under Reviews by first name, rating still "New" (1 review). Database: Hari 5.00 from 1
+  review, no member. A second review through the API → 409 DUPLICATE_REVIEW. Nepali: "Hari T. (sample) को समीक्षा",
+  बुधबार १ पौष (16 Dec). Fixed during the check: two links on the booking card ran together on one line.
+
+### Decisions made
+- D-072 step 5.6 details.
+
+### Open issues / blockers
+- KI-024: 5.6 leftovers listed. KI-025: `actionNeeded` now says "review-available"; other values still not worked out.
+
+### Next 3 actions
+1. Step 5.7: complaints (raise a complaint, my cases, case messages).
+2. Step 5.8: exit check.
+3. Owner inputs still open: KI-013 legal texts, KI-016, OD-04b, KI-009, KI-011.
+
+---
+
 ## Session 2026-12-16 (39)
 Phase / milestone: Phase 5 — step 5.5 quotes
 Status: DONE (step 5.5)

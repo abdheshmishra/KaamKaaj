@@ -6,6 +6,7 @@ Never edit a script or migration after it has been applied; make a new migration
 
 | # | Script | What it creates | Applied to dev |
 |---|---|---|---|
+| 018 | `018_Reviews.sql` | `trs.Reviews` (one per booking and reviewer — unique index; 1–5 stars check; member kept for company jobs; newest-first index per provider) and `trs.ReviewReplies` (one per review); both append-only except the three "hidden" columns (triggers) | 2026-12-16 (local SQLEXPRESS) |
 | 017 | `017_SupportCases.sql` | Schema `trs`: `trs.Cases` (dispute and other support cases; type, status, role and "booking unless support contact" checks; unique case number from sequence `trs.CaseNumberSeq`, from 1001) and `trs.CaseMessages` (description and evidence photos; append-only trigger; text or photo check) | 2026-12-13 (local SQLEXPRESS) |
 | 016 | `016_BookingQuotes.sql` | `bkg.ExtraWorkFlags` (a member's note that more work is needed; resolved together with the price that answers it — check), `bkg.Bookings.NewPriceDueAt` (filtered index for the new-price timer), 3 new `system-cancel` reasons | 2026-12-10 |
 | 015 | `015_QuoteRequests.sql` | `bkg.JobRequests`, `bkg.JobRequestRecipients`, `bkg.InspectionOffers`, `bkg.Quotes`, `bkg.QuoteVersions` (totals check; trigger lets only status and decision change) and `bkg.QuoteItems` (append-only trigger; amount worked out by the database); one first quote per provider and request, one open inspection offer per provider and request (filtered unique indexes); links from bookings and booking files | 2026-12-09 |

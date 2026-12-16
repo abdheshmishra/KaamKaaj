@@ -100,6 +100,11 @@ Action (Phase 11 QA): add a load-style test with separate connections against a 
   the quote pages (Phase 9); quote requests on the home page. The sample "Bathroom refit" service got its Rs. 500
   inspection fee by hand in the dev database; `seed-dev-data` does not set it. Action: add it to the sample data
   when the backend is next touched.
+- Step 5.6 left out (D-072): the provider's review list and public reply (Phase 6, provider web); hiding reviews
+  (admin tools; the rating is worked out again then); the review guidelines link on C-21 (needs the legal texts,
+  KI-013); the "How did it go?" notification (Phase 8; the `review.received` outbox message is already written).
+- Python is not installed on this PC, so `Database/Tools/add_append_only_triggers.py` can't run here; a Node copy
+  of the same steps was used for migration 018. Action: install Python or keep a Node version of the tool.
 
 ## Resolved
 
@@ -108,7 +113,8 @@ Action (Phase 11 QA): add a load-style test with separate connections against a 
   not return them, so C-18 cannot show them. Action: add them to the customer detail in a later backend step.
 - No endpoint lists problem categories; the web app carries the seeded list. The history line's reason label comes
   back in English in Nepali mode (e.g. "Poor quality"). Action: list endpoint + Nepali labels (with KI-016).
-- `actionNeeded` on booking list items is always empty; the web app works it out from the status.
+- `actionNeeded` on booking list items only says "review-available" (step 5.6); for everything else the web app works
+  it out from the status.
 
 ### KI-021 | 2026-12-13 | RESOLVED 2026-12-15 — This PC had .NET SDK 9.0.100, whose code-style checker is broken
 **Resolved:** SDK 9.0.124 installed with winget; `dotnet --version` in the repo → 9.0.124; `dotnet build --no-incremental`

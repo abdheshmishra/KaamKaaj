@@ -3,6 +3,7 @@ using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Application.Bookings.Contracts;
 using WorkerMarketplace.Application.Common;
 using WorkerMarketplace.Application.Providers;
+using WorkerMarketplace.Application.Trust;
 using WorkerMarketplace.Core.Bookings;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Core.Customers;
@@ -15,8 +16,11 @@ public sealed class CustomerBookingQueries(
     IAppDbContext db,
     ICurrentUser currentUser,
     IClock clock,
-    BookingLookups lookups)
+    BookingLookups lookups,
+    ReviewService reviews)
 {
+    public const string ReviewAvailable = "review-available";
+
     public const string Upcoming = "upcoming";
     public const string Past = "past";
     public const string Cancelled = "cancelled";
@@ -41,9 +45,11 @@ public sealed class CustomerBookingQueries(
         var (page, nextCursor) = await BookingLookups.PageAsync(query, order, cursor, limit, ct).ConfigureAwait(false);
         var services = await lookups.ServicesAsync(page.Select(b => b.ServiceId), language, ct).ConfigureAwait(false);
         var providers = await lookups.ProvidersAsync(page.Select(b => b.ProviderId), ct).ConfigureAwait(false);
+        var reviewed = await reviews.ReviewedAsync(customerId, page.Select(b => b.Id), ct).ConfigureAwait(false);
+        var now = clock.UtcNow.UtcDateTime;
         var items = page.Select(b => new CustomerBookingItem(b.PublicId, b.BookingNumber, b.BookingType, b.Status,
                 services[b.ServiceId], providers[b.ProviderId], b.SlotStart, b.FinalAmount ?? b.EstimatedTotal,
-                ActionNeeded: null))
+                ActionNeeded: ReviewService.CanReview(b, now) && !reviewed.Contains(b.Id) ? ReviewAvailable : null))
             .ToList();
         return new BookingPage<CustomerBookingItem>(items, nextCursor);
     }
@@ -66,13 +72,20 @@ public sealed class CustomerBookingQueries(
         (long UserId, MemberRef Ref)? member = members.TryGetValue(booking.Id, out var found) ? found : null;
         var contact = await ContactAsync(booking, member?.UserId, ct).ConfigureAwait(false);
         var cancellation = await lookups.CancellationAsync(booking, language, ct).ConfigureAwait(false);
+        var now = clock.UtcNow.UtcDateTime;
+        var reviewed = (await reviews.ReviewedAsync(customerId, [booking.Id], ct).ConfigureAwait(false)).Count > 0;
+        var actions = AllowedActions.For(booking, BookingCaller.Customer, now).ToList();
+        if (!reviewed && ReviewService.CanReview(booking, now))
+        {
+            actions.Add(BookingActions.Review);
+        }
 
         return new CustomerBookingDetail(
             booking.PublicId,
             booking.BookingNumber,
             booking.BookingType,
             booking.Status,
-            AllowedActions.For(booking, BookingCaller.Customer, clock.UtcNow.UtcDateTime),
+            actions,
             services[booking.ServiceId],
             booking.Quantity,
             booking.SlotStart,
@@ -88,7 +101,9 @@ public sealed class CustomerBookingQueries(
             booking.Status == BookingStatus.Requested ? booking.ResponseDueAt : null,
             booking.AssignDueAt,
             cancellation,
-            booking.CompletedAt)
+            booking.CompletedAt,
+            booking.CompletedAt is { } completed ? ReviewService.DueAt(completed) : null,
+            reviewed)
         {
             Etag = Concurrency.ETag(booking.RowVersion),
         };

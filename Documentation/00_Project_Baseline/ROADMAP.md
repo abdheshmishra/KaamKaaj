@@ -176,7 +176,9 @@ service · 5.4 fixed-price booking · 5.5 quotes · 5.6 reviews · 5.7 complaint
   report-a-problem page (D-070). Evidence: PROGRESS_LOG session 38.
 - [x] 5.5 Quotes (2026-12-16): Get quotes, C-09, C-10, My quote requests, C-16, C-17 (D-071). Evidence: PROGRESS_LOG
   session 39.
-- [ ] 5.6 Reviews · [ ] 5.7 Complaints · [ ] 5.8 Exit check
+- [x] 5.6 Reviews (2026-12-16): backend (migration 018, 4 endpoints) and web C-21, C-30, reviews on C-07 (D-072).
+  Evidence: PROGRESS_LOG session 40.
+- [ ] 5.7 Complaints · [ ] 5.8 Exit check
 
 Phase scope (from the baseline):
 - [ ] Registration/login, profile/addresses. - [ ] Home, discovery, worker search.

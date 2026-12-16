@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-16 (Phase 5 step 5.5 done)
+Last updated: 2026-12-16 (Phase 5 step 5.6 done)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -52,13 +52,15 @@ Full truth: `PROJECT_CONTEXT.md`.
   - Exit check DONE: fresh throwaway database built from zero two ways (scripts 001–010 twice, and EF), same
     counts as dev, 262/262 tests, then deleted.
 - Phase 4 — Booking and quotation engine: **DONE** 2026-12-15 (D-066; started 2026-12-07, step plan D-055).
-- Phase 5 — Customer web: **IN PROGRESS** (started 2026-12-15; plan D-067, accepted D-068; date library and 5.3 scope D-069; 5.4 details D-070; 5.5 details D-071).
-  Steps 5.1 foundation, 5.2 sign-in and account, 5.3 finding a service, 5.4 fixed-price booking and 5.5 quotes DONE:
-  `Frontend/web`, 80 web tests; backend `seed-dev-data` (sample workers now have the worker role); 345 backend tests.
+- Phase 5 — Customer web: **IN PROGRESS** (started 2026-12-15; plan D-067, accepted D-068; date library and 5.3 scope D-069; 5.4 details D-070; 5.5 details D-071; 5.6 details D-072).
+  Steps 5.1 foundation, 5.2 sign-in and account, 5.3 finding a service, 5.4 fixed-price booking, 5.5 quotes and 5.6 reviews
+  DONE: `Frontend/web`, 89 web tests; backend `seed-dev-data` (sample workers now have the worker role), reviews
+  (migration 018 applied to dev); 350 backend tests.
   Customers can book a provider with a description and photos, follow the booking (codes, history), cancel, confirm
   the work and report a problem — checked in the browser against the real API (PROGRESS_LOG session 38).
   Customers can also ask several providers for quotes, compare them, choose a quote or an inspection, and approve or
-  turn down prices on a booking — checked the same way (PROGRESS_LOG session 39).
+  turn down prices on a booking — checked the same way (PROGRESS_LOG session 39). They can review a completed job
+  within 14 days, see their reviews, and everyone sees a provider's reviews (PROGRESS_LOG session 40).
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
   - Step 4.2 DONE: fixed-price bookings — price preview, request, accept / decline, answer timer (background job),
@@ -101,15 +103,15 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 5.6 reviews on the web (rate a finished job, see reviews on the provider profile). Owner may still change
-   D-067 (record a new decision). Node 22 is at `C:\Users\ACER\tools\node22`
+1. Step 5.7 complaints (backend + web: raise a complaint, my cases, case detail with messages — C-23, C-24). Owner
+   may still change D-067 (record a new decision). Node 22 is at `C:\Users\ACER\tools\node22`
    (not on PATH; see ENVIRONMENT_SETUP). Dev check: customer +9779800000151; sample worker Sita S. +9779800000101 can
    act as provider through the API, Hari T. +9779800000102 too (dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt`).
-   Completed bookings to review: WM-10882 (Sita S.).
+   WM-10882 has an open dispute case CS-1019 (useful for My cases); WM-10941 is completed and reviewed.
 2. Owner: quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then do step 5.6 only."
+then do step 5.7 only."
