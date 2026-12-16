@@ -150,6 +150,6 @@ describe('profile and account (C-12, C-28)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Log out' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/welcome'))
     expect(api.find('POST', '/auth/logout')).toHaveLength(1)
-    expect(screen.getByRole('heading', { name: 'Welcome' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeInTheDocument()
   })
 })
