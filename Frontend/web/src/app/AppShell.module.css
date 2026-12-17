@@ -68,3 +68,10 @@
   .topNav a:hover { background: var(--color-bg); color: var(--color-text); }
   .topNav a[aria-current='page'] { color: var(--color-primary); font-weight: 600; background: var(--color-primary-subtle); }
 }
+
+/* Provider mode badge next to the name (D-076): marigold, so the mode is clear at a glance. */
+.modeBadge {
+  font: var(--font-caption); font-weight: 700; padding: 2px var(--space-2); border-radius: var(--radius-full);
+  background: var(--color-accent-subtle); color: var(--color-warning); border: 1px solid #f7cf7d;
+}
+@media (max-width: 420px) { .brand { font-size: 16px; gap: var(--space-2); } }

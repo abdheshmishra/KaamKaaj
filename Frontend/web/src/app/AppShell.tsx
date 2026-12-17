@@ -5,21 +5,30 @@ import { OfflineBanner } from '../components/States'
 import { RestrictedBanner } from '../account/RestrictedBanner'
 import styles from './AppShell.module.css'
 
-/** Customer tabs (DESIGN_SYSTEM §5.6). Messages joins with chat in Phase 8. */
-const tabs = [
-  { to: '/', key: 'nav.home', end: true },
-  { to: '/bookings', key: 'nav.bookings', end: false },
-  { to: '/account', key: 'nav.account', end: false },
-] as const
+type Mode = 'customer' | 'provider'
 
-function NavLinks() {
+/** Menus (DESIGN_SYSTEM §5.6). Customer: Messages joins with chat in Phase 8. Provider mode: D-076. */
+const tabs: Record<Mode, readonly { to: string; key: string; end: boolean }[]> = {
+  customer: [
+    { to: '/', key: 'nav.home', end: true },
+    { to: '/bookings', key: 'nav.bookings', end: false },
+    { to: '/account', key: 'nav.account', end: false },
+  ],
+  provider: [
+    { to: '/work', key: 'nav.workHome', end: true },
+    { to: '/work/jobs', key: 'nav.jobs', end: false },
+    { to: '/work/account', key: 'nav.account', end: false },
+  ],
+}
+
+function NavLinks({ mode }: { mode: Mode }) {
   const { t } = useTranslation()
-  return tabs.map((tab) => (
+  return tabs[mode].map((tab) => (
     <NavLink key={tab.to} to={tab.to} end={tab.end}>{t(tab.key)}</NavLink>
   ))
 }
 
-export function AppShell() {
+export function AppShell({ mode = 'customer' }: { mode?: Mode }) {
   const { t } = useTranslation()
 
   return (
@@ -27,8 +36,11 @@ export function AppShell() {
       <a className={styles.skip} href="#main">{t('app.skipToContent')}</a>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <Link className={styles.brand} to="/"><span className={styles.mark} aria-hidden="true" />{t('app.name')}</Link>
-          <nav className={styles.topNav} aria-label={t('nav.label')}><NavLinks /></nav>
+          <Link className={styles.brand} to={mode === 'provider' ? '/work' : '/'}>
+            <span className={styles.mark} aria-hidden="true" />{t('app.name')}
+            {mode === 'provider' && <span className={styles.modeBadge}>{t('nav.providerBadge')}</span>}
+          </Link>
+          <nav className={styles.topNav} aria-label={t('nav.label')}><NavLinks mode={mode} /></nav>
           <LanguageSelect />
         </div>
       </header>
@@ -37,7 +49,7 @@ export function AppShell() {
       <main id="main" className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>
-      <nav className={styles.bottomNav} aria-label={t('nav.label')}><NavLinks /></nav>
+      <nav className={styles.bottomNav} aria-label={t('nav.label')}><NavLinks mode={mode} /></nav>
     </div>
   )
 }

@@ -128,6 +128,10 @@ export const accountApi = {
 
   logout: () => api<void>('/auth/logout', { method: 'POST' }),
 
+  /** A-04: same session, new tokens for the chosen role (the refresh cookie turns over too). */
+  switchRole: (role: RoleId) =>
+    api<Schemas['TokenBundle']>('/auth/me/active-role', { method: 'PUT', body: { role } }),
+
   profile: () => apiWithEtag<Profile>('/me/profile'),
 
   saveProfile: (input: ProfileInput, etag: string | null) =>

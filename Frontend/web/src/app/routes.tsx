@@ -64,14 +64,35 @@ export const routes: RouteObject[] = [
           { path: 'account/addresses', element: <AddressesPage /> },
           { path: 'account/addresses/new', element: <AddressFormPage /> },
           { path: 'account/addresses/:addressId/edit', element: <AddressFormPage /> },
-          { path: 'account/roles', element: <ChooseRolePage /> },
           { path: 'account/reviews', lazy: async () => ({ Component: (await import('../reviews/MyReviewsPage')).MyReviewsPage }) },
           { path: 'account/cases', lazy: async () => ({ Component: (await import('../cases/MyCasesPage')).MyCasesPage }) },
           { path: 'cases/new', lazy: async () => ({ Component: (await import('../cases/NewCasePage')).NewCasePage }) },
           { path: 'cases/:caseId', lazy: async () => ({ Component: (await import('../cases/CaseDetailPage')).CaseDetailPage }) },
         ],
       },
+      {
+        // A-04 works from either mode.
+        element: <RequireSignIn reason="account" mode="any" />,
+        children: [{ path: 'account/roles', element: <ChooseRolePage /> }],
+      },
       { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+  {
+    // Provider mode (D-076): its own menu; every page needs a provider role as the active role.
+    path: 'work',
+    element: <AppShell mode="provider" />,
+    HydrateFallback: LoadingState,
+    children: [
+      {
+        element: <RequireSignIn mode="provider" />,
+        children: [
+          { index: true, lazy: async () => ({ Component: (await import('../work/WorkHomePage')).WorkHomePage }) },
+          { path: 'jobs', lazy: async () => ({ Component: (await import('../work/WorkJobsPage')).WorkJobsPage }) },
+          { path: 'account', lazy: async () => ({ Component: (await import('../work/WorkAccountPage')).WorkAccountPage }) },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
     ],
   },
   {

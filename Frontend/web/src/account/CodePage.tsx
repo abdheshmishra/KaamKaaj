@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { accountApi } from '../api/account'
+import { isProviderRole } from '../api/work'
 import { ApiError } from '../api/client'
 import { session } from '../api/session'
 import { meKey } from '../auth/useMe'
@@ -43,6 +44,8 @@ function CodeForm({ initial }: { initial: CodeState }) {
       const from = initial.from ?? '/'
       if (me.status === 'Suspended' || me.status === 'Deactivated') void navigate('/account-status', { replace: true })
       else if (!me.profileComplete) void navigate('/complete-profile', { replace: true, state: { from: initial.from } })
+      // Someone who also works as a provider chooses the mode first (A-04), unless they were on their way somewhere.
+      else if (!initial.from && me.roles.some((r) => isProviderRole(r.role))) void navigate('/account/roles', { replace: true })
       else void navigate(from, { replace: true })
     },
     onError: (error) => {

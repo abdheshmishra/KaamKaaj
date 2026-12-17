@@ -7,7 +7,10 @@
     "label": "Main",
     "home": "Home",
     "bookings": "Bookings",
-    "account": "Account"
+    "account": "Account",
+    "workHome": "Home",
+    "jobs": "Jobs",
+    "providerBadge": "Provider"
   },
   "language": {
     "label": "Language",
@@ -197,13 +200,20 @@
   "roles": {
     "title": "Continue as",
     "current": "Current",
-    "providerLater": "Provider mode opens on the website soon.",
     "workWithUs": "Want to offer your services? Provider sign-up on the website opens soon.",
     "name": {
       "Customer": "Customer",
       "IndividualWorker": "Provider — individual",
       "CompanyAdmin": "Company admin",
       "CompanyMember": "Team member"
+    },
+    "continue": "Continue",
+    "continueAs": "Continue as {{role}}",
+    "about": {
+      "Customer": "Book services and follow your bookings.",
+      "IndividualWorker": "Answer requests, go on duty and do jobs.",
+      "CompanyAdmin": "Run your company: team, jobs and settings.",
+      "CompanyMember": "Do the jobs your company gives you."
     }
   },
   "addresses": {
@@ -858,5 +868,75 @@
       "payments-or-payouts": "Payments",
       "other": "Something else"
     }
+  },
+  "mode": {
+    "notProviderTitle": "This part is for providers",
+    "notProviderBody": "Your account is not a provider account yet. Provider sign-up on the website opens soon.",
+    "needProviderTitle": "Switch to provider mode",
+    "needProviderBody": "This page is part of provider mode. Switch to see your jobs.",
+    "needCustomerTitle": "Switch to customer mode",
+    "needCustomerBody": "You are in provider mode. Switch to customer mode to book and see your bookings.",
+    "switchToProvider": "Switch to provider mode",
+    "switchToCustomer": "Switch to customer mode",
+    "backToWork": "Back to my jobs",
+    "noCustomerBody": "This page is for customers. Your account works in provider mode only."
+  },
+  "work": {
+    "kicker": "Provider mode",
+    "title": "Your work",
+    "adminIntro": "Company jobs and your team come here soon.",
+    "duty": {
+      "on": "You are on duty — new requests can reach you.",
+      "off": "You are off duty — no new requests.",
+      "goOn": "Go on duty",
+      "goOff": "Go off duty"
+    },
+    "tab": {
+      "inbox": "New",
+      "today": "Today",
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "todayTitle": "Today's jobs",
+    "jobsTitle": "My jobs",
+    "empty": {
+      "inbox": "No new requests right now.",
+      "offDuty": "You are off duty, so new requests do not reach you.",
+      "today": "No jobs today.",
+      "upcoming": "No upcoming jobs.",
+      "past": "No past jobs yet."
+    },
+    "quoteRequests": "Quote requests",
+    "bookingRequests": "Booking requests",
+    "quoteRequest": "Quote request",
+    "area": "{{municipality}}-{{ward}}",
+    "customer": "Customer: {{name}}",
+    "member": "Team member: {{name}}",
+    "answerBy": "Answer by {{time}}",
+    "openUntil": "Open until {{time}}",
+    "budget": "Budget up to {{money}}",
+    "response": {
+      "Pending": "Not answered",
+      "Quoted": "Quote sent",
+      "Submitted": "Quote sent",
+      "Declined": "Declined"
+    },
+    "loadMore": "Load more"
+  },
+  "jobStatus": {
+    "Requested": "New request",
+    "Assigned": "Assigned",
+    "Accepted": "Accepted",
+    "WorkerEnRoute": "On the way",
+    "Arrived": "Arrived",
+    "Inspection": "Inspecting",
+    "QuotationPending": "Quote sent",
+    "QuotationApproved": "Quote approved",
+    "InProgress": "Working",
+    "WorkSubmitted": "Waiting for customer",
+    "Completed": "Completed",
+    "Disputed": "Problem reported",
+    "Cancelled": "Cancelled",
+    "Refunded": "Refunded"
   }
 }

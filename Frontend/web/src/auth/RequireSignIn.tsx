@@ -1,7 +1,9 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
+import { isProviderRole } from '../api/work'
 import { useSession } from '../api/session'
 import { ErrorState, LoadingState } from '../components/States'
 import { useMe } from './useMe'
+import { ModeNotice } from './ModeNotice'
 
 /** Where to go back to after signing in (passed in navigation state, never in the URL). */
 export interface ReturnState {
@@ -12,8 +14,10 @@ export interface ReturnState {
 /**
  * Login gate for personal pages (SCREEN_SPECS conventions): signed-out visitors go to A-01 and come back here after
  * sign-in; suspended or closed accounts see only the notice (A-06); new accounts finish their profile first (A-03).
+ * Customer pages need customer mode and provider pages (/work) provider mode; in the wrong mode the page offers the
+ * switch instead of failing (D-076).
  */
-export function RequireSignIn({ reason }: { reason?: ReturnState['reason'] }) {
+export function RequireSignIn({ reason, mode = 'customer' }: { reason?: ReturnState['reason']; mode?: 'customer' | 'provider' | 'any' }) {
   const state = useSession()
   const location = useLocation()
   const me = useMe()
@@ -33,5 +37,8 @@ export function RequireSignIn({ reason }: { reason?: ReturnState['reason'] }) {
   if (!profileComplete) {
     return <Navigate to="/complete-profile" replace state={{ from } satisfies ReturnState} />
   }
+  const inProviderMode = isProviderRole(me.data.activeRole)
+  if (mode === 'provider' && !inProviderMode) return <ModeNotice want="provider" />
+  if (mode === 'customer' && inProviderMode) return <ModeNotice want="customer" />
   return <Outlet />
 }

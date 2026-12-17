@@ -1,0 +1,101 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { workApi, type JobView } from '../api/work'
+import { dutyKey, jobsKey } from './queryKeys'
+import { useMe } from '../auth/useMe'
+import { Banner } from '../components/Form'
+import { errorText } from '../components/errorText'
+import { EmptyState, ErrorState, LoadingState } from '../components/States'
+import { useOnline } from '../components/useOnline'
+import { localDigits } from '../i18n'
+import { JobCard } from './JobParts'
+import styles from './Work.module.css'
+
+/**
+ * Provider home (P-10 header, D-076): greeting, on/off duty, how many new requests and jobs, and today's jobs.
+ * Company admins have no duty switch or personal inbox; their company inbox comes with step 6.6.
+ */
+export function WorkHomePage() {
+  const { t, i18n } = useTranslation()
+  const me = useMe()
+  const role = me.data?.activeRole
+  const firstName = me.data?.fullName?.trim().split(/\s+/)[0]
+  const hasInbox = role === 'IndividualWorker'
+  const hasDuty = role === 'IndividualWorker' || role === 'CompanyMember'
+  const inbox = useQuery({ queryKey: jobsKey('inbox'), queryFn: () => workApi.jobs('inbox'), enabled: hasInbox })
+  const today = useQuery({ queryKey: jobsKey('today'), queryFn: () => workApi.jobs('today') })
+  const upcoming = useQuery({ queryKey: jobsKey('upcoming'), queryFn: () => workApi.jobs('upcoming') })
+  const newCount = inbox.data
+    ? inbox.data.items.length + (inbox.data.jobRequests ?? []).filter((r) => r.myResponse === 'Pending').length
+    : null
+
+  const tiles: { view: JobView; label: string; count: number | null | undefined }[] = [
+    ...(hasInbox ? [{ view: 'inbox' as const, label: t('work.tab.inbox'), count: newCount }] : []),
+    { view: 'today', label: t('work.tab.today'), count: today.data?.items.length },
+    { view: 'upcoming', label: t('work.tab.upcoming'), count: upcoming.data?.items.length },
+  ]
+
+  return (
+    <>
+      <section className={styles.hero} aria-labelledby="work-title">
+        <p className={styles.kicker}>{t('work.kicker')}</p>
+        <h1 id="work-title">{firstName ? t('home.greeting', { name: firstName }) : t('work.title')}</h1>
+        {hasDuty ? <DutySwitch /> : <p>{t('work.adminIntro')}</p>}
+      </section>
+
+      <ul className={styles.stats}>
+        {tiles.map((tile) => (
+          <li key={tile.view}>
+            <Link className={styles.stat} to={`/work/jobs?tab=${tile.view}`}>
+              <span className={styles.statCount} aria-hidden={tile.count === undefined || tile.count === null}>
+                {tile.count === undefined || tile.count === null ? '…' : localDigits(tile.count, i18n.language)}
+              </span>
+              <span>{tile.label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <section aria-labelledby="today-title">
+        <h2 id="today-title">{t('work.todayTitle')}</h2>
+        {today.isPending ? <LoadingState /> : today.isError
+          ? <ErrorState error={today.error} onRetry={() => void today.refetch()} />
+          : today.data.items.length === 0 ? <EmptyState message={t('work.empty.today')} />
+            : <ul className={styles.list}>{today.data.items.map((job) => <li key={job.publicId}><JobCard job={job} /></li>)}</ul>}
+      </section>
+    </>
+  )
+}
+
+/** On duty = new requests can reach me (FR-WRK-009). Saved with the version the API sent (If-Match). */
+function DutySwitch() {
+  const { t } = useTranslation()
+  const online = useOnline()
+  const queryClient = useQueryClient()
+  const duty = useQuery({ queryKey: dutyKey, queryFn: workApi.duty })
+  const save = useMutation({
+    mutationFn: (isOnDuty: boolean) => workApi.setDuty(isOnDuty, duty.data?.etag ?? null),
+    onSuccess: (fresh) => {
+      queryClient.setQueryData(dutyKey, fresh)
+      void queryClient.invalidateQueries({ queryKey: ['work', 'jobs'] })
+    },
+  })
+
+  if (duty.isPending) return <p>{t('state.loading')}</p>
+  if (duty.isError) return <ErrorState error={duty.error} onRetry={() => void duty.refetch()} />
+  const on = duty.data.data.isOnDuty
+  return (
+    <div className={styles.duty}>
+      <p className={styles.dutyState} role="status">
+        <span className={`${styles.dot} ${on ? styles.dotOn : ''}`} aria-hidden="true" />
+        {t(on ? 'work.duty.on' : 'work.duty.off')}
+      </p>
+      <button type="button" className={styles.dutyButton} aria-pressed={on} disabled={!online || save.isPending}
+        onClick={() => save.mutate(!on)}>
+        {t(on ? 'work.duty.goOff' : 'work.duty.goOn')}
+      </button>
+      {save.isError && <Banner tone="danger">{errorText(t, save.error)}</Banner>}
+    </div>
+  )
+}

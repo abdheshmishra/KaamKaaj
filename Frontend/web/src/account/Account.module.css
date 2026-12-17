@@ -39,3 +39,13 @@
 .titleRow h1 { margin: 0; }
 .trust { list-style: none; padding: 0; display: grid; gap: var(--space-2); margin: 0 0 var(--space-6); }
 .trust li::before { content: '✓ '; color: var(--color-success); font-weight: 700; }
+
+/* A-04 role rows: icon, name and what it is for, then the action (D-076). */
+.roleRow { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+.roleIcon {
+  width: 44px; height: 44px; border-radius: var(--radius-md); display: grid; place-items: center; flex-shrink: 0;
+  background: var(--tint-1-bg); color: var(--tint-1-fg); font-size: 22px;
+}
+.list li:nth-child(2) .roleIcon { background: var(--tint-3-bg); color: var(--tint-3-fg); }
+.list li:nth-child(3) .roleIcon { background: var(--tint-2-bg); color: var(--tint-2-fg); }
+.roleText { display: grid; gap: var(--space-1); flex: 1; min-width: 180px; }
