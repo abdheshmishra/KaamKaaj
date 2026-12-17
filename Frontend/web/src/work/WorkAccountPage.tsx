@@ -10,8 +10,8 @@ import { ErrorState, LoadingState } from '../components/States'
 import { useOnline } from '../components/useOnline'
 
 /**
- * Provider-mode account: who is signed in, back to customer mode (A-04), help and sign out. Profile, services,
- * rates, areas and hours join with step 6.3; team with 6.6; reviews with 6.7.
+ * Provider-mode account: who is signed in, back to customer mode (A-04), application, help and sign out. Profile and
+ * settings are under "Profile" (step 6.3); team joins with 6.6, reviews with 6.7.
  */
 export function WorkAccountPage() {
   const { t } = useTranslation()

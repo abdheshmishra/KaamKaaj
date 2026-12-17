@@ -17,6 +17,7 @@ const tabs: Record<Mode, readonly { to: string; key: string; end: boolean }[]> =
   provider: [
     { to: '/work', key: 'nav.workHome', end: true },
     { to: '/work/jobs', key: 'nav.jobs', end: false },
+    { to: '/work/profile', key: 'nav.profile', end: false },
     { to: '/work/account', key: 'nav.account', end: false },
   ],
 }

@@ -10,7 +10,8 @@
     "account": "Account",
     "workHome": "Home",
     "jobs": "Jobs",
-    "providerBadge": "Provider"
+    "providerBadge": "Provider",
+    "profile": "Profile"
   },
   "language": {
     "label": "Language",
@@ -101,7 +102,10 @@
       "FILE_REJECTED": "This file was rejected. Please upload a different one.",
       "PHONE_INVALID": "Enter a valid Nepal mobile number.",
       "AREA_NOT_ENABLED": "This ward is not open right now.",
-      "SERVICE_INACTIVE": "This service is not open for sign-up now."
+      "SERVICE_INACTIVE": "This service is not open for sign-up now.",
+      "DATE_IN_PAST": "Choose today or a later date.",
+      "END_BEFORE_START": "The end date must be on or after the start.",
+      "RANGE_TOO_LONG": "Up to 30 days at a time."
     }
   },
   "status": {
@@ -1201,6 +1205,91 @@
       "companyRegistered": "This company is already registered. Please contact support.",
       "alreadySubmitted": "This application was already sent.",
       "termsChanged": "The provider agreement changed. Reload the page and try again."
+    }
+  },
+  "settings": {
+    "back": "‹ My profile",
+    "save": "Save changes",
+    "saved": "Saved.",
+    "changedElsewhere": "This was changed on another device. We loaded the latest — please make your change again.",
+    "bookable": {
+      "yes": "Customers can book you.",
+      "no": "Customers can’t book you right now:",
+      "yesBut": "Customers can book you, but:",
+      "fix": "Fix this",
+      "outOfRange_one": "{{n}} rate is outside its new allowed range, so that service is hidden.",
+      "outOfRange_other": "{{n}} rates are outside their new allowed range, so those services are hidden.",
+      "reason": {
+        "OffDuty": "You are off duty.",
+        "IdChangePending": "Your ID change is being checked.",
+        "NoAssignableMembers": "No team member can take jobs yet.",
+        "NoActiveRates": "No service has a rate customers can book.",
+        "NoAreas": "No service area is chosen (or your areas are closed).",
+        "NoHours": "No working hours are set.",
+        "AccountRestricted": "Your account is limited. Contact support."
+      }
+    },
+    "profile": {
+      "title": "My profile",
+      "viewLabel": "Profile view",
+      "edit": "Edit",
+      "public": "Public view",
+      "nameNote": "Customers see your first name and last initial. Your phone, documents and address are never shown.",
+      "nameNoteCompany": "Customers see your company’s trade name. Phone, documents and address are never shown.",
+      "settingsTitle": "What you offer",
+      "aboutTitle": "Photo and about you",
+      "bioEn": "About you (English)",
+      "bioNe": "About you (Nepali)",
+      "bioHelp": "A few lines on your work and experience. No phone numbers or links.",
+      "removePhoto": "Remove photo",
+      "identityTitle": "Name and ID",
+      "identityNote": "To change your name or ID document, contact support. You stay bookable while we check, unless the ID document itself changes.",
+      "publicNote": "This is what customers see. Phone, documents and address are never shown.",
+      "memberIntro": "Your company manages its public profile. Here you set your own hours and days off."
+    },
+    "services": {
+      "title": "Services and rates",
+      "intro": "Rates must stay inside the allowed range. New rates apply to new bookings only.",
+      "commission": "Platform fee {{n}}%",
+      "closed": "This service is closed by the platform. It will be removed when you save.",
+      "outOfRange": "The allowed range changed. Set a new rate so customers can book this service again.",
+      "remove": "Remove {{name}}",
+      "add": "+ Add services",
+      "addTitle": "Add services",
+      "newBookingsOnly": "Bookings already made keep the price agreed at the time.",
+      "allOffered": "You already offer every service open for sign-up."
+    },
+    "areas": {
+      "title": "Service areas",
+      "current": "Your areas now",
+      "closedKept_one": "{{n}} of your wards is closed for now; customers there can’t book until it opens again.",
+      "closedKept_other": "{{n}} of your wards are closed for now; customers there can’t book until they open again."
+    },
+    "hours": {
+      "title": "Working hours",
+      "titleCompany": "Company working hours",
+      "intro": "Customers can book only in these hours (Kathmandu time). Bookings already made are not changed.",
+      "followCompany": "Use my company’s working hours"
+    },
+    "daysOff": {
+      "title": "Days off",
+      "titleCompany": "Company closed days",
+      "intro": "On days off you get no new bookings. Bookings already made on those days are not cancelled.",
+      "introCompany": "On closed days nobody in your company gets new bookings. Bookings already made are not cancelled.",
+      "addTitle": "Add days off",
+      "from": "From",
+      "to": "To (optional)",
+      "toHelp": "Leave empty for a single day. Up to 30 days.",
+      "note": "Note (optional)",
+      "add": "Add days off",
+      "added": "Days off added.",
+      "pickStart": "Choose the first day off.",
+      "tooLong": "Up to {{n}} days at a time.",
+      "overlap_one": "Days off added. You have {{n}} booking on these days — it is not cancelled; please handle it.",
+      "overlap_other": "Days off added. You have {{n}} bookings on these days — they are not cancelled; please handle them.",
+      "upcoming": "Coming days off",
+      "none": "No days off planned.",
+      "removeNamed": "Remove day off {{day}}"
     }
   }
 }

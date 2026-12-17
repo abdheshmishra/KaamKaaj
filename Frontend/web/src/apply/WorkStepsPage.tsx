@@ -1,17 +1,17 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { accountApi } from '../api/account'
 import type { Application, DayHours, StepBodies, Versioned } from '../api/applications'
 import { catalogApi, type ServiceDetail } from '../api/catalog'
-import { Button } from '../components/Button'
 import { Banner, Checkbox, SelectField, TextField } from '../components/Form'
-import { formStyles } from '../components/formStyles'
 import { EmptyState, ErrorState, LoadingState } from '../components/States'
 import { formatMoney } from '../format/format'
 import { localDigits } from '../i18n'
 import styles from './Apply.module.css'
 import { StepFrame } from './StepFrame'
+import { WardPicker } from './WardPicker'
+import { fullWeek, starterWeek, weekProblem } from './week'
+import { WeekEditor } from './WeekEditor'
 import { useSaveStep } from './useApplication'
 
 /** P-04 Services and experience. Evidence uploads ("Skill checked" needs a separate check anyway) come later (KI-027). */
@@ -144,33 +144,10 @@ export function RatesStep({ versioned }: { versioned: Versioned<Application> }) 
 
 /** P-06 Service areas: wards from the areas open now (D-020, D-021). */
 export function AreasStep({ versioned }: { versioned: Versioned<Application> }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const save = useSaveStep(versioned, 'areas')
   const [wardIds, setWardIds] = useState<Set<number>>(new Set(versioned.data.data.wardIds))
-  const [districtId, setDistrictId] = useState<number | null>(null)
-  const [municipalityId, setMunicipalityId] = useState<number | null>(null)
   const [problem, setProblem] = useState(false)
-  const lang = i18n.language
-  const provinces = useQuery({ queryKey: ['areas', 'Province', null, lang], queryFn: async () => (await accountApi.areas('Province')).items })
-  const provinceIds = provinces.data?.map((p) => p.id) ?? []
-  const districtLists = useQueries({
-    queries: provinceIds.map((id) => ({ queryKey: ['areas', 'District', id, lang], queryFn: async () => (await accountApi.areas('District', id)).items })),
-  })
-  const districts = districtLists.flatMap((q) => q.data ?? [])
-  const municipalities = useQuery({
-    queryKey: ['areas', 'Municipality', districtId, lang], enabled: districtId !== null,
-    queryFn: async () => (await accountApi.areas('Municipality', districtId!)).items,
-  })
-  const wards = useQuery({
-    queryKey: ['areas', 'Ward', municipalityId, lang], enabled: municipalityId !== null,
-    queryFn: async () => (await accountApi.areas('Ward', municipalityId!)).items,
-  })
-  const n = (value: number) => localDigits(value, lang)
-  const allHere = !!wards.data?.length && wards.data.every((w) => wardIds.has(w.id))
-
-  function set(ids: number[], on: boolean) {
-    setWardIds((all) => { const next = new Set(all); ids.forEach((id) => (on ? next.add(id) : next.delete(id))); return next })
-  }
 
   function build(): StepBodies['areas'] | null {
     setProblem(wardIds.size === 0)
@@ -179,114 +156,29 @@ export function AreasStep({ versioned }: { versioned: Versioned<Application> }) 
 
   return (
     <StepFrame versioned={versioned} step="areas" save={save} title={t('apply.areas.title')} intro={t('apply.areas.intro')} build={build}>
-      <Banner tone={problem ? 'danger' : 'info'}>{t('apply.areas.count', { count: wardIds.size, n: n(wardIds.size) })}</Banner>
-      {provinces.isError ? <ErrorState error={provinces.error} onRetry={() => void provinces.refetch()} /> : (
-        <div className={styles.row2}>
-          <SelectField label={t('addresses.district')} value={districtId ?? ''}
-            onChange={(e) => { setDistrictId(Number(e.target.value) || null); setMunicipalityId(null) }}>
-            <option value="">{t('addresses.choose')}</option>
-            {districts.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-          </SelectField>
-          <SelectField label={t('addresses.municipality')} value={municipalityId ?? ''} disabled={!municipalities.data}
-            onChange={(e) => setMunicipalityId(Number(e.target.value) || null)}>
-            <option value="">{t('addresses.choose')}</option>
-            {municipalities.data?.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-          </SelectField>
-        </div>
-      )}
-      {municipalityId !== null && (
-        <fieldset className={`${styles.section} ${styles.plain}`}>
-          <legend className={formStyles.label}>{t('apply.areas.wardsIn', { name: municipalities.data?.find((m) => m.id === municipalityId)?.name ?? '' })}</legend>
-          {wards.isPending ? <LoadingState /> : wards.isError ? <ErrorState error={wards.error} onRetry={() => void wards.refetch()} /> : (
-            <>
-              <Checkbox label={t('apply.areas.allWards')} checked={allHere} onChange={(e) => set(wards.data.map((w) => w.id), e.target.checked)} />
-              <ul className={styles.wards}>
-                {wards.data.map((w) => (
-                  <li key={w.id}>
-                    <Checkbox label={t('addresses.wardNo', { no: n(w.wardNo ?? 0) })} checked={wardIds.has(w.id)}
-                      onChange={(e) => set([w.id], e.target.checked)} />
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </fieldset>
-      )}
-      {wardIds.size > 0 && (
-        <Button variant="secondary" onClick={() => setWardIds(new Set())}>{t('apply.areas.clear')}</Button>
-      )}
+      <WardPicker wardIds={wardIds} onChange={setWardIds} problem={problem} />
     </StepFrame>
   )
 }
-
-const days = [0, 1, 2, 3, 4, 5, 6]
-const times = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`)
-/** Sunday–Friday 09:00–17:00, Saturday off: a common Nepal working week to start from. */
-const starterWeek: DayHours[] = days.map((d) => ({ dayOfWeek: d, ranges: d === 6 ? [] : [{ start: '09:00', end: '17:00' }] }))
 
 /** P-07 Weekly hours (30-minute steps, Kathmandu time). Days off are set after approval (step 6.3). */
 export function HoursStep({ versioned }: { versioned: Versioned<Application> }) {
   const { t, i18n } = useTranslation()
   const save = useSaveStep(versioned, 'availability')
   const saved = versioned.data.data.weekly
-  const [week, setWeek] = useState<DayHours[]>(
-    saved.length ? days.map((d) => saved.find((s) => s.dayOfWeek === d) ?? { dayOfWeek: d, ranges: [] }) : starterWeek)
+  const [week, setWeek] = useState<DayHours[]>(saved.length ? fullWeek(saved) : starterWeek)
   const [problem, setProblem] = useState<string | null>(null)
-  const dayName = (d: number) => new Intl.DateTimeFormat(i18n.language === 'ne' ? 'ne-NP' : 'en-GB', { weekday: 'long', timeZone: 'UTC' })
-    .format(new Date(Date.UTC(2024, 0, 7 + d))) // 7 Jan 2024 was a Sunday.
-
-  const update = (d: number, ranges: DayHours['ranges']) => setWeek((all) => all.map((x) => (x.dayOfWeek === d ? { ...x, ranges } : x)))
 
   function build(): StepBodies['availability'] | null {
-    if (week.every((d) => d.ranges.length === 0)) { setProblem(t('apply.hours.needOne')); return null }
-    for (const d of week) {
-      const sorted = [...d.ranges].sort((a, b) => a.start.localeCompare(b.start))
-      if (sorted.some((r) => r.end <= r.start)) { setProblem(t('apply.hours.endBeforeStart', { day: dayName(d.dayOfWeek) })); return null }
-      if (sorted.some((r, i) => i > 0 && r.start < sorted[i - 1].end)) { setProblem(t('apply.hours.overlap', { day: dayName(d.dayOfWeek) })); return null }
-    }
-    setProblem(null)
-    return { weekly: week }
+    const found = weekProblem(week, t, i18n.language)
+    setProblem(found)
+    return found ? null : { weekly: week }
   }
 
-  const first = week.find((d) => d.ranges.length > 0)
   return (
     <StepFrame versioned={versioned} step="availability" save={save} title={t('apply.hours.title')} intro={t('apply.hours.intro')} build={build}>
       {problem && <Banner tone="danger">{problem}</Banner>}
-      <div className={styles.section}>
-        {week.map((d) => (
-          <div key={d.dayOfWeek} className={styles.day}>
-            <div className={styles.dayHead}>
-              <Checkbox label={<strong>{dayName(d.dayOfWeek)}</strong>} checked={d.ranges.length > 0}
-                onChange={(e) => update(d.dayOfWeek, e.target.checked ? [{ start: '09:00', end: '17:00' }] : [])} />
-              {d.ranges.length === 0 && <span className={styles.muted}>{t('apply.hours.off')}</span>}
-            </div>
-            {d.ranges.map((r, i) => (
-              <div key={i} className={styles.range}>
-                <SelectField label={t('apply.hours.from')} value={r.start}
-                  onChange={(e) => update(d.dayOfWeek, d.ranges.map((x, j) => (j === i ? { ...x, start: e.target.value } : x)))}>
-                  {times.map((time) => <option key={time} value={time}>{localDigits(time, i18n.language)}</option>)}
-                </SelectField>
-                <SelectField label={t('apply.hours.to')} value={r.end}
-                  onChange={(e) => update(d.dayOfWeek, d.ranges.map((x, j) => (j === i ? { ...x, end: e.target.value } : x)))}>
-                  {times.slice(1).map((time) => <option key={time} value={time}>{localDigits(time, i18n.language)}</option>)}
-                </SelectField>
-                <button type="button" className={formStyles.linkButton}
-                  aria-label={t('apply.hours.removeNamed', { day: dayName(d.dayOfWeek) })}
-                  onClick={() => update(d.dayOfWeek, d.ranges.filter((_, j) => j !== i))}>{t('photos.remove')}</button>
-              </div>
-            ))}
-            {d.ranges.length > 0 && d.ranges.length < 4 && (
-              <button type="button" className={formStyles.linkButton}
-                onClick={() => update(d.dayOfWeek, [...d.ranges, { start: '18:00', end: '20:00' }])}>{t('apply.hours.addRange')}</button>
-            )}
-          </div>
-        ))}
-      </div>
-      {first && (
-        <Button variant="secondary" onClick={() => setWeek(week.map((d) => (d.ranges.length ? { ...d, ranges: first.ranges } : d)))}>
-          {t('apply.hours.copy', { day: dayName(first.dayOfWeek) })}
-        </Button>
-      )}
+      <WeekEditor week={week} onChange={setWeek} />
     </StepFrame>
   )
 }
