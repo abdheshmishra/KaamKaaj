@@ -2,7 +2,8 @@
 .card { padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border);
   border-radius: var(--radius-md); margin-bottom: var(--space-4); }
 .card h2 { margin-bottom: var(--space-2); }
-.next { border-color: var(--color-primary); border-width: 2px; }
+.next { background: linear-gradient(0deg, var(--color-primary-subtle), var(--color-primary-subtle)); border-color: #c9d1fb;
+  box-shadow: inset 4px 0 0 var(--color-primary); }
 /* Plain links in the next-step card (prices, your review) each get their own line. */
 .next > a:not([class]) { display: block; margin-top: var(--space-2); }
 .code { margin-top: var(--space-3); padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-primary-subtle);
@@ -13,7 +14,10 @@
 .photo { width: 88px; height: 88px; border-radius: var(--radius-sm); object-fit: cover; background: var(--color-bg); display: block; }
 .timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); border-left: 2px solid var(--color-border);
   padding-left: var(--space-4); }
-.timeline li { display: grid; gap: var(--space-1); font: var(--font-small); }
+.timeline li { display: grid; gap: var(--space-1); font: var(--font-small); position: relative; }
+.timeline li::before { content: ''; position: absolute; left: calc(-1 * var(--space-4) - 8px); top: 4px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--color-surface); border: 2px solid var(--color-border-strong); }
+.timeline li[aria-current='step']::before { background: var(--color-primary); border-color: var(--color-primary); box-shadow: 0 0 0 4px var(--color-primary-subtle); }
 .timeline li[aria-current='step'] strong { color: var(--color-primary); }
 .when { color: var(--color-text-muted); font: var(--font-caption); }
 .contact { display: grid; gap: var(--space-2); }

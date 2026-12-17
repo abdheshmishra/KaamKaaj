@@ -26,24 +26,29 @@ object (`theme.color.primary`). Values below are the starting palette; brand col
 decided (OD-01) by editing tokens only.
 
 ### 2.1 Colour — light theme
+Royal indigo with marigold (D-077, 2026-12-17; replaces the starting blue palette). Every text pair meets WCAG AA.
 | Token | Value | Use |
 |---|---|---|
-| `color.primary` | `#1F5FAD` | Primary buttons, links, active navigation |
-| `color.primaryHover` | `#174C8C` | Hover/pressed primary |
-| `color.primarySubtle` | `#E8F0FA` | Selected rows, info backgrounds |
-| `color.onPrimary` | `#FFFFFF` | Text/icons on primary |
-| `color.accent` | `#E07A1F` | Highlights only (never for text on white below 18 px) |
-| `color.bg` | `#F7F8FA` | App background |
+| `color.primary` | `#3448C5` | Primary buttons, links, active navigation (7.3:1 on white) |
+| `color.primaryHover` | `#2A3AA3` | Hover/pressed primary |
+| `color.primarySubtle` | `#EEF1FF` | Selected rows, active menu pill, info backgrounds |
+| `color.onPrimary` | `#FFFFFF` | Text/icons on primary and on the brand gradient |
+| `color.accent` / `accentSubtle` | `#F59E0B` / `#FFF6E0` | Marigold highlights only: stars, brand mark, ticks (never text on white) |
+| `gradient.brand` | `#3448C5 → #6D4BD8` | Home welcome band and brand mark only |
+| `color.bg` | `#F5F6FB` | App background |
 | `color.surface` | `#FFFFFF` | Cards, sheets, inputs |
-| `color.border` | `#D9DEE5` | Dividers, input borders |
-| `color.text` | `#1B2430` | Body text (contrast 15:1 on surface) |
-| `color.textMuted` | `#5B6675` | Secondary text (contrast ≥ 5.5:1 on surface) |
-| `color.success` / `successSubtle` | `#1E7B45` / `#E6F4EC` | Completed, verified, paid |
-| `color.warning` / `warningSubtle` | `#9A5B00` / `#FFF4E0` | Pending action, expiring, attention |
-| `color.danger` / `dangerSubtle` | `#B42318` / `#FDECEA` | Errors, cancel, dispute, destructive |
-| `color.info` / `infoSubtle` | `#1F5FAD` / `#E8F0FA` | Neutral information |
-| `color.focus` | `#1F5FAD` | 2 px focus ring + 2 px offset |
+| `color.border` | `#E3E6F0` | Card edges, dividers (decorative) |
+| `color.borderStrong` | `#8A93AB` | Input and secondary-button edges (3:1, WCAG 1.4.11) |
+| `color.text` | `#141A2E` | Body text (17:1 on surface) |
+| `color.textMuted` | `#566079` | Secondary text (6.3:1 on surface) |
+| `color.success` / `successSubtle` | `#157A47` / `#E6F5EC` | Completed, verified, paid |
+| `color.warning` / `warningSubtle` | `#8F5200` / `#FFF4DE` | Pending action, expiring, attention |
+| `color.danger` / `dangerSubtle` | `#B42330` / `#FDECEE` | Errors, cancel, dispute, destructive |
+| `color.info` / `infoSubtle` | `#3448C5` / `#EEF1FF` | Neutral information |
+| `color.focus` | `#3448C5` | 2 px focus ring + 2 px offset |
+| `tint.1…6` | indigo, teal, amber, rose, sky, violet (soft background + dark letter, each ≥ 5.7:1) | Service tiles, in turn |
 
+Radius: cards 12 px, large panels 18 px. Elevation: soft, indigo-tinted shadows.
 Rules: status is never shown by colour alone. Every status chip has text and, where useful, an icon.
 Dark theme: deferred (not MVP). Tokens are named by role so a dark theme can be added later.
 

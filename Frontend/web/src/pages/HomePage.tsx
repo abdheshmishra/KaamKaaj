@@ -25,12 +25,19 @@ export function HomePage() {
 
   return (
     <>
-      <h1>{firstName ? t('home.greeting', { name: firstName }) : t('home.title')}</h1>
-      <p>{t('home.intro')}</p>
-      <div className={styles.search} role="search">
-        <TextField label={t('home.searchLabel')} type="search" value={text} onChange={(e) => setText(e.target.value)}
-          placeholder={t('home.searchPlaceholder')} disabled={!online}
-          helper={online ? undefined : t('home.searchOffline')} />
+      <div className={styles.hero}>
+        <h1>{firstName ? t('home.greeting', { name: firstName }) : t('home.title')}</h1>
+        <p>{t('home.intro')}</p>
+        <div className={styles.search} role="search">
+          <TextField label={t('home.searchLabel')} type="search" value={text} onChange={(e) => setText(e.target.value)}
+            placeholder={t('home.searchPlaceholder')} disabled={!online}
+            helper={online ? undefined : t('home.searchOffline')} />
+        </div>
+        <ul className={styles.trust}>
+          <li>{t('welcome.trust1')}</li>
+          <li>{t('welcome.trust2')}</li>
+          <li>{t('welcome.trust3')}</li>
+        </ul>
       </div>
       {term.length >= 2 ? <SearchResults term={term} /> : (
         <section aria-labelledby="categories-title" className={styles.section}>

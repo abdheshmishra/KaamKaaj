@@ -27,7 +27,7 @@ export function AppShell() {
       <a className={styles.skip} href="#main">{t('app.skipToContent')}</a>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <Link className={styles.brand} to="/">{t('app.name')}</Link>
+          <Link className={styles.brand} to="/"><span className={styles.mark} aria-hidden="true" />{t('app.name')}</Link>
           <nav className={styles.topNav} aria-label={t('nav.label')}><NavLinks /></nav>
           <LanguageSelect />
         </div>

@@ -45,3 +45,6 @@ a { color: var(--color-primary); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+h1, h2 { letter-spacing: -0.01em; }
+::selection { background: var(--color-primary-subtle); }
