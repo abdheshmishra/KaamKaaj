@@ -9,6 +9,8 @@ afterEach(() => vi.unstubAllGlobals())
 const worker = (overrides: Record<string, unknown> = {}) =>
   me({ roles: [{ role: 'Customer' }, { role: 'IndividualWorker' }], activeRole: 'IndividualWorker', ...overrides })
 
+/** An approved provider: the home shows duty and jobs, not the sign-up (step 6.2). */
+const approved = { 'GET /provider-applications/me': { body: { items: [{ applicationId: 'a0', type: 'Individual', status: 'Approved', currentStep: null, submittedAtUtc: null, reapplyAllowedFromUtc: null }], pendingInvitation: null } } }
 const job = (overrides: Record<string, unknown> = {}) => ({
   kind: 'booking', publicId: 'b1', bookingNumber: 'WM-10001', bookingType: 'FixedPrice', status: 'Requested',
   origin: 'Direct', service: { publicId: 's1', name: 'Tap repair' }, area: { municipality: 'Lalitpur', wardNo: 3 },
@@ -22,6 +24,7 @@ const page = (items: unknown[], extra: Record<string, unknown> = {}) =>
 describe('provider mode (D-076, step 6.1)', () => {
   it('a worker sees the provider home: duty, counts and today', async () => {
     fakeApi({
+      ...approved,
       'GET /auth/me': { body: worker() },
       'GET /provider/duty-status': { body: { scope: 'Individual', isOnDuty: true }, headers: { ETag: '"d1"' } },
       'GET /provider/jobs?view=inbox&limit=20': page([job()], {
@@ -48,6 +51,7 @@ describe('provider mode (D-076, step 6.1)', () => {
 
   it('going off duty saves with the version the API sent', async () => {
     const api = fakeApi({
+      ...approved,
       'GET /auth/me': { body: worker() },
       'GET /provider/duty-status': { body: { scope: 'Individual', isOnDuty: true }, headers: { ETag: '"d1"' } },
       'PUT /provider/duty-status': { body: { scope: 'Individual', isOnDuty: false }, headers: { ETag: '"d2"' } },
@@ -67,6 +71,7 @@ describe('provider mode (D-076, step 6.1)', () => {
 
   it('the jobs page lists new requests, and other tabs on request', async () => {
     fakeApi({
+      ...approved,
       'GET /auth/me': { body: worker() },
       'GET /provider/jobs?view=inbox&limit=20': page([job()]),
       'GET /provider/jobs?view=past&limit=20': page([job({ publicId: 'b9', bookingNumber: 'WM-10009', status: 'Completed', responseDueAtUtc: null })]),
@@ -86,6 +91,7 @@ describe('provider mode (D-076, step 6.1)', () => {
 
   it('off duty, an empty inbox says why', async () => {
     fakeApi({
+      ...approved,
       'GET /auth/me': { body: worker() },
       'GET /provider/jobs?view=inbox&limit=20': page([], { onDuty: false }),
     })
@@ -95,6 +101,7 @@ describe('provider mode (D-076, step 6.1)', () => {
 
   it('team members have no New tab (their company hands out jobs)', async () => {
     fakeApi({
+      ...approved,
       'GET /auth/me': { body: me({ roles: [{ role: 'Customer' }, { role: 'CompanyMember' }], activeRole: 'CompanyMember' }) },
       'GET /provider/jobs?view=today&limit=20': page([]),
     })
@@ -107,6 +114,7 @@ describe('provider mode (D-076, step 6.1)', () => {
   it('a customer who is also a provider switches mode from A-04', async () => {
     let active = 'Customer'
     const api = fakeApi({
+      ...approved,
       'GET /auth/me': () => ({ body: worker({ activeRole: active }) }),
       'PUT /auth/me/active-role': (call) => { active = (call.body as { role: string }).role; return { body: tokens } },
       'GET /provider/duty-status': { body: { scope: 'Individual', isOnDuty: false }, headers: { ETag: '"d1"' } },
@@ -126,6 +134,7 @@ describe('provider mode (D-076, step 6.1)', () => {
   it('customer pages in provider mode offer the switch back', async () => {
     let active = 'IndividualWorker'
     fakeApi({
+      ...approved,
       'GET /auth/me': () => ({ body: worker({ activeRole: active }) }),
       'PUT /auth/me/active-role': (call) => { active = (call.body as { role: string }).role; return { body: tokens } },
       'GET /bookings': { body: { items: [], nextCursor: null } },

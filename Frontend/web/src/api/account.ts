@@ -165,9 +165,10 @@ export const accountApi = {
 
   deleteAddress: (id: string) => api<void>(`/me/addresses/${id}`, { method: 'DELETE' }),
 
-  areas: (level: GeoLevel, parentId?: number) =>
+  /** `all`: every area, also those not open for bookings (home address, ID issue district). */
+  areas: (level: GeoLevel, parentId?: number, all = false) =>
     api<{ items: GeoArea[] }>(
-      `/geo/areas?level=${level}${parentId === undefined ? '' : `&parentId=${parentId}`}&enabledOnly=true`,
+      `/geo/areas?level=${level}${parentId === undefined ? '' : `&parentId=${parentId}`}&enabledOnly=${!all}`,
       { auth: false },
     ),
 }

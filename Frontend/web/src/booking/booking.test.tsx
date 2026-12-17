@@ -133,7 +133,7 @@ describe('review and send (C-08)', () => {
     fakeApi({})
     const router = renderApp('/services/s1/confirm')
     await waitFor(() => expect(router.state.location.pathname).toBe('/sign-in'))
-    expect(screen.getByText('Sign in to send your booking request. Your choices are kept.')).toBeInTheDocument()
+    expect(await screen.findByText('Sign in to send your booking request. Your choices are kept.')).toBeInTheDocument()
   })
 })
 

@@ -93,7 +93,15 @@
       "MAX_LENGTH": "This is too long.",
       "EMAIL_INVALID": "Enter a valid email address.",
       "INVALID_VALUE": "This value is not valid.",
-      "INVALID_FORMAT": "This format is not valid."
+      "INVALID_FORMAT": "This format is not valid.",
+      "MIN_LENGTH_3": "Please enter at least 3 characters.",
+      "AGE_UNDER_18": "You must be 18 or older.",
+      "OWN_PHONE": "Use someone else’s number, not your own.",
+      "UPLOAD_INVALID": "This file can’t be used. Please upload it again.",
+      "FILE_REJECTED": "This file was rejected. Please upload a different one.",
+      "PHONE_INVALID": "Enter a valid Nepal mobile number.",
+      "AREA_NOT_ENABLED": "This ward is not open right now.",
+      "SERVICE_INACTIVE": "This service is not open for sign-up now."
     }
   },
   "status": {
@@ -200,7 +208,7 @@
   "roles": {
     "title": "Continue as",
     "current": "Current",
-    "workWithUs": "Want to offer your services? Provider sign-up on the website opens soon.",
+    "workWithUs": "Want to offer your services?",
     "name": {
       "Customer": "Customer",
       "IndividualWorker": "Provider — individual",
@@ -214,7 +222,8 @@
       "IndividualWorker": "Answer requests, go on duty and do jobs.",
       "CompanyAdmin": "Run your company: team, jobs and settings.",
       "CompanyMember": "Do the jobs your company gives you."
-    }
+    },
+    "startApplication": "Apply to work with us"
   },
   "addresses": {
     "title": "My addresses",
@@ -871,7 +880,7 @@
   },
   "mode": {
     "notProviderTitle": "This part is for providers",
-    "notProviderBody": "Your account is not a provider account yet. Provider sign-up on the website opens soon.",
+    "notProviderBody": "Your account is not a provider account yet. Apply to offer your services.",
     "needProviderTitle": "Switch to provider mode",
     "needProviderBody": "This page is part of provider mode. Switch to see your jobs.",
     "needCustomerTitle": "Switch to customer mode",
@@ -904,7 +913,8 @@
       "offDuty": "You are off duty, so new requests do not reach you.",
       "today": "No jobs today.",
       "upcoming": "No upcoming jobs.",
-      "past": "No past jobs yet."
+      "past": "No past jobs yet.",
+      "notApproved": "You can get jobs once your application is approved."
     },
     "quoteRequests": "Quote requests",
     "bookingRequests": "Booking requests",
@@ -938,5 +948,259 @@
     "Disputed": "Problem reported",
     "Cancelled": "Cancelled",
     "Refunded": "Refunded"
+  },
+  "apply": {
+    "backToList": "‹ All steps",
+    "stepOf": "Step {{n}} of {{total}}",
+    "saveAndContinue": "Save and continue",
+    "saveAndReview": "Save and review",
+    "saveDraft": "Save draft",
+    "savedDraft": "Saved. You can come back to it any time.",
+    "needsInternet": "Needs internet — your entries stay on this screen.",
+    "locked": "Your application is being checked, so it can’t be changed now.",
+    "changesTitle": "Our team asked for changes",
+    "stepName": {
+      "personal": "Personal details",
+      "documents": "Identity documents",
+      "services": "Services",
+      "rates": "Rates",
+      "areas": "Service areas",
+      "availability": "Working hours",
+      "company": "Company details",
+      "company-documents": "Business documents"
+    },
+    "stepState": {
+      "Complete": "Done",
+      "Missing": "Not filled in yet",
+      "ChangesRequested": "Needs a change"
+    },
+    "statusName": {
+      "Draft": "Draft",
+      "Submitted": "Sent",
+      "UnderReview": "Being checked",
+      "ChangesRequested": "Changes needed",
+      "Approved": "Approved",
+      "Rejected": "Not approved"
+    },
+    "typeName": {
+      "Individual": "Individual worker",
+      "Company": "Company",
+      "Member": "Team member ID check",
+      "IdChange": "ID change"
+    },
+    "file": {
+      "choose": "Choose file",
+      "replace": "Replace",
+      "none": "No file yet",
+      "onFile": "Already uploaded",
+      "ready": "Uploaded: {{name}}",
+      "wrongTypePdf": "Use a JPEG, PNG or WebP photo, or a PDF."
+    },
+    "start": {
+      "title": "Work with us",
+      "intro": "Get jobs from customers near you. Set your own rates within the allowed range and choose when you work.",
+      "needsLabel": "What you need",
+      "need1": "Citizenship or national ID",
+      "need2": "A selfie",
+      "need3": "Companies: registration, PAN/VAT and authority letter",
+      "how": "How will you work?",
+      "Individual": "I work on my own",
+      "IndividualAbout": "Individual worker: you do the jobs yourself.",
+      "Company": "I represent a registered company",
+      "CompanyAbout": "Company: your team does the jobs; you manage them.",
+      "start": "Start application",
+      "continueTitle": "Continue your application",
+      "yourApplication": "Your application",
+      "continue": "Continue application",
+      "seeStatus": "See status",
+      "invited": "{{name}} invited you to join their team.",
+      "memberTrack": "Your company manages this. Open provider mode to see it."
+    },
+    "personal": {
+      "title": "Personal details",
+      "intro": "Only you and our verification team see these details.",
+      "photo": "Profile photo",
+      "photoHelpIndividual": "Shown on your public profile. A clear photo of your face.",
+      "photoHelpMember": "Shown to customers on jobs given to you.",
+      "name": "Full name as on your ID",
+      "nameHelp": "Customers see only your first name and last initial.",
+      "dob": "Date of birth",
+      "dobHelp": "You must be 18 or older. We check this against your ID.",
+      "gender": "Gender (optional)",
+      "genderOption": {
+        "Female": "Female",
+        "Male": "Male",
+        "Other": "Other",
+        "PreferNotToSay": "Prefer not to say"
+      },
+      "home": "Home address",
+      "street": "Street, tole or landmark",
+      "wardSaved": "A ward is already saved. Choose again only to change it.",
+      "emergency": "Emergency contact",
+      "contactName": "Name",
+      "contactPhone": "Mobile number",
+      "relation": "Relationship (optional)"
+    },
+    "documents": {
+      "title": "Identity check",
+      "privacy": "Only our verification team can see these files. Customers and companies can’t.",
+      "kind": "Document",
+      "citizenship": "Citizenship certificate",
+      "nationalId": "National ID card",
+      "front": "Front side",
+      "back": "Back side",
+      "number": "Document number",
+      "province": "Issued in province",
+      "district": "Issued in district",
+      "districtSaved": "District saved — choose to change",
+      "selfie": "Selfie",
+      "selfieHelp": "Take a photo of your face now, in good light, without a cap or sunglasses.",
+      "tipsTitle": "Tips for clear photos",
+      "tips": "Good light, all four corners visible, no glare or blur.",
+      "consent": "I agree that the verification team checks these documents to confirm who I am.",
+      "consentNeeded": "Please agree so we can check your documents."
+    },
+    "services": {
+      "title": "Services",
+      "intro": "Choose the services you offer. You can change them later.",
+      "mode": {
+        "FixedPrice": "fixed price",
+        "Quotation": "by quote",
+        "Both": "fixed price or quote"
+      },
+      "none": "No services are open for sign-up right now.",
+      "pickOne": "Choose at least one service.",
+      "years": "Years of experience",
+      "yearsCompany": "Years in business (optional)",
+      "yearsNeeded": "Choose your years of experience.",
+      "yearsValue_one": "{{n}} year",
+      "yearsValue_other": "{{n}} years",
+      "skillNote": "“Skill checked” is shown only after a separate trade check by our team."
+    },
+    "rates": {
+      "title": "Your rates",
+      "intro": "Set your price within the allowed range. Customers see it before booking. New rates apply to new bookings only.",
+      "yourRate": "Your rate",
+      "range": "Allowed {{min}} – {{max}}",
+      "byQuote": "Price set by quote for each job.",
+      "allQuote": "Your services are all priced by quote, so no rates are needed.",
+      "noServices": "Choose your services first.",
+      "outOfRange": "Must be between {{min}} and {{max}}.",
+      "basis": {
+        "Fixed": "Fixed price",
+        "PerUnit": "Per {{unit}}",
+        "PerHour": "Per hour",
+        "StartingFrom": "Starting from"
+      },
+      "error": {
+        "RATE_OUT_OF_RANGE": "Outside the allowed range — the range may have changed.",
+        "SERVICE_NOT_OFFERED": "Choose this service first."
+      }
+    },
+    "areas": {
+      "title": "Where you work",
+      "intro": "You get requests only from the wards you choose. Matching is by area, not distance.",
+      "count_one": "{{n}} ward chosen",
+      "count_other": "{{n}} wards chosen",
+      "wardsIn": "Wards in {{name}}",
+      "allWards": "All wards here",
+      "clear": "Clear all wards"
+    },
+    "hours": {
+      "title": "Working hours",
+      "intro": "Customers can book you only in these hours (Kathmandu time). You can add days off after approval.",
+      "off": "Not working",
+      "from": "From",
+      "to": "To",
+      "addRange": "+ Add time",
+      "copy": "Copy {{day}} hours to all working days",
+      "removeNamed": "Remove time on {{day}}",
+      "needOne": "Add at least one working time in the week.",
+      "endBeforeStart": "{{day}}: the end time must be after the start.",
+      "overlap": "{{day}}: times overlap."
+    },
+    "company": {
+      "title": "Company details",
+      "intro": "Our team checks these against your business documents.",
+      "legalName": "Legal name (as registered)",
+      "tradeName": "Trade name",
+      "tradeNameHelp": "Customers see this name.",
+      "registrationNo": "Registration number",
+      "panVatNo": "PAN / VAT number",
+      "panHelp": "9 digits.",
+      "office": "Office address",
+      "contactPhone": "Office mobile",
+      "contactHelp": "Customers see it on their active bookings with you.",
+      "email": "Email (optional)",
+      "representative": "You represent the company",
+      "representativeTitle": "Your position",
+      "titleExample": "e.g. Managing Director",
+      "logo": "Logo (optional)",
+      "logoHelp": "Shown on your public profile."
+    },
+    "companyDocs": {
+      "title": "Business documents",
+      "intro": "Photos or PDFs. Only you and our verification team can see them.",
+      "registration": "Company registration certificate",
+      "pan": "PAN / VAT certificate",
+      "letter": "Authority letter",
+      "letterHelp": "A letter from the company saying you may register it here."
+    },
+    "review": {
+      "title": "Your application",
+      "steps": "Steps",
+      "start": "Start",
+      "view": "View",
+      "editNamed": "Edit {{step}}",
+      "viewNamed": "View {{step}}",
+      "submitTitle": "Send for checking",
+      "next": "Our team checks your documents, usually within 2 working days. You can’t change your application while it’s being checked.",
+      "finishFirst": "Finish every step to send your application.",
+      "incomplete": "Please finish: {{steps}}.",
+      "confirm": "I confirm the information is true and I accept the",
+      "agreement": "provider agreement",
+      "submit": "Send application",
+      "askBody": "Send your application? You can’t change it while it’s being checked."
+    },
+    "status": {
+      "title": "Application status",
+      "checkingTitle": "We’re checking your application",
+      "checking": "You can’t get jobs yet. We’ll let you know when it’s done.",
+      "reReview": "You stay bookable on your current details while we check.",
+      "submittedAt": "Sent on {{time}}",
+      "approvedTitle": "You’re approved",
+      "approved": "Customers can now book you. Go on duty to get requests.",
+      "approvedCompany": "Customers can now book your company. Invite your team next.",
+      "goToJobs": "Go to my jobs",
+      "rejectedTitle": "Your application was not approved",
+      "reapplyFrom": "You can apply again from {{time}}.",
+      "contactSupport": "Help and support",
+      "earlier": "Earlier rounds"
+    },
+    "home": {
+      "title": "Your application",
+      "progress": "{{done}} of {{total}} steps done",
+      "Draft": "Finish your application to start getting jobs.",
+      "ChangesRequested": "Our team asked for a few changes.",
+      "Submitted": "Your application is sent. We’re checking it.",
+      "UnderReview": "Your application is being checked.",
+      "Rejected": "Your application was not approved.",
+      "Approved": "You’re approved.",
+      "continue": "Continue application",
+      "review": "Review and send",
+      "seeStatus": "See application",
+      "seeApplication": "My application"
+    },
+    "error": {
+      "identityConflict": "You already have a provider account (or belong to a company).",
+      "alreadyOpen": "You already have an application in progress.",
+      "reapplyFrom": "You can apply again from {{time}}.",
+      "notEditable": "This application can’t be changed now.",
+      "checkFields": "Please check the highlighted fields.",
+      "rateRange": "A rate is outside the allowed range. The ranges have been updated.",
+      "companyRegistered": "This company is already registered. Please contact support.",
+      "alreadySubmitted": "This application was already sent.",
+      "termsChanged": "The provider agreement changed. Reload the page and try again."
+    }
   }
 }

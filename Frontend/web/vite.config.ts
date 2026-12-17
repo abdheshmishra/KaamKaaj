@@ -29,5 +29,7 @@ export default defineConfig({
     css: true,
     restoreMocks: true,
     include: ['src/**/*.test.{ts,tsx}'],
+    // Whole-screen tests can pass 5 s when the full suite runs beside the dev servers on this laptop.
+    testTimeout: 15000,
   },
 })

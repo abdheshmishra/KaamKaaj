@@ -46,6 +46,7 @@ export function WorkAccountPage() {
         {me.data.roles.filter((r) => r.role !== 'Customer').length > 1 && (
           <li><Link to="/account/roles">{t('account.menu.switchRole')}</Link></li>
         )}
+        <li><Link to="/work/apply">{t('apply.home.seeApplication')}</Link></li>
         <li><Link to="/help">{t('legal.title')}</Link></li>
         <li>
           <button type="button" onClick={() => void signOut().then(() => navigate('/welcome', { replace: true }))}>

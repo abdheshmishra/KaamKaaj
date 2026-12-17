@@ -6,6 +6,7 @@ import { formatPhone } from '../account/phone'
 import styles from '../account/Account.module.css'
 import { accountApi, type SignedInDevice } from '../api/account'
 import { useSession } from '../api/session'
+import { isProviderRole } from '../api/work'
 import { useMe, useSignOut } from '../auth/useMe'
 import { Button } from '../components/Button'
 import { buttonClass } from '../components/buttonClass'
@@ -51,6 +52,7 @@ function SignedInAccount() {
   const profile = useQuery({ queryKey: profileKey, queryFn: accountApi.profile })
   const name = profile.data?.data.fullName ?? me.data?.fullName ?? ''
   const multiRole = (me.data?.roles.length ?? 0) > 1
+  const isProvider = me.data?.roles.some((r) => isProviderRole(r.role)) ?? false
 
   return (
     <>
@@ -75,7 +77,8 @@ function SignedInAccount() {
         <li><Link to="/account/reviews">{t('account.menu.reviews')}</Link></li>
         <li><Link to="/account/cases">{t('account.menu.cases')}</Link></li>
         <li><Link to="/account/addresses">{t('account.menu.addresses')}</Link></li>
-        <li><Link to="/account/roles">{multiRole ? t('account.menu.switchRole') : t('account.menu.workWithUs')}</Link></li>
+        {isProvider && multiRole && <li><Link to="/account/roles">{t('account.menu.switchRole')}</Link></li>}
+        {!isProvider && <li><Link to="/work-with-us">{t('account.menu.workWithUs')}</Link></li>}
         <li><Link to="/help">{t('legal.title')}</Link></li>
         <li>
           <button type="button" onClick={() => void signOut().then(() => navigate('/welcome', { replace: true }))}>

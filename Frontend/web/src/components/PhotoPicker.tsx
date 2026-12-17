@@ -5,7 +5,7 @@ import { localDigits } from '../i18n'
 import { errorText } from './errorText'
 import { formStyles } from './formStyles'
 import styles from './PhotoPicker.module.css'
-import type { PickedPhoto } from './photos'
+import { previewOf, shrink, type PickedPhoto } from './photos'
 
 const maxBytes = 8 * 1024 * 1024 // Server limit for images (FilesOptions.MaxImageBytes).
 const types = ['image/jpeg', 'image/png', 'image/webp']
@@ -96,30 +96,4 @@ export function PhotoPicker({ photos, onChange, purpose, max = 5, label }: {
       {problem && <span className={formStyles.error} role="alert">{problem}</span>}
     </div>
   )
-}
-
-/** A local preview link; a missing preview never stops the upload. */
-function previewOf(blob: Blob): string | undefined {
-  try {
-    return URL.createObjectURL(blob)
-  } catch {
-    return undefined
-  }
-}
-
-/** Resizes to at most 1600 px on the long side as JPEG; keeps the original when the browser can't. */
-async function shrink(file: File): Promise<Blob> {
-  try {
-    const bitmap = await createImageBitmap(file)
-    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height))
-    if (scale === 1 && file.size < 1024 * 1024) return file
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.round(bitmap.width * scale)
-    canvas.height = Math.round(bitmap.height * scale)
-    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82))
-    return blob && blob.size < file.size ? blob : file
-  } catch {
-    return file
-  }
 }

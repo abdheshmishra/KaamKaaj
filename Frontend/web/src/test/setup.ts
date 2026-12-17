@@ -10,3 +10,6 @@ afterEach(async () => {
   cleanup()
   await i18n.changeLanguage('en')
 })
+
+// jsdom has no scrolling; pages that scroll to the top on a new step would log "not implemented".
+window.scrollTo = () => {}

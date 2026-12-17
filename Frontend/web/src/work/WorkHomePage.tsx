@@ -4,6 +4,8 @@ import { Link } from 'react-router'
 import { workApi, type JobView } from '../api/work'
 import { dutyKey, jobsKey } from './queryKeys'
 import { useMe } from '../auth/useMe'
+import { ApplicationHome } from '../apply/ApplicationHome'
+import { mainApplication, useApplication, useMyApplications } from '../apply/useApplication'
 import { Banner } from '../components/Form'
 import { errorText } from '../components/errorText'
 import { EmptyState, ErrorState, LoadingState } from '../components/States'
@@ -13,10 +15,27 @@ import { JobCard } from './JobParts'
 import styles from './Work.module.css'
 
 /**
- * Provider home (P-10 header, D-076): greeting, on/off duty, how many new requests and jobs, and today's jobs.
- * Company admins have no duty switch or personal inbox; their company inbox comes with step 6.6.
+ * Provider home. Until the sign-up is approved it shows the application (jobs and duty are refused before then);
+ * a re-review round of an approved provider keeps the normal home (D-079).
  */
 export function WorkHomePage() {
+  const me = useMe()
+  const mine = useMyApplications()
+  const main = mine.data ? mainApplication(mine.data.items, me.data?.activeRole) : undefined
+  const pending = main && main.status !== 'Approved' ? main : undefined
+  const app = useApplication(pending?.applicationId)
+  if (mine.isError) return <ErrorState error={mine.error} onRetry={() => void mine.refetch()} />
+  if (mine.isPending || (pending && app.isPending)) return <LoadingState />
+  if (app.isError) return <ErrorState error={app.error} onRetry={() => void app.refetch()} />
+  if (app.data && !app.data.data.isReReview) return <ApplicationHome app={app.data.data} />
+  return <WorkHome />
+}
+
+/**
+ * Approved provider home (P-10 header, D-076): greeting, on/off duty, how many new requests and jobs, and today's
+ * jobs. Company admins have no duty switch or personal inbox; their company inbox comes with step 6.6.
+ */
+function WorkHome() {
   const { t, i18n } = useTranslation()
   const me = useMe()
   const role = me.data?.activeRole

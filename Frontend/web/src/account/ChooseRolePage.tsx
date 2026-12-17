@@ -54,7 +54,7 @@ export function ChooseRolePage() {
           </li>
         ))}
       </ul>
-      {held.length === 0 && <p className={formStyles.helper}>{t('roles.workWithUs')}</p>}
+      {held.length === 0 && <p className={formStyles.helper}>{t('roles.workWithUs')} <Link to="/work-with-us">{t('roles.startApplication')}</Link></p>}
       <Link className={buttonClass('secondary')} to={isProviderRole(me.data.activeRole) ? '/work' : '/account'}>{t('common.back')}</Link>
     </>
   )

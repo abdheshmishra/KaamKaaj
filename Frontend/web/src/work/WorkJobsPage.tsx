@@ -1,6 +1,8 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
+import { ApiError } from '../api/client'
+import { buttonClass } from '../components/buttonClass'
 import { workApi, type JobView } from '../api/work'
 import { useMe } from '../auth/useMe'
 import { Button } from '../components/Button'
@@ -47,6 +49,9 @@ function JobList({ view }: { view: JobView }) {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   })
   if (list.isPending) return <LoadingState />
+  if (list.error instanceof ApiError && list.error.code === 'PROVIDER_NOT_APPROVED') {
+    return <EmptyState message={t('work.empty.notApproved')} action={<Link className={buttonClass()} to="/work/apply">{t('apply.home.seeApplication')}</Link>} />
+  }
   if (list.isError) return <ErrorState error={list.error} onRetry={() => void list.refetch()} />
   const items = list.data.pages.flatMap((p) => p.items)
   const requests = list.data.pages[0].jobRequests ?? []

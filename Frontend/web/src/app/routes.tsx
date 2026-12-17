@@ -73,7 +73,10 @@ export const routes: RouteObject[] = [
       {
         // A-04 works from either mode.
         element: <RequireSignIn reason="account" mode="any" />,
-        children: [{ path: 'account/roles', element: <ChooseRolePage /> }],
+        children: [
+          { path: 'account/roles', element: <ChooseRolePage /> },
+          { path: 'work-with-us', lazy: async () => ({ Component: (await import('../apply/WorkWithUsPage')).WorkWithUsPage }) },
+        ],
       },
       { path: '*', element: <NotFoundPage /> },
     ],
@@ -90,6 +93,8 @@ export const routes: RouteObject[] = [
           { index: true, lazy: async () => ({ Component: (await import('../work/WorkHomePage')).WorkHomePage }) },
           { path: 'jobs', lazy: async () => ({ Component: (await import('../work/WorkJobsPage')).WorkJobsPage }) },
           { path: 'account', lazy: async () => ({ Component: (await import('../work/WorkAccountPage')).WorkAccountPage }) },
+          { path: 'apply', lazy: async () => ({ Component: (await import('../apply/ApplicationPage')).ApplicationPage }) },
+          { path: 'apply/:step', lazy: async () => ({ Component: (await import('../apply/ApplicationPage')).ApplicationStepPage }) },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

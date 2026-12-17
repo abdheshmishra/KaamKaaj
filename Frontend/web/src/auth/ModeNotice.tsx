@@ -26,7 +26,10 @@ export function ModeNotice({ want }: { want: 'customer' | 'provider' }) {
       <div className={styles.state}>
         <h1>{t('mode.notProviderTitle')}</h1>
         <p>{t('mode.notProviderBody')}</p>
-        <div className={styles.actions}><Link className={buttonClass()} to="/">{t('state.goHome')}</Link></div>
+        <div className={styles.actions}>
+          <Link className={buttonClass()} to="/work-with-us">{t('roles.startApplication')}</Link>
+          <Link className={buttonClass('secondary')} to="/">{t('state.goHome')}</Link>
+        </div>
       </div>
     )
   }
