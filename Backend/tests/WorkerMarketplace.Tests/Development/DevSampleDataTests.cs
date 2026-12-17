@@ -103,7 +103,11 @@ public sealed class DevSampleDataTests : IDisposable
         var offers = await _factory.WithDbValueAsync(db => (
                 from offer in db.Set<ProviderService>()
                 join service in db.Set<Service>() on offer.ServiceId equals service.Id
+                join provider in db.Set<Provider>() on offer.ProviderId equals provider.Id
+                join user in db.Set<User>() on provider.OwnerUserId equals user.Id
+                // Only the three sample workers: people who signed up on the dev site may offer sample services too.
                 where service.NameEn.EndsWith("(sample)")
+                    && (user.PhoneNumber == "+9779800000101" || user.PhoneNumber == "+9779800000102" || user.PhoneNumber == "+9779800000103")
                 select new { service.BookingMode, service.MinPrice, service.MaxPrice, offer.Rate })
             .ToListAsync());
 

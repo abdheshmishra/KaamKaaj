@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Application.Common;
 using WorkerMarketplace.Application.Files;
 using WorkerMarketplace.Application.Files.Contracts;
+using WorkerMarketplace.Application.Identity;
 using WorkerMarketplace.Application.Providers.Contracts;
 using WorkerMarketplace.Core.Catalog;
 using WorkerMarketplace.Core.Files;
@@ -11,7 +13,8 @@ using WorkerMarketplace.Core.Providers;
 namespace WorkerMarketplace.Application.Providers;
 
 /// <summary>Builds the applicant's view of an application, including the state of each step and earlier rounds.</summary>
-public sealed class ApplicationViewBuilder(IAppDbContext db, ApplicationSnapshotReader snapshots, FileService files)
+public sealed class ApplicationViewBuilder(IAppDbContext db, ApplicationSnapshotReader snapshots, FileService files,
+    IOptions<TermsOptions> terms)
 {
     /// <summary>Safety limit when following the chain of earlier rounds.</summary>
     private const int MaxHistoryRounds = 50;
@@ -35,6 +38,7 @@ public sealed class ApplicationViewBuilder(IAppDbContext db, ApplicationSnapshot
             snapshot.IsReReview, history)
         {
             Etag = Concurrency.ETag(application.RowVersion),
+            ProviderAgreementVersion = terms.Value.ProviderAgreementVersion,
         };
     }
 

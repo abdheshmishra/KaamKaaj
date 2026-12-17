@@ -48,6 +48,7 @@ public sealed class ApplicationFlowTests : IDisposable
         var body = await Json(started);
         var steps = body.GetProperty("steps");
         Assert.Equal("Draft", body.GetProperty("status").GetString());
+        Assert.Equal(Terms, body.GetProperty("providerAgreementVersion").GetString()); // What submit must accept (D-079).
         Assert.Equal(6, steps.GetArrayLength());
         Assert.All(steps.EnumerateArray(), step => Assert.Equal("Missing", step.GetProperty("state").GetString()));
         await _factory.WithDbAsync(async db =>

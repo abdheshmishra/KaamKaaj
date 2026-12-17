@@ -11,6 +11,9 @@ public sealed record ApplicationView(Guid ApplicationId, ApplicationType Type, A
     IReadOnlyList<StepState> Steps, DateTime? SubmittedAtUtc, ApplicationDecision? Decision,
     DateTime? ReapplyAllowedFromUtc, ApplicationData Data, bool IsReReview, IReadOnlyList<ApplicationHistoryItem> History)
 {
+    /// <summary>The provider agreement version to accept when submitting (D-079).</summary>
+    public string ProviderAgreementVersion { get; init; } = "";
+
     /// <summary>Sent as the ETag header, not in the body.</summary>
     [JsonIgnore]
     public string Etag { get; init; } = "";
