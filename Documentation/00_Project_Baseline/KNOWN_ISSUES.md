@@ -77,9 +77,16 @@ a second accept is refused, and the database refuses a second job for the same w
 The test set-up runs each test inside one database connection, so two requests can't truly run at once.
 Action (Phase 11 QA): add a load-style test with separate connections against a throwaway database.
 
+### KI-028 | 2026-12-17 | Low — Providers can't start a name / ID change on the web yet (D-080)
+- The API supports an ID-change application (type `IdChange`, personal + documents steps, re-check while staying
+  bookable), but the web profile only tells the provider to contact support. Action: add a "Change name or ID" flow
+  reusing the sign-up steps, in Phase 6 if time allows or with the mobile app.
+- Days off show the day and month but not the year (they are at most a year ahead). Action: none unless owner asks.
+
 ### KI-027 | 2026-12-17 | Low — Provider sign-up on the web: parts left for later (D-079)
-- Experience evidence (photos of past work, certificates) can't be added on the services step yet; the API accepts
-  it, the screen doesn't offer it. Action: add with step 6.3 (services settings).
+- Experience evidence (photos of past work, certificates) can't be added on the sign-up services step yet; the API
+  accepts it there. The settings API (after approval) has no evidence field, so it can only come with sign-up or an
+  ID-change round. Action: add the upload to the sign-up services step when the owner wants it.
 - Date of birth uses the browser's date field in AD, not a Nepali (BS) picker. Action: add a BS picker with the
   shared date tools when the owner wants it.
 - The home ward and company office ward can only be picked from areas open for service (same list as customers).

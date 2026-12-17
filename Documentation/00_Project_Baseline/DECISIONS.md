@@ -973,3 +973,21 @@ Answers the colour part of OD-01 for now; a later brand (name, logo) changes tok
   date of birth (a normal date field is used).
 - Why: reuses the Phase 3 endpoints as they are, one backend addition only, and each step can be left and resumed.
 
+### D-080 | 2026-12-17 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 6.3: provider settings on the web
+- **Where:** a new "Profile" tab in the provider menu (Home · Jobs · Profile · Account). `/work/profile` (P-18) has
+  two views: **Edit** — whether customers can book you and a "Fix this" link for each reason (off duty, no rates,
+  no areas, no hours, rates outside a new range), photo and "about you" in English and Nepali, labels, and links to
+  the settings pages; **Public view** — exactly what customers see, using the same view as the customer page C-07.
+- **Settings pages:** `/work/profile/services` (services and rates on one page: add from the open catalog, remove,
+  rates inside the allowed range, experience years for individual workers; a service the platform closed is dropped
+  on save), `/work/profile/areas`, `/work/profile/hours` and `/work/profile/days-off` (up to 30 days at a time;
+  says how many bookings fall on those days — they are not cancelled). Each save sends the version it read; if
+  another device saved first, the page says so and loads the latest.
+- **Who sees what:** individual workers and company admins get all of it (company admins set company hours and
+  closed days). Team members get only their own hours (or "use my company's hours") and days off.
+- **Shared parts:** the ward picker and weekly hours editor are now shared by sign-up (6.2) and settings, so both
+  behave the same.
+- **Not here:** changing name or ID document (an ID-change application) — the page points to support for now
+  (KI-028); experience evidence stays an application-only field in the API, so settings can't add it (KI-027).
+- Why: uses the Phase 3 settings endpoints as they are; no backend change.
+

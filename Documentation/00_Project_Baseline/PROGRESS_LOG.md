@@ -4,6 +4,49 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-17 (45)
+Phase / milestone: Phase 6 — step 6.3 provider settings
+Status: IN PROGRESS (Phase 6; steps 6.1–6.3 DONE)
+
+### Completed
+- Step 6.3 (D-080): approved providers manage their profile and settings on the website.
+  - New "Profile" tab in the provider menu. `/work/profile` (P-18) with Edit and Public view:
+    - Edit: "Customers can book you" or the list of reasons they can't, each with a "Fix this" link; photo, rating,
+      jobs and member since; labels; links to the settings pages; photo and "about you" (English and Nepali).
+    - Public view: exactly what customers see (the customer profile page and this view now share one component).
+  - Services and rates (`/work/profile/services`): rates checked against the allowed range, a warning on rates the
+    admin's new range left outside, add services from the open catalog, remove services, platform fee per category,
+    experience years; closed services are dropped on save.
+  - Service areas, working hours (company hours for company admins; team members may follow the company's hours)
+    and days off (company closed days for admins; up to 30 days; warns how many bookings fall on those days).
+  - Every save sends the version it read; when another device saved first the page says so and loads the latest.
+  - The ward picker and weekly hours editor are now shared by sign-up and settings.
+  - English and Nepali texts.
+
+### Evidence
+- `cd Frontend/web`, Node 22 on PATH:
+  - `npx tsc -b` → no errors; `npx oxlint src` → no findings.
+  - `npx vitest run` → 16 files, **136 passed**, twice in a row (12 new in `src/work/profile/settings.test.tsx`:
+    reasons and fix links, about text saved with If-Match and "Saved." kept after reload, 412 conflict, public view,
+    team member view, out-of-range and new-service rates, closed service dropped, areas, member follows company
+    hours, individual hours, days off add / 30-day limit / bookings warning / remove, company closed days).
+  - `npm run build` → built (index 58.43 kB).
+  - `npx playwright test` → **12 passed** (5.0 m): the customer side still works.
+- No backend change; backend suite unchanged since session 44 (355 passed).
+- Browser pane against the real API as sample worker Sita: profile shows "Customers can book you"; photo and English
+  and Nepali "about" text saved and shown in Public view; Tap repair rate 950 refused, 550 saved, then put back to
+  500; areas (5 wards) and hours (every day 08:00–18:00) saved unchanged; days off 1–2 June 2027 added with a note
+  and removed; 360 px in Nepali fits with no sideways scroll.
+
+### Found
+- A saved form reloads with the new version, which also cleared its "Saved." message; the save now lives above the
+  form so the message stays.
+
+### Next
+- Step 6.4: job inbox and answers (P-10…P-12).
+
+---
+
 ## Session 2026-12-17 (44)
 Phase / milestone: Phase 6 — step 6.2 becoming a provider
 Status: IN PROGRESS (Phase 6; steps 6.1 and 6.2 DONE)
