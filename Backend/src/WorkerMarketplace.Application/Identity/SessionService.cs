@@ -11,8 +11,8 @@ namespace WorkerMarketplace.Application.Identity;
 
 /// <summary>
 /// Keeps signed-in sessions going: refresh, switching the active role, listing devices and signing out.
-/// Refresh tokens rotate on every use; reusing an old one ends the whole session. Staff sessions keep their original
-/// end time, however often they refresh.
+/// Refresh tokens rotate on every use; reusing an old one ends the whole session, except within a short grace period
+/// right after it was replaced (D-074). Staff sessions keep their original end time, however often they refresh.
 /// </summary>
 public sealed class SessionService(
     IAppDbContext db,
@@ -31,7 +31,7 @@ public sealed class SessionService(
         }
 
         var now = clock.UtcNow.UtcDateTime;
-        var current = await FindUnusedRefreshTokenAsync(refreshToken, now, cancellationToken).ConfigureAwait(false);
+        var current = await FindRefreshTokenAsync(refreshToken, now, cancellationToken).ConfigureAwait(false);
         var session = await db.Set<UserSession>()
             .FirstAsync(s => s.Id == current.SessionId, cancellationToken)
             .ConfigureAwait(false);
@@ -55,12 +55,13 @@ public sealed class SessionService(
         {
             await using var transaction = await db.BeginTransactionIfNoneAsync(ct).ConfigureAwait(false);
 
-            // Only one request can use a refresh token; a second one is treated as reuse.
+            // Only one request can use a refresh token. Another request with it inside the grace period (two tabs, a
+            // reply that never arrived) gets new tokens too; outside it the request is refused.
             var used = await db.Set<RefreshToken>()
                 .Where(t => t.Id == current.Id && t.UsedAt == null && t.RevokedAt == null)
                 .ExecuteUpdateAsync(setters => setters.SetProperty(t => t.UsedAt, now), ct)
                 .ConfigureAwait(false);
-            if (used == 0)
+            if (used == 0 && !await InGracePeriodAsync(current.Id, now, ct).ConfigureAwait(false))
             {
                 throw IdentityErrors.SignInRequired();
             }
@@ -187,16 +188,15 @@ public sealed class SessionService(
 
     /// <summary>
     /// The refresh token row for this token. A token that was already used ends its whole session first, because it
-    /// may have been stolen.
+    /// may have been stolen, unless it was replaced only moments ago (grace period, D-074).
     /// </summary>
-    private async Task<RefreshToken> FindUnusedRefreshTokenAsync(string refreshToken, DateTime now,
-        CancellationToken ct)
+    private async Task<RefreshToken> FindRefreshTokenAsync(string refreshToken, DateTime now, CancellationToken ct)
     {
         var hash = Secrets.HashToken(refreshToken);
         var current = await db.Set<RefreshToken>().AsNoTracking()
             .FirstOrDefaultAsync(t => t.TokenHash == hash, ct)
             .ConfigureAwait(false) ?? throw IdentityErrors.SignInRequired();
-        if (current.UsedAt is not null)
+        if (current.UsedAt is { } usedAt && !WithinGrace(usedAt, now))
         {
             await EndFamilyAfterReuseAsync(current, now).ConfigureAwait(false);
             throw IdentityErrors.SignInRequired();
@@ -204,6 +204,20 @@ public sealed class SessionService(
 
         return current;
     }
+
+    /// <summary>Whether the token was used only moments ago (another request won the race with it).</summary>
+    private async Task<bool> InGracePeriodAsync(long tokenId, DateTime now, CancellationToken ct)
+    {
+        var token = await db.Set<RefreshToken>().AsNoTracking()
+            .Where(t => t.Id == tokenId)
+            .Select(t => new { t.UsedAt, t.RevokedAt })
+            .FirstAsync(ct)
+            .ConfigureAwait(false);
+        return token.RevokedAt is null && token.UsedAt is { } usedAt && WithinGrace(usedAt, now);
+    }
+
+    private bool WithinGrace(DateTime usedAt, DateTime now) =>
+        now - usedAt <= TimeSpan.FromSeconds(authOptions.Value.RefreshReuseGraceSeconds);
 
     private static bool CanRefresh(RefreshToken token, UserSession session, User user, DateTime now) =>
         token.RevokedAt is null

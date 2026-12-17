@@ -195,6 +195,7 @@ public sealed class AccessRulesTests : IDisposable
             app: ClientApp.CustomerWeb);
         var switched = await SwitchAsync(user, "IndividualWorker");
         Assert.Equal(HttpStatusCode.OK, switched.StatusCode);
+        _factory.Clock.Advance(TimeSpan.FromSeconds(31)); // past the grace period for lost replies (D-074)
 
         var oldRefresh = await RefreshAsync(user.RefreshToken);
 

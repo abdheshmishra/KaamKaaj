@@ -347,6 +347,7 @@ public sealed class AuthFlowTests : IDisposable
         var rotated = await RefreshAsync(oldToken);
         Assert.Equal(HttpStatusCode.OK, rotated.StatusCode);
         var newToken = (await Json(rotated)).GetProperty("refreshToken").GetString();
+        _factory.Clock.Advance(TimeSpan.FromSeconds(31)); // past the grace period (D-074)
 
         // Using the old token again means it may have been stolen: refused, and the newest token stops working too.
         var reuse = await RefreshAsync(oldToken);
@@ -355,6 +356,31 @@ public sealed class AuthFlowTests : IDisposable
         Assert.Equal(HttpStatusCode.Unauthorized, reuse.StatusCode);
         Assert.Equal("UNAUTHENTICATED", await ErrorCode(reuse));
         Assert.Equal(HttpStatusCode.Unauthorized, withNewToken.StatusCode);
+    }
+
+    [DatabaseFact]
+    public async Task A_refresh_whose_reply_was_lost_can_be_repeated_for_a_few_seconds()
+    {
+        // The browser reloaded mid-refresh: the API replaced the token, but the new one never arrived (D-074).
+        var signedIn = await SignInAsync(AuthApiFactory.RandomPhone());
+        var oldToken = signedIn.GetProperty("refreshToken").GetString();
+        var lost = await RefreshAsync(oldToken);
+        Assert.Equal(HttpStatusCode.OK, lost.StatusCode);
+        _factory.Clock.Advance(TimeSpan.FromSeconds(10));
+
+        // Sending the old token again within the grace period gives new tokens; the session goes on.
+        var again = await RefreshAsync(oldToken);
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+        var newest = (await Json(again)).GetProperty("refreshToken").GetString();
+        var next = await RefreshAsync(newest);
+        Assert.Equal(HttpStatusCode.OK, next.StatusCode);
+
+        // Later, the same old token counts as stolen: the whole session ends, including the newest token.
+        _factory.Clock.Advance(TimeSpan.FromSeconds(31));
+        var stolen = await RefreshAsync(oldToken);
+        var afterTheft = await RefreshAsync((await Json(next)).GetProperty("refreshToken").GetString());
+        Assert.Equal(HttpStatusCode.Unauthorized, stolen.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, afterTheft.StatusCode);
     }
 
     [DatabaseFact]

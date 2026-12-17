@@ -25,4 +25,12 @@ public sealed class AuthOptions
 
     [Range(1, 90)]
     public int RefreshTokenDays { get; set; } = 30;
+
+    /// <summary>
+    /// How long a just-replaced refresh token may still be swapped once more (D-074). Covers a reply that never
+    /// reached the browser (page reloaded or closed mid-refresh) and two tabs refreshing at once. After this, using
+    /// it again counts as reuse and ends the session. 0 turns the grace period off.
+    /// </summary>
+    [Range(0, 60)]
+    public int RefreshReuseGraceSeconds { get; set; } = 30;
 }
