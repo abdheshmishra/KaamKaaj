@@ -82,7 +82,11 @@ Action (Phase 11 QA): add a load-style test with separate connections against a 
   through npx with TypeScript 5. It is not a project dependency. Action: switch back when it supports TypeScript 7.
 - ~~The Nepali (BS) date converter is not chosen yet.~~ Closed 2026-12-15: `nepali-date-converter` chosen (D-069).
 - Node 22 is a portable copy on this PC, not on PATH (D-068). Action: owner may install Node 22 LTS normally later.
-- No end-to-end browser test yet (Playwright). Action: step 5.8 exit check.
+- ~~No end-to-end browser test yet (Playwright).~~ Closed 2026-12-17: `npm run e2e` (D-075). Screens the browser
+  checks don't open yet because they need a booking in a special state (cancel, check the work, report a problem,
+  write a review form, quote on a booking, price approval, confirm step) are covered by the screen tests (Vitest);
+  the booking test passes through confirm, check and review. Action: add them when the provider web can set up
+  those states (Phase 6).
 - Step 5.2 left out: profile photo (C-12; with the uploads work in 5.4, which first needs photo upload), map pin on
   addresses (waits for the map provider, D-009; addresses work without it, D-020), Contact support / My cases / Pay
   buttons on the account notice (5.7 and Phase 9), Notifications & language screen (C-13, Phase 8). Provider roles are

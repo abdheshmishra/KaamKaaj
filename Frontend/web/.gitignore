@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Playwright (end-to-end checks): saved sign-ins, results and reports stay on this PC
+e2e/.auth
+e2e/.results
+e2e/.report
+e2e/.screens

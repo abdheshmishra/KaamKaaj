@@ -20,7 +20,7 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 | 2 | Backend foundation and identity | M04 | Phase 5 | DONE |
 | 3 | Catalog, worker and company onboarding | M05 | Phase 6 | DONE |
 | 4 | Booking and quotation engine | M06 | Phase 7 | DONE |
-| 5 | Customer web application | M07 | Phase 8 | IN PROGRESS |
+| 5 | Customer web application | M07 | Phase 8 | DONE |
 | 6 | Worker web and company portal | M07 | Phase 9 | NOT STARTED |
 | 7 | Mobile applications | M08 | Phase 10 | NOT STARTED |
 | 8 | Real-time, maps and notifications | M09 | Phase 11 | NOT STARTED |
@@ -162,8 +162,8 @@ Exit criteria (checked 2026-12-15 on a throwaway local database, evidence in PRO
 - [x] Migrations apply to a clean database — scripts 001–017 run twice and `dotnet ef database update`, same objects
       as dev; 339/339 tests on it; database deleted afterwards.
 
-## Phase 5 — Customer web  (2–3 weeks)
-Status: IN PROGRESS (started 2026-12-15).
+## Phase 5 — Customer web  (2–3 weeks) — DONE (2026-12-17, exit check D-075)
+Status: DONE (started 2026-12-15).
 Step plan: D-067 (accepted, D-068) — 5.1 foundation · 5.2 sign-in and account · 5.3 finding a
 service · 5.4 fixed-price booking · 5.5 quotes · 5.6 reviews · 5.7 complaints · 5.8 exit check.
 - [x] 5.1 Foundation (2026-12-15): web app, layout, English/Nepali, API client with silent sign-in refresh, generated
@@ -180,12 +180,15 @@ service · 5.4 fixed-price booking · 5.5 quotes · 5.6 reviews · 5.7 complaint
   Evidence: PROGRESS_LOG session 40.
 - [x] 5.7 Complaints (2026-12-16): backend (5 case endpoints, no migration) and web C-23, C-24 (D-073).
   Evidence: PROGRESS_LOG session 41.
-- [ ] 5.8 Exit check
+- [x] 5.8 Exit check (2026-12-17): Playwright end-to-end booking, 21 screens at 3 sizes, loading / error / offline
+  / empty states, permission checks; sign-in renewal grace period (D-074). Evidence: PROGRESS_LOG session 42.
 
 Phase scope (from the baseline):
-- [ ] Registration/login, profile/addresses. - [ ] Home, discovery, worker search.
-- [ ] Worker profile, prices, verification labels. - [ ] Fixed-price + quotation request flows.
-- [ ] Booking timeline, notifications, chat entry, history. - [ ] Reviews and complaints.
+- [x] Registration/login, profile/addresses. - [x] Home, discovery, worker search.
+- [x] Worker profile, prices, verification labels. - [x] Fixed-price + quotation request flows.
+- [x] Booking timeline, history (notifications and chat entry moved to Phase 8, D-067). - [x] Reviews and complaints.
+- [x] Exit: end-to-end booking (Playwright) · phone / tablet / desktop · API refuses what it must · loading / empty /
+      error / offline states — 2026-12-17, D-075.
 
 Exit: end-to-end test booking on web · responsive mobile/desktop · backend enforces permissions · loading/empty/error/offline states.
 

@@ -4,6 +4,56 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-17 (42)
+Phase / milestone: Phase 5 — step 5.8 exit check
+Status: DONE (step 5.8; Phase 5 DONE)
+
+### Completed
+- Playwright (`@playwright/test` 1.66, Apache-2.0, development only, Chromium) added to `Frontend/web` as named in
+  D-067. `npm run e2e`; tests in `Frontend/web/e2e`; how to run: web README and ENVIRONMENT_SETUP step 6.
+- End-to-end checks in a real browser against the real API and the dev database (12 tests + sign-in setup):
+  - Full fixed-price booking: home → Plumbing → Tap repair → Book now → saved address, first free time tomorrow or
+    later, problem text → provider → cash → send; the sample worker accepts, sets off, types the arrival code read
+    from the customer's page, starts and hands in the work (through the API — the provider web is Phase 6); the
+    customer checks and confirms, the history shows all 7 steps, writes a 5-star review, and finds the booking under
+    Past.
+  - 21 customer screens at phone (360), tablet (768) and desktop (1366) width: heading shown, nothing wider than the
+    screen, main menu at the bottom on phone and tablet and at the top on desktop; full-page pictures of each.
+  - Every screen that loads data: loading skeleton while the server is slow; "Something went wrong" with the
+    reference and "Try again" (which recovers) when the server fails; offline notice on every screen; "See
+    available providers" and "Send code" switched off offline and back on after; empty-list messages for bookings
+    (3 tabs), quote requests, cases (2 tabs), reviews, addresses and the booking form without an address.
+  - Permissions: signed-out API calls → 401 (public catalog 200); customer → provider actions 403; another sample
+    worker → the job 404 and the customer's support contact 404 (read and reply); a worker raising a case 403;
+    unknown ids 404; signed-out visitors sent to sign-in from 5 private pages; welcome and sign-in at 3 sizes.
+- Bug found and fixed: a customer could be signed out by accident. If the page reloaded or closed while the app was
+  renewing the sign-in, the new token never reached the browser and the next visit looked like a stolen token, so
+  the session ended (seen in the dev database as `TokenReuse`). Now a token replaced less than 30 seconds ago can be
+  swapped once more (`Auth:RefreshReuseGraceSeconds`, D-074); after that, reuse still ends the whole session.
+- Backend tests: the role-switch test now checks the old token after the grace period; the "unanswered request"
+  timer test no longer expects to be the only waiting request in the database (it broke after the browser checks
+  left one waiting — same rule as D-072: tests look only at their own rows).
+
+### Tests performed
+- Backend: `dotnet test` with `WM_TEST_DB` → **355 passed**, 0 failed (1 new: a lost refresh reply can be repeated
+  within the grace period, and reuse after it ends the session).
+- Web: `npx tsc -b` clean (now also type-checks `e2e/`); `npm run lint` no findings; `npm test` → 13 files,
+  **96 passed**.
+- Browser: `npm run e2e` → 12 tests passed, twice in a row (5.6 and 5.3 minutes); after the D-074 fix the saved sign-ins were reused by every run (no new codes) and no session ended as `TokenReuse`.
+- First browser runs found, besides the sign-in bug, only test mistakes (labels, a provider page that is customer
+  only by design, two "Try again" buttons on the account page); no screen was missing a state.
+
+### Decisions made
+- D-074 grace period for sign-in renewal. D-075 Phase 5 done.
+
+### Open issues / blockers
+- KI-024 updated (end-to-end tests done; screens the browser checks don't reach yet).
+
+### Next 3 actions
+1. Phase 6 (provider web and company portal): plan the steps first and agree them.
+2. Owner: look over D-067…D-075 when back.
+3. Owner inputs still open: KI-013 legal texts, KI-016, OD-04b, KI-009, KI-011.
+
 ## Session 2026-12-16 (41)
 Phase / milestone: Phase 5 — step 5.7 complaints
 Status: DONE (step 5.7)

@@ -872,3 +872,27 @@ clearly fake areas, services and providers. It refuses to run outside Developmen
   history and the outcome card come with the support tools (Phase 10).
 - **Extra endpoint:** `GET /cases/categories` lists the problem and support topics (KI-025). The app shows its own
   words for known codes because the server has no Nepali labels yet (KI-016).
+
+### D-074 | 2026-12-17 | ACCEPTED — Short grace period when renewing a sign-in
+- **Problem (found by the step 5.8 browser checks):** refresh tokens change on every use and using an old one ends
+  the whole session (D-041). When a page reloads or closes while the renewal is on its way, the server has already
+  replaced the token but the browser never gets the new one. On the next visit the browser sends the old token, which
+  looks stolen, and the customer is signed out. Two tabs renewing at the same moment hit the same thing.
+- **Change:** a token that was replaced less than 30 seconds ago can be swapped once more for new tokens; the session
+  goes on. After 30 seconds, using it again still ends the whole session, as before. Setting
+  `Auth:RefreshReuseGraceSeconds` (0–60, 0 turns it off). Common practice in sign-in services ("reuse interval").
+- **What it costs:** someone who stole a token and uses it within those 30 seconds also gets a session; once the
+  real device or the thief uses an older token after the 30 seconds, the whole session ends. Revoked tokens, expired
+  tokens and ended sessions are refused as before.
+- **Tests:** new test for the grace period; the reuse test and the role-switch test now step past it.
+
+### D-075 | 2026-12-17 | ACCEPTED — Phase 5 (customer web) done; Playwright in use
+- **Exit rule met** (evidence PROGRESS_LOG session 42): end-to-end booking on the web; every customer screen at
+  phone, tablet and desktop size; permissions enforced by the API; loading, empty, error and offline states.
+- **Playwright** (`@playwright/test`, Apache-2.0) is now installed as D-067 planned: development only, Chromium
+  only, tests in `Frontend/web/e2e`. They run against the real API and dev database, so each run adds one
+  completed booking and review marked "E2E check". The provider's steps go through the API until the provider web
+  (Phase 6), when they move into the browser too. Sign-ins are reused between runs (`e2e/.auth`, not in Git)
+  because the API sends at most 5 codes per number per hour.
+- **Phase scope items moved out of Phase 5** as D-067 planned: notifications and chat (Phase 8), payment and
+  receipt (Phase 9), account deletion (Phase 10). Provider and company screens are Phase 6.

@@ -10,6 +10,19 @@ How to run it with the API: `Documentation/07_Deployment/ENVIRONMENT_SETUP.md` �
 | `npm run lint` | Code checks (oxlint) |
 | `npm run build` | Type check and production build into `dist/` |
 | `npm run api-types` | Regenerates `src/api/schema.d.ts` from the running API's Swagger document |
+| `npm run e2e` | End-to-end checks in a real browser (Playwright) against the real API and the dev database |
+
+## End-to-end checks (`e2e/`, step 5.8)
+- First time on a PC: `npx playwright install chromium` (downloads the test browser; about 1 GB on disk).
+- Needs SQL Server with the dev sample data (`seed-dev-data`). Playwright starts the API and the web app itself if
+  they are not running already.
+- Uses the dev customer +9779800000151 and the sample workers (Sita, Hari, Maya); codes come from the dev SMS file.
+  Sign-ins are kept in `e2e/.auth` (not in Git) because the API sends at most 5 codes per number per hour.
+- What runs: a full fixed-price booking (search → send → provider steps through the API → arrival code → confirm →
+  review); every customer screen at phone, tablet and desktop size; loading, error, offline and empty states;
+  permission checks against the API. Pictures of every screen go to `e2e/.screens`, failures to `e2e/.results`
+  and `e2e/.report` (`npx playwright show-report e2e/.report`).
+- Each run adds one completed booking and a review to the dev database (marked "E2E check").
 
 ## Where things are
 - `src/styles/tokens.css` — design tokens from DESIGN_SYSTEM §2 (colours, type, spacing). Change brand colours here only.

@@ -106,6 +106,9 @@ Code in `Frontend/web` (see its README). Node 22 or later.
    services in 3 categories, 3 approved sample workers. Everything is named "(sample)".
 4. Sign-in codes in development are written to `%TEMP%\WorkerMarketplace\dev-sms.txt` (no real SMS).
 5. After changing the API, regenerate the web types with the API running: `npm run api-types`.
+6. End-to-end checks in a real browser (step 5.8): once per PC `npx playwright install chromium`, then
+   `npm run e2e` in `Frontend/web` (details in its README). The browser is kept in
+   `%LOCALAPPDATA%\ms-playwright`, not in the project.
 
 ## Required before Phase 7
 - Node 22+ is fine for Vite. For Expo, check the current Expo SDK's supported Node version at that time.
