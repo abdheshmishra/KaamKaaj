@@ -896,3 +896,51 @@ clearly fake areas, services and providers. It refuses to run outside Developmen
   because the API sends at most 5 codes per number per hour.
 - **Phase scope items moved out of Phase 5** as D-067 planned: notifications and chat (Phase 8), payment and
   receipt (Phase 9), account deletion (Phase 10). Provider and company screens are Phase 6.
+
+### D-076 | 2026-12-17 | ACCEPTED (owner handed approval to Claude, as D-068) — Phase 6 step plan: provider web and company portal
+**Where:** the same web app (`Frontend/web`), as D-067 planned. A person with a provider role switches to provider
+mode (A-04); provider pages live under `/work/…` with their own menu (Jobs · Schedule · Profile · Account; company
+admins also Team). Same tools as Phase 5; nothing new to install.
+
+**Most of the backend exists** (Phase 3 sign-up, settings, companies; Phase 4 jobs, quotes, work steps). Phase 6 adds
+only what the screens still miss, each in the step that needs it: the provider inbox of quote requests, reviews
+received and replies (`GET /provider/reviews`, `POST /provider/reviews/{id}/reply`, P-19, P-24), and providers
+raising cases (D-073 left this for Phase 6).
+
+**Steps**
+- 6.1 Look and provider-mode foundation: the refreshed colours and style (D-077, owner asked for an attractive
+  look), switching to provider mode in the web, the provider layout and menu, a provider home with duty on/off and
+  application status (P-09, P-10 header).
+- 6.2 Becoming a provider: P-01 choose Individual / Company, P-02 personal details, P-03 ID and selfie, P-04
+  services, P-05 rates, P-06 areas, P-07 hours, P-08 review and submit, P-09 status; company CO-01, CO-02.
+- 6.3 Provider settings after approval: P-18 profile and public preview, services, rates (approved price ranges
+  only), areas, weekly hours and days off.
+- 6.4 Job inbox and answers: P-10 inbox and today's jobs, P-11 request detail (accept / turn down booking requests;
+  decline, quote or offer an inspection for quote requests), P-12 create and revise quotes, prices on a booking.
+- 6.5 Doing the job: P-13 active job, P-14 start travel and arrival code, P-15 start work, photos, notes, hand in
+  and completion code; P-20 provider cancel, report a problem, contact support.
+- 6.6 Company portal: CO-03 members, CO-04 invite, P-22 accept an invitation, CO-05 company inbox, CO-06 assign and
+  reassign, P-23 company preview; members see only their own jobs.
+- 6.7 Reviews received: P-19 with public reply, P-24 member view (backend + web).
+- 6.8 Exit check: Playwright — a worker takes a request through to hand-in in the browser while the customer side runs
+  in a second browser; company boundaries; a worker can't change approved prices or skip status steps; all provider
+  screens at 3 sizes with loading / empty / error / offline states.
+
+**Not in Phase 6:** cash received (P-16), earnings (P-17, CO-07) and payout details (P-21) need the payments ledger —
+Phase 9; chat and notifications — Phase 8; the admin KYC screens — Phase 10.
+
+### D-077 | 2026-12-17 | ACCEPTED (owner asked for an attractive look with the best colour combination) — Brand colours and style refresh
+Answers the colour part of OD-01 for now; a later brand (name, logo) changes tokens only.
+- **Primary: royal indigo `#3448C5`** (trust, calm, stands out from the many red/green apps; 7:1 contrast on white,
+  white text on it 7:1). Hover `#2A3AA3`, soft `#EEF1FF`.
+- **Accent: marigold `#F59E0B`** — the flower of Nepali festivals and garlands; warm highlights only (stars, the
+  brand mark, small badges), never for text on white.
+- **Brand gradient** indigo → violet (`#3448C5` → `#6D4BD8`) for the home welcome band and the brand mark only.
+- **Neutrals** slightly cool and lighter: page `#F5F6FB`, cards white with a soft border `#E3E6F0` and a soft
+  shadow, text `#141A2E`, secondary text `#566079` (5.9:1). Status colours stay the same meaning (green success,
+  amber warning, red danger), retuned to sit with the new primary; status never by colour alone.
+- **Style:** rounder cards (12 px), service tiles each with their own soft colour, a welcome band on the home page,
+  a pill highlight on the active menu item, buttons with a soft shadow. Every text colour pair checked for WCAG AA
+  (4.5:1 body text) by a script before use.
+- DESIGN_SYSTEM §2.1 updated to these values.
+
