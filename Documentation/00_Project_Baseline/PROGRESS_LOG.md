@@ -4,6 +4,57 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-17 (44)
+Phase / milestone: Phase 6 — step 6.2 becoming a provider
+Status: IN PROGRESS (Phase 6; steps 6.1 and 6.2 DONE)
+
+### Completed
+- Step 6.2 (D-079): people can apply to become a provider on the website.
+  - "Work with us" `/work-with-us` (P-01): what you need, choose "I work on my own" or "I represent a registered
+    company", Start. The role is granted, the site switches to provider mode and opens the first step. Someone with
+    an application already sees "Continue application" / "See status". Linked from the customer Account page, the
+    role screen and the "not a provider yet" card.
+  - Steps at `/work/apply/<step>`, each with "Step n of 6", progress bar, "Save and continue" and "Save draft":
+    personal details with profile photo (P-02), ID documents with front, back, selfie and consent (P-03), services
+    and years of experience (P-04), rates with the allowed range checked before saving (P-05), service areas with
+    "All wards here" (P-06), weekly hours with a Sunday–Friday 09:00–17:00 start, several times a day, copy to all
+    days and overlap checks (P-07). Companies: company details (CO-01) and business documents, photo or PDF (CO-02).
+  - Review and status `/work/apply` (P-08, P-09): every step with Done / Not filled in / Needs a change, the reason
+    when the team asked for changes, confirm and send (accepts the agreement version the API gives), then "We're
+    checking your application", approval or "not approved" with the date to apply again, and earlier rounds.
+  - Provider home before approval shows the application and "n of 6 steps done"; Jobs says jobs come after approval.
+  - Backend: the application answer now includes `providerAgreementVersion` (one small addition, D-079).
+  - English and Nepali texts for all of it.
+- Fixed along the way: the PAN field cut "609 876 543" to "6098765" (it now allows spaces and keeps digits); a step
+  opened mid-page after "Save and continue" (now starts at the top); "Allowed Rs. Rs. 400" doubled currency text.
+- Tests tidied: provider-home tests now say the provider is approved; a booking test waited too little for the
+  sign-in page; the sample-data test now counts only the three sample workers (dev sign-ups offer sample services
+  too); web tests may take up to 15 s each when the whole suite runs beside the dev servers.
+
+### Evidence
+- `cd Frontend/web`, Node 22 on PATH:
+  - `npx tsc -b` → no errors; `npx oxlint src` → no findings.
+  - `npx vitest run` → 15 files, **124 passed**, three runs in a row (17 new in `src/apply/apply.test.tsx`: start
+    as individual and as company, continue a draft, account link, each step's save body and If-Match, field errors
+    from the server, read-only while checked, company details and PDF documents, send with the agreement version,
+    incomplete list, changes asked for, home and jobs before approval).
+  - `npm run build` → built (index 56.67 kB).
+  - `npx playwright test` → **12 passed** (4.9 m): the customer side still works.
+- `cd Backend`, `WM_TEST_DB` set: `dotnet test` → **355 passed** (ApplicationFlowTests checks the new
+  `providerAgreementVersion`).
+- Browser pane against the real API with a new number (+9779800000171): signed up as a customer → Work with us →
+  Start → provider mode, step 1 → photo, name, birth date, ward, emergency contact saved → front, back, selfie
+  uploaded and saved → Tap repair + Bathroom refit, 8 years → rate 950 refused ("Must be between Rs. 400 and
+  Rs. 900"), 650 saved → 5 wards → hours → all 6 steps Done → documents step saved again without new files (stored
+  files resent, accepted) → sent; status "We're checking your application"; provider home and Jobs show the
+  not-approved state. Company path through the API with the same request bodies the pages send (+9779800000172):
+  start Company → company details saved (200) → three PDF documents uploaded and saved (200).
+
+### Next
+- Step 6.3: provider settings — profile, services (with experience evidence, KI-027), rates, areas, hours, days off.
+
+---
+
 ## Session 2026-12-17 (43)
 Phase / milestone: Phase 6 — plan, new look, step 6.1 provider mode foundation
 Status: IN PROGRESS (Phase 6; step 6.1 DONE)

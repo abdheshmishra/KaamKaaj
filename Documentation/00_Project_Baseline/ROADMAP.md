@@ -195,7 +195,8 @@ Exit: end-to-end test booking on web · responsive mobile/desktop · backend enf
 ## Phase 6 — Worker web and company portal  (2–3 weeks) — IN PROGRESS
 Status: IN PROGRESS (started 2026-12-17). Step plan: D-076. Look: D-077.
 - [x] 6.1 Provider mode foundation: role switch, provider layout and menu, home with duty, job lists (D-078).
-- [ ] 6.2 Becoming a provider (P-01…P-09, CO-01, CO-02). - [ ] 6.3 Settings: profile, services, rates, areas, hours.
+- [x] 6.2 Becoming a provider (P-01…P-09, CO-01, CO-02) — 2026-12-17, D-079.
+- [ ] 6.3 Settings: profile, services, rates, areas, hours.
 - [ ] 6.4 Inbox and answers (P-10…P-12). - [ ] 6.5 Doing the job (P-13…P-15, P-20; provider cases).
 - [ ] 6.6 Company portal (CO-03…CO-06, P-22, P-23). - [ ] 6.7 Reviews received (P-19, P-24). - [ ] 6.8 Exit check.
 

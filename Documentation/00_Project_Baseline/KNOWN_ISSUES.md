@@ -77,6 +77,14 @@ a second accept is refused, and the database refuses a second job for the same w
 The test set-up runs each test inside one database connection, so two requests can't truly run at once.
 Action (Phase 11 QA): add a load-style test with separate connections against a throwaway database.
 
+### KI-027 | 2026-12-17 | Low — Provider sign-up on the web: parts left for later (D-079)
+- Experience evidence (photos of past work, certificates) can't be added on the services step yet; the API accepts
+  it, the screen doesn't offer it. Action: add with step 6.3 (services settings).
+- Date of birth uses the browser's date field in AD, not a Nepali (BS) picker. Action: add a BS picker with the
+  shared date tools when the owner wants it.
+- The home ward and company office ward can only be picked from areas open for service (same list as customers).
+  Action: when the full ward list arrives (KI-009), show all wards for addresses.
+
 ### KI-026 | 2026-12-17 | Low — Web sign-in starts a provider-only account as Customer (D-078)
 - Sample workers from `seed-dev-data` hold only the worker role. A website sign-in still starts them as Customer
   (`SignInService.InitialRole` falls back to Customer), and switching back to Customer later is refused (403,

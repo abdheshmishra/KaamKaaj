@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-17 (Phase 6 started — plan, new look, step 6.1 provider mode)
+Last updated: 2026-12-17 (Phase 6 — steps 6.1 provider mode and 6.2 becoming a provider DONE)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -69,7 +69,11 @@ Full truth: `PROJECT_CONTEXT.md`.
   - New look DONE: indigo + marigold brand colours, gradient home band, coloured tiles (D-077; DESIGN_SYSTEM §2.1).
   - Step 6.1 DONE (D-078): provider mode in the same web app — A-04 role switch, `/work` home with on/off duty and
     counts, `/work/jobs` (New · Today · Upcoming · Past), `/work/account`; 107 web tests (PROGRESS_LOG session 43).
-  - Next: 6.2 becoming a provider (P-01…P-09, CO-01, CO-02), then 6.3 … 6.8 as D-076 lists.
+  - Step 6.2 DONE (D-079): becoming a provider — `/work-with-us` start (individual or company), steps under
+    `/work/apply/<step>` (personal, ID documents, services, rates, areas, hours; company details and business
+    documents for companies), review and send with the provider agreement version from the API, status page,
+    provider home and Jobs show the application until approval; 124 web tests (PROGRESS_LOG session 44).
+  - Next: 6.3 provider settings (profile, services, rates, areas, hours), then 6.4 … 6.8 as D-076 lists.
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
   - Step 4.2 DONE: fixed-price bookings — price preview, request, accept / decline, answer timer (background job),
@@ -105,22 +109,23 @@ Full truth: `PROJECT_CONTEXT.md`.
   Quoted, inspection and "starting from" jobs work from request to completion, including extra work. Cancellation
   works (fees recorded, not collected). Problem reports open dispute cases, but nobody can read or resolve a case yet
   (KI-022). No payments, reviews or events yet. Location rows are empty (KI-009).
-- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023; web: KI-024, KI-025, KI-026.
+- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023; web: KI-024, KI-025, KI-026, KI-027.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window). This PC builds with SDK 9.0.124 (KI-021 resolved). KI-023: no test sends
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Phase 6 step 6.2 — becoming a provider (P-01…P-09, CO-01, CO-02) under `/work`, as D-076 plans: the provider
-   application screens on the web, using the Phase 3 `/provider-applications` endpoints. Node 22 is at
+1. Phase 6 step 6.3 — provider settings (profile, services incl. experience evidence, rates, areas, hours, days
+   off) under `/work`, as D-076 plans, using the Phase 3 provider settings endpoints. Node 22 is at
    `C:\Users\ACER\tools\node22` (not on PATH). Dev accounts: customer +9779800000151; sample workers Sita S.
-   +9779800000101, Hari T. +9779800000102, Maya G. +9779800000103 (dev SMS codes in
-   `%TEMP%\WorkerMarketplace\dev-sms.txt`; at most 5 per number per hour). Sample workers lack the Customer role (KI-026).
-2. Owner: look over D-067…D-078 (D-076 plan and D-077 colours were approved on your behalf); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
+   +9779800000101, Hari T. +9779800000102, Maya G. +9779800000103; test applicants from step 6.2: +9779800000171
+   (individual, application sent) and +9779800000172 (company, draft). Dev SMS codes in
+   `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour). Sample workers lack the Customer role (KI-026).
+2. Owner: look over D-067…D-079 (D-076 plan, D-077 colours, D-078 and D-079 were approved on your behalf); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 6 with step 6.2 only."
+then continue Phase 6 with step 6.3 only."

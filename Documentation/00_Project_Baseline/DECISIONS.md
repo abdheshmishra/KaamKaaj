@@ -954,3 +954,22 @@ Answers the colour part of OD-01 for now; a later brand (name, logo) changes tok
 - **Who sees what:** individual workers get the New tab and duty switch; team members get the duty switch but no
   New tab (their company hands out jobs, API rule); company admins see neither until the company portal (6.6).
 - Why: one codebase, no new tools, and nobody hits a dead end when they open a page in the wrong mode.
+
+### D-079 | 2026-12-17 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 6.2: how becoming a provider works on the web
+- **Where:** `/work-with-us` (P-01, any signed-in person) chooses individual worker or company and starts the
+  application; the role is granted at once and the page switches to provider mode and opens the first step.
+  The steps live at `/work/apply/<step>` and the list, review, send and status page (P-08, P-09) at `/work/apply`.
+  Customer account, role screen and the "not a provider" card link to `/work-with-us`.
+- **Steps:** individual — personal, documents, services, rates, areas, hours; company — company (CO-01), business
+  documents (CO-02), services, rates, areas, hours. Each step has "Save and continue" and "Save draft"; each save
+  sends the version it read (If-Match). Files upload as soon as they are picked; a step saved again resends the
+  stored file. While the application is being checked the steps are read-only.
+- **Before approval** the provider home shows the application progress instead of duty and jobs; the Jobs page
+  says jobs come after approval. A re-check of an approved provider keeps the normal home.
+- **Agreement version:** the application answer now carries `providerAgreementVersion` (from
+  `Terms:ProviderAgreementVersion`), and sending the application accepts that version — the web does not hard-code it.
+- **No separate 18+ tick on P-01:** age is checked from the date of birth on the personal step (server rule).
+- **Left out for now (KI-027):** experience evidence uploads on the services step; Nepali (BS) date picker for the
+  date of birth (a normal date field is used).
+- Why: reuses the Phase 3 endpoints as they are, one backend addition only, and each step can be left and resumed.
+
