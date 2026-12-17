@@ -944,3 +944,13 @@ Answers the colour part of OD-01 for now; a later brand (name, logo) changes tok
   (4.5:1 body text) by a script before use.
 - DESIGN_SYSTEM §2.1 updated to these values.
 
+### D-078 | 2026-12-17 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 6.1: how provider mode works on the web
+- **One app, two modes.** The same header and layout serve both; provider mode has its own menu (Home · Jobs ·
+  Account for now) and a marigold "Provider" badge. Customer pages need customer mode and `/work` pages need provider
+  mode; in the wrong mode the page shows a card to switch instead of an error. The role screen (A-04) works in both.
+- **Switching** uses `PUT /auth/me/active-role`; all cached answers are dropped after a switch (they belong to the
+  old role). A-04 offers only roles the person holds (plus the current one). After sign-in, a person with a provider
+  role goes to A-04 to choose, unless they were on their way to a page.
+- **Who sees what:** individual workers get the New tab and duty switch; team members get the duty switch but no
+  New tab (their company hands out jobs, API rule); company admins see neither until the company portal (6.6).
+- Why: one codebase, no new tools, and nobody hits a dead end when they open a page in the wrong mode.

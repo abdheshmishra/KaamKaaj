@@ -77,6 +77,14 @@ a second accept is refused, and the database refuses a second job for the same w
 The test set-up runs each test inside one database connection, so two requests can't truly run at once.
 Action (Phase 11 QA): add a load-style test with separate connections against a throwaway database.
 
+### KI-026 | 2026-12-17 | Low — Web sign-in starts a provider-only account as Customer (D-078)
+- Sample workers from `seed-dev-data` hold only the worker role. A website sign-in still starts them as Customer
+  (`SignInService.InitialRole` falls back to Customer), and switching back to Customer later is refused (403,
+  "This role is no longer available"), so customer pages can't be used by them. Real sign-ups always get the
+  Customer role, so real people are not affected. The web offers only roles a person holds.
+- Action (next backend change): either give sample workers the Customer role in `seed-dev-data`, or start a web
+  sign-in in the provider role when the person has no Customer role.
+
 ### KI-024 | 2026-12-15 | Low — Frontend tools still to settle in later Phase 5 steps (D-067)
 - The API type generator (openapi-typescript 7) does not support TypeScript 7 yet, so `npm run api-types` runs it
   through npx with TypeScript 5. It is not a project dependency. Action: switch back when it supports TypeScript 7.
@@ -89,8 +97,8 @@ Action (Phase 11 QA): add a load-style test with separate connections against a 
   those states (Phase 6).
 - Step 5.2 left out: profile photo (C-12; with the uploads work in 5.4, which first needs photo upload), map pin on
   addresses (waits for the map provider, D-009; addresses work without it, D-020), Contact support / My cases / Pay
-  buttons on the account notice (5.7 and Phase 9), Notifications & language screen (C-13, Phase 8). Provider roles are
-  listed on the role screen but can be chosen only when the provider web exists (Phase 6).
+  buttons on the account notice (5.7 and Phase 9), Notifications & language screen (C-13, Phase 8). ~~Provider roles
+  can't be chosen on the role screen.~~ Closed 2026-12-17: provider mode opens from A-04 (D-078).
 - Terms of service and Privacy policy pages say the text is being prepared (KI-013).
 - Step 5.3 left out: on the home page, recent bookings and quote requests (with 5.4 and 5.5), notifications (Phase 8),
   the unpaid-fee banner (Phase 9) and the area chip (visitors choose the area on the booking form instead); reviews on

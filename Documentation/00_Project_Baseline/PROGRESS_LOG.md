@@ -4,6 +4,54 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-17 (43)
+Phase / milestone: Phase 6 — plan, new look, step 6.1 provider mode foundation
+Status: IN PROGRESS (Phase 6; step 6.1 DONE)
+
+### Completed
+- Phase 6 step plan written and accepted on the owner's behalf (D-076, as D-068): provider pages under `/work` in
+  the same web app; steps 6.1 foundation · 6.2 becoming a provider · 6.3 settings · 6.4 inbox and answers · 6.5
+  doing the job · 6.6 company portal · 6.7 reviews received · 6.8 exit check.
+- New brand colours and look (D-077): indigo #3448C5 with a marigold #F59E0B accent, indigo-to-violet gradient band
+  on the home page, coloured service tiles, softer shadows, rounder cards, pill menu highlight. Every text colour pair
+  checked for WCAG AA by a script. DESIGN_SYSTEM §2.1 updated.
+- Step 6.1 (D-078): provider mode on the website.
+  - A-04 "Continue as" lets people with a provider role switch (`PUT /auth/me/active-role`); it shows only roles
+    the person holds, each with a short line on what it is for. After sign-in, someone with a provider role is sent
+    there to choose (unless they were on their way to a page).
+  - Provider layout: same header with a marigold "Provider" badge; menu Home · Jobs · Account.
+  - Provider home `/work`: greeting, on/off duty (`GET/PUT /provider/duty-status` with If-Match), counts of new
+    requests, today and upcoming, and today's jobs. Company admins see a short note instead of the duty switch.
+  - Jobs `/work/jobs`: tabs New (individual workers: booking requests and quote requests) · Today · Upcoming · Past,
+    with provider wording for statuses, "Answer by" times and "off duty" explanation on an empty inbox.
+  - Provider account `/work/account`: back to customer mode, help, sign out.
+  - Customer pages in provider mode (and provider pages in customer mode) show a "switch mode" card instead of
+    failing; people with no provider role are told provider mode isn't for them yet.
+  - English and Nepali texts. On phones the word "Language" next to the picker is hidden (still read out) so the
+    header fits at 360 px.
+
+### Evidence
+- `cd Frontend/web`, Node 22 on PATH:
+  - `npx tsc -b` → no errors; `npx oxlint src` → no findings.
+  - `npx vitest run` → 14 files, **107 passed** (11 new in `src/work/work.test.tsx`: home, duty save with If-Match,
+    jobs tabs, off-duty empty inbox, team member has no New tab, switching both ways, no-provider notice, signed-out
+    redirect, accounts without the Customer role).
+  - `npm run build` → built (index 55.37 kB).
+  - `npx playwright test` → **12 passed** (5.6 m): the customer side still works with the mode checks in place.
+- Browser pane against the real API as sample worker Sita: signed in on the web → "Continue as" → provider mode →
+  home shows "Namaste, Sita", on duty, 1 new; Go off duty / Go on duty saved (left on duty); Jobs shows the real
+  quote request and booking request; no sideways scroll at 360 px; desktop 1366 checked.
+
+### Found
+- Sample workers (seed data) don't hold the Customer role, yet a website sign-in starts them in customer mode, and
+  switching back to Customer is then refused (403). Real sign-ups always get Customer. The web now only offers roles
+  a person holds; the backend gap is KI-026.
+
+### Next
+- Step 6.2: becoming a provider (P-01…P-09, CO-01, CO-02).
+
+---
+
 ## Session 2026-12-17 (42)
 Phase / milestone: Phase 5 — step 5.8 exit check
 Status: DONE (step 5.8; Phase 5 DONE)
