@@ -991,3 +991,27 @@ Answers the colour part of OD-01 for now; a later brand (name, logo) changes tok
   (KI-028); experience evidence stays an application-only field in the API, so settings can't add it (KI-027).
 - Why: uses the Phase 3 settings endpoints as they are; no backend change.
 
+### D-081 | 2026-12-20 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 6.4: answering requests and sending prices on the web
+- **Opening a job:** every card in "My jobs" now opens it. `/work/jobs/{id}` (P-11 for a booking) shows when, where
+  (area only until accepted; then the street, and the customer's phone while the job is under way — D-026, D-017),
+  the customer's words and photos, money (price, visit fee, platform fee, roughly what the provider keeps — D-014)
+  and the answer: **accept** (after a confirm step; for a chosen quote it says "Confirm time" and the quote becomes the
+  approved price) or **turn down** (reason from the provider-reject list; "Other" needs a note).
+- **Quote requests:** `/work/requests/{id}` shows the request without the address or phone, then one answer:
+  **Create quote** (P-12), **Offer inspection** (terms and a visit time inside the customer's dates; the fee is the
+  service's, never typed) or **Not interested** (reason optional). After answering it shows the provider's own
+  quote or offer (an offer can be taken back) and never other providers' answers.
+- **Quote form (P-12):** lines (type, description, quantity, unit, unit price), discount, time needed, valid until
+  (default 7 days, at most 30), terms, and for a quote request a proposed visit time. The total is a preview; the
+  server works out the real one. Every send is confirmed with "v{n} for about Rs. …"; a change is always a new
+  version (`?quote=` on a booking, "Change price" on a request).
+- **Prices on a booking:** listed with all versions on the job page; a waiting price can be changed or taken back
+  (taking back the on-site price cancels the booking, so it needs a cancel reason). The page to send the price after
+  inspection, the on-site price or extra work is `/work/jobs/{id}/price`; its buttons appear at those job steps, which
+  the web reaches with step 6.5.
+- **Safety:** every answer carries an idempotency key; a key is kept after a network error (so a retry can't send
+  twice) and renewed after the server turns an answer down. A conflict (already taken, time over, request closed)
+  shows a plain message and reloads the page.
+- Why: uses the Phase 4 booking and quote endpoints as they are; no backend change. Company admins' member
+  assignment (CO-06) stays with step 6.6.
+

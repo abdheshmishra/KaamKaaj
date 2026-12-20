@@ -77,6 +77,14 @@ a second accept is refused, and the database refuses a second job for the same w
 The test set-up runs each test inside one database connection, so two requests can't truly run at once.
 Action (Phase 11 QA): add a load-style test with separate connections against a throwaway database.
 
+### KI-029 | 2026-12-20 | Low — Prices during a job can't be tried end to end on the web yet (D-081)
+- The pages to send the price after inspection, the on-site price and extra work are built and unit-tested, but a
+  booking only reaches those steps (Inspection, Arrived, In progress) through travel and arrival, which come with
+  step 6.5. Action: check them in the browser during 6.5.
+- Browser tests: the slowed-network loading test can time out on the customer quote form when Playwright has to
+  start the API itself (cold start); it passes with the API already running. Action: start the API first, or raise
+  that test's wait in Phase 11.
+
 ### KI-028 | 2026-12-17 | Low — Providers can't start a name / ID change on the web yet (D-080)
 - The API supports an ID-change application (type `IdChange`, personal + documents steps, re-check while staying
   bookable), but the web profile only tells the provider to contact support. Action: add a "Change name or ID" flow

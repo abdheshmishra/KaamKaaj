@@ -4,6 +4,51 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-20 (46)
+Phase / milestone: Phase 6 — step 6.4 job inbox and answers
+Status: IN PROGRESS (Phase 6; steps 6.1–6.4 DONE)
+
+### Completed
+- Step 6.4 (D-081): providers answer requests and send prices on the website.
+  - Job cards in "My jobs" open the job. Booking request page: area only until accepted, customer first name, money
+    (price, visit fee, platform fee, what the provider keeps), Accept (confirm step) or Turn down (reason; "Other"
+    needs a note). A chosen quote shows "Confirm time" and becomes the approved price.
+  - Quote request page: the request (area, customer's dates, budget, words, photos) and one answer — Create quote,
+    Offer inspection (terms and a visit time inside the customer's dates) or Not interested; afterwards the
+    provider's own quote or offer (offer can be taken back).
+  - Quote form: lines, discount, time needed, valid until (7 days by default, 30 at most), terms, visit time;
+    live preview total kept above the phone menu; confirm "v{n} for about Rs. …"; "Change price" sends a new version.
+  - Prices on a booking with all versions; a waiting price can be changed or taken back.
+  - English and Nepali texts; providers see their own words for request status ("Open", "Closed — customer chose
+    a provider").
+
+### Evidence
+- `cd Frontend/web`, Node 22 on PATH:
+  - `npx tsc -b` → no errors; `npx oxlint src` → no findings (exit 0).
+  - `npx vitest run` → 17 files, **145 passed**, twice in a row (9 new in `src/work/jobs/jobs.test.tsx`: accept with
+    confirm and address shown after, turn down reason rules, conflict message and reload, change or take back a
+    price, inbox opens a request, quote checked / confirmed / sent with lines and visit time, visit day outside the
+    customer's dates refused, inspection offer, not interested).
+  - `npm run build` → built (index 60.90 kB).
+  - `npx playwright test` → **12 passed** (7.6 m) with the API running. A first run, with Playwright starting the API
+    itself, failed the slowed loading test on the customer quote form (KI-029); it passed on re-run with the API up.
+- No backend change; backend suite unchanged since session 44 (355 passed).
+- Browser pane against the real API as sample worker Sita (test data made as customer +9779800000151):
+  - Booking WM-11504 (tap repair): area only, then accepted → street and phone shown.
+  - Bathroom refit quote request: quote v1 Rs. 16,500 (2 lines), changed to v2 Rs. 15,500; customer chose it
+    (booking WM-11505); "Confirm time" → Quote approved, prices list shows v2 approved with the changed line marked.
+  - Booking WM-11506: turn down refused without a reason and with "Other" and no note; sent with "Not available".
+  - Quote form at 360 px in Nepali: no sideways scroll; total box sits above the bottom menu.
+
+### Found
+- The live total box hid under the phone's bottom menu: it now sits above it.
+- Changing a quote started with an empty visit day: it now starts from the version being changed.
+
+### Next
+- Step 6.5: doing the job (P-13…P-15, P-20: provider cancel, report a problem, contact support).
+
+---
+
 ## Session 2026-12-17 (45)
 Phase / milestone: Phase 6 — step 6.3 provider settings
 Status: IN PROGRESS (Phase 6; steps 6.1–6.3 DONE)
