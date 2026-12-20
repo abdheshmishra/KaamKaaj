@@ -12,3 +12,8 @@ export const settingsKey = {
   hours: (scope: string) => ['work', 'settings', 'hours', scope] as const,
   daysOff: (scope: string) => ['work', 'settings', 'days-off', scope] as const,
 }
+
+/** One booking, one quote request and the prices on a booking (step 6.4). */
+export const jobKey = (bookingId: string) => ['work', 'job', bookingId] as const
+export const jobQuotesKey = (bookingId: string) => ['work', 'job', bookingId, 'quotes'] as const
+export const requestKey = (requestId: string) => ['work', 'request', requestId] as const

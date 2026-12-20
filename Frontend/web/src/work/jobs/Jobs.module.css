@@ -1,0 +1,45 @@
+/* Step 6.4: request detail, job detail and the quote form. */
+.backLink { margin: 0 0 var(--space-2); }
+.header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-4); }
+.muted { color: var(--color-text-muted); font: var(--font-small); margin: 0; }
+.due { color: var(--color-warning); font: var(--font-small); font-weight: 600; margin: 0; }
+.card { padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); box-shadow: var(--elevation-1); margin-bottom: var(--space-4); }
+.card h2 { margin: 0 0 var(--space-2); font: var(--font-h2); }
+.card h3 { margin: var(--space-3) 0 var(--space-1); font: var(--font-body-strong); }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-4); margin: 0; }
+.facts dt { color: var(--color-text-muted); }
+.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.money { display: grid; gap: var(--space-1); list-style: none; padding: 0; margin: 0; }
+.money li { display: flex; justify-content: space-between; gap: var(--space-3); font-variant-numeric: tabular-nums; }
+.net { font: var(--font-body-strong); color: var(--color-success); border-top: 1px solid var(--color-border); padding-top: var(--space-1); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0; }
+.panel { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); background: var(--color-surface-muted, var(--color-surface)); margin: var(--space-3) 0; }
+.panel h2 { margin: 0; font: var(--font-h2); }
+.thread { border-top: 1px solid var(--color-border); padding-top: var(--space-3); margin-top: var(--space-3); }
+.thread:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+.threadHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+/* Quote form: one card per line so it fits a phone; the amount shows as you type. */
+.lines { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
+.line { display: grid; gap: var(--space-2) var(--space-3); grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.line > * { min-width: 0; }
+.lineWide { grid-column: span 3; }
+.lineFull { grid-column: 1 / -1; }
+.lineFoot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+.lineAmount { font: var(--font-body-strong); font-variant-numeric: tabular-nums; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.three { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--space-3); }
+.preview { position: sticky; bottom: calc(var(--bottom-nav-height) + var(--space-2)); z-index: 1; padding: var(--space-3) var(--space-4); background: var(--color-surface);
+  border: 1px solid var(--color-primary); border-radius: var(--radius-md); box-shadow: var(--elevation-2); }
+.preview .total { font: var(--font-h2); }
+@media (max-width: 480px) {
+  .line { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lineWide { grid-column: 1 / -1; }
+  .three { grid-template-columns: 1fr 1fr; }
+  .three > :first-child { grid-column: 1 / -1; }
+}
+.form { display: grid; gap: var(--space-4); }
+@media (min-width: 1024px) { .preview { bottom: var(--space-2); } }

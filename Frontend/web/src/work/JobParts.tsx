@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import type { BookingStatus } from '../api/bookings'
 import type { InboxJobRequest, ProviderJobItem } from '../api/work'
 import chip from '../booking/StatusChip.module.css'
@@ -18,12 +19,12 @@ export function JobStatusChip({ status }: { status: BookingStatus }) {
   return <span className={`${chip.chip} ${chip[tone[status]]}`}>{t(`jobStatus.${status}`)}</span>
 }
 
-/** One booking in a provider list (P-10). No address or phone in lists (API rule). */
+/** One booking in a provider list (P-10); opens its detail (P-11). No address or phone in lists (API rule). */
 export function JobCard({ job }: { job: ProviderJobItem }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   return (
-    <div className={styles.job}>
+    <Link className={styles.job} to={`/work/jobs/${job.publicId}`}>
       <div className={styles.jobMain}>
         <p className={styles.jobTitle}>{job.service.name}</p>
         <p className={styles.muted}>
@@ -40,16 +41,16 @@ export function JobCard({ job }: { job: ProviderJobItem }) {
         <JobStatusChip status={job.status} />
         {job.amount !== null && <span className={styles.amount}>{formatMoney(job.amount, lang)}</span>}
       </div>
-    </div>
+    </Link>
   )
 }
 
-/** One open quote request in the inbox (answering it comes with step 6.4). */
+/** One open quote request in the inbox; opens it to answer (P-11). */
 export function RequestCard({ request }: { request: InboxJobRequest }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   return (
-    <div className={styles.job}>
+    <Link className={styles.job} to={`/work/requests/${request.publicId}`}>
       <div className={styles.jobMain}>
         <p className={styles.jobTitle}>{request.service.name}</p>
         <p className={styles.muted}>
@@ -64,6 +65,6 @@ export function RequestCard({ request }: { request: InboxJobRequest }) {
         </span>
         {request.budgetMax !== null && <span className={styles.muted}>{t('work.budget', { money: formatMoney(request.budgetMax, lang) })}</span>}
       </div>
-    </div>
+    </Link>
   )
 }

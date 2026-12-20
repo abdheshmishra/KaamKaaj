@@ -12,8 +12,8 @@ import { JobCard, RequestCard } from './JobParts'
 import styles from './Work.module.css'
 
 /**
- * P-10 My jobs: New (individual workers: booking requests and quote requests), Today, Upcoming, Past. Opening a job
- * and answering requests come with steps 6.4 and 6.5.
+ * P-10 My jobs: New (individual workers: booking requests and quote requests), Today, Upcoming, Past. Each opens
+ * its detail to answer (P-11, step 6.4); doing the job comes with step 6.5.
  */
 export function WorkJobsPage() {
   const { t } = useTranslation()

@@ -933,7 +933,8 @@
       "Pending": "Not answered",
       "Quoted": "Quote sent",
       "Submitted": "Quote sent",
-      "Declined": "Declined"
+      "Declined": "Declined",
+      "InspectionOffered": "Inspection offered"
     },
     "loadMore": "Load more"
   },
@@ -1290,6 +1291,181 @@
       "upcoming": "Coming days off",
       "none": "No days off planned.",
       "removeNamed": "Remove day off {{day}}"
+    }
+  },
+  "jobs": {
+    "back": "‹ Back",
+    "backToJobs": "‹ My jobs",
+    "needsInternet": "Needs internet. Answers can be sent once you are back online.",
+    "whenWhere": "When and where",
+    "when": "When",
+    "where": "Where",
+    "customer": "Customer",
+    "addressLater": "The exact address shows after you accept.",
+    "phoneVerified": "phone verified",
+    "changePrice": "Change price",
+    "priceSent": "Price v{{n}} sent. Waiting for the customer.",
+    "accepted": {
+      "self": "Job accepted. The full address and the customer’s phone are now shown.",
+      "company": "Job accepted. Choose a team member for it at least 2 hours before the start."
+    },
+    "rejected": "You turned down this request. The customer has been told.",
+    "withdrawn": "Price taken back.",
+    "answerTimeOver": "The time to answer this request is over.",
+    "assignBy": "Choose a team member by {{time}}",
+    "cancelledOn": "Cancelled on {{when}}.",
+    "prices": "Prices on this booking",
+    "accept": {
+      "FixedPrice": "Accept job",
+      "Quotation": "Confirm time",
+      "Inspection": "Confirm visit"
+    },
+    "acceptSure": {
+      "FixedPrice": "Accept this job on {{when}} for {{money}}? The time will be blocked for you.",
+      "Quotation": "Confirm {{when}}? The quote the customer chose ({{money}}) becomes the approved price.",
+      "Inspection": "Confirm the inspection visit on {{when}}? After inspecting you send the price."
+    },
+    "reject": "Turn down",
+    "rejectIntro": "Tell the customer why. They can then book someone else.",
+    "rejectSend": "Turn down request",
+    "sendPrice": {
+      "AfterInspection": "Send price after inspection",
+      "Initial": "Send on-site price",
+      "ExtraWork": "Add extra work price"
+    },
+    "money": "Money",
+    "basePrice": "Booked price",
+    "total": "Total",
+    "visitFee": "Visit fee",
+    "platformFee": "Platform fee",
+    "youGet": "You get about",
+    "payment": {
+      "Cash": "The customer pays cash after the work is done.",
+      "Online": "The customer pays online after the work is done."
+    },
+    "withdraw": "Take back price",
+    "withdrawSure": "Take back this price? The customer can no longer approve it.",
+    "withdrawCancels": "Taking back this price cancels the booking. Please give a reason.",
+    "reasonLabel": "Reason",
+    "reasonOptional": "Reason (optional)",
+    "chooseReason": "Choose a reason",
+    "noReason": "No reason given",
+    "noteRequired": "A few words about the reason",
+    "noteOptional": "Note (optional)",
+    "reason": {
+      "not-available": "Not available at that time",
+      "outside-service-area": "Outside my service area",
+      "not-in-my-skills": "Job not in my skills",
+      "price-not-suitable": "Price not suitable",
+      "other": "Other"
+    },
+    "cancelReason": {
+      "emergency-or-illness": "Emergency or illness",
+      "transport-problem": "Transport problem",
+      "customer-unreachable": "Customer unreachable",
+      "unsafe-location": "Unsafe location",
+      "other": "Other"
+    },
+    "visit": {
+      "title": "Proposed visit time",
+      "helper": "Inside the customer’s dates. If they choose you, this becomes the booking time.",
+      "day": "Day",
+      "from": "From",
+      "to": "To",
+      "outsideWindow": "Choose a day inside the customer’s dates.",
+      "inPast": "Choose a time in the future.",
+      "endAfterStart": "The end must be after the start."
+    },
+    "quote": {
+      "newTitle": "New quote",
+      "reviseTitle": "Change price (v{{n}})",
+      "bookingTitle": {
+        "AfterInspection": "Price after inspection",
+        "Initial": "On-site price",
+        "ExtraWork": "Extra work price"
+      },
+      "notNow": "A price can’t be sent here right now. The request or job may have moved on.",
+      "currentVersion": "Price now: v{{n}} · {{money}}",
+      "lines": "What the price covers",
+      "lineNo": "Line {{n}}",
+      "description": "Description",
+      "type": "Type",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "unitHint": "e.g. hour, metre",
+      "unitPrice": "Price per unit",
+      "remove": "Remove",
+      "removeLine": "Remove line {{n}}",
+      "addLine": "+ Add line",
+      "discount": "Discount (optional)",
+      "duration": "Time needed (optional)",
+      "durationHint": "e.g. 2 hours, 1 day",
+      "validUntil": "Price valid until",
+      "validHelper": "Up to {{days}} days from today.",
+      "validRange": "Choose a day within {{days}} days from today.",
+      "terms": "Terms and notes (optional)",
+      "termsHelper": "For example who buys the materials, or what is not included.",
+      "preview": "Preview — the final total is worked out by the server.",
+      "quantityPositive": "Must be more than 0.",
+      "discountTooBig": "The discount can’t be more than the subtotal.",
+      "send": "Send price",
+      "sendSure": "Send price v{{n}} for about {{money}}? You can’t edit it after sending; changes need a new version."
+    },
+    "request": {
+      "what": "The request",
+      "when": "Customer’s dates",
+      "budgetRange": "{{min}} – {{max}}",
+      "quoteSent": "Quote v{{n}} sent. The customer compares quotes and chooses one.",
+      "done": {
+        "offered": "Inspection offer sent.",
+        "declined": "Marked as not interested.",
+        "withdrawn": "Inspection offer taken back."
+      },
+      "closed": "This request is no longer open for answers.",
+      "yourQuote": "Your quote v{{n}}",
+      "yourOffer": "Your inspection offer",
+      "declined": "You said you are not interested in this request.",
+      "createQuote": "Create quote",
+      "notInterested": "Not interested",
+      "declineIntro": "The customer is not told who said no. A reason helps us send you better requests.",
+      "declineSend": "Send"
+    },
+    "inspect": {
+      "offer": "Offer inspection",
+      "fee": "Inspection fee",
+      "intro": "Offer to come and look first. The inspection fee is {{money}} (set by the platform). After inspecting you send the price.",
+      "terms": "What the visit covers",
+      "termsHelper": "For example: “I will check the pipes and give you a full price.”",
+      "send": "Send offer",
+      "sendSure": "Send inspection offer? If the customer chooses it, a visit is booked and you send the price after inspecting.",
+      "withdraw": "Take back offer",
+      "withdrawSure": "Take back this inspection offer? You can’t send another answer to this request."
+    },
+    "error": {
+      "ALREADY_ACCEPTED": "This job was already accepted.",
+      "INVALID_STATE_TRANSITION": "This job has moved on. The page now shows where it is.",
+      "RESPONSE_WINDOW_EXPIRED": "The time to answer this request is over.",
+      "SLOT_TAKEN": "You already have a job at that time.",
+      "PROVIDER_UNAVAILABLE": "You are not available at that time (hours, days off or another job).",
+      "ALREADY_RESPONDED": "You have already answered this request.",
+      "JOB_REQUEST_CLOSED": "This request is no longer open — it expired, was cancelled or the customer chose someone.",
+      "VALIDITY_OUT_OF_RANGE": "Choose a “valid until” day within 30 days.",
+      "QUOTE_EXPIRED": "This price is no longer valid.",
+      "QUOTE_SUPERSEDED": "There is a newer version of this price.",
+      "QUOTE_NOT_AVAILABLE": "This price can’t be changed now.",
+      "OFFER_NOT_AVAILABLE": "This inspection offer is no longer available.",
+      "INSPECTION_NOT_OFFERED": "This service has no inspection visit.",
+      "QUOTE_EXISTS": "This booking already has this price. Change it instead.",
+      "EXTRA_WORK_QUOTE_PENDING": "An extra work price is still waiting for the customer.",
+      "QUOTE_BELOW_STARTING_PRICE": "The on-site price can’t be lower than the starting price the customer booked.",
+      "PROVIDER_NOT_APPROVED": "You can answer requests once your application is approved."
+    },
+    "requestStatus": {
+      "Open": "Open",
+      "QuotesReceived": "Open",
+      "Booked": "Closed — customer chose a provider",
+      "Expired": "Expired",
+      "Cancelled": "Cancelled by the customer"
     }
   }
 }

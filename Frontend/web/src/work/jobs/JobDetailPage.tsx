@@ -1,0 +1,283 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { ApiError } from '../../api/client'
+import { isMainPrice, isPending, quotesApi, type BookingQuoteThread } from '../../api/quotes'
+import { cancelReasons, rejectReasons, workApi, type ProviderJobDetail } from '../../api/work'
+import { useNow } from '../../account/useNow'
+import { useMe } from '../../auth/useMe'
+import { BookingPhotos } from '../../booking/BookingParts'
+import { Button } from '../../components/Button'
+import { buttonClass } from '../../components/buttonClass'
+import { ConfirmBox } from '../../components/ConfirmBox'
+import { Banner } from '../../components/Form'
+import { ErrorState, LoadingState } from '../../components/States'
+import { useOnline } from '../../components/useOnline'
+import { formatDayTime } from '../../format/dates'
+import { formatMoney, formatNumber, formatTime } from '../../format/format'
+import { localDigits } from '../../i18n'
+import { QuoteChip, QuoteView, VersionHistory } from '../../quotes/QuoteParts'
+import { JobStatusChip } from '../JobParts'
+import { jobKey, jobQuotesKey } from '../queryKeys'
+import { isConflict, jobErrorText } from './jobErrorText'
+import { ReasonPicker } from './ReasonPicker'
+import { noReason, reasonProblems, type ReasonValue } from './reasons'
+import styles from './Jobs.module.css'
+
+/** Which price the next "Send a price" makes, by the booking's step. */
+const priceLabel: Partial<Record<string, string>> = { Inspection: 'AfterInspection', Arrived: 'Initial', InProgress: 'ExtraWork' }
+
+/**
+ * P-11 for a booking: when and where (street and phone only once accepted — D-026, D-017), the customer's words and
+ * photos, money (fee and what the provider keeps), and the answer: accept or turn down. Prices on the booking are
+ * listed with their versions; the provider sends, changes or takes back a price here (P-12). Travel, codes and
+ * handing in the work come with step 6.5.
+ */
+export function JobDetailPage() {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
+  const { bookingId = '' } = useParams()
+  const me = useMe()
+  const online = useOnline()
+  const now = useNow()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const [sent] = useState(() => (location.state as { sent?: number } | null)?.sent)
+  useEffect(() => {
+    if (location.state) void navigate(location.pathname, { replace: true, state: null })
+  }, [location.state, location.pathname, navigate])
+  const [panel, setPanel] = useState<'accept' | 'reject' | null>(null)
+  const [done, setDone] = useState<'accepted' | 'rejected' | 'withdrawn' | null>(null)
+  const [reason, setReason] = useState<ReasonValue>(noReason)
+  const [reasonErrors, setReasonErrors] = useState<{ code?: string; note?: string }>({})
+  const acceptKey = useRef(crypto.randomUUID())
+  const rejectKey = useRef(crypto.randomUUID())
+
+  const job = useQuery({ queryKey: [...jobKey(bookingId), lang], queryFn: () => workApi.job(bookingId) })
+  const prices = useQuery({ queryKey: jobQuotesKey(bookingId), queryFn: () => quotesApi.bookingQuotes(bookingId), enabled: job.isSuccess })
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: jobKey(bookingId) })
+    void queryClient.invalidateQueries({ queryKey: ['work', 'jobs'] })
+  }
+  const onError = (error: unknown) => {
+    setPanel(null)
+    if (isConflict(error)) void refresh()
+  }
+  const accept = useMutation({
+    mutationFn: () => workApi.accept(bookingId, acceptKey.current),
+    onSuccess: async () => { setPanel(null); setDone('accepted'); await refresh() },
+    onError,
+  })
+  const reject = useMutation({
+    mutationFn: () => workApi.reject(bookingId, { reasonCode: reason.code, note: reason.note.trim() || null }, rejectKey.current),
+    onSuccess: async () => { setPanel(null); setDone('rejected'); await refresh() },
+    onError: (error) => {
+      if (error instanceof ApiError && error.fieldErrors.note) setReasonErrors({ note: t('errors.field.REQUIRED') })
+      else onError(error)
+    },
+  })
+
+  if (job.isPending) return <LoadingState />
+  if (job.isError) return <ErrorState error={job.error} onRetry={() => void job.refetch()} />
+  const b = job.data
+  const can = (action: string) => b.allowedActions.includes(action)
+  const answering = me.data?.activeRole === 'IndividualWorker' || me.data?.activeRole === 'CompanyAdmin'
+  const money = (n: number) => formatMoney(n, lang)
+  const when = `${formatDayTime(b.slotStartUtc, lang)} – ${formatTime(b.slotEndUtc, lang)}`
+  const total = b.priceSummary.currentTotal ?? b.priceSummary.baseAmount
+  const dueOver = b.status === 'Requested' && b.responseDueAtUtc !== null && Date.parse(b.responseDueAtUtc) < now
+  const sendRejected = () => {
+    const found = reasonProblems(reason, false, t('errors.field.REQUIRED'))
+    setReasonErrors(found)
+    if (!found.code && !found.note) reject.mutate()
+  }
+
+  return (
+    <>
+      <p className={styles.backLink}><Link to="/work/jobs">{t('jobs.backToJobs')}</Link></p>
+      <h1>{b.service.name}</h1>
+      <div className={styles.header}>
+        <JobStatusChip status={b.status} />
+        <span className={styles.muted}>{b.bookingNumber} · {t(`bookingType.${b.bookingType}`)}</span>
+        {b.status === 'Requested' && b.responseDueAtUtc && !dueOver && (
+          <span className={styles.due}>{t('work.answerBy', { time: formatDayTime(b.responseDueAtUtc, lang) })}</span>
+        )}
+      </div>
+
+      {sent !== undefined && <Banner tone="success">{t('jobs.priceSent', { n: localDigits(sent, lang) })}</Banner>}
+      {done === 'accepted' && <Banner tone="success">{t(me.data?.activeRole === 'CompanyAdmin' ? 'jobs.accepted.company' : 'jobs.accepted.self')}</Banner>}
+      {done === 'rejected' && <Banner tone="info">{t('jobs.rejected')}</Banner>}
+      {done === 'withdrawn' && <Banner tone="info">{t('jobs.withdrawn')}</Banner>}
+      {(accept.isError || reject.isError) && <Banner tone="danger">{jobErrorText(t, accept.error ?? reject.error)}</Banner>}
+      {dueOver && <Banner tone="warning">{t('jobs.answerTimeOver')}</Banner>}
+
+      <section className={styles.card} aria-labelledby="where-title">
+        <h2 id="where-title">{t('jobs.whenWhere')}</h2>
+        <dl className={styles.facts}>
+          <dt>{t('jobs.when')}</dt><dd>{when}</dd>
+          <dt>{t('jobs.where')}</dt>
+          <dd>
+            {b.address.text ?? t('work.area', { municipality: b.address.municipality, ward: b.address.wardNo })}
+            {!b.address.text && b.status === 'Requested' && <><br /><span className={styles.muted}>{t('jobs.addressLater')}</span></>}
+          </dd>
+          {b.customer.firstName && (
+            <>
+              <dt>{t('jobs.customer')}</dt>
+              <dd>
+                {b.customer.firstName}
+                {b.customer.phone ? <> · <a href={`tel:${b.customer.phone}`}>{b.customer.phone}</a></> : ` · ${t('jobs.phoneVerified')}`}
+              </dd>
+            </>
+          )}
+          {b.quantity !== null && <><dt>{t('detail.quantity')}</dt><dd>{formatNumber(b.quantity, lang)}</dd></>}
+          {b.description && <><dt>{t('confirm.problem')}</dt><dd style={{ whiteSpace: 'pre-line' }}>{b.description}</dd></>}
+        </dl>
+        {b.photos.length > 0 && <BookingPhotos fileIds={b.photos.map((p) => p.fileId)} label={t('photos.summary')} />}
+      </section>
+
+      <MoneyCard job={b} />
+
+      {me.data?.activeRole === 'CompanyAdmin' && (
+        <section className={styles.card} aria-labelledby="member-title">
+          <h2 id="member-title">{t('detail.member')}</h2>
+          <p>{b.member ? b.member.firstName : t('detail.notAssigned')}</p>
+          {!b.member && b.assignDueAtUtc && <p className={b.assignmentOverdue ? styles.due : styles.muted}>{t('jobs.assignBy', { time: formatDayTime(b.assignDueAtUtc, lang) })}</p>}
+        </section>
+      )}
+
+      {b.cancellation && (
+        <Banner tone="info">
+          {t('jobs.cancelledOn', { when: formatDayTime(b.cancellation.cancelledAtUtc, lang) })}
+          {b.cancellation.reasonLabel ? ` ${b.cancellation.reasonLabel}.` : ''}
+        </Banner>
+      )}
+
+      {prices.data && prices.data.items.length > 0 && (
+        <section className={styles.card} aria-labelledby="prices-title">
+          <h2 id="prices-title">{t('jobs.prices')}</h2>
+          {prices.data.items.map((thread) => (
+            <PriceThread key={thread.quoteId} job={b} thread={thread} answering={answering && online}
+              onWithdrawn={async () => { setDone('withdrawn'); await refresh() }} />
+          ))}
+        </section>
+      )}
+
+      {(can('accept') || can('reject')) && panel === null && (
+        <div className={styles.actions}>
+          {can('accept') && <Button disabled={!online} onClick={() => setPanel('accept')}>{t(`jobs.accept.${b.bookingType}`)}</Button>}
+          {can('reject') && <Button variant="secondary" disabled={!online} onClick={() => { setReason(noReason); setReasonErrors({}); setPanel('reject') }}>{t('jobs.reject')}</Button>}
+        </div>
+      )}
+      {panel === 'accept' && (
+        <ConfirmBox busy={accept.isPending} confirmLabel={t(`jobs.accept.${b.bookingType}`)}
+          message={t(`jobs.acceptSure.${b.bookingType}`, { when, money: total === null ? '' : money(total) })}
+          onConfirm={() => accept.mutate()} onCancel={() => setPanel(null)} />
+      )}
+      {panel === 'reject' && (
+        <section className={styles.panel} aria-labelledby="reject-title">
+          <h2 id="reject-title">{t('jobs.reject')}</h2>
+          <p className={styles.muted}>{t('jobs.rejectIntro')}</p>
+          <ReasonPicker list="reason" codes={rejectReasons} value={reason} onChange={setReason} errors={reasonErrors} />
+          <div className={styles.actions}>
+            <Button onClick={sendRejected} disabled={reject.isPending}>{reject.isPending ? t('common.sending') : t('jobs.rejectSend')}</Button>
+            <Button variant="secondary" onClick={() => setPanel(null)} disabled={reject.isPending}>{t('common.back')}</Button>
+          </div>
+        </section>
+      )}
+      {can('submit-quote') && answering && priceLabel[b.status] && (
+        <div className={styles.actions}>
+          <Link className={buttonClass()} to={`/work/jobs/${bookingId}/price`}>{t(`jobs.sendPrice.${priceLabel[b.status]}`)}</Link>
+        </div>
+      )}
+      {!online && (can('accept') || can('submit-quote')) && <p className={styles.muted}>{t('jobs.needsInternet')}</p>}
+    </>
+  )
+}
+
+/** Money as the provider sees it: price, visit fee, platform fee and roughly what they keep (D-014). */
+function MoneyCard({ job }: { job: ProviderJobDetail }) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
+  const p = job.priceSummary
+  const money = (n: number) => formatMoney(n, lang)
+  const total = p.currentTotal ?? p.baseAmount
+  if (total === null && p.visitFee === null) return null
+  return (
+    <section className={styles.card} aria-labelledby="money-title">
+      <h2 id="money-title">{t('jobs.money')}</h2>
+      <ul className={styles.money}>
+        {p.baseAmount !== null && p.currentTotal !== null && p.currentTotal !== p.baseAmount && (
+          <li><span>{t('jobs.basePrice')}</span><span>{money(p.baseAmount)}</span></li>
+        )}
+        {total !== null && <li><span>{t('jobs.total')}</span><span>{money(total)}</span></li>}
+        {p.visitFee !== null && <li><span>{t('jobs.visitFee')}</span><span>{money(p.visitFee)}</span></li>}
+        {p.commissionPercent !== null && <li><span>{t('jobs.platformFee')}</span><span>{localDigits(p.commissionPercent, lang)}%</span></li>}
+        {p.estimatedNet !== null && <li className={styles.net}><span>{t('jobs.youGet')}</span><span>{money(p.estimatedNet)}</span></li>}
+      </ul>
+      <p className={styles.muted}>{t(`jobs.payment.${job.paymentMethod}`)}</p>
+    </section>
+  )
+}
+
+/** One price on the booking: its latest version, earlier versions, and what the provider can do with it now. */
+function PriceThread({ job, thread, answering, onWithdrawn }: {
+  job: ProviderJobDetail
+  thread: BookingQuoteThread
+  answering: boolean
+  onWithdrawn: () => Promise<void>
+}) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
+  const [withdrawing, setWithdrawing] = useState(false)
+  const [reason, setReason] = useState<ReasonValue>(noReason)
+  const [errors, setErrors] = useState<{ code?: string; note?: string }>({})
+  const key = useRef(crypto.randomUUID())
+  const latest = thread.latest
+  // Taking back the on-site price ends the booking, so it needs a cancel reason (server BookingQuoteService).
+  const cancels = thread.purpose === 'OnSite'
+  const withdraw = useMutation({
+    mutationFn: () => workApi.withdrawQuote(thread.quoteId, latest.versionNo,
+      { reasonCode: cancels ? reason.code : null, note: reason.note.trim() || null }, key.current),
+    onSuccess: async () => { setWithdrawing(false); await onWithdrawn() },
+  })
+  const pending = isPending(latest)
+  const canChange = answering && (pending || (latest.status === 'Approved' && isMainPrice(thread.purpose) && job.status === 'QuotationApproved'))
+  const confirmWithdraw = () => {
+    const found = cancels ? reasonProblems(reason, false, t('errors.field.REQUIRED')) : {}
+    setErrors(found)
+    if (!found.code && !found.note) withdraw.mutate()
+  }
+  return (
+    <div className={styles.thread}>
+      <div className={styles.threadHead}>
+        <h3>{t(`quotePurpose.${thread.purpose}`)} · {t('quote.version', { n: localDigits(latest.versionNo, lang) })}</h3>
+        <QuoteChip version={latest} />
+      </div>
+      <QuoteView version={latest} previous={thread.versions.find((v) => v.versionNo === latest.versionNo - 1)} />
+      {thread.versions.length > 1 && (
+        <details>
+          <summary>{t('quote.history')}</summary>
+          <VersionHistory versions={thread.versions} viewer="provider" />
+        </details>
+      )}
+      {withdraw.isError && <Banner tone="danger">{jobErrorText(t, withdraw.error)}</Banner>}
+      {withdrawing ? (
+        <div className={styles.panel}>
+          <p>{t(cancels ? 'jobs.withdrawCancels' : 'jobs.withdrawSure')}</p>
+          {cancels && <ReasonPicker list="cancelReason" codes={cancelReasons} value={reason} onChange={setReason} errors={errors} />}
+          <div className={styles.actions}>
+            <Button onClick={confirmWithdraw} disabled={withdraw.isPending}>{withdraw.isPending ? t('common.sending') : t('jobs.withdraw')}</Button>
+            <Button variant="secondary" onClick={() => setWithdrawing(false)} disabled={withdraw.isPending}>{t('common.back')}</Button>
+          </div>
+        </div>
+      ) : (canChange || (answering && pending)) && (
+        <div className={styles.actions}>
+          {canChange && <Link className={buttonClass('secondary')} to={`/work/jobs/${job.publicId}/price?quote=${thread.quoteId}`}>{t('jobs.changePrice')}</Link>}
+          {answering && pending && <Button variant="secondary" onClick={() => setWithdrawing(true)}>{t('jobs.withdraw')}</Button>}
+        </div>
+      )}
+    </div>
+  )
+}
