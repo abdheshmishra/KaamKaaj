@@ -17,7 +17,7 @@ const types = ['image/jpeg', 'image/png', 'image/webp']
 export function PhotoPicker({ photos, onChange, purpose, max = 5, label }: {
   photos: PickedPhoto[]
   onChange: (update: (photos: PickedPhoto[]) => PickedPhoto[]) => void
-  purpose: 'BookingPhoto' | 'CaseEvidence'
+  purpose: 'BookingPhoto' | 'CaseEvidence' | 'WorkEvidence'
   max?: number
   label: string
 }) {

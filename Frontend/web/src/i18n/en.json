@@ -1466,6 +1466,109 @@
       "Booked": "Closed — customer chose a provider",
       "Expired": "Expired",
       "Cancelled": "Cancelled by the customer"
+    },
+    "moreActions": "More",
+    "contactSupport": "Contact support",
+    "myCases": "My support cases",
+    "notNow": "This can’t be done on this job right now. It may have moved on.",
+    "done": {
+      "start-travel": "You are on the way. The customer has been told.",
+      "arrived": "Arrival confirmed.",
+      "start-inspection": "Inspection started. Send the price when you have checked the job.",
+      "start-work": "Work started.",
+      "submitted": "Work handed in. The customer now checks it.",
+      "completed": "Job completed. Thank you!",
+      "cancelled": "Job cancelled. The customer has been told.",
+      "reported": "Problem reported — case {{number}}. Our support team will contact you.",
+      "flagged": "Your company admin has been asked to send a price for the extra work.",
+      "changed": "This job has moved on. The page now shows where it is."
+    },
+    "step": {
+      "title": "Next step",
+      "start-travel": {
+        "intro": "When you set off, tap Start travel. The customer is told you are on the way; after that they pay the visit fee if they cancel.",
+        "button": "Start travel",
+        "sure": "Start travel now? {{name}} will be told you are on the way."
+      },
+      "start-inspection": {
+        "intro": "Check the job, then send the price for the work.",
+        "button": "Start inspection",
+        "sure": "Start the inspection now?"
+      },
+      "start-work": {
+        "intro": "Start when you are ready to begin the work.",
+        "button": "Start work",
+        "sure": "Start work now?"
+      },
+      "submit-work": {
+        "intro": "When the work is done, hand it in with photos or notes. {{name}} then checks it.",
+        "button": "Hand in work"
+      },
+      "onSiteFirst": "This service is priced on site. Send the on-site price first; work can start once the customer approves it.",
+      "extraWorkPending": "Waiting for the customer to answer the extra work price. You can hand in the work after they answer, or take the price back.",
+      "waitingPrice": "Waiting for the customer to answer your price.",
+      "waitingCustomer": "Waiting for the customer to confirm the work in their app.",
+      "waitingMember": "Waiting for a team member to be assigned.",
+      "disputed": "A problem was reported. Support will contact you; the job stays on hold until then.",
+      "completed": "This job is completed."
+    },
+    "code": {
+      "sixDigits": "Enter the 6-digit code.",
+      "cantFind": "Customer can’t find the code?",
+      "wrong_one": "Wrong code — {{n}} try left.",
+      "wrong_other": "Wrong code — {{n}} tries left.",
+      "OTP_EXPIRED": "The code has expired. Ask {{name}} to get a new one in their app.",
+      "OTP_ATTEMPTS_EXCEEDED": "Too many wrong tries. Ask {{name}} to get a new code in their app.",
+      "arrival": {
+        "intro": "Ask {{name}} for the 6-digit arrival code from their app.",
+        "label": "Arrival code",
+        "button": "Confirm arrival",
+        "help": "{{name}} finds the code on the booking page in their app or on the website. If it expired, they can get a new one there. You can also call them."
+      },
+      "completion": {
+        "intro": "{{name}} can confirm the work in their app, or read you their 6-digit completion code.",
+        "label": "Completion code",
+        "button": "Confirm with code",
+        "help": "The completion code is on {{name}}’s booking page. Only the customer can confirm the job — in their app or by giving you this code."
+      }
+    },
+    "submit": {
+      "title": "Hand in work",
+      "intro": "Add photos of the finished work, notes, or both. {{name}} sees them when checking the work.",
+      "photos": "Photos of the finished work (optional)",
+      "notes": "Notes (optional)",
+      "notesHelper": "What was done, parts used, advice for the customer.",
+      "needEvidence": "Add at least one photo, or notes of at least 10 characters.",
+      "rule": "Only the customer can confirm the job — in their app or by giving you their completion code.",
+      "send": "Hand in work",
+      "sure": "Hand in the work for {{name}} to check? You can’t change the photos or notes afterwards."
+    },
+    "cancel": {
+      "link": "Cancel job",
+      "title": "Cancel job",
+      "button": "Cancel job",
+      "keep": "Keep the job",
+      "consequence": "Provider cancellations are recorded and reviewed. Penalties apply only after review.",
+      "sure": "Cancel this job for {{name}}? This can’t be undone."
+    },
+    "report": {
+      "link": "Report a problem",
+      "title": "Report a problem",
+      "intro": "Tell our support team what went wrong with this job.",
+      "replyTime": "Our team replies within 4 support hours (9:00–18:00 every day)."
+    },
+    "problem": {
+      "payment-issue": "Customer did not pay",
+      "rude-or-unsafe": "Rude or unsafe behaviour",
+      "damage-to-property": "Damage or accident",
+      "other": "Something else"
+    },
+    "flag": {
+      "link": "More work needed? Tell your company admin",
+      "title": "Extra work needed",
+      "intro": "Describe the extra work. Your company admin sends the customer a price for it.",
+      "note": "What extra work is needed?",
+      "send": "Send to company admin"
     }
   }
 }

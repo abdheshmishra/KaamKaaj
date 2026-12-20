@@ -73,10 +73,11 @@ const knownActions = new Set(['create', 'accept', 'reject', 'assign', 'reassign'
   'cancel-unassigned', 'submit-quote', 'approve-quote', 'reject-quote', 'start-inspection'])
 
 /** What happened, when, and by whom ("You", "Provider", "Support", "System"). */
-export function Timeline({ items }: { items: TimelineItem[] }) {
+export function Timeline({ items, viewer = 'customer' }: { items: TimelineItem[]; viewer?: 'customer' | 'provider' }) {
   const { t, i18n } = useTranslation()
-  const who = (role: string) => role === 'Customer' ? t('timeline.you')
-    : role === 'Support' || role === 'Admin' ? t('timeline.support') : role === 'System' ? t('timeline.system') : t('timeline.provider')
+  const mine = (customer: boolean) => (customer === (viewer === 'customer') ? t('timeline.you') : customer ? t('jobs.customer') : t('timeline.provider'))
+  const who = (role: string) => role === 'Customer' ? mine(true)
+    : role === 'Support' || role === 'Admin' ? t('timeline.support') : role === 'System' ? t('timeline.system') : mine(false)
   return (
     <ol className={styles.timeline}>
       {items.map((item, i) => (

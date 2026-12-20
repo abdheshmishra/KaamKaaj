@@ -74,7 +74,8 @@ export function BookingPricePage() {
   const back = `/work/jobs/${bookingId}`
   const thread = prices.data.items.find((q) => q.quoteId === params.get('quote'))
   const purpose = purposeFor[b.status]
-  if (!thread && (!purpose || !b.allowedActions.includes('submit-quote'))) return <NotNow back={back} />
+  // The on-site price (Arrived) isn't in allowedActions: the server checks the job is "starting from".
+  if (!thread && (!purpose || (b.status !== 'Arrived' && !b.allowedActions.includes('submit-quote')))) return <NotNow back={back} />
   const lang = i18n.language
   const target: Target = {
     heading: thread

@@ -163,3 +163,27 @@ export const workApi = {
 export const rejectReasons = ['not-available', 'outside-service-area', 'not-in-my-skills', 'price-not-suitable', 'other'] as const
 /** Reasons when taking back a price cancels the booking (server list provider-cancel). */
 export const cancelReasons = ['emergency-or-illness', 'transport-problem', 'customer-unreachable', 'unsafe-location', 'other'] as const
+
+/** Step 6.5: doing the job. The client never sends a status; each step is its own call (FR-BKS-004). */
+export const jobStepsApi = {
+  startTravel: (id: string, idempotencyKey: string) =>
+    api<BookingSummary>(`/bookings/${id}/start-travel`, { method: 'POST', idempotencyKey }),
+  verifyArrival: (id: string, code: string, idempotencyKey: string) =>
+    api<BookingSummary>(`/bookings/${id}/verify-arrival`, { method: 'POST', body: { code }, idempotencyKey }),
+  startInspection: (id: string, idempotencyKey: string) =>
+    api<BookingSummary>(`/bookings/${id}/start-inspection`, { method: 'POST', idempotencyKey }),
+  startWork: (id: string, idempotencyKey: string) =>
+    api<BookingSummary>(`/bookings/${id}/start-work`, { method: 'POST', idempotencyKey }),
+  submitWork: (id: string, input: { photoUploadIds: string[]; notes: string | null }, idempotencyKey: string) =>
+    api<BookingSummary>(`/bookings/${id}/submit-work`, { method: 'POST', body: input, idempotencyKey }),
+  verifyCompletion: (id: string, code: string, idempotencyKey: string) =>
+    api<BookingSummary>(`/bookings/${id}/verify-completion`, { method: 'POST', body: { code }, idempotencyKey }),
+  flagExtraWork: (id: string, input: { note: string; uploadIds: string[] }, idempotencyKey: string) =>
+    api<{ flagId: string }>(`/bookings/${id}/extra-work-flags`, { method: 'POST', body: input, idempotencyKey }),
+  /** Providers never pay a cancellation fee, so no expected fee is sent. */
+  cancel: (id: string, input: { reasonCode: string; note: string | null }, idempotencyKey: string) =>
+    api<BookingSummary>(`/bookings/${id}/cancel`, { method: 'POST', body: input, idempotencyKey }),
+}
+
+/** Problems a provider can report after a job (same server list as customers; provider words in `jobs.problem.*`). */
+export const providerProblemCategories = ['payment-issue', 'rude-or-unsafe', 'damage-to-property', 'other'] as const

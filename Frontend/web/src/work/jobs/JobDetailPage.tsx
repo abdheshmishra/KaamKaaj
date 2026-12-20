@@ -6,8 +6,10 @@ import { ApiError } from '../../api/client'
 import { isMainPrice, isPending, quotesApi, type BookingQuoteThread } from '../../api/quotes'
 import { cancelReasons, rejectReasons, workApi, type ProviderJobDetail } from '../../api/work'
 import { useNow } from '../../account/useNow'
+import { catalogApi } from '../../api/catalog'
 import { useMe } from '../../auth/useMe'
-import { BookingPhotos } from '../../booking/BookingParts'
+import { bookingsApi } from '../../api/bookings'
+import { BookingPhotos, Timeline } from '../../booking/BookingParts'
 import { Button } from '../../components/Button'
 import { buttonClass } from '../../components/buttonClass'
 import { ConfirmBox } from '../../components/ConfirmBox'
@@ -21,6 +23,7 @@ import { QuoteChip, QuoteView, VersionHistory } from '../../quotes/QuoteParts'
 import { JobStatusChip } from '../JobParts'
 import { jobKey, jobQuotesKey } from '../queryKeys'
 import { isConflict, jobErrorText } from './jobErrorText'
+import { NextJobStep } from './JobSteps'
 import { ReasonPicker } from './ReasonPicker'
 import { noReason, reasonProblems, type ReasonValue } from './reasons'
 import styles from './Jobs.module.css'
@@ -31,25 +34,31 @@ const priceLabel: Partial<Record<string, string>> = { Inspection: 'AfterInspecti
 /**
  * P-11 for a booking: when and where (street and phone only once accepted — D-026, D-017), the customer's words and
  * photos, money (fee and what the provider keeps), and the answer: accept or turn down. Prices on the booking are
- * listed with their versions; the provider sends, changes or takes back a price here (P-12). Travel, codes and
- * handing in the work come with step 6.5.
+ * listed with their versions; the provider sends, changes or takes back a price here (P-12). Then P-13: the next
+ * step (travel, arrival code, start, hand in, completion code — step 6.5), history, and cancel / report / support.
  */
 export function JobDetailPage() {
+  // Messages and open panels belong to one job: start fresh when another job opens in the same page.
+  const { bookingId = '' } = useParams()
+  return <JobDetail key={bookingId} bookingId={bookingId} />
+}
+
+function JobDetail({ bookingId }: { bookingId: string }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
-  const { bookingId = '' } = useParams()
   const me = useMe()
   const online = useOnline()
   const now = useNow()
   const location = useLocation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [sent] = useState(() => (location.state as { sent?: number } | null)?.sent)
+  const [arrived] = useState(() => location.state as { sent?: number; note?: string; caseNumber?: string } | null)
+  const sent = arrived?.sent
   useEffect(() => {
     if (location.state) void navigate(location.pathname, { replace: true, state: null })
   }, [location.state, location.pathname, navigate])
   const [panel, setPanel] = useState<'accept' | 'reject' | null>(null)
-  const [done, setDone] = useState<'accepted' | 'rejected' | 'withdrawn' | null>(null)
+  const [done, setDone] = useState<string | null>(arrived?.note ?? null)
   const [reason, setReason] = useState<ReasonValue>(noReason)
   const [reasonErrors, setReasonErrors] = useState<{ code?: string; note?: string }>({})
   const acceptKey = useRef(crypto.randomUUID())
@@ -57,8 +66,13 @@ export function JobDetailPage() {
 
   const job = useQuery({ queryKey: [...jobKey(bookingId), lang], queryFn: () => workApi.job(bookingId) })
   const prices = useQuery({ queryKey: jobQuotesKey(bookingId), queryFn: () => quotesApi.bookingQuotes(bookingId), enabled: job.isSuccess })
+  const history = useQuery({ queryKey: [...jobKey(bookingId), 'timeline', lang], queryFn: () => bookingsApi.timeline(bookingId), enabled: job.isSuccess })
+  // A "starting from" job needs its on-site price approved before work starts; the job doesn't say its price basis.
+  const onSite = job.data?.status === 'Arrived' && job.data.bookingType === 'FixedPrice'
+  const service = useQuery({ queryKey: ['service', job.data?.service.publicId, lang], queryFn: () => catalogApi.service(job.data!.service.publicId), enabled: onSite })
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: jobKey(bookingId) })
+    void queryClient.invalidateQueries({ queryKey: jobQuotesKey(bookingId) })
     void queryClient.invalidateQueries({ queryKey: ['work', 'jobs'] })
   }
   const onError = (error: unknown) => {
@@ -88,6 +102,14 @@ export function JobDetailPage() {
   const when = `${formatDayTime(b.slotStartUtc, lang)} – ${formatTime(b.slotEndUtc, lang)}`
   const total = b.priceSummary.currentTotal ?? b.priceSummary.baseAmount
   const dueOver = b.status === 'Requested' && b.responseDueAtUtc !== null && Date.parse(b.responseDueAtUtc) < now
+  const startingFrom = onSite && service.data?.priceBasis === 'StartingFrom'
+  const onSiteThread = prices.data?.items.find((q) => q.purpose === 'OnSite')
+  const extraWorkPending = prices.data?.items.some((q) => q.purpose === 'ExtraWork' && isPending(q.latest)) ?? false
+  const canPrice = answering && !extraWorkPending && ((can('submit-quote') && priceLabel[b.status] !== undefined) || (startingFrom && !onSiteThread))
+  const afterStep = async (what: string) => {
+    if (what !== 'refresh') setDone(what)
+    await refresh()
+  }
   const sendRejected = () => {
     const found = reasonProblems(reason, false, t('errors.field.REQUIRED'))
     setReasonErrors(found)
@@ -110,8 +132,14 @@ export function JobDetailPage() {
       {done === 'accepted' && <Banner tone="success">{t(me.data?.activeRole === 'CompanyAdmin' ? 'jobs.accepted.company' : 'jobs.accepted.self')}</Banner>}
       {done === 'rejected' && <Banner tone="info">{t('jobs.rejected')}</Banner>}
       {done === 'withdrawn' && <Banner tone="info">{t('jobs.withdrawn')}</Banner>}
+      {done && !['accepted', 'rejected', 'withdrawn'].includes(done) && (
+        <Banner tone={done === 'cancelled' || done === 'reported' ? 'info' : 'success'}>{t(`jobs.done.${done}`, { number: arrived?.caseNumber ?? '' })}</Banner>
+      )}
       {(accept.isError || reject.isError) && <Banner tone="danger">{jobErrorText(t, accept.error ?? reject.error)}</Banner>}
       {dueOver && <Banner tone="warning">{t('jobs.answerTimeOver')}</Banner>}
+
+      <NextJobStep job={b} online={online} onDone={afterStep}
+        context={{ needsOnSitePrice: startingFrom && onSiteThread?.latest.status !== 'Approved', extraWorkPending, member: me.data?.activeRole === 'CompanyMember' }} />
 
       <section className={styles.card} aria-labelledby="where-title">
         <h2 id="where-title">{t('jobs.whenWhere')}</h2>
@@ -186,12 +214,25 @@ export function JobDetailPage() {
           </div>
         </section>
       )}
-      {can('submit-quote') && answering && priceLabel[b.status] && (
+      {canPrice && (
         <div className={styles.actions}>
-          <Link className={buttonClass()} to={`/work/jobs/${bookingId}/price`}>{t(`jobs.sendPrice.${priceLabel[b.status]}`)}</Link>
+          <Link className={buttonClass(b.status === 'InProgress' ? 'secondary' : 'primary')} to={`/work/jobs/${bookingId}/price`}>{t(`jobs.sendPrice.${priceLabel[b.status]}`)}</Link>
         </div>
       )}
-      {!online && (can('accept') || can('submit-quote')) && <p className={styles.muted}>{t('jobs.needsInternet')}</p>}
+      {!online && b.allowedActions.length > 0 && <p className={styles.muted}>{t('jobs.needsInternet')}</p>}
+
+      {history.data && history.data.items.length > 0 && (
+        <details className={styles.card}>
+          <summary>{t('detail.timeline')}</summary>
+          <Timeline items={history.data.items} viewer="provider" />
+        </details>
+      )}
+
+      <nav className={styles.menu} aria-label={t('jobs.moreActions')}>
+        {can('cancel') && <Link to={`/work/jobs/${bookingId}/cancel`}>{t('jobs.cancel.link')}</Link>}
+        {can('report-problem') && <Link to={`/work/jobs/${bookingId}/report`}>{t('jobs.report.link')}</Link>}
+        <Link to="/cases/new">{t('jobs.contactSupport')}</Link>
+      </nav>
     </>
   )
 }
