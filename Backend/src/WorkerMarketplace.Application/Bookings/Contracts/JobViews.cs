@@ -60,7 +60,14 @@ public sealed record ProviderJobDetail(
     ProviderPrice PriceSummary,
     PaymentMethod PaymentMethod,
     CancellationInfo? Cancellation,
-    DateTime? ResponseDueAtUtc);
+    DateTime? ResponseDueAtUtc)
+{
+    /// <summary>Company jobs: a member's notes that extra work is needed, not priced yet. Empty for individuals.</summary>
+    public IReadOnlyList<ExtraWorkNote> OpenExtraWorkFlags { get; init; } = [];
+}
+
+/// <summary>A member's note that extra work is needed (who wrote it and when).</summary>
+public sealed record ExtraWorkNote(Guid FlagId, string Note, string? FlaggedBy, DateTime CreatedAtUtc);
 
 /// <summary>
 /// Before the job is accepted only the municipality and ward are shown; the street, landmark and pin come after.

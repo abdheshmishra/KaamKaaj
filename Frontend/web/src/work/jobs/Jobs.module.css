@@ -48,3 +48,8 @@
 .code { display: grid; gap: var(--space-2); max-width: 360px; }
 .code input { font-size: 1.5rem; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
 .menu { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-4) 0; font: var(--font-small); }
+
+/* A member's notes that extra work is needed, on the admin's job page. */
+.flagList { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-3); }
+.flagList li { padding-left: var(--space-3); border-left: 3px solid var(--color-warning); }
+.flagList p { margin: 0; }

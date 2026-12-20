@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using WorkerMarketplace.Application.Abstractions;
+using WorkerMarketplace.Application.Bookings;
 using WorkerMarketplace.Application.Companies.Contracts;
 using WorkerMarketplace.Application.Identity;
 using WorkerMarketplace.Application.Operations;
 using WorkerMarketplace.Application.Providers;
+using WorkerMarketplace.Core.Bookings;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Core.Identity;
 using WorkerMarketplace.Core.Providers;
@@ -49,7 +51,21 @@ public sealed class CompanyTeamService(
         var myUserId = currentUser.RequireUserId();
         EnsureCanBeDeactivated(company, member, myUserId);
 
-        // Members with upcoming or running jobs will be refused here once bookings exist.
+        // A member who still holds jobs can't be removed: the admin reassigns or cancels those jobs first (FR-COM-017).
+        var jobs = await db.Set<BookingAssignment>().AsNoTracking()
+            .Where(a => a.IsActive && a.ProviderId == company.Id && a.MemberUserId == member.UserId)
+            .Join(db.Set<Booking>().AsNoTracking(), a => a.BookingId, b => b.Id, (a, b) => b)
+            .Where(b => BookingStatuses.HoldingTime.Contains(b.Status))
+            .OrderBy(b => b.SlotStart)
+            .Select(b => new { b.PublicId, b.BookingNumber })
+            .ToListAsync(ct).ConfigureAwait(false);
+        if (jobs.Count > 0)
+        {
+            throw new AppException(ErrorKind.Conflict, CompanyErrors.MemberHasJobs,
+                    "This member still has jobs. Reassign or cancel them first.")
+                .WithDetail("jobs", jobs.Select(j => new { publicId = j.PublicId, bookingNumber = j.BookingNumber }).ToList());
+        }
+
         var now = clock.UtcNow.UtcDateTime;
         member.Status = MemberStatus.Deactivated;
         member.DeactivatedAt = now;
@@ -137,6 +153,7 @@ public sealed class CompanyTeamService(
         var kycStatuses = await LatestMemberCheckStatusAsync(company.Id, userIds, ct).ConfigureAwait(false);
         var daysOff = await PeopleOffTodayAsync(company.Id, ct).ConfigureAwait(false);
         var myUserId = currentUser.RequireUserId();
+        var jobCounts = await JobCountsAsync(company.Id, userIds, ct).ConfigureAwait(false);
 
         return rows.Select(row => new MemberItem(
                 row.Member.PublicId,
@@ -150,13 +167,37 @@ public sealed class CompanyTeamService(
                 row.Member.CanBeAssigned,
                 row.Member.IsOnDuty,
                 daysOff.CompanyClosed || daysOff.UserIds.Contains(row.Member.UserId),
-                UpcomingJobCount: 0, // bookings arrive in Phase 4
-                CompletedJobCount: 0,
+                UpcomingJobCount: jobCounts.GetValueOrDefault(row.Member.UserId).Upcoming,
+                CompletedJobCount: jobCounts.GetValueOrDefault(row.Member.UserId).Completed,
                 RatingAverageOnJobs: null,
                 row.Member.JoinedAt,
                 row.Member.DeactivatedAt,
                 row.Member.UserId == myUserId))
             .ToList();
+    }
+
+    /// <summary>
+    /// Per member: jobs they hold now (accepted, not finished) and jobs they finished (completed, not taken away from
+    /// them by a reassignment).
+    /// </summary>
+    private async Task<Dictionary<long, (int Upcoming, int Completed)>> JobCountsAsync(long companyId,
+        List<long> userIds, CancellationToken ct)
+    {
+        var rows = await db.Set<BookingAssignment>().AsNoTracking()
+            .Where(a => a.ProviderId == companyId && a.MemberUserId != null && userIds.Contains(a.MemberUserId.Value)
+                        && (a.IsActive || a.EndReason != AssignmentEndReason.Reassigned))
+            .Join(db.Set<Booking>().AsNoTracking(), a => a.BookingId, b => b.Id,
+                (a, b) => new { UserId = a.MemberUserId!.Value, a.IsActive, b.Status })
+            .Where(x => (x.IsActive && BookingStatuses.HoldingTime.Contains(x.Status)) || x.Status == BookingStatus.Completed)
+            .GroupBy(x => x.UserId)
+            .Select(g => new
+            {
+                UserId = g.Key,
+                Upcoming = g.Count(x => x.IsActive && x.Status != BookingStatus.Completed),
+                Completed = g.Count(x => x.Status == BookingStatus.Completed),
+            })
+            .ToListAsync(ct).ConfigureAwait(false);
+        return rows.ToDictionary(r => r.UserId, r => (r.Upcoming, r.Completed));
     }
 
     /// <summary>The status of each person's latest ID check for this company ("Draft", "Approved"…).</summary>

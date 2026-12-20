@@ -33,6 +33,7 @@ export function JobCard({ job }: { job: ProviderJobItem }) {
         </p>
         {job.customer && <p className={styles.muted}>{t('work.customer', { name: job.customer.firstName })}</p>}
         {job.member && <p className={styles.muted}>{t('work.member', { name: job.member.firstName })}</p>}
+        {job.needsAction && <p className={styles.due}>{t(`company.needsAction.${job.needsAction}`, { defaultValue: '' })}</p>}
         {job.status === 'Requested' && job.responseDueAtUtc && (
           <p className={styles.due}>{t('work.answerBy', { time: formatDayTime(job.responseDueAtUtc, lang) })}</p>
         )}

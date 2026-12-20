@@ -63,6 +63,9 @@ export function refreshSession(): Promise<boolean> {
   refreshInFlight ??= (async () => {
     try {
       const response = await fetch(`${apiBase}/auth/refresh`, { method: 'POST', credentials: 'same-origin' })
+      // A server or proxy error (the API restarting or being updated) says nothing about the sign-in: keep it,
+      // like a network failure. Only the server's own refusal ends the session.
+      if (response.status >= 500) return false
       if (!response.ok) {
         session.signOut()
         return false

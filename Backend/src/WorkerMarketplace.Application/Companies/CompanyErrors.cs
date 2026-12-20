@@ -13,6 +13,7 @@ public static class CompanyErrors
     public const string OwnPhone = "OWN_PHONE";
     public const string CannotDeactivateSelf = "CANNOT_DEACTIVATE_SELF";
     public const string CannotDeactivateOwner = "CANNOT_DEACTIVATE_OWNER";
+    public const string MemberHasJobs = "MEMBER_HAS_JOBS";
 
     internal static AppException NotPending() =>
         new(ErrorKind.Conflict, InvitationNotPending, "This invitation is no longer open.");

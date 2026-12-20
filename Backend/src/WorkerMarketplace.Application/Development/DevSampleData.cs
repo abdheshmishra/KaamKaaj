@@ -50,7 +50,11 @@ public sealed class DevSampleData(IAppDbContext db, IClock clock)
         {
             // Data from before the role fix: give sample workers their worker role if it is missing.
             var fixedRoles = await EnsureWorkerRolesAsync(cancellationToken).ConfigureAwait(false);
-            return new DevSampleDataResult(AlreadyPresent: true, 0, 0, 0) { RolesAdded = fixedRoles };
+            var companyAdded = await EnsureCompanyAsync(cancellationToken).ConfigureAwait(false);
+            return new DevSampleDataResult(AlreadyPresent: true, 0, 0, 0)
+            {
+                RolesAdded = fixedRoles, CompanyAdded = companyAdded,
+            };
         }
 
         var strategy = db.Database.CreateExecutionStrategy();
@@ -65,8 +69,12 @@ public sealed class DevSampleData(IAppDbContext db, IClock clock)
                 await AddWorkerAsync(worker, wardIds, services, ct).ConfigureAwait(false);
             }
 
+            var companyAdded = await EnsureCompanyAsync(ct).ConfigureAwait(false);
             await transaction.CommitIfStartedAsync(ct).ConfigureAwait(false);
-            return new DevSampleDataResult(false, wardIds.Count, services.Count, Workers.Length);
+            return new DevSampleDataResult(false, wardIds.Count, services.Count, Workers.Length)
+            {
+                CompanyAdded = companyAdded,
+            };
         }, cancellationToken).ConfigureAwait(false);
     }
 
@@ -226,6 +234,128 @@ public sealed class DevSampleData(IAppDbContext db, IClock clock)
     }
 
     private sealed record SampleWorker(string DisplayName, string Phone, decimal PriceShare);
+
+    /// <summary>The sample company's admin, a member who can take jobs and a member whose ID is not checked yet.</summary>
+    public const string CompanyAdminPhone = "+9779800000111";
+    public const string CompanyMemberPhone = "+9779800000112";
+    public const string CompanyNewMemberPhone = "+9779800000113";
+
+    /// <summary>
+    /// An approved sample company (step 6.6) that offers only the cleaning service, in every sample ward, 08:00–18:00
+    /// every day: admin "Ramesh", member "Bikash" (ID checked, on duty) and member "Sunita" (ID not checked yet).
+    /// Cleaning only, so the tap-repair search the tests make still finds just the three sample workers.
+    /// </summary>
+    private async Task<bool> EnsureCompanyAsync(CancellationToken ct)
+    {
+        if (await db.Set<User>().AnyAsync(u => u.PhoneNumber == CompanyAdminPhone, ct).ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        var cleaning = await db.Set<Service>()
+            .FirstOrDefaultAsync(s => s.NameEn == "Home cleaning per hour (sample)", ct).ConfigureAwait(false);
+        if (cleaning is null)
+        {
+            return false;
+        }
+
+        var wardIds = await db.Set<Ward>().Where(w => w.MunicipalityId == MunicipalityId).Select(w => w.Id)
+            .ToListAsync(ct).ConfigureAwait(false);
+        var now = clock.UtcNow.UtcDateTime;
+
+        var admin = await AddUserAsync(CompanyAdminPhone, "Ramesh K. (sample)", RoleId.CompanyAdmin, now, ct)
+            .ConfigureAwait(false);
+        var company = new Provider
+        {
+            Type = ProviderType.Company,
+            OwnerUserId = admin.Id,
+            DisplayName = "Sample Cleaners (sample)",
+            Status = ProviderStatus.Approved,
+            ApprovedAt = now,
+            IsOnDuty = true,
+            MemberSince = DateOnly.FromDateTime(now),
+        };
+        db.Set<Provider>().Add(company);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+
+        db.Set<CompanyProfile>().Add(new CompanyProfile
+        {
+            ProviderId = company.Id,
+            LegalName = "Sample Cleaners Pvt. Ltd. (sample)",
+            TradeName = "Sample Cleaners (sample)",
+            RegistrationNo = "SAMPLE-" + company.Id,
+            PanVatNo = "SAMPLE-PAN-" + company.Id,
+            OfficeAddressText = "Sample address",
+            ContactPhone = CompanyAdminPhone,
+            RepresentativeUserId = admin.Id,
+            RepresentativeTitle = "Director",
+        });
+        db.Set<CompanyMember>().Add(new CompanyMember
+        {
+            CompanyProviderId = company.Id, UserId = admin.Id, MemberRole = MemberRole.CompanyAdmin, JoinedAt = now,
+        });
+
+        var bikash = await AddUserAsync(CompanyMemberPhone, "Bikash R. (sample)", RoleId.CompanyMember, now, ct)
+            .ConfigureAwait(false);
+        db.Set<WorkerProfile>().Add(new WorkerProfile
+        {
+            UserId = bikash.Id,
+            LegalFullName = "Bikash R. (sample)",
+            DateOfBirth = new DateOnly(1995, 1, 1),
+            AddressText = "Sample address",
+            EmergencyContactName = "Sample contact",
+            EmergencyContactPhone = "+9779800000199",
+            IdVerifiedAt = now,
+        });
+        db.Set<CompanyMember>().Add(new CompanyMember
+        {
+            CompanyProviderId = company.Id, UserId = bikash.Id, MemberRole = MemberRole.Member, JoinedAt = now,
+            CanBeAssigned = true, IsOnDuty = true,
+        });
+        db.Set<ProviderApplication>().Add(new ProviderApplication
+        {
+            Type = ApplicationType.Member, ApplicantUserId = bikash.Id, CompanyProviderId = company.Id,
+            Status = ApplicationStatus.Approved, SubmittedAt = now, ReviewedAt = now,
+        });
+
+        var sunita = await AddUserAsync(CompanyNewMemberPhone, "Sunita K. (sample)", RoleId.CompanyMember, now, ct)
+            .ConfigureAwait(false);
+        db.Set<CompanyMember>().Add(new CompanyMember
+        {
+            CompanyProviderId = company.Id, UserId = sunita.Id, MemberRole = MemberRole.Member, JoinedAt = now,
+        });
+
+        db.Set<ProviderService>().Add(new ProviderService
+        {
+            ProviderId = company.Id, ServiceId = cleaning.Id, Rate = RateFor(cleaning, 0.4m),
+        });
+        db.Set<ProviderServiceArea>().AddRange(
+            wardIds.Select(wardId => new ProviderServiceArea { ProviderId = company.Id, WardId = wardId }));
+        for (byte day = 0; day < 7; day++)
+        {
+            db.Set<AvailabilityRule>().Add(new AvailabilityRule
+            {
+                ProviderId = company.Id, DayOfWeek = day, StartTime = new TimeOnly(8, 0), EndTime = new TimeOnly(18, 0),
+            });
+        }
+
+        db.Set<ProviderBadge>().Add(new ProviderBadge
+        {
+            ProviderId = company.Id, Badge = BadgeType.BusinessVerified, GrantedAt = now,
+        });
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return true;
+    }
+
+    private async Task<User> AddUserAsync(string phone, string fullName, RoleId role, DateTime now, CancellationToken ct)
+    {
+        var user = new User { PhoneNumber = phone, FullName = fullName, Status = UserStatus.Active };
+        db.Set<User>().Add(user);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        await db.GrantRoleAsync(user.Id, RoleId.Customer, now, ct).ConfigureAwait(false);
+        await db.GrantRoleAsync(user.Id, role, now, ct).ConfigureAwait(false);
+        return user;
+    }
 }
 
 /// <summary>What the sample-data command did.</summary>
@@ -233,4 +363,7 @@ public sealed record DevSampleDataResult(bool AlreadyPresent, int Wards, int Ser
 {
     /// <summary>Worker roles added to sample data that was already there.</summary>
     public int RolesAdded { get; init; }
+
+    /// <summary>Whether the sample company was added in this run.</summary>
+    public bool CompanyAdded { get; init; }
 }

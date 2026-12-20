@@ -60,7 +60,14 @@ export function NextJobStep({ job, context, online, onDone }: {
   )
 
   let body: ReactNode = null
-  if (can('start-travel')) {
+  if (can('assign')) {
+    body = (
+      <>
+        <p>{t('company.assign.stepIntro')}</p>
+        <Link className={buttonClass()} to={`/work/jobs/${job.publicId}/assign`}>{t('company.assign.title')}</Link>
+      </>
+    )
+  } else if (can('start-travel')) {
     body = <><p>{t('jobs.step.start-travel.intro')}</p>{confirming ? confirm('start-travel') : button('start-travel')}</>
   } else if (can('verify-arrival')) {
     body = <CodeEntry job={job} purpose="arrival" online={online} onDone={onDone} />

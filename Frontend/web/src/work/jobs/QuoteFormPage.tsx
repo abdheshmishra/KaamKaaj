@@ -18,6 +18,7 @@ import { jobErrorText } from './jobErrorText'
 import { QuoteForm } from './QuoteForm'
 import { draftProblems, draftToInput, draftTotals, maxValidDays, startDraft, type QuoteDraft } from './quoteDraft'
 import styles from './Jobs.module.css'
+import { useWorkJob } from './useWorkJob'
 
 /** What the page is pricing, worked out from the request or booking. */
 interface Target {
@@ -65,7 +66,7 @@ export function BookingPricePage() {
   const { t, i18n } = useTranslation()
   const { bookingId = '' } = useParams()
   const [params] = useSearchParams()
-  const job = useQuery({ queryKey: [...jobKey(bookingId), i18n.language], queryFn: () => workApi.job(bookingId) })
+  const job = useWorkJob(bookingId, i18n.language)
   const prices = useQuery({ queryKey: jobQuotesKey(bookingId), queryFn: () => quotesApi.bookingQuotes(bookingId) })
   if (job.isPending || prices.isPending) return <LoadingState />
   if (job.isError) return <ErrorState error={job.error} onRetry={() => void job.refetch()} />
@@ -77,17 +78,19 @@ export function BookingPricePage() {
   // The on-site price (Arrived) isn't in allowedActions: the server checks the job is "starting from".
   if (!thread && (!purpose || (b.status !== 'Arrived' && !b.allowedActions.includes('submit-quote')))) return <NotNow back={back} />
   const lang = i18n.language
+  // A new extra-work price answers the member's oldest open note, so it leaves the admin's to-do list.
+  const flag = !thread && purpose === 'ExtraWork' ? b.openExtraWorkFlags?.[0] : undefined
   const target: Target = {
     heading: thread
       ? t('jobs.quote.reviseTitle', { n: localDigits(thread.latest.versionNo + 1, lang) })
       : t(`jobs.quote.bookingTitle.${purpose}`),
-    context: `${b.service.name} · ${b.bookingNumber}${b.customer.firstName ? ` · ${b.customer.firstName}` : ''}`,
+    context: `${b.service.name} · ${b.bookingNumber}${b.customer.firstName ? ` · ${b.customer.firstName}` : ''}${flag ? ` — ${t('jobs.flags.line', { name: flag.flaggedBy ?? t('jobs.flags.member'), note: flag.note })}` : ''}`,
     current: thread?.latest ?? null,
     visitWindow: null,
     back,
     send: async (input, key) => (thread
       ? (await workApi.reviseQuote(thread.quoteId, input, key)).quote
-      : (await workApi.sendBookingQuote(bookingId, { ...input, purpose: purpose! }, key)).quote),
+      : (await workApi.sendBookingQuote(bookingId, { ...input, purpose: purpose!, ...(flag ? { extraWorkFlagId: flag.flagId } : {}) }, key)).quote),
   }
   return <QuotePageBody target={target} refresh={jobKey(bookingId)} />
 }

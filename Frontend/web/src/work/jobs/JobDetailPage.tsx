@@ -27,6 +27,7 @@ import { NextJobStep } from './JobSteps'
 import { ReasonPicker } from './ReasonPicker'
 import { noReason, reasonProblems, type ReasonValue } from './reasons'
 import styles from './Jobs.module.css'
+import { useWorkJob } from './useWorkJob'
 
 /** Which price the next "Send a price" makes, by the booking's step. */
 const priceLabel: Partial<Record<string, string>> = { Inspection: 'AfterInspection', Arrived: 'Initial', InProgress: 'ExtraWork' }
@@ -64,7 +65,7 @@ function JobDetail({ bookingId }: { bookingId: string }) {
   const acceptKey = useRef(crypto.randomUUID())
   const rejectKey = useRef(crypto.randomUUID())
 
-  const job = useQuery({ queryKey: [...jobKey(bookingId), lang], queryFn: () => workApi.job(bookingId) })
+  const job = useWorkJob(bookingId, lang)
   const prices = useQuery({ queryKey: jobQuotesKey(bookingId), queryFn: () => quotesApi.bookingQuotes(bookingId), enabled: job.isSuccess })
   const history = useQuery({ queryKey: [...jobKey(bookingId), 'timeline', lang], queryFn: () => bookingsApi.timeline(bookingId), enabled: job.isSuccess })
   // A "starting from" job needs its on-site price approved before work starts; the job doesn't say its price basis.
@@ -141,6 +142,21 @@ function JobDetail({ bookingId }: { bookingId: string }) {
       <NextJobStep job={b} online={online} onDone={afterStep}
         context={{ needsOnSitePrice: startingFrom && onSiteThread?.latest.status !== 'Approved', extraWorkPending, member: me.data?.activeRole === 'CompanyMember' }} />
 
+      {answering && (b.openExtraWorkFlags ?? []).length > 0 && (
+        <section className={`${styles.card} ${styles.next}`} aria-labelledby="flags-title">
+          <h2 id="flags-title">{t('jobs.flags.title')}</h2>
+          <ul className={styles.flagList}>
+            {(b.openExtraWorkFlags ?? []).map((f) => (
+              <li key={f.flagId}>
+                <p>{f.note}</p>
+                <p className={styles.muted}>{t('jobs.flags.by', { name: f.flaggedBy ?? t('jobs.flags.member'), time: formatDayTime(f.createdAtUtc, lang) })}</p>
+              </li>
+            ))}
+          </ul>
+          {canPrice && <Link className={buttonClass()} to={`/work/jobs/${bookingId}/price`}>{t('jobs.flags.price')}</Link>}
+        </section>
+      )}
+
       <section className={styles.card} aria-labelledby="where-title">
         <h2 id="where-title">{t('jobs.whenWhere')}</h2>
         <dl className={styles.facts}>
@@ -172,6 +188,7 @@ function JobDetail({ bookingId }: { bookingId: string }) {
           <h2 id="member-title">{t('detail.member')}</h2>
           <p>{b.member ? b.member.firstName : t('detail.notAssigned')}</p>
           {!b.member && b.assignDueAtUtc && <p className={b.assignmentOverdue ? styles.due : styles.muted}>{t('jobs.assignBy', { time: formatDayTime(b.assignDueAtUtc, lang) })}</p>}
+          {can('reassign') && <Link to={`/work/jobs/${bookingId}/assign`}>{t('company.assign.titleChange')}</Link>}
         </section>
       )}
 

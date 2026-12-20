@@ -235,6 +235,41 @@ public sealed class BookingAssignmentTests : IDisposable
             StringComparison.Ordinal);
     }
 
+    [DatabaseFact]
+    public async Task The_team_list_counts_jobs_and_a_member_with_jobs_cant_be_removed_and_the_admin_sees_the_job()
+    {
+        var world = await BookingTestWorld.CreateAsync(_factory);
+        var customer = await world.CustomerAsync();
+        var company = await world.CompanyAsync(freeMembers: 0);
+        var bikash = await world.MemberAsync(company, "Bikash Rai");
+        var bookingId = await AcceptedCompanyJobAsync(world, customer, company);
+        Assert.Equal(HttpStatusCode.OK, (await Assign(company, bookingId, bikash)).StatusCode);
+
+        var team = await Json(await _client.Get(company.Account, "/api/v1/company/members"));
+        var row = team.GetProperty("members").EnumerateArray()
+            .Single(m => m.GetProperty("userId").GetString() == bikash.PublicId.ToString());
+        var removed = await _client.Post(company.Account,
+            $"/api/v1/company/members/{row.GetProperty("memberId").GetString()}/deactivate", new { reason = "Left" });
+        // The admin does no jobs: the worker's job page is closed to them, the company's one is open.
+        var asWorker = await _client.Get(company.Account, $"{ProviderJobs}/{bookingId}");
+        var asAdmin = await _client.Get(company.Account, $"{CompanyJobs}/{bookingId}");
+        var otherCompany = await world.CompanyAsync(freeMembers: 0);
+        var asOtherAdmin = await _client.Get(otherCompany.Account, $"{CompanyJobs}/{bookingId}");
+
+        Assert.Equal(1, row.GetProperty("upcomingJobCount").GetInt32());
+        Assert.Equal(0, row.GetProperty("completedJobCount").GetInt32());
+        Assert.Equal(HttpStatusCode.Conflict, removed.StatusCode);
+        var problem = await Json(removed);
+        Assert.Equal("MEMBER_HAS_JOBS", problem.GetProperty("code").GetString());
+        Assert.Equal(bookingId, Assert.Single(problem.GetProperty("jobs").EnumerateArray()).GetProperty("publicId").GetString());
+        Assert.Equal(HttpStatusCode.Forbidden, asWorker.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, asAdmin.StatusCode);
+        var detail = await Json(asAdmin);
+        Assert.Equal("Bikash", detail.GetProperty("member").GetProperty("firstName").GetString());
+        Assert.Equal(["reassign", "cancel"], Strings(detail.GetProperty("allowedActions")));
+        Assert.Equal(HttpStatusCode.NotFound, asOtherAdmin.StatusCode);
+    }
+
     private Task<HttpResponseMessage> Assign(TestProvider company, string bookingId, TestAccount member) =>
         _client.Post(company.Account, Booking(bookingId) + "/assign", new { memberUserId = member.PublicId });
 

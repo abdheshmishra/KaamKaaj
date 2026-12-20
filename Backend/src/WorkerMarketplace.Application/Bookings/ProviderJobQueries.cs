@@ -9,6 +9,7 @@ using WorkerMarketplace.Core.Bookings;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Core.Identity;
 using WorkerMarketplace.Core.Providers;
+using WorkerMarketplace.Core.Quotes;
 
 namespace WorkerMarketplace.Application.Bookings;
 
@@ -171,7 +172,27 @@ public sealed class ProviderJobQueries(
             PriceFor(booking, caller),
             booking.PaymentMethod,
             cancellation,
-            booking.Status == BookingStatus.Requested ? booking.ResponseDueAt : null);
+            booking.Status == BookingStatus.Requested ? booking.ResponseDueAt : null)
+        {
+            OpenExtraWorkFlags = caller == BookingCaller.IndividualWorker ? [] : await OpenFlagsAsync(booking.Id, ct)
+                .ConfigureAwait(false),
+        };
+    }
+
+    /// <summary>
+    /// A member's notes that extra work is needed which no price has answered yet, oldest first, so the company
+    /// admin can see what to price (D-083).
+    /// </summary>
+    private async Task<IReadOnlyList<ExtraWorkNote>> OpenFlagsAsync(long bookingId, CancellationToken ct)
+    {
+        var flags = await db.Set<ExtraWorkFlag>().AsNoTracking()
+            .Where(f => f.BookingId == bookingId && f.ResolvedAt == null)
+            .OrderBy(f => f.Id)
+            .Select(f => new { f.PublicId, f.Note, f.CreatedAt, f.FlaggedByUserId })
+            .ToListAsync(ct).ConfigureAwait(false);
+        var names = await lookups.FirstNamesAsync(flags.Select(f => f.FlaggedByUserId), ct).ConfigureAwait(false);
+        return flags.Select(f => new ExtraWorkNote(f.PublicId, f.Note, names.GetValueOrDefault(f.FlaggedByUserId),
+            DateTime.SpecifyKind(f.CreatedAt, DateTimeKind.Utc))).ToList();
     }
 
     private async Task<List<JobItem>> ItemsAsync(List<Booking> page, BookingCaller caller, string language,

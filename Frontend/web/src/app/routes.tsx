@@ -33,6 +33,8 @@ export const routes: RouteObject[] = [
       // Booking and provider pages load on demand: they bring the Nepali calendar converter.
       { path: 'services/:serviceId/book', lazy: async () => ({ Component: (await import('../booking/WhereWhenPage')).WhereWhenPage }) },
       { path: 'services/:serviceId/providers', lazy: async () => ({ Component: (await import('../booking/ProvidersPage')).ProvidersPage }) },
+      // P-22: the SMS link opens without sign-in; joining asks to sign in first.
+      { path: 'invite/:token', lazy: async () => ({ Component: (await import('../work/company/InvitationPage')).InvitationPage }) },
       { path: 'providers/:providerId', lazy: async () => ({ Component: (await import('../providers/ProviderProfilePage')).ProviderProfilePage }) },
       {
         element: <RequireSignIn reason="bookings" />,
@@ -106,6 +108,9 @@ export const routes: RouteObject[] = [
           { path: 'jobs/:bookingId/cancel', lazy: async () => ({ Component: (await import('../work/jobs/JobFormsPages')).CancelJobPage }) },
           { path: 'jobs/:bookingId/report', lazy: async () => ({ Component: (await import('../work/jobs/JobFormsPages')).ReportJobProblemPage }) },
           { path: 'jobs/:bookingId/flag', lazy: async () => ({ Component: (await import('../work/jobs/JobFormsPages')).FlagExtraWorkPage }) },
+          { path: 'team', lazy: async () => ({ Component: (await import('../work/company/TeamPage')).TeamPage }) },
+          { path: 'team/invite', lazy: async () => ({ Component: (await import('../work/company/InvitePage')).InvitePage }) },
+          { path: 'jobs/:bookingId/assign', lazy: async () => ({ Component: (await import('../work/company/AssignPage')).AssignPage }) },
           { path: 'apply', lazy: async () => ({ Component: (await import('../apply/ApplicationPage')).ApplicationPage }) },
           { path: 'apply/:step', lazy: async () => ({ Component: (await import('../apply/ApplicationPage')).ApplicationStepPage }) },
           { path: '*', element: <NotFoundPage /> },

@@ -58,6 +58,16 @@ describe('api', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
+  it('stays signed in when the refresh hits a server error (the API restarting)', async () => {
+    session.signIn('old-token', '2026-12-15T10:00:00Z')
+    fetchMock
+      .mockResolvedValueOnce(json(401, { code: 'UNAUTHORIZED' }))
+      .mockResolvedValueOnce(new Response('Bad gateway', { status: 502 }))
+
+    await expect(api('/me/profile')).rejects.toMatchObject({ status: 401 })
+    expect(session.get().status).toBe('signedIn')
+  })
+
   it('shares one refresh between calls made at the same moment', async () => {
     let finish: (r: Response) => void = () => {}
     fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => { finish = resolve }))

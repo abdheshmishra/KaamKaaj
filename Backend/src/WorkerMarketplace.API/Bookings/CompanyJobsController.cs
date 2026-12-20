@@ -22,4 +22,12 @@ public sealed class CompanyJobsController(ProviderJobQueries jobs) : ControllerB
         [FromQuery] int? limit, CancellationToken ct) =>
         Ok(await jobs.ListCompanyJobsAsync(view, cursor, limit, RequestLanguage.Of(HttpContext), ct)
             .ConfigureAwait(false));
+
+    /// <summary>
+    /// One of the company's jobs. The same detail as GET /provider/jobs/{id}, for an admin who does not do jobs
+    /// themselves (that endpoint needs a worker who can take jobs).
+    /// </summary>
+    [HttpGet("{bookingId:guid}")]
+    public async Task<ActionResult<ProviderJobDetail>> Get(Guid bookingId, CancellationToken ct) =>
+        Ok(await jobs.GetJobAsync(bookingId, RequestLanguage.Of(HttpContext), ct).ConfigureAwait(false));
 }

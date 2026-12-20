@@ -1,14 +1,16 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import type { RoleId } from '../api/account'
 import { applicationsApi, stepsFor, type ApplicationSummary } from '../api/applications'
 import { ApiError } from '../api/client'
+import { companyApi } from '../api/company'
 import { useMe } from '../auth/useMe'
 import { useSwitchRole } from '../auth/useSwitchRole'
 import chip from '../booking/StatusChip.module.css'
 import { Button } from '../components/Button'
+import { ConfirmBox } from '../components/ConfirmBox'
 import { Banner } from '../components/Form'
 import { errorText } from '../components/errorText'
 import { formStyles } from '../components/formStyles'
@@ -16,6 +18,7 @@ import { ErrorState, LoadingState } from '../components/States'
 import { useOnline } from '../components/useOnline'
 import { formatDayTime } from '../format/dates'
 import styles from './Apply.module.css'
+import { companyErrorText } from '../work/company/companyErrorText'
 import { mainApplication, myApplicationsKey, useMyApplications } from './useApplication'
 
 const roleFor: Record<'Individual' | 'Company', RoleId> = { Individual: 'IndividualWorker', Company: 'CompanyAdmin' }
@@ -67,9 +70,7 @@ export function WorkWithUsPage() {
         </ul>
       </section>
 
-      {mine.data.pendingInvitation && (
-        <Banner tone="info">{t('apply.start.invited', { name: mine.data.pendingInvitation.companyTradeName })}</Banner>
-      )}
+      {mine.data.pendingInvitation && <JoinCompany invitation={mine.data.pendingInvitation} />}
       {failure && <Banner tone="danger">{startError(t, failure, i18n.language)}</Banner>}
 
       {existing ? (
@@ -127,3 +128,37 @@ function startError(t: ReturnType<typeof useTranslation>['t'], error: unknown, l
   return errorText(t, error)
 }
 
+
+/** The invitation banner (P-01 → P-22): join the company from here, without the SMS link. */
+function JoinCompany({ invitation }: { invitation: { invitationId: string; companyTradeName: string; expiresAtUtc: string } }) {
+  const { t, i18n } = useTranslation()
+  const online = useOnline()
+  const switchRole = useSwitchRole()
+  const [confirming, setConfirming] = useState(false)
+  const key = useRef(crypto.randomUUID())
+  const join = useMutation({
+    mutationFn: () => companyApi.acceptInApp(invitation.invitationId, key.current),
+    onSuccess: () => switchRole.mutate({ role: 'CompanyMember', to: '/work/apply' }),
+    onError: (error) => {
+      setConfirming(false)
+      if (error instanceof ApiError && !error.isNetwork) key.current = crypto.randomUUID()
+    },
+  })
+  const name = invitation.companyTradeName
+  const failure = join.error ?? switchRole.error
+  return (
+    <section className={styles.status} aria-labelledby="invite-title">
+      <h2 id="invite-title">{t('apply.start.invited', { name })}</h2>
+      <p className={styles.muted}>{t('company.join.expires', { time: formatDayTime(invitation.expiresAtUtc, i18n.language) })} {t('company.join.means4')}</p>
+      {failure && <Banner tone="danger">{companyErrorText(t, failure)}</Banner>}
+      {confirming ? (
+        <ConfirmBox message={t('company.join.sure', { name })} confirmLabel={t('company.join.accept')}
+          busy={join.isPending || switchRole.isPending} onConfirm={() => join.mutate()} onCancel={() => setConfirming(false)} />
+      ) : (
+        <div className={formStyles.actions}>
+          <Button disabled={!online} onClick={() => setConfirming(true)}>{t('company.join.accept')}</Button>
+        </div>
+      )}
+    </section>
+  )
+}

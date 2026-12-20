@@ -79,6 +79,15 @@ export interface ProviderJobDetail {
   paymentMethod: PaymentMethod
   cancellation: { byRole: string | null; reasonLabel: string | null; cancelledAtUtc: string; fee: number | null } | null
   responseDueAtUtc: string | null
+  /** Company jobs: a member's notes that extra work is needed, not priced yet (D-083). */
+  openExtraWorkFlags?: ExtraWorkNote[]
+}
+
+export interface ExtraWorkNote {
+  flagId: string
+  note: string
+  flaggedBy: string | null
+  createdAtUtc: string
 }
 
 export type RecipientResponse = 'Pending' | 'Quoted' | 'InspectionOffered' | 'Declined'
@@ -153,7 +162,7 @@ export const workApi = {
   /** A changed price: always a new version. On a booking the booking's new state comes with it. */
   reviseQuote: (quoteId: string, input: QuoteInput, idempotencyKey: string) =>
     api<{ quote: QuoteVersion; booking: BookingSummary | null }>(`/quotes/${quoteId}/versions`, { method: 'POST', body: input, idempotencyKey }),
-  sendBookingQuote: (bookingId: string, input: QuoteInput & { purpose: BookingQuotePurpose }, idempotencyKey: string) =>
+  sendBookingQuote: (bookingId: string, input: QuoteInput & { purpose: BookingQuotePurpose; extraWorkFlagId?: string }, idempotencyKey: string) =>
     api<{ quote: QuoteVersion; booking: BookingSummary }>(`/bookings/${bookingId}/quotes`, { method: 'POST', body: input, idempotencyKey }),
   withdrawQuote: (quoteId: string, versionNo: number, input: { reasonCode: string | null; note: string | null }, idempotencyKey: string) =>
     api<{ quote: QuoteVersion; booking: BookingSummary | null }>(`/quotes/${quoteId}/versions/${versionNo}/withdraw`, { method: 'POST', body: input, idempotencyKey }),

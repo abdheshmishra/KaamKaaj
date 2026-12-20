@@ -254,6 +254,7 @@ public sealed class BookingQuoteTests : IDisposable
             new { note = "Pipe behind the sink is cracked.", uploadIds = new[] { photo } });
         var flag = await Json(flagged);
         var needsAction = await Json(await _client.Get(company.Account, CompanyJobs + "?view=needs-action"));
+        var adminView = await Json(await _client.Get(company.Account, $"{CompanyJobs}/{bookingId}"));
         var answer = await _client.Post(company.Account, Booking(bookingId) + "/quotes", new
         {
             purpose = "ExtraWork",
@@ -262,6 +263,7 @@ public sealed class BookingQuoteTests : IDisposable
                 unitPrice = 900 } },
         });
         var afterAnswer = await Json(await _client.Get(company.Account, CompanyJobs + "?view=needs-action"));
+        var adminAfter = await Json(await _client.Get(company.Account, $"{CompanyJobs}/{bookingId}"));
         var byWorker = await _client.Post(worker.Account, Booking(bookingId) + "/extra-work-flags",
             new { note = "Not my job." });
 
@@ -272,13 +274,21 @@ public sealed class BookingQuoteTests : IDisposable
         Assert.False(flag.GetProperty("resolved").GetBoolean());
         Assert.Equal("extra-work-flagged", Assert.Single(needsAction.GetProperty("items").EnumerateArray())
             .GetProperty("needsAction").GetString());
+        var open = Assert.Single(adminView.GetProperty("openExtraWorkFlags").EnumerateArray());
+        Assert.Equal("Pipe behind the sink is cracked.", open.GetProperty("note").GetString());
+        Assert.Equal("Bikash", open.GetProperty("flaggedBy").GetString());
+        Assert.Equal(flag.GetProperty("flagId").GetString(), open.GetProperty("flagId").GetString());
         Assert.Equal(HttpStatusCode.Created, answer.StatusCode);
+        Assert.Empty(adminAfter.GetProperty("openExtraWorkFlags").EnumerateArray());
         Assert.Empty(afterAnswer.GetProperty("items").EnumerateArray());
         Assert.Equal(HttpStatusCode.Forbidden, byWorker.StatusCode);
-        var stored = await _factory.WithDbValueAsync(db => db.Set<ExtraWorkFlag>().AsNoTracking().SingleAsync());
+        // Only this test's note: the shared development database may hold others.
+        var flagId = Guid.Parse(flag.GetProperty("flagId").GetString()!);
+        var stored = await _factory.WithDbValueAsync(db => db.Set<ExtraWorkFlag>().AsNoTracking()
+            .SingleAsync(f => f.PublicId == flagId));
         Assert.NotNull(stored.ResolvedQuoteVersionId);
         Assert.Equal(1, await _factory.WithDbValueAsync(db => db.Set<BookingFile>()
-            .CountAsync(f => f.Kind == BookingFileKind.ExtraWorkPhoto)));
+            .CountAsync(f => f.BookingId == stored.BookingId && f.Kind == BookingFileKind.ExtraWorkPhoto)));
     }
 
     // ---------- helpers ----------

@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { workApi, type JobView } from '../api/work'
+import { companyApi } from '../api/company'
+import { workApi } from '../api/work'
 import { dutyKey, jobsKey } from './queryKeys'
 import { useMe } from '../auth/useMe'
 import { ApplicationHome } from '../apply/ApplicationHome'
@@ -10,6 +11,7 @@ import { Banner } from '../components/Form'
 import { errorText } from '../components/errorText'
 import { EmptyState, ErrorState, LoadingState } from '../components/States'
 import { useOnline } from '../components/useOnline'
+import { nepalDateOf, nepalToday } from '../format/format'
 import { localDigits } from '../i18n'
 import { JobCard } from './JobParts'
 import styles from './Work.module.css'
@@ -33,7 +35,8 @@ export function WorkHomePage() {
 
 /**
  * Approved provider home (P-10 header, D-076): greeting, on/off duty, how many new requests and jobs, and today's
- * jobs. Company admins have no duty switch or personal inbox; their company inbox comes with step 6.6.
+ * jobs. Company admins have no duty switch or personal inbox: they see the company inbox counts and their team
+ * (CO-05, CO-03).
  */
 function WorkHome() {
   const { t, i18n } = useTranslation()
@@ -41,15 +44,35 @@ function WorkHome() {
   const role = me.data?.activeRole
   const firstName = me.data?.fullName?.trim().split(/\s+/)[0]
   const hasInbox = role === 'IndividualWorker'
+  const company = role === 'CompanyAdmin'
   const hasDuty = role === 'IndividualWorker' || role === 'CompanyMember'
   const inbox = useQuery({ queryKey: jobsKey('inbox'), queryFn: () => workApi.jobs('inbox'), enabled: hasInbox })
-  const today = useQuery({ queryKey: jobsKey('today'), queryFn: () => workApi.jobs('today') })
-  const upcoming = useQuery({ queryKey: jobsKey('upcoming'), queryFn: () => workApi.jobs('upcoming') })
+  // A company has no own 'today' list: today's jobs are its active jobs that start today (Nepal time).
+  const today = useQuery({
+    queryKey: company ? ['work', 'jobs', 'company', 'active', 'today'] : jobsKey('today'),
+    queryFn: company
+      ? async () => {
+        const list = await companyApi.jobs('active')
+        return { ...list, items: list.items.filter((job) => job.slotStartUtc && nepalDateOf(job.slotStartUtc) === nepalToday()) }
+      }
+      : () => workApi.jobs('today'),
+    enabled: role !== undefined,
+  })
+  const upcoming = useQuery({ queryKey: jobsKey('upcoming'), queryFn: () => workApi.jobs('upcoming'), enabled: !company })
+  const companyNew = useQuery({ queryKey: ['work', 'jobs', 'company', 'new', 'home'], queryFn: () => companyApi.jobs('new'), enabled: company })
+  const companyAction = useQuery({ queryKey: ['work', 'jobs', 'company', 'needs-action', 'home'], queryFn: () => companyApi.jobs('needs-action'), enabled: company })
   const newCount = inbox.data
     ? inbox.data.items.length + (inbox.data.jobRequests ?? []).filter((r) => r.myResponse === 'Pending').length
     : null
 
-  const tiles: { view: JobView; label: string; count: number | null | undefined }[] = [
+  const companyNewCount = companyNew.data
+    ? companyNew.data.items.length + (companyNew.data.jobRequests ?? []).filter((r) => r.myResponse === 'Pending').length
+    : undefined
+  const tiles: { view: string; label: string; count: number | null | undefined }[] = company ? [
+    { view: 'new', label: t('company.tab.new'), count: companyNewCount },
+    { view: 'needs-action', label: t('company.tab.needs-action'), count: companyAction.data?.items.length },
+    { view: 'today', label: t('work.tab.today'), count: today.data?.items.length },
+  ] : [
     ...(hasInbox ? [{ view: 'inbox' as const, label: t('work.tab.inbox'), count: newCount }] : []),
     { view: 'today', label: t('work.tab.today'), count: today.data?.items.length },
     { view: 'upcoming', label: t('work.tab.upcoming'), count: upcoming.data?.items.length },
@@ -61,12 +84,13 @@ function WorkHome() {
         <p className={styles.kicker}>{t('work.kicker')}</p>
         <h1 id="work-title">{firstName ? t('home.greeting', { name: firstName }) : t('work.title')}</h1>
         {hasDuty ? <DutySwitch /> : <p>{t('work.adminIntro')}</p>}
+        {company && <p style={{ marginTop: 'var(--space-3)' }}><Link className={styles.dutyButton} to="/work/team">{t('company.team.open')}</Link></p>}
       </section>
 
       <ul className={styles.stats}>
         {tiles.map((tile) => (
           <li key={tile.view}>
-            <Link className={styles.stat} to={`/work/jobs?tab=${tile.view}`}>
+            <Link className={styles.stat} to={`/work/jobs?tab=${company && tile.view === 'today' ? 'active' : tile.view}`}>
               <span className={styles.statCount} aria-hidden={tile.count === undefined || tile.count === null}>
                 {tile.count === undefined || tile.count === null ? '…' : localDigits(tile.count, i18n.language)}
               </span>

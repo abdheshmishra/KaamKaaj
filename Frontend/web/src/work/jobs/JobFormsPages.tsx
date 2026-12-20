@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../../api/client'
 import { bookingsApi } from '../../api/bookings'
-import { jobStepsApi, providerProblemCategories, workApi, type ProviderJobDetail } from '../../api/work'
+import { jobStepsApi, providerProblemCategories, type ProviderJobDetail } from '../../api/work'
 import bookingStyles from '../../booking/Booking.module.css'
 import { Button } from '../../components/Button'
 import { ConfirmBox } from '../../components/ConfirmBox'
@@ -18,6 +18,7 @@ import { formatDayTime } from '../../format/dates'
 import { jobKey } from '../queryKeys'
 import { isConflict, jobErrorText } from './jobErrorText'
 import styles from './Jobs.module.css'
+import { useWorkJob } from './useWorkJob'
 
 /** Loads the job and frames a step page with a back link; shows "not now" when the job has moved on. */
 function JobFrame({ title, action, children }: {
@@ -28,7 +29,7 @@ function JobFrame({ title, action, children }: {
 }) {
   const { t, i18n } = useTranslation()
   const { bookingId = '' } = useParams()
-  const job = useQuery({ queryKey: [...jobKey(bookingId), i18n.language], queryFn: () => workApi.job(bookingId) })
+  const job = useWorkJob(bookingId, i18n.language)
   const back = `/work/jobs/${bookingId}`
   if (job.isPending) return <LoadingState />
   if (job.isError) return <ErrorState error={job.error} onRetry={() => void job.refetch()} />

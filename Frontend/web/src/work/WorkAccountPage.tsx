@@ -11,7 +11,7 @@ import { useOnline } from '../components/useOnline'
 
 /**
  * Provider-mode account: who is signed in, back to customer mode (A-04), application, help and sign out. Profile and
- * settings are under "Profile" (step 6.3); team joins with 6.6, reviews with 6.7.
+ * settings are under "Profile" (step 6.3); company admins also reach their team here (CO-03); reviews come with 6.7.
  */
 export function WorkAccountPage() {
   const { t } = useTranslation()
@@ -46,6 +46,8 @@ export function WorkAccountPage() {
         {me.data.roles.filter((r) => r.role !== 'Customer').length > 1 && (
           <li><Link to="/account/roles">{t('account.menu.switchRole')}</Link></li>
         )}
+        {me.data.activeRole === 'CompanyAdmin' && <li><Link to="/work/team">{t('company.team.title')}</Link></li>}
+        <li><Link to="/account/cases">{t('jobs.myCases')}</Link></li>
         <li><Link to="/work/apply">{t('apply.home.seeApplication')}</Link></li>
         <li><Link to="/help">{t('legal.title')}</Link></li>
         <li>

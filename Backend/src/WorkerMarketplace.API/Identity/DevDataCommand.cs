@@ -31,6 +31,12 @@ internal static class DevDataCommand
                 : "Sample data is already there; nothing changed."
             : $"Sample data added: {result.Wards} wards in Sample Metro, {result.Services} services, "
               + $"{result.Workers} approved sample workers.");
+        if (result.CompanyAdded)
+        {
+            Console.WriteLine("Added the sample company: admin +9779800000111, members +9779800000112 and "
+                + "+9779800000113 (ID not checked yet).");
+        }
+
         return 0;
     }
 
