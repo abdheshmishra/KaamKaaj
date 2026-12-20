@@ -4,6 +4,58 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-20 (47)
+Phase / milestone: Phase 6 — step 6.5 doing the job
+Status: IN PROGRESS (Phase 6; steps 6.1–6.5 DONE)
+
+### Completed
+- Step 6.5 (D-082): providers do the job on the website.
+  - Job page "Next step" card: Start travel (confirm; visit-fee warning) → arrival code → Start inspection / Start
+    work → Hand in work → completion code; waiting steps say who the job waits on. Booking history in the provider's
+    words. Links: Cancel job, Report a problem (after completion), Contact support.
+  - Code entry takes English or Nepali digits; wrong code shows tries left; expired / locked codes say to ask for a
+    new one.
+  - "Starting from" services: Start work is hidden until the on-site price is approved; "Send on-site price" shows.
+  - Hand in page: up to 10 work photos and notes; needs a photo or 10 characters of notes; confirm step; held while
+    an extra work price waits.
+  - Cancel page with the server's provider reasons (note when needed, no fee sent); report page with provider
+    problem types and photos; company member "extra work needed" page.
+  - Support pages (new case, my cases, case) now open in provider mode too.
+
+### Evidence
+- `cd Frontend/web`, Node 22 on PATH:
+  - `npx tsc -b` → no errors; `npx oxlint src` → no findings (exit 0).
+  - `npx vitest run` → 18 files, **153 passed** (8 new in `src/work/jobs/jobSteps.test.tsx`: travel confirm then
+    arrival code with Nepali digits, wrong code tries left, "starting from" needs the on-site price, hand in rules and
+    confirm then completion code box, hand in held by a waiting extra price, cancel reason / note rules with no fee
+    sent, report with case number, step page for a job that moved on).
+  - `npx vite build` → built (index 62.79 kB; new pages in their own 8.34 kB file).
+  - `npx playwright test` → 11 passed, 1 failed (10.0 m, API running): the screen-size test ran out of its
+    4-minute limit while on the customer quote form (the machine was slow; that run took 10 m against 7.6 m before).
+    Re-run alone: `npx playwright test e2e/responsive.spec.ts` → **passed** (1.6 m). No customer screen changed in 6.5.
+- No backend change; backend suite unchanged since session 44 (355 passed).
+- Browser pane against the real API as sample worker Sita (customer +9779800000151 gave the codes):
+  - WM-11504 tap repair: Start travel (confirm) → wrong code "4 tries left" → right code typed in Nepali digits →
+    Start work → hand in with a photo and notes (confirm) → completion code → Completed; history lists every step.
+    Then Report a problem → case CS-1091, job shows "Problem reported" with a "My support cases" link; My cases opens
+    in provider mode and lists CS-1091.
+  - WM-11505 bathroom refit (moved to "in progress" by script): extra work price Rs. 1,200 sent from the job page,
+    hand in held while it waited; after the customer approved it the total showed Rs. 16,700 and hand in returned.
+  - WM-11509 (new tap booking, accepted by script): cancel page lists the server's 5 provider reasons; cancelled with
+    "Transport problem"; job shows "Cancelled … Transport problem."
+  - Job page at 360 px in Nepali: no sideways scroll.
+
+### Found
+- The hand-in line showed "{{name}}" instead of the customer's name: fixed.
+- After a problem report three messages said the same thing: now one, inside the next-step card.
+- Moving straight from one job to another kept the first job's message: each job now opens fresh.
+- "Add extra work price" showed while one was already waiting: now hidden until the customer answers.
+
+### Next
+- Step 6.6: company portal (CO-03 members, CO-04 invite, P-22 accept invitation, CO-05 company inbox, CO-06 assign).
+
+---
+
 ## Session 2026-12-20 (46)
 Phase / milestone: Phase 6 — step 6.4 job inbox and answers
 Status: IN PROGRESS (Phase 6; steps 6.1–6.4 DONE)

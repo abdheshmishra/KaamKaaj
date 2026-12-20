@@ -77,10 +77,21 @@ a second accept is refused, and the database refuses a second job for the same w
 The test set-up runs each test inside one database connection, so two requests can't truly run at once.
 Action (Phase 11 QA): add a load-style test with separate connections against a throwaway database.
 
-### KI-029 | 2026-12-20 | Low — Prices during a job can't be tried end to end on the web yet (D-081)
-- The pages to send the price after inspection, the on-site price and extra work are built and unit-tested, but a
-  booking only reaches those steps (Inspection, Arrived, In progress) through travel and arrival, which come with
-  step 6.5. Action: check them in the browser during 6.5.
+### KI-030 | 2026-12-20 | Low — Gaps found while building doing-the-job pages (D-082)
+- Providers can report a problem only after the job is completed (API rule). There is no provider report for a
+  customer who doesn't show up or doesn't confirm handed-in work; "Contact support" is the way for now. Action: owner
+  to decide if providers need a no-show report (would need a backend change).
+- The support pages work in provider mode, but "My cases" links back to the customer Account page and a case's
+  booking link opens the customer booking page (shows "switch mode"). Action: give them provider links in 6.6 or 6.8.
+- The company member "extra work needed" page is unit-tested only; no sample company job reaches "in progress" yet.
+  Action: try it with the company portal (6.6).
+
+### KI-029 | 2026-12-20 (updated) | Low — Some in-job price pages not yet tried in the browser (D-081, D-082)
+- 2026-12-20: extra work price tried end to end in the browser (sent, hand-in held while it waited, customer approved,
+  total rose). Still only unit-tested: the price after inspection (needs an inspection booking) and the on-site price
+  for "starting from" services (no sample service is priced that way). Action: try them in the 6.8 exit check.
+- Browser tests (2026-12-20): the screen-size test (63 page visits) can also run past its 4-minute limit on a slow
+  run; it passed when re-run alone (1.6 m). Action: raise its limit or split it in Phase 11.
 - Browser tests: the slowed-network loading test can time out on the customer quote form when Playwright has to
   start the API itself (cold start); it passes with the API already running. Action: start the API first, or raise
   that test's wait in Phase 11.

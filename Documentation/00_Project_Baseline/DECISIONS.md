@@ -1015,3 +1015,26 @@ Answers the colour part of OD-01 for now; a later brand (name, logo) changes tok
 - Why: uses the Phase 4 booking and quote endpoints as they are; no backend change. Company admins' member
   assignment (CO-06) stays with step 6.6.
 
+### D-082 | 2026-12-20 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 6.5: doing the job on the web
+- **Next step card (P-13):** the job page shows one main action for where the job is: **Start travel** (after a
+  confirm step; it tells the provider the customer then pays the visit fee if they cancel — D-012) → **arrival code**
+  → **Start inspection** or **Start work** → **Hand in work** → **completion code**. Waiting steps say who the job
+  waits on. The web never sends a status; each step is its own call, as the API offers (FR-BKS-004).
+- **Codes (P-14, P-15):** the provider types the 6 digits the customer reads out; English or Nepali digits both work.
+  A wrong code says how many tries are left and clears the box; expired or locked codes say to ask the customer for a
+  new one. Codes are never shown or kept on the provider side.
+- **"Starting from" services:** the API's allowed actions at "Arrived" don't say a fixed job still needs its on-site
+  price, so the web reads the service's price basis; for "starting from" it hides Start work and offers "Send on-site
+  price" until the customer approves it.
+- **Hand in (P-15):** `/work/jobs/{id}/submit` — up to 10 work photos (upload purpose WorkEvidence) and notes up to
+  500 characters; at least one photo or 10 characters of notes; confirm step. Blocked with a plain message while an
+  extra work price waits for the customer.
+- **Cancel, report, support (P-20):** `/work/jobs/{id}/cancel` uses the reasons from the cancel preview (provider list;
+  company admins also get "team member unavailable"); a note when the reason needs one; no fee is sent (providers
+  never pay one). `/work/jobs/{id}/report` after completion, with provider problem types (customer did not pay, rude or
+  unsafe, damage or accident, something else — codes from the existing problem list) and photos. "Contact support" and
+  "My support cases" use the existing support pages, which now open in either mode.
+- **Company members:** "More work needed? Tell your company admin" (`/work/jobs/{id}/flag`) sends an extra-work flag.
+- **History:** the job page shows the booking history in the provider's words ("You" for the provider side).
+- Why: uses the Phase 4 job-step endpoints as they are; no backend change.
+
