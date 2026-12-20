@@ -1038,3 +1038,36 @@ Answers the colour part of OD-01 for now; a later brand (name, logo) changes tok
 - **History:** the job page shows the booking history in the provider's words ("You" for the provider side).
 - Why: uses the Phase 4 job-step endpoints as they are; no backend change.
 
+
+### D-083 | 2026-12-20 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 6.6: company portal on the web
+- **Team (CO-03):** `/work/team` — tabs All · Can take jobs · Waiting for ID · Invited · Removed. Each member shows
+  phone, role (owner / admin / member), whether they can be given jobs and why not, ID check status, upcoming and
+  done job counts, and when they joined. Removing needs a reason and a confirm step; owners and yourself can't be
+  removed. Open invitations can be cancelled or sent again.
+- **Invite (CO-04):** `/work/team/invite` — mobile number (+977) and an optional name. If the number already has an
+  open invitation the page offers to send a new link.
+- **Accept an invitation (P-22):** `/invite/{token}` (the SMS link) opens without sign-in: company name, badges, how
+  long the link works and what joining means. Signed-out visitors sign in and come back to the same page. Joining has a
+  confirm step, switches to member mode and opens the member's ID check application. A pending invitation on "Work
+  with us" can be accepted in the app the same way.
+- **Company inbox (CO-05):** a company admin's "My jobs" has New · Needs action · Active · Past (company lists), with a
+  line saying what each job needs (choose a member, time nearly up, extra work asked for). Home shows New, Needs action
+  and Today tiles and a "Your team" link; Today lists the company's active jobs that start today.
+- **Assign / reassign (CO-06):** `/work/jobs/{id}/assign` lists active members; those who can't take the job are shown
+  but can't be picked, with the reason. Confirm step; a reassign can carry a note. The job page has "Choose team
+  member" as its next step and "Change team member" afterwards. Refusals from the server (off duty, day off, outside
+  hours, ID not approved, slot taken) are shown in plain words.
+- **Company preview (P-23):** the 6.3 Profile "Public view" already shows the company page as customers see it.
+- **Backend changes (small, found while building):**
+  - The team list now fills each member's upcoming and done job counts (they were always 0).
+  - A member who still holds active jobs can't be removed: `MEMBER_HAS_JOBS` (409) lists those jobs; the page links them.
+  - `GET /company/jobs/{id}` (CompanyAdmin): the job detail for an admin who doesn't do jobs; `GET /provider/jobs/{id}`
+    needs a worker who can take jobs, so an admin-only account was refused. Other companies' jobs answer "not found".
+  - The job detail carries `openExtraWorkFlags` (note, who, when) for company jobs, so the admin can read what the
+    member asked for. A new extra-work price sent from the website answers the oldest open note.
+  - Development sample data adds an approved sample company ("Sample Cleaners (sample)", cleaning only): admin
+    +9779800000111, member +9779800000112 (ID checked, can take jobs), member +9779800000113 (ID not checked).
+- **Website sign-in:** if renewing the sign-in gets a server error (API restarting or being updated) the website stays
+  signed in, as for a network failure; only the server refusing the renewal signs the person out.
+- Why: completes the company admin's day on the website with the Phase 3–4 company endpoints, adding only what the
+  browser check showed was missing.

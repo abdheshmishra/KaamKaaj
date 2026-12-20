@@ -198,7 +198,8 @@ Status: IN PROGRESS (started 2026-12-17). Step plan: D-076. Look: D-077.
 - [x] 6.2 Becoming a provider (P-01…P-09, CO-01, CO-02) — 2026-12-17, D-079.
 - [x] 6.3 Settings: profile, services, rates, areas, hours, days off — 2026-12-17, D-080.
 - [x] 6.4 Inbox and answers (P-10…P-12) — 2026-12-20, D-081. - [x] 6.5 Doing the job (P-13…P-15, P-20) — 2026-12-20, D-082.
-- [ ] 6.6 Company portal (CO-03…CO-06, P-22, P-23). - [ ] 6.7 Reviews received (P-19, P-24). - [ ] 6.8 Exit check.
+- [x] 6.6 Company portal (CO-03…CO-06, P-22, P-23) — 2026-12-20, D-083.
+- [ ] 6.7 Reviews received (P-19, P-24). - [ ] 6.8 Exit check.
 
 Original checklist:
 - [ ] Worker onboarding + document status. - [ ] Company admin/member management.

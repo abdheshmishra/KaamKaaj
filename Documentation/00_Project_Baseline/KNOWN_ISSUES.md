@@ -77,14 +77,24 @@ a second accept is refused, and the database refuses a second job for the same w
 The test set-up runs each test inside one database connection, so two requests can't truly run at once.
 Action (Phase 11 QA): add a load-style test with separate connections against a throwaway database.
 
+### KI-031 | 2026-12-20 | Low — Company portal: small gaps left after step 6.6 (D-083)
+- The admin reads a member's extra-work note but not the photos sent with it (the job detail carries the note only).
+  Action: show the photos too when the admin price page is next touched (needs the flag photos in the job detail).
+- Switching to provider mode from a page that asked for it goes to the provider home, not back to that page.
+  Action: return to the page in 6.8.
+- One backend test depends on the shared development data: `DevSampleDataTests.Sample_workers_can_be_found…`
+  expects all three sample workers free tomorrow at 10:00, but an old test booking of Sita's (WM-11505, in progress)
+  holds that time, so it finds 2 (355 of 356 pass). Not a code fault. Action: make the test pick a time with no
+  sample bookings, or clear old test bookings, in 6.8.
+
 ### KI-030 | 2026-12-20 | Low — Gaps found while building doing-the-job pages (D-082)
 - Providers can report a problem only after the job is completed (API rule). There is no provider report for a
   customer who doesn't show up or doesn't confirm handed-in work; "Contact support" is the way for now. Action: owner
   to decide if providers need a no-show report (would need a backend change).
 - The support pages work in provider mode, but "My cases" links back to the customer Account page and a case's
   booking link opens the customer booking page (shows "switch mode"). Action: give them provider links in 6.6 or 6.8.
-- The company member "extra work needed" page is unit-tested only; no sample company job reaches "in progress" yet.
-  Action: try it with the company portal (6.6).
+- ~~The company member "extra work needed" page is unit-tested only.~~ Tried 2026-12-20 (6.6, D-083): member Bikash
+  flagged extra work on WM-11590, the admin read the note, sent a price, and the job left "Needs action".
 
 ### KI-029 | 2026-12-20 (updated) | Low — Some in-job price pages not yet tried in the browser (D-081, D-082)
 - 2026-12-20: extra work price tried end to end in the browser (sent, hand-in held while it waited, customer approved,

@@ -4,6 +4,60 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-20 (48)
+Phase / milestone: Phase 6 — step 6.6 company portal
+Status: IN PROGRESS (Phase 6; steps 6.1–6.6 DONE)
+
+### Completed
+- Step 6.6 (D-083): company admins run their team and jobs on the website.
+  - Team page `/work/team` (members, ID check, can-take-jobs reason, job counts, remove with reason; invitations,
+    cancel, send again) and invite page `/work/team/invite`.
+  - Invitation link page `/invite/{token}` (works signed out; sign in and come back; join → member mode → ID check);
+    in-app joining from "Work with us".
+  - Company inbox: New · Needs action · Active · Past with what each job needs; home tiles and "Your team" link.
+  - Assign / reassign page: members who can't take the job are shown but can't be picked, with the reason.
+  - The admin reads a member's "extra work needed" note on the job page and sends a price that answers it.
+- Backend: team job counts filled; members holding jobs can't be removed (MEMBER_HAS_JOBS); `GET /company/jobs/{id}`
+  for admins who don't do jobs; open extra-work notes in the job detail; a sample company in the dev seed.
+- Website: a server error while renewing the sign-in no longer signs the person out.
+
+### Evidence
+- Backend, API stopped, `WM_TEST_DB` set: `dotnet build` → succeeded; `dotnet test` → **355 passed, 1 failed** of
+  356. The failure is `DevSampleDataTests.Sample_workers_can_be_found…`: an old in-progress test booking (WM-11505)
+  holds the time it searches, so it finds 2 sample workers, not 3 (dev data, KI-031). New or extended tests: team
+  counts + MEMBER_HAS_JOBS + admin job detail (another company gets "not found"); the admin sees the open note and it
+  clears once priced.
+- `dotnet run --project src/WorkerMarketplace.API -- seed-dev-data` → "Added the sample company: admin
+  +9779800000111, members +9779800000112 and +9779800000113 (ID not checked yet)."
+- Website (`Frontend/web`, Node 22): `npx tsc -b` → no errors; `npx oxlint src` → exit 0; `npx vitest run` →
+  19 files, **164 passed** (10 new in `src/work/company/company.test.tsx`, 1 new in `src/api/client.test.ts`);
+  `npm run build` → built.
+- API running: `npx playwright test` → **12 passed** (6.7 m), no failures.
+- Browser pane against the real API:
+  - Admin Ramesh (+…111): home tiles and "Your team"; the inbox New tab showed WM-11590 (cleaning booked by the
+    sample customer); accepted it; "Choose team member" → Bikash (Ramesh and Sunita shown but not pickable: ID not
+    approved) → confirm → "Team member chosen". Team page: removing Bikash refused with "still has jobs: WM-11590"
+    (a link). Invited 9800000114 → "Invitation sent by SMS"; the dev SMS log held the `/invite/…` link.
+  - Invitee (+…114, new number), 360 px, Nepali: link page while signed out → sign in → profile → back on the link
+    page → Join → member mode with the ID check application open. The admin's team list then showed "Gita Test".
+  - Member Bikash (+…112): sees only WM-11590 (Upcoming); job moved to "in progress" by script; the "More work
+    needed?" page sent a note. Admin: Needs action showed it as extra work asked for; the job page showed the note;
+    sent a Rs. 420 extra-work price → note gone, Needs action empty.
+  - Company Profile → Public view (P-23) shows the company as customers see it.
+
+### Found and fixed
+- Admin-only accounts couldn't open any job page (403) → `GET /company/jobs/{id}`.
+- The admin had no way to read the member's extra-work note → `openExtraWorkFlags`; the price now answers it.
+- Admin home "Today" was refused and the intro said "come here soon" → company list, new words.
+- Team rows: side column floated mid-row; tab labels wrapped on phones; chips misplaced on phones → fixed.
+- Sample member Bikash showed "ID check not started" → the seed adds his approved member check.
+- Restarting the API signed the browser out (the renewal got a proxy 5xx) → now stays signed in.
+
+### Next
+- Step 6.7: reviews received (P-19, P-24) — backend + web.
+
+---
+
 ## Session 2026-12-20 (47)
 Phase / milestone: Phase 6 — step 6.5 doing the job
 Status: IN PROGRESS (Phase 6; steps 6.1–6.5 DONE)
