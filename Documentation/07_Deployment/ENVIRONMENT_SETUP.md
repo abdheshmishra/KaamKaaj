@@ -110,9 +110,18 @@ Code in `Frontend/web` (see its README). Node 22 or later.
    `npm run e2e` in `Frontend/web` (details in its README). The browser is kept in
    `%LOCALAPPDATA%\ms-playwright`, not in the project.
 
-## Required before Phase 7
-- Node 22+ is fine for Vite. For Expo, check the current Expo SDK's supported Node version at that time.
-- Android Studio (emulator) and, for iOS builds, an Apple developer account / EAS Build.
+## Mobile apps (Phase 7, from 2026-12-21)
+Code in `Frontend/mobile` (see its README). Expo SDK 58, Node 22.
+1. Start the API (as above, port 5080). In Development the API also allows the app's browser view
+   (http://localhost:8081) to call it (CORS, Development only).
+2. `cd Frontend/mobile && npm install`, then `npm start` (customer app) or `npm run provider` (provider app).
+   - Quick look in the browser: press `w`, or open http://localhost:8081. If the wrong app shows after switching,
+     start again with `--clear` (the bundle is cached).
+   - On a phone: install Expo Go, scan the QR code, and set `EXPO_PUBLIC_API_URL` in `.env.local` to the PC's
+     network address (the phone cannot reach `localhost`). The Windows firewall must allow port 5080.
+3. Sign-in codes come from the same dev SMS file as the website. Sample workers sign in to the provider app.
+4. Still to install for step 7.7 (device checks): JDK 17, Android SDK command-line tools and an emulator image
+   (or Android Studio), and Maestro. iOS builds go through EAS Build and need the owner's Apple Developer account.
 
 ## Secrets policy
 - No secrets, connection strings with passwords, API keys, real ID documents or payment credentials in Git.

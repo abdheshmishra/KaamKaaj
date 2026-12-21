@@ -1,0 +1,45 @@
+import type { ConfigContext, ExpoConfig } from 'expo/config'
+
+/**
+ * One code base, two store apps (D-019, D-086). APP_VARIANT picks which one is built:
+ * - customer (default): book services; signs in as CustomerApp.
+ * - provider: workers, company admins and members; signs in as ProviderApp.
+ * Names, app ids and icons are working values until the brand is decided (OD-01).
+ */
+const variant = process.env.APP_VARIANT === 'provider' ? 'provider' : 'customer'
+
+const apps = {
+  customer: { name: 'Worker Marketplace', id: 'np.workermarketplace.customer', scheme: 'workermarketplace' },
+  provider: { name: 'WM Provider', id: 'np.workermarketplace.provider', scheme: 'workermarketplace-provider' },
+} as const
+
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
+  name: apps[variant].name,
+  slug: `worker-marketplace-${variant}`,
+  version: '0.1.0',
+  orientation: 'portrait',
+  icon: './assets/icon.png',
+  scheme: apps[variant].scheme,
+  userInterfaceStyle: 'light',
+  ios: { supportsTablet: true, bundleIdentifier: apps[variant].id },
+  android: {
+    package: apps[variant].id,
+    adaptiveIcon: {
+      backgroundColor: '#3448C5',
+      foregroundImage: './assets/android-icon-foreground.png',
+      backgroundImage: './assets/android-icon-background.png',
+      monochromeImage: './assets/android-icon-monochrome.png',
+    },
+    predictiveBackGestureEnabled: false,
+  },
+  web: { favicon: './assets/favicon.png', bundler: 'metro' },
+  plugins: [
+    'expo-router',
+    ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: '#3448C5' }],
+    'expo-secure-store',
+    'expo-font',
+  ],
+  experiments: { typedRoutes: true },
+  extra: { variant },
+})

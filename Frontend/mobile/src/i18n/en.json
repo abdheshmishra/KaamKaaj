@@ -1,0 +1,288 @@
+{
+  "app": {
+    "name": "Worker Marketplace",
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "bookings": "Bookings",
+    "account": "Account",
+    "workHome": "Home",
+    "jobs": "Jobs",
+    "providerBadge": "Provider",
+    "profile": "Profile"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "ne": "नेपाली"
+  },
+  "home": {
+    "title": "Find help at home",
+    "intro": "Book trusted workers for repairs, cleaning and more.",
+    "greeting": "Namaste, {{name}}",
+    "searchLabel": "Search services",
+    "searchPlaceholder": "e.g. tap, wiring, cleaning",
+    "searchOffline": "Search needs an internet connection.",
+    "categories": "Services",
+    "results": "Search results",
+    "noResults": "No services match '{{q}}'.",
+    "noCategories": "Services aren't available right now. Please check back later."
+  },
+  "account": {
+    "title": "Account",
+    "signOut": "Log out",
+    "signedOutCard": "Sign in to see your bookings and account.",
+    "editProfile": "Edit profile",
+    "menu": {
+      "bookings": "My bookings",
+      "addresses": "Addresses",
+      "switchRole": "Switch to provider mode",
+      "workWithUs": "Work with us",
+      "reviews": "My reviews",
+      "cases": "My cases"
+    }
+  },
+  "state": {
+    "loading": "Loading…",
+    "offline": "You're offline. Some information may be out of date, and changes can't be saved until you're back online.",
+    "errorTitle": "Something went wrong",
+    "errorBody": "Please try again. If it keeps happening, contact support and quote this reference:",
+    "retry": "Try again",
+    "forbiddenTitle": "You don't have access to this",
+    "notFoundTitle": "We couldn't find this",
+    "goHome": "Go to home",
+    "goBack": "Go back"
+  },
+  "common": {
+    "back": "Back",
+    "sending": "Sending…",
+    "checking": "Checking…",
+    "saving": "Saving…",
+    "deleting": "Deleting…",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "keep": "Keep it",
+    "retry": "Try again"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "We couldn't reach the server. Check your connection and try again.",
+    "rateLimited": "Too many requests. Please wait a moment and try again.",
+    "rateLimitedFor": "Too many requests. Try again in {{time}}.",
+    "changed": "This was changed somewhere else. Reload the page to see the latest version.",
+    "unavailable": "We couldn't send the code right now. Please try again in a few minutes.",
+    "checkAndRetry": "Please check your details and try again.",
+    "field": {
+      "REQUIRED": "This is required.",
+      "MIN_LENGTH": "Please enter at least 2 characters.",
+      "MAX_LENGTH": "This is too long.",
+      "EMAIL_INVALID": "Enter a valid email address.",
+      "INVALID_VALUE": "This value is not valid.",
+      "INVALID_FORMAT": "This format is not valid.",
+      "MIN_LENGTH_3": "Please enter at least 3 characters.",
+      "AGE_UNDER_18": "You must be 18 or older.",
+      "OWN_PHONE": "Use someone else’s number, not your own.",
+      "UPLOAD_INVALID": "This file can’t be used. Please upload it again.",
+      "FILE_REJECTED": "This file was rejected. Please upload a different one.",
+      "PHONE_INVALID": "Enter a valid Nepal mobile number.",
+      "AREA_NOT_ENABLED": "This ward is not open right now.",
+      "SERVICE_INACTIVE": "This service is not open for sign-up now.",
+      "DATE_IN_PAST": "Choose today or a later date.",
+      "END_BEFORE_START": "The end date must be on or after the start.",
+      "RANGE_TOO_LONG": "Up to 30 days at a time."
+    }
+  },
+  "status": {
+    "restrictedBlocked": "Not available while your account is restricted.",
+    "restrictedBanner": "Your account is restricted. You can't make new bookings or quote requests.",
+    "details": "Details",
+    "chip": {
+      "restricted": "Restricted",
+      "suspended": "Suspended",
+      "closed": "Closed"
+    },
+    "title": {
+      "restricted": "Your account is restricted",
+      "suspended": "Your account is suspended",
+      "closed": "This account is closed"
+    },
+    "noReason": "Contact support for details.",
+    "canStillDo": "What you can still do",
+    "allowed": {
+      "restricted": [
+        "View your bookings",
+        "Chat and pay on active bookings",
+        "Report problems",
+        "Contact support"
+      ],
+      "suspended": [
+        "Pay outstanding amounts",
+        "Contact support"
+      ]
+    },
+    "supportHours": "Support: 9:00–18:00 every day.",
+    "goToBookings": "Go to my bookings"
+  },
+  "signIn": {
+    "title": "Enter your mobile number",
+    "intro": "We'll send a 6-digit code by SMS.",
+    "reason": {
+      "bookings": "Sign in to see your bookings.",
+      "account": "Sign in to see your account.",
+      "booking": "Sign in to send your booking request. Your choices are kept.",
+      "quotes": "Sign in to ask for quotes."
+    },
+    "phoneLabel": "Mobile number",
+    "phoneInvalid": "Enter a 10-digit Nepal mobile number starting with 97 or 98.",
+    "offline": "Connect to the internet to receive a code.",
+    "sendCode": "Send code",
+    "legal": "By continuing you agree to our"
+  },
+  "legal": {
+    "title": "Help & policies",
+    "terms": "Terms of service",
+    "privacy": "Privacy policy",
+    "pending": "This text is being prepared and will be published before the service opens."
+  },
+  "code": {
+    "title": "Enter the code",
+    "sentTo": "Sent to {{phone}}.",
+    "changeNumber": "Change number",
+    "label": "6-digit code",
+    "expiresIn": "Code expires in {{time}}",
+    "verify": "Verify",
+    "resendIn": "Resend code in {{time}}",
+    "resend": "Resend code",
+    "expired": "This code has expired. Request a new one.",
+    "wrong": "Incorrect code.",
+    "wrongWithAttempts_one": "Incorrect code. {{count}} attempt left.",
+    "wrongWithAttempts_other": "Incorrect code. {{count}} attempts left.",
+    "tooManyAttempts": "Too many wrong attempts. Request a new code.",
+    "closed": "This account is closed."
+  },
+  "completeProfile": {
+    "title": "Tell us about you",
+    "phone": "Signed in as {{phone}}",
+    "adult": "I am 18 years or older",
+    "terms": "I agree to the Terms of service and Privacy policy",
+    "required": "You must be 18 or older and accept the terms to use this service."
+  },
+  "profile": {
+    "title": "My profile",
+    "fullName": "Full name",
+    "email": "Email (optional)",
+    "emailHelper": "Never shown to providers.",
+    "phone": "Mobile number",
+    "phoneHelper": "Changing your number will be available later.",
+    "save": "Save changes",
+    "saved": "Profile saved.",
+    "language": "Preferred language"
+  },
+  "welcome": {
+    "title": "Welcome",
+    "trust1": "Providers checked before they can take jobs",
+    "trust2": "See the price before you book",
+    "trust3": "Pay after the work is done",
+    "signIn": "Sign in",
+    "browse": "Browse services"
+  },
+  "roles": {
+    "title": "Continue as",
+    "current": "Current",
+    "workWithUs": "Want to offer your services?",
+    "name": {
+      "Customer": "Customer",
+      "IndividualWorker": "Provider — individual",
+      "CompanyAdmin": "Company admin",
+      "CompanyMember": "Team member"
+    },
+    "continue": "Continue",
+    "continueAs": "Continue as {{role}}",
+    "about": {
+      "Customer": "Book services and follow your bookings.",
+      "IndividualWorker": "Answer requests, go on duty and do jobs.",
+      "CompanyAdmin": "Run your company: team, jobs and settings.",
+      "CompanyMember": "Do the jobs your company gives you."
+    },
+    "startApplication": "Apply to work with us"
+  },
+  "work": {
+    "kicker": "Provider mode",
+    "title": "Your work",
+    "adminIntro": "See new company jobs, choose who does each one and look after your team.",
+    "duty": {
+      "on": "You are on duty — new requests can reach you.",
+      "off": "You are off duty — no new requests.",
+      "goOn": "Go on duty",
+      "goOff": "Go off duty"
+    },
+    "tab": {
+      "inbox": "New",
+      "today": "Today",
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "todayTitle": "Today's jobs",
+    "jobsTitle": "My jobs",
+    "empty": {
+      "inbox": "No new requests right now.",
+      "offDuty": "You are off duty, so new requests do not reach you.",
+      "today": "No jobs today.",
+      "upcoming": "No upcoming jobs.",
+      "past": "No past jobs yet.",
+      "notApproved": "You can get jobs once your application is approved."
+    },
+    "quoteRequests": "Quote requests",
+    "bookingRequests": "Booking requests",
+    "quoteRequest": "Quote request",
+    "area": "{{municipality}}-{{ward}}",
+    "customer": "Customer: {{name}}",
+    "member": "Team member: {{name}}",
+    "answerBy": "Answer by {{time}}",
+    "openUntil": "Open until {{time}}",
+    "budget": "Budget up to {{money}}",
+    "response": {
+      "Pending": "Not answered",
+      "Quoted": "Quote sent",
+      "Submitted": "Quote sent",
+      "Declined": "Declined",
+      "InspectionOffered": "Inspection offered"
+    },
+    "loadMore": "Load more"
+  },
+  "mode": {
+    "notProviderTitle": "This part is for providers",
+    "notProviderBody": "Your account is not a provider account yet. Apply to offer your services.",
+    "needProviderTitle": "Switch to provider mode",
+    "needProviderBody": "This page is part of provider mode. Switch to see your jobs.",
+    "needCustomerTitle": "Switch to customer mode",
+    "needCustomerBody": "You are in provider mode. Switch to customer mode to book and see your bookings.",
+    "switchToProvider": "Switch to provider mode",
+    "switchToCustomer": "Switch to customer mode",
+    "backToWork": "Back to my jobs",
+    "noCustomerBody": "This page is for customers. Your account works in provider mode only."
+  },
+  "mobile": {
+    "comingSoon": "This part of the app comes in a later update. Use the website for now.",
+    "tryAgainLater": "Try again",
+    "signInTitle": "Sign in",
+    "providerApp": "Provider app",
+    "useWebsite": "Open the website"
+  },
+  "bookings": {
+    "title": "My bookings",
+    "empty": "You have no bookings yet.",
+    "emptyAction": "Find a service",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "cancelled": "Cancelled",
+    "actionNeeded": "Action needed",
+    "empty_upcoming": "No upcoming bookings.",
+    "empty_past": "No past bookings yet.",
+    "empty_cancelled": "No cancelled bookings."
+  }
+}

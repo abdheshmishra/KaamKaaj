@@ -15,6 +15,9 @@ namespace WorkerMarketplace.API.Foundation;
 /// </summary>
 public static class ApiFoundationExtensions
 {
+    /// <summary>Development only: lets the mobile app's browser view (Expo web on port 8081) call the API.</summary>
+    internal const string DevAppCorsPolicy = "DevMobileAppWeb";
+
     public static IServiceCollection AddApiFoundation(this IServiceCollection services, IHostEnvironment environment)
     {
         ArgumentNullException.ThrowIfNull(environment);
@@ -35,6 +38,13 @@ public static class ApiFoundationExtensions
         // Swagger UI is only switched on in Development.
         if (environment.IsDevelopment())
         {
+            // The mobile app's browser view (Expo web, D-086) runs on another port during development. No CORS at all
+            // outside Development: the web apps call the API through their own host, and phones don't need it.
+            services.AddCors(options => options.AddPolicy(DevAppCorsPolicy, policy => policy
+                .WithOrigins("http://localhost:8081", "http://127.0.0.1:8081")
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .WithExposedHeaders("ETag", "Retry-After", "X-Correlation-Id")));
             services.AddEndpointsApiExplorer();
             services.AddSwaggerGen(options => options.SwaggerDoc("v1", new OpenApiInfo
             {
@@ -66,6 +76,11 @@ public static class ApiFoundationExtensions
                 new LogEventProperty("StatusCode", new ScalarValue(status)),
                 new LogEventProperty("Elapsed", new ScalarValue(elapsed)),
             ]);
+        if (app.Environment.IsDevelopment())
+        {
+            app.UseCors(DevAppCorsPolicy);
+        }
+
         app.UseExceptionHandler();
         app.UseStatusCodePages(); // empty 404/405/415 responses become Problem Details too
 
