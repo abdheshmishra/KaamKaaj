@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-20 (Phase 6 — steps 6.1 provider mode, 6.2 becoming a provider, 6.3 settings, 6.4 answers, 6.5 doing the job, 6.6 company portal DONE)
+Last updated: 2026-12-21 (Phase 6 — steps 6.1 provider mode, 6.2 becoming a provider, 6.3 settings, 6.4 answers, 6.5 doing the job, 6.6 company portal, 6.7 reviews received DONE)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -89,7 +89,13 @@ Full truth: `PROJECT_CONTEXT.md`.
     counts, MEMBER_HAS_JOBS, `GET /company/jobs/{id}`, `openExtraWorkFlags`, sample company in the dev seed. A server
     error during sign-in renewal no longer signs the person out. 164 web tests; 355/356 backend (KI-031)
     (PROGRESS_LOG session 48).
-  - Next: 6.7 reviews received, then 6.8 exit check, as D-076 lists.
+  - Step 6.7 DONE (D-084): reviews received `/work/reviews` (from Profile) — summary with star bars, every review,
+    "Done by {member}" for company admins, hidden reviews and replies marked, one public reply with a confirm step;
+    members see only their own jobs' reviews, read-only. Backend: `GET /provider/reviews` (new `ProviderReviews`
+    access rule), `POST /provider/reviews/{id}/reply`. Fixed on the way: completed company jobs now name the member
+    who did them; opening the website while the API restarts no longer hangs on "Loading…". 172 web tests; 359/359
+    backend (PROGRESS_LOG session 49).
+  - Next: 6.8 exit check, as D-076 lists.
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
   - Step 4.2 DONE: fixed-price bookings — price preview, request, accept / decline, answer timer (background job),
@@ -125,27 +131,29 @@ Full truth: `PROJECT_CONTEXT.md`.
   Quoted, inspection and "starting from" jobs work from request to completion, including extra work. Cancellation
   works (fees recorded, not collected). Problem reports open dispute cases, but nobody can read or resolve a case yet
   (KI-022). No payments, reviews or events yet. Location rows are empty (KI-009).
-- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031.
+- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031, KI-032.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window). This PC builds with SDK 9.0.124 (KI-021 resolved). KI-023: no test sends
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Phase 6 step 6.7 — reviews received (P-19 provider's reviews and replies, P-24) on the backend and web, as D-076
-   plans. Start the `api` preview server before `npx playwright test`; stop it before `dotnet test`. Node 22 is at
+1. Phase 6 step 6.8 — exit check, as D-076 plans: Playwright — a worker takes a request through to hand-in while the
+   customer side runs in a second browser; company boundaries; a worker can't change approved prices or skip status
+   steps; all provider screens at 3 sizes with loading / empty / error / offline states. Also the KI-031 items
+   marked "in 6.8". Start the `api` preview server before `npx playwright test`; stop it before `dotnet test`. Node 22 is at
    `C:\Users\ACER\tools\node22` (not on PATH). Dev accounts: customer +9779800000151; sample workers Sita S.
    +9779800000101, Hari T. +9779800000102, Maya G. +9779800000103; sample company "Sample Cleaners (sample)": admin
    Ramesh +9779800000111, member Bikash +9779800000112 (can take jobs), member Sunita +9779800000113 (ID not
    checked), joined member Gita +9779800000114 (ID check draft); test applicants +9779800000171 and +9779800000172.
    Dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour; about a minute between
    codes). Sample workers sign in in customer mode (KI-026). Test bookings: WM-11504 (completed, case CS-1091),
-   WM-11505 (in progress), WM-11509 (cancelled), WM-11590 (company cleaning, Bikash, in progress, extra-work price
-   waiting for the customer).
-2. Owner: look over D-067…D-083 (D-076 plan, D-077 colours, D-078…D-083 were approved on your behalf); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
+   WM-11505 (in progress), WM-11509 (cancelled), WM-11590 (company cleaning, Bikash, completed, 5-star
+   review with the company's reply). Sample worker Hari T. has 12 reviews (no replies).
+2. Owner: look over D-067…D-084 (D-076 plan, D-077 colours, D-078…D-084 were approved on your behalf); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 6 with step 6.6 only."
+then continue Phase 6 with step 6.8 (exit check) only."

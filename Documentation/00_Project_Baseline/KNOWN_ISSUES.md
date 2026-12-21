@@ -4,6 +4,13 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-032 | 2026-12-21 | Low — Reviews received: what step 6.7 leaves for later (D-084)
+- No notice when a new review arrives ("New review" push or message): notifications come in Phase 8.
+- Hiding and showing reviews and replies (with a reason) is for the admin tools (Phase 10); until then the "hidden"
+  marks can only be seen with data changed in the database.
+- The team list still sends no rating for each member (`ratingAverageOnJobs` is always empty), so CO-03 shows none.
+  Action: fill it from the member's visible reviews when the team page is next touched.
+
 ### KI-001 | 2026-11-30 (updated) | Risk, no longer blocking — building on .NET 9 instead of .NET 10 (D-031)
 Not blocking: Phase 2 will use the installed SDK 9.0.101, pinned by `global.json`. Remaining risk: .NET 9 support is
 ending/ended (Nov 2026) and 9.0.101 is an early patch. Upgrade to .NET 10 LTS when allowed (change `global.json`
@@ -84,8 +91,9 @@ Action (Phase 11 QA): add a load-style test with separate connections against a 
   Action: return to the page in 6.8.
 - One backend test depends on the shared development data: `DevSampleDataTests.Sample_workers_can_be_found…`
   expects all three sample workers free tomorrow at 10:00, but an old test booking of Sita's (WM-11505, in progress)
-  holds that time, so it finds 2 (355 of 356 pass). Not a code fault. Action: make the test pick a time with no
-  sample bookings, or clear old test bookings, in 6.8.
+  held that time, so it found 2 (355 of 356 passed). Not a code fault. 2026-12-21: passes again (359 of 359) because
+  that day has passed, but any new sample booking for "tomorrow 10:00" can break it again. Action: make the test pick
+  a time with no sample bookings in 6.8.
 
 ### KI-030 | 2026-12-20 | Low — Gaps found while building doing-the-job pages (D-082)
 - Providers can report a problem only after the job is completed (API rule). There is no provider report for a

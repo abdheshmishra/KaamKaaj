@@ -4,6 +4,49 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-21 (49)
+Phase / milestone: Phase 6 — step 6.7 reviews received
+Status: IN PROGRESS (Phase 6; steps 6.1–6.7 DONE)
+
+### Completed
+- Step 6.7 (D-084): providers see and answer their reviews on the website.
+  - `/work/reviews` from Profile: summary card (average or "New", count, a bar per star), every review newest first
+    with the customer's first name, service and a link to the job; company admins see "Done by {member}".
+  - One public reply per review: box with counter and "public, can't be changed" note, then a confirm step.
+  - Hidden reviews (no comment, not counted) and hidden replies (with the reason) are marked.
+  - Members get "Reviews of my jobs": own jobs only, read-only, "These reviews count for {company}".
+- Backend: `GET /provider/reviews` (new `ProviderReviews` access rule) and `POST /provider/reviews/{id}/reply`
+  (`REPLY_EXISTS`, `REPLY_NOT_ALLOWED` for hidden reviews).
+- Fixed after the browser check: a completed company job now names the member who did it (it said "Not assigned yet,
+  choose by …"); opening the website while the API restarts now tries the sign-in renewal again instead of showing
+  "Loading…" for good.
+
+### Evidence
+- Backend, API stopped, `WM_TEST_DB` set: `dotnet test` → **359 passed, 0 failed** (3 new tests in
+  `ProviderReviewTests`: worker list + reply once + length rules + other worker 404 + customer 403 + reply public;
+  company admin with member names, member sees own visible reviews only and gets 403 on reply, other company 404,
+  hidden review refused and not counted, hidden reply marked for the admin and left out for the member and public,
+  completed job still names the member; customers and signed-out people refused). The dev-data test from KI-031
+  passes again.
+- Web (`Frontend/web`, Node 22): `npx tsc -b` → clean; `npx oxlint src` → exit 0; `npx vitest run` → **20 files,
+  172 passed** (6 new in `reviews/received.test.tsx`, 2 new in `api/client.test.ts`); `npm run build` → built.
+- `npx playwright test` (API running): first run 11 passed, 1 failed — "every screen shows a loading state" timed out
+  on the customer quote form (still loading after 10 s with every call slowed by 1.5 s); that test alone then
+  passed, and a second full run gave **12 passed (5.4 m)**. Treated as a one-off slowdown; watch it in 6.8.
+- Browser check against the real API (dev data): finished WM-11590 (customer approved the Rs. 420 extra work, Bikash
+  handed in, completion code) and the customer gave 5 stars. As admin Ramesh: Reviews showed "New", 1 review, the
+  5-star bar full, "Done by Bikash"; posted a reply through the confirm step; the Reply button went; the reply shows
+  on the public company page; the job link opens the job, which now names Bikash. API: Bikash's list has only that
+  review with no reply action, and his reply is refused (403). As Bikash at 360 px in Nepali: "मेरा कामका
+  समीक्षाहरू" with the company's reply and no Reply button; the job link opens his completed job. Stopped the API,
+  reloaded, started it again: the page came back by itself after 3 failed renewals (network log).
+
+### Not done / next
+- 6.8 exit check. Gaps logged: KI-032 (no new-review notice until Phase 8, hiding reviews needs the admin tools, member
+  rating on the team list still empty).
+
+---
+
 ## Session 2026-12-20 (48)
 Phase / milestone: Phase 6 — step 6.6 company portal
 Status: IN PROGRESS (Phase 6; steps 6.1–6.6 DONE)

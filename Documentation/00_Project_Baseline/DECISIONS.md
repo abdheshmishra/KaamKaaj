@@ -1071,3 +1071,32 @@ Answers the colour part of OD-01 for now; a later brand (name, logo) changes tok
   signed in, as for a network failure; only the server refusing the renewal signs the person out.
 - Why: completes the company admin's day on the website with the Phase 3–4 company endpoints, adding only what the
   browser check showed was missing.
+
+### D-084 | 2026-12-21 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 6.7: reviews received on the web
+- **One page for both screens:** `/work/reviews`, reached from Profile ("Reviews" for workers and company admins,
+  "Reviews of my jobs" for members). It shows P-19 or P-24 from what the server says the caller is (`scope`).
+- **P-19 (individual worker, company admin):** a summary card (the average, or "New" below 3 reviews as everywhere
+  else, the count, and a bar for each number of stars), then every review newest first with stars, comment, the
+  customer's first name, service and booking number (links to the job). Company admins also see "Done by {member}".
+  Hidden reviews are listed with "This review was hidden by our team" and no comment, and are not counted. "Reply"
+  opens a box (2–500 characters, counter, "public and can't be changed" note), then a confirm step; once sent the
+  reply shows under the review and the button goes. A hidden reply is marked, with the reason where one was given.
+- **P-24 (company member):** only visible reviews of the member's own jobs, the company's reply if any, figures for
+  their own jobs only, "These reviews count for {company}"; no reply.
+- **Backend:** `GET /provider/reviews` and `POST /provider/reviews/{id}/reply` as API_BOOKINGS_COMMUNICATION §11 drafts.
+  - New access rule `ProviderReviews` for the list: approved individual workers and company admins, or company
+    members with an active membership. (The draft said "ProviderWorker or CompanyAdmin"; ProviderWorker would shut
+    out a member who can't take jobs right now, and reading one's reviews doesn't need that.)
+  - Reply uses the `Provider` rule (workers and company admins). Another provider's review answers "not found".
+    `REPLY_EXISTS` (409) for a second reply; `REPLY_NOT_ALLOWED` (422) for a hidden review (not in the draft). The
+    reply is trimmed and stored as written; it is never changed (append-only table).
+  - The summary is worked out from the visible reviews each time, so it always matches the list.
+- **Found in the browser check and fixed:**
+  - A completed company job said "Not assigned yet — choose a team member by …": completion ends the member's
+    assignment, and the job views looked only at open assignments. They now name the member whose assignment
+    finished the job (company admin and customer views); the "choose by" reminder never shows on finished jobs.
+  - Opening the website while the API was restarting left the page on "Loading…" for good (since D-083 kept the
+    session on a server error, nothing tried again). On page load the website now tries again after 1, 2, 4 and 8
+    seconds; if the API is still unreachable it continues signed out, and the cookie is kept for the next reload.
+- No new tools or libraries. Why: P-19 and P-24 are the last provider screens Phase 6 plans before the exit check.
+
