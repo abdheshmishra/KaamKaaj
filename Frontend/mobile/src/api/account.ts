@@ -39,6 +39,39 @@ export interface Profile {
   status: UserStatus
 }
 
+export interface Address {
+  addressId: string
+  label: string
+  ward: {
+    wardId: number
+    wardNo: number
+    municipality: { municipalityId: number; name: string }
+    district: { districtId: number; name: string }
+    isEnabled: boolean
+  }
+  streetLandmark: string
+  hasPin: boolean
+  isDefault: boolean
+  etag: string
+}
+
+export interface AddressInput {
+  label: string
+  wardId: number
+  streetLandmark: string
+  isDefault: boolean
+}
+
+export type GeoLevel = 'Province' | 'District' | 'Municipality' | 'Ward'
+
+export interface GeoArea {
+  id: number
+  name: string
+  nameEn: string
+  wardNo?: number
+  isEnabled?: boolean
+}
+
 const deviceIdKey = 'wm.deviceId'
 
 /** A random id for this install, so the API can limit codes per device. Not secret. */
@@ -94,4 +127,23 @@ export const accountApi = {
         ageConfirmed18: true,
       },
     }),
+
+  addresses: () => api<{ items: Address[] }>('/me/addresses'),
+
+  address: (id: string) => api<Address>(`/me/addresses/${id}`),
+
+  addAddress: (input: AddressInput, idempotencyKey: string) =>
+    api<Address>('/me/addresses', { method: 'POST', body: input, idempotencyKey }),
+
+  updateAddress: (id: string, input: AddressInput, etag: string) =>
+    api<Address>(`/me/addresses/${id}`, { method: 'PUT', body: input, ifMatch: `"${etag}"` }),
+
+  deleteAddress: (id: string) => api<void>(`/me/addresses/${id}`, { method: 'DELETE' }),
+
+  /** Areas open for bookings, one level at a time (Province → District → Municipality → Ward). */
+  areas: (level: GeoLevel, parentId?: number) =>
+    api<{ items: GeoArea[] }>(
+      `/geo/areas?level=${level}${parentId === undefined ? '' : `&parentId=${parentId}`}&enabledOnly=true`,
+      { auth: false },
+    ),
 }

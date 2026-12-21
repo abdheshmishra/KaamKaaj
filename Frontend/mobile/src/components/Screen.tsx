@@ -1,8 +1,11 @@
+import { router } from 'expo-router'
+import { ChevronLeft } from 'lucide-react-native'
 import type { ReactNode } from 'react'
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
+import { useTranslation } from 'react-i18next'
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context'
 import { useOnline } from '../lib/useOnline'
-import { color, pagePadding, space } from '../theme'
+import { color, pagePadding, space, touchTarget } from '../theme'
 import { AppText } from './AppText'
 import { OfflineBanner } from './States'
 
@@ -14,23 +17,36 @@ export interface ScreenProps {
   refreshing?: boolean
   /** Screens under a tab bar don't pad the bottom edge (the bar does). */
   edges?: Edge[]
+  /** A "Back" link above the title, for screens opened on top of a tab. */
+  back?: boolean
+  /** Kept under the scrolling content, e.g. the main action of a form. */
+  footer?: ReactNode
 }
 
 /**
  * The frame of every screen: safe areas, the offline notice, a scrolling column with the page padding and the
  * screen title as a heading.
  */
-export function Screen({ title, children, onRefresh, refreshing = false, edges = ['top'] }: ScreenProps) {
+export function Screen({ title, children, onRefresh, refreshing = false, edges = ['top'], back, footer }: ScreenProps) {
   const online = useOnline()
+  const { t } = useTranslation()
   return (
     <SafeAreaView style={styles.safe} edges={edges}>
       {!online && <OfflineBanner />}
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"
         refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh}
           colors={[color.primary]} tintColor={color.primary} /> : undefined}>
+        {back && (
+          <Pressable accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+            style={styles.back} hitSlop={8} testID="back">
+            <ChevronLeft color={color.primary} size={22} />
+            <AppText variant="bodyStrong" tone="primary">{t('common.back')}</AppText>
+          </Pressable>
+        )}
         {title && <AppText variant="h1">{title}</AppText>}
         <View style={styles.body}>{children}</View>
       </ScrollView>
+      {footer && <View style={styles.footer}>{footer}</View>}
     </SafeAreaView>
   )
 }
@@ -39,4 +55,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: color.bg },
   content: { padding: pagePadding, gap: space[4], paddingBottom: space[10] },
   body: { gap: space[4] },
+  back: { flexDirection: 'row', alignItems: 'center', minHeight: touchTarget, alignSelf: 'flex-start', marginLeft: -space[1] },
+  footer: { padding: pagePadding, paddingTop: space[3], borderTopWidth: 1, borderTopColor: color.border,
+    backgroundColor: color.surface, gap: space[2] },
 })

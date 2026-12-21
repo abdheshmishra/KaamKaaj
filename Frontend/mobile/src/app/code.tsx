@@ -6,7 +6,7 @@ import type { TFunction } from 'i18next'
 import { accountApi } from '../api/account'
 import { ApiError } from '../api/client'
 import { session } from '../api/session'
-import { homeFor } from '../auth/afterSignIn'
+import { finishSignIn } from '../auth/afterSignIn'
 import { pendingSignIn, type PendingSignIn } from '../auth/pendingSignIn'
 import { meKey } from '../auth/useMe'
 import { AppText } from '../components/AppText'
@@ -43,8 +43,7 @@ function CodeForm({ initial }: { initial: PendingSignIn }) {
       await session.signIn(tokens.accessToken, tokens.accessTokenExpiresAtUtc, tokens.refreshToken)
       pendingSignIn.set(null)
       const me = await queryClient.fetchQuery({ queryKey: meKey, queryFn: accountApi.me })
-      router.dismissAll()
-      router.replace(homeFor(me))
+      finishSignIn(me)
     },
     onError: (error) => {
       if (error instanceof ApiError && (error.code === 'OTP_ATTEMPTS_EXCEEDED' || error.code === 'OTP_EXPIRED')) setBlocked(true)

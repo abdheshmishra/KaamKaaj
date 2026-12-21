@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { accountApi, type Me, type Profile } from '../api/account'
 import { useSession } from '../api/session'
-import { homeFor } from '../auth/afterSignIn'
+import { finishSignIn, homeFor } from '../auth/afterSignIn'
 import { meKey, useMe, useSignOut } from '../auth/useMe'
 import { AppText } from '../components/AppText'
 import { Banner } from '../components/Banner'
@@ -18,7 +18,7 @@ import { errorText, fieldErrorText } from '../lib/errorText'
 import { formatPhone } from '../lib/phone'
 import { useOnline } from '../lib/useOnline'
 
-const profileKey = ['profile'] as const
+import { profileKey } from '../api/queryKeys'
 
 /** A-03 Complete basic profile: name, language, 18+ and terms (FR-CUS-001, FR-AUTH-015, D-025). */
 export default function CompleteProfile() {
@@ -58,7 +58,7 @@ function ProfileForm({ me, profile, etag, onSaved }: { me: Me; profile: Profile;
       onSaved()
       const fresh = await queryClient.fetchQuery({ queryKey: meKey, queryFn: accountApi.me })
       await queryClient.invalidateQueries({ queryKey: profileKey })
-      router.replace(homeFor(fresh))
+      finishSignIn(fresh)
     },
   })
 

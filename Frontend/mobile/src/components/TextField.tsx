@@ -20,7 +20,7 @@ export function TextField({ label, error, helper, prefix, ...input }: TextFieldP
         {prefix && <AppText tone="muted" style={styles.prefix}>{prefix}</AppText>}
         <TextInput accessibilityLabel={label} accessibilityHint={error ?? helper} placeholderTextColor={color.textMuted}
           maxFontSizeMultiplier={1.3}
-          style={[styles.input, { fontFamily: i18n.language === 'ne' ? fontFamily.neRegular : fontFamily.regular }]}
+          style={[styles.input, input.multiline && styles.multiline, { fontFamily: i18n.language === 'ne' ? fontFamily.neRegular : fontFamily.regular }]}
           {...input} />
       </View>
       {error ? <AppText variant="small" tone="danger" accessibilityLiveRegion="polite">{error}</AppText>
@@ -36,5 +36,6 @@ const styles = StyleSheet.create({
     borderColor: color.borderStrong, borderRadius: radius.sm, backgroundColor: color.surface, paddingHorizontal: space[3] },
   boxError: { borderColor: color.danger, borderWidth: 2 },
   prefix: { marginRight: space[2] },
-  input: { flex: 1, fontSize: 16, color: color.text, paddingVertical: space[2] },
+  multiline: { minHeight: 110, textAlignVertical: 'top' },
+  input: { flex: 1, minWidth: 0, fontSize: 16, color: color.text, paddingVertical: space[2] },
 })

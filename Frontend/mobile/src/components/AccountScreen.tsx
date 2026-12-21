@@ -1,6 +1,7 @@
 import { router } from 'expo-router'
 import Constants from 'expo-constants'
 import { useTranslation } from 'react-i18next'
+import { variant } from '../api/config'
 import { useSession } from '../api/session'
 import { useMe, useSignOut } from '../auth/useMe'
 import { formatPhone } from '../lib/phone'
@@ -12,7 +13,7 @@ import { Screen } from './Screen'
 import { SignInCard } from './SignInCard'
 import { ErrorState, LoadingState } from './States'
 
-/** Account tab of both apps (C-28 / P account): who is signed in, language, sign out. More comes with 7.2 and 7.4. */
+/** Account tab of both apps (C-28 / P account): who is signed in, language, sign out. Profile and (customer app) saved addresses; more comes with 7.3–7.5. */
 export function AccountScreen() {
   const { t } = useTranslation()
   const state = useSession()
@@ -29,6 +30,10 @@ export function AccountScreen() {
           <Card>
             <AppText variant="h2">{me.data.fullName}</AppText>
             <AppText tone="muted">{t(`roles.name.${me.data.activeRole}`)} · {formatPhone(me.data.phone)}</AppText>
+            <Button variant="link" label={t('account.editProfile')} onPress={() => router.push('/account/profile')} testID="edit-profile" />
+            {variant === 'customer' && (
+              <Button variant="link" label={t('account.menu.addresses')} onPress={() => router.push('/account/addresses')} testID="addresses" />
+            )}
           </Card>
         )}
       <Card>
