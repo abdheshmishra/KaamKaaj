@@ -1100,3 +1100,33 @@ Answers the colour part of OD-01 for now; a later brand (name, logo) changes tok
     seconds; if the API is still unreachable it continues signed out, and the cookie is kept for the next reload.
 - No new tools or libraries. Why: P-19 and P-24 are the last provider screens Phase 6 plans before the exit check.
 
+
+### D-085 | 2026-12-21 | ACCEPTED (owner handed approval to Claude, as D-068) — Phase 6 (provider web and company portal) done
+- **Exit rule met** (evidence PROGRESS_LOG session 50): a worker takes a request through to hand-in in the browser
+  while the customer follows and confirms in a second browser; company boundaries; a worker can't set a rate outside
+  the approved range or skip a job step; every provider screen at phone, tablet and desktop with loading, empty,
+  error and offline states.
+- **Browser tests** (`Frontend/web/e2e`, same Playwright as D-075, nothing new installed):
+  - `provider-job.spec.ts`: Sita S. (sample) accepts, starts travel, enters the customer's arrival code (a wrong code
+    is refused first), starts work and hands in with notes; the customer, in a second browser, sees each step, reads
+    the notes on "Check the work" and confirms; the job ends under Past for the worker.
+  - `provider-rules.spec.ts` (through the API, as signed in on the website): an individual worker gets 403 on company
+    pages and "not found" on company jobs; a company admin gets "not found" on another provider's job; a member gets
+    403 on team and assigning and sees only jobs given to them; reviews stay with their provider. Rates above or below
+    the approved range get `RATE_OUT_OF_RANGE` and nothing changes. Before accepting nothing can happen, and the
+    customer can't accept; after accepting, arrival, start work, hand-in and completion are all refused (409) until
+    their turn; a fixed-price job takes no new price; the job page offers only the next step. The test job is then
+    cancelled by the worker.
+  - `provider-screens.spec.ts`: 11 worker screens and 10 company admin screens (with a real job, price request and
+    assign page) at 3 sizes, slowed, failing and offline; empty job tabs, reviews, days off and team.
+  - The size and state checks moved to `e2e/screen-checks.ts`, shared by customer and provider tests. Each run adds a
+    completed booking for Sita and a cancelled one, both marked "E2E check".
+  - Sign-ins: the setup keeps three saved sign-ins (customer; Sita in provider mode; Ramesh as company admin) and
+    reuses them while they work, as D-075 did for the customer.
+- **Found by the tests and fixed:**
+  - "Check the work" (C-18) did not show the provider's notes or when the work was handed in, which the screen spec
+    asks for. The customer booking detail now has `workNotes` (from the hand-in in the status history) and
+    `workSubmittedAtUtc`; the page shows "Notes from {name}" and "Handed in {time}".
+- **KI-031 items planned for 6.8:** "Switch to provider mode" now stays on the page that asked for it; the dev-data
+  test looks for a free hour over three days instead of only tomorrow 10:00.
+- Why: D-076 sets this as the Phase 6 exit. Next is Phase 7 (mobile apps), which gets its own step plan first.

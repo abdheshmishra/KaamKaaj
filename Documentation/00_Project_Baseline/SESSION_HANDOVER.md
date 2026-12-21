@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-21 (Phase 6 — steps 6.1 provider mode, 6.2 becoming a provider, 6.3 settings, 6.4 answers, 6.5 doing the job, 6.6 company portal, 6.7 reviews received DONE)
+Last updated: 2026-12-21 (Phase 6 — worker web and company portal DONE, exit check D-085; Phase 7 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -65,7 +65,7 @@ Full truth: `PROJECT_CONTEXT.md`.
   turn down prices on a booking — checked the same way (PROGRESS_LOG session 39). They can review a completed job
   within 14 days, see their reviews, and everyone sees a provider's reviews (PROGRESS_LOG session 40). They can make
   a complaint, report a no-show, contact support, follow their cases and reply (PROGRESS_LOG session 41).
-- Phase 6 — Worker web and company portal: **IN PROGRESS** (plan D-076, look D-077).
+- Phase 6 — Worker web and company portal: **DONE** 2026-12-21 (exit check D-085; plan D-076, look D-077).
   - New look DONE: indigo + marigold brand colours, gradient home band, coloured tiles (D-077; DESIGN_SYSTEM §2.1).
   - Step 6.1 DONE (D-078): provider mode in the same web app — A-04 role switch, `/work` home with on/off duty and
     counts, `/work/jobs` (New · Today · Upcoming · Past), `/work/account`; 107 web tests (PROGRESS_LOG session 43).
@@ -95,7 +95,13 @@ Full truth: `PROJECT_CONTEXT.md`.
     access rule), `POST /provider/reviews/{id}/reply`. Fixed on the way: completed company jobs now name the member
     who did them; opening the website while the API restarts no longer hangs on "Loading…". 172 web tests; 359/359
     backend (PROGRESS_LOG session 49).
-  - Next: 6.8 exit check, as D-076 lists.
+  - Step 6.8 exit check DONE (D-085): Playwright now has 28 tests (`npm run e2e`) — a worker job in the browser
+    with the customer in a second browser, company boundaries, rates outside the range and job steps out of order
+    refused, 21 provider screens at 3 sizes with loading / empty / error / offline states — passed twice in a row.
+    Fixed on the way: "Check the work" shows the provider's notes and hand-in time; "Switch to provider mode" stays on
+    the page; the dev-data test picks a free hour (PROGRESS_LOG session 50).
+- Phase 7 — Mobile applications: **NOT STARTED**. First write its step plan as a new decision (as D-076 for Phase 6).
+  (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
   - Step 4.2 DONE: fixed-price bookings — price preview, request, accept / decline, answer timer (background job),
@@ -131,29 +137,28 @@ Full truth: `PROJECT_CONTEXT.md`.
   Quoted, inspection and "starting from" jobs work from request to completion, including extra work. Cancellation
   works (fees recorded, not collected). Problem reports open dispute cases, but nobody can read or resolve a case yet
   (KI-022). No payments, reviews or events yet. Location rows are empty (KI-009).
-- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031, KI-032.
+- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031, KI-032, KI-033.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window). This PC builds with SDK 9.0.124 (KI-021 resolved). KI-023: no test sends
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Phase 6 step 6.8 — exit check, as D-076 plans: Playwright — a worker takes a request through to hand-in while the
-   customer side runs in a second browser; company boundaries; a worker can't change approved prices or skip status
-   steps; all provider screens at 3 sizes with loading / empty / error / offline states. Also the KI-031 items
-   marked "in 6.8". Start the `api` preview server before `npx playwright test`; stop it before `dotnet test`. Node 22 is at
-   `C:\Users\ACER\tools\node22` (not on PATH). Dev accounts: customer +9779800000151; sample workers Sita S.
-   +9779800000101, Hari T. +9779800000102, Maya G. +9779800000103; sample company "Sample Cleaners (sample)": admin
-   Ramesh +9779800000111, member Bikash +9779800000112 (can take jobs), member Sunita +9779800000113 (ID not
-   checked), joined member Gita +9779800000114 (ID check draft); test applicants +9779800000171 and +9779800000172.
-   Dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour; about a minute between
-   codes). Sample workers sign in in customer mode (KI-026). Test bookings: WM-11504 (completed, case CS-1091),
-   WM-11505 (in progress), WM-11509 (cancelled), WM-11590 (company cleaning, Bikash, completed, 5-star
-   review with the company's reply). Sample worker Hari T. has 12 reviews (no replies).
-2. Owner: look over D-067…D-084 (D-076 plan, D-077 colours, D-078…D-084 were approved on your behalf); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
+1. Phase 7 (mobile apps, Expo) — write the step plan first as a new decision (D-086): Expo Router with shared tokens
+   and components, sign-in with secure token storage, customer discovery / booking / history, worker inbox and job
+   steps, push registration and deep links, permissions (camera, photos, location consent). Check current Expo /
+   React Native versions and what the baseline PDF says for this phase before choosing; nothing beyond what
+   PROJECT_CONTEXT allows. Browser tests: start the `api` preview server before `npx playwright test` (about
+   15 min); stop it before `dotnet test`. Node 22 is at `C:\Users\ACER\tools\node22` (not on PATH). Dev
+   accounts: customer +9779800000151; sample workers Sita S. +9779800000101, Hari T. +9779800000102, Maya G.
+   +9779800000103; sample company "Sample Cleaners (sample)": admin Ramesh +9779800000111, member Bikash
+   +9779800000112 (can take jobs), member Sunita +9779800000113 (ID not checked), joined member Gita +9779800000114
+   (ID check draft); test applicants +9779800000171 and +9779800000172. Dev SMS codes in
+   `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour; about a minute between codes).
+2. Owner: look over D-067…D-085 (approved on your behalf); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 6 with step 6.8 (exit check) only."
+then start Phase 7 by writing its step plan (nothing else)."

@@ -4,6 +4,38 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-21 (50)
+Phase / milestone: Phase 6 — step 6.8 exit check
+Status: DONE (Phase 6 complete — D-085)
+
+### Completed
+- Phase 6 exit check (D-085), in the browser against the real API and dev data:
+  - A worker job in two browsers: Sita S. (sample) accepts, travels, enters the arrival code (a wrong one first),
+    starts work and hands in with notes; the customer follows each step in a second browser and confirms.
+  - Company boundaries, rates outside the approved range, and job steps out of order are all refused.
+  - 11 worker and 10 company admin screens at phone / tablet / desktop with loading, error, offline and empty states.
+  - Size and state checks shared between customer and provider tests (`e2e/screen-checks.ts`); saved sign-ins for
+    the worker and the company admin as for the customer.
+- Found by the tests and fixed: "Check the work" now shows the provider's notes and when the work was handed in
+  (C-18 asked for them; backend adds `workNotes` and `workSubmittedAtUtc` to the customer booking).
+- KI-031 items: "Switch to provider mode" stays on the same page; the dev-data test finds a free hour by itself.
+
+### Evidence
+- Backend, API stopped, `WM_TEST_DB` set: `dotnet test` → **359 passed, 0 failed**, run twice (the second time
+  with the new check that the customer booking carries the hand-in notes; `BookingWorkTests` 7/7).
+- Web (`Frontend/web`, Node 22): `npx tsc -b` → clean; `npx tsc -p tsconfig.e2e.json --noEmit` → clean;
+  `npx oxlint .` → exit 0; `npx vitest run` → **20 files, 172 passed**; `npm run build` → built.
+- `npx playwright test` (API running): **28 passed (14.0 m)**, then again **28 passed (12.8 m)**.
+  New since 6.7 (12 tests): provider-job 1, provider-rules 3, provider-screens 10, 2 sign-in setups. While writing the tests:
+  a provider's cancel must not send `expectedFee` (422, by design) — fixed in the test and its leftover booking
+  cancelled; the code limit ("Too many requests") once — waited a minute.
+
+### Not done / next
+- Phase 7 (mobile apps): write its step plan first (new D-NNN), as D-076 did for Phase 6.
+- Small things logged: KI-033 (assign page wording on finished jobs; E2E bookings left in dev data).
+
+---
+
 ## Session 2026-12-21 (49)
 Phase / milestone: Phase 6 — step 6.7 reviews received
 Status: IN PROGRESS (Phase 6; steps 6.1–6.7 DONE)

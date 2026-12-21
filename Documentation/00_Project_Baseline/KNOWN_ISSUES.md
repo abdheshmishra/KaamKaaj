@@ -4,6 +4,13 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-033 | 2026-12-21 | Low — Small things seen in the Phase 6 exit check (D-085)
+- Opening the assign page of a finished company job says the member can't be changed because travel may have
+  started; the job is in fact finished. The page is only reached by typing its address (finished jobs have no assign
+  link). Action: give finished and cancelled jobs their own wording when the assign page is next touched.
+- Each browser test run leaves one completed and one cancelled "E2E check" booking for Sita S. (sample) in the dev
+  database (as D-075 does for the customer). Harmless; clear dev data before any demo if needed.
+
 ### KI-032 | 2026-12-21 | Low — Reviews received: what step 6.7 leaves for later (D-084)
 - No notice when a new review arrives ("New review" push or message): notifications come in Phase 8.
 - Hiding and showing reviews and replies (with a reason) is for the admin tools (Phase 10); until then the "hidden"
@@ -87,13 +94,13 @@ Action (Phase 11 QA): add a load-style test with separate connections against a 
 ### KI-031 | 2026-12-20 | Low — Company portal: small gaps left after step 6.6 (D-083)
 - The admin reads a member's extra-work note but not the photos sent with it (the job detail carries the note only).
   Action: show the photos too when the admin price page is next touched (needs the flag photos in the job detail).
-- Switching to provider mode from a page that asked for it goes to the provider home, not back to that page.
-  Action: return to the page in 6.8.
+- RESOLVED 2026-12-21 (6.8, D-085): switching to provider mode from a page that asked for it now stays on that page.
 - One backend test depends on the shared development data: `DevSampleDataTests.Sample_workers_can_be_found…`
   expects all three sample workers free tomorrow at 10:00, but an old test booking of Sita's (WM-11505, in progress)
   held that time, so it found 2 (355 of 356 passed). Not a code fault. 2026-12-21: passes again (359 of 359) because
   that day has passed, but any new sample booking for "tomorrow 10:00" can break it again. Action: make the test pick
-  a time with no sample bookings in 6.8.
+  a time with no sample bookings in 6.8. RESOLVED 2026-12-21 (D-085): the test now tries 3 days × 5 hours until all
+  three are free.
 
 ### KI-030 | 2026-12-20 | Low — Gaps found while building doing-the-job pages (D-082)
 - Providers can report a problem only after the job is completed (API rule). There is no provider report for a

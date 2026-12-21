@@ -21,7 +21,7 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 | 3 | Catalog, worker and company onboarding | M05 | Phase 6 | DONE |
 | 4 | Booking and quotation engine | M06 | Phase 7 | DONE |
 | 5 | Customer web application | M07 | Phase 8 | DONE |
-| 6 | Worker web and company portal | M07 | Phase 9 | IN PROGRESS |
+| 6 | Worker web and company portal | M07 | Phase 9 | DONE |
 | 7 | Mobile applications | M08 | Phase 10 | NOT STARTED |
 | 8 | Real-time, maps and notifications | M09 | Phase 11 | NOT STARTED |
 | 9 | Payments, ledger and reconciliation | M10 | Phase 12 | NOT STARTED |
@@ -192,14 +192,14 @@ Phase scope (from the baseline):
 
 Exit: end-to-end test booking on web · responsive mobile/desktop · backend enforces permissions · loading/empty/error/offline states.
 
-## Phase 6 — Worker web and company portal  (2–3 weeks) — IN PROGRESS
-Status: IN PROGRESS (started 2026-12-17). Step plan: D-076. Look: D-077.
+## Phase 6 — Worker web and company portal  (2–3 weeks) — DONE
+Status: DONE 2026-12-21 (started 2026-12-17; exit D-085). Step plan: D-076. Look: D-077.
 - [x] 6.1 Provider mode foundation: role switch, provider layout and menu, home with duty, job lists (D-078).
 - [x] 6.2 Becoming a provider (P-01…P-09, CO-01, CO-02) — 2026-12-17, D-079.
 - [x] 6.3 Settings: profile, services, rates, areas, hours, days off — 2026-12-17, D-080.
 - [x] 6.4 Inbox and answers (P-10…P-12) — 2026-12-20, D-081. - [x] 6.5 Doing the job (P-13…P-15, P-20) — 2026-12-20, D-082.
 - [x] 6.6 Company portal (CO-03…CO-06, P-22, P-23) — 2026-12-20, D-083.
-- [x] 6.7 Reviews received (P-19, P-24) — 2026-12-21, D-084. - [ ] 6.8 Exit check.
+- [x] 6.7 Reviews received (P-19, P-24) — 2026-12-21, D-084. - [x] 6.8 Exit check — 2026-12-21, D-085.
 
 Original checklist:
 - [ ] Worker onboarding + document status. - [ ] Company admin/member management.
@@ -207,6 +207,7 @@ Original checklist:
 - [ ] Job status, evidence upload, earnings.
 
 Exit: worker completes test job request→submission · company boundaries tested · worker can't change approved pricing or bypass status rules.
+- [x] Exit met — 2026-12-21, D-085 (Playwright: worker and customer in two browsers, boundaries, price and step rules, 21 provider screens × 3 sizes and all states).
 
 ## Phase 7 — Mobile applications  (3–5 weeks)
 - [ ] Expo Router + shared tokens/components. - [ ] Auth + secure token storage.
