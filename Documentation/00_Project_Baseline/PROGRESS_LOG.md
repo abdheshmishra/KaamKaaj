@@ -4,6 +4,44 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-21 (52)
+Phase / milestone: Phase 7 — step 7.2 customer finding and booking in the app
+Status: DONE (step 7.2 — D-087)
+
+### Completed
+- Customer app screens: Home (search box and tappable category tiles), category, service (price, cancellation,
+  "Book now"), where and when (saved address or area picker, quantity when needed, 14 days with Bikram Sambat dates,
+  time grid, problem, photos), providers (sort, filters, more on scroll), provider profile (badges, rating, services,
+  areas, next free times), review and send (address, job, price preview, cancellation terms, payment, photos, confirm
+  step) and "request sent".
+- Account: edit profile, saved addresses (add, edit, delete with a confirm step; adding from a booking starts with the
+  booking's ward and comes back with the new address chosen), language.
+- Visitors browse and choose before signing in; choosing a provider asks for sign-in and returns to "Review and send".
+- Photos with expo-image-picker (camera asked only when chosen; settings link if refused), uploaded straight away.
+- Shared parts: back link and fixed bottom bar on screens, choice lists, chips, select sheet, area picker, confirm box,
+  photo picker, provider avatar / badges / rating.
+
+### Evidence
+- `Frontend/mobile`, Node 22: `npx tsc --noEmit` → exit 0; `npx oxlint src` → exit 0; `npx jest` →
+  **6 suites, 49 passed** (new: 4 booking-flow screen tests with a fake API — service to "request sent" sending the
+  price seen and a request key, time and problem required, visitor sign-in returns to review, price changed then sent
+  again with a new key; 3 photo tests — upload and "wait for uploads", over 8 MB refused, camera asked only when
+  chosen; both languages have the same texts); `npx expo-doctor` → **20/20 checks passed**.
+- In the browser view at phone size (375×812) against the real API and dev data: signed out, Plumbing → Tap repair
+  (sample) → Book now → area filled to Sample Metro, Ward 1 chosen → Tue 22 Dec 10:00 → providers (Hari T. Rs. 650,
+  free at that time) → profile → Select → sign-in as +9779800000151 → back on "Review and send" → added a Ward 1
+  address there → price preview Rs. 650 → Cash → confirm → "Request sent", booking **WM-12177**; the database shows it
+  `Requested`, `Cash`, with the description typed. It was then cancelled through the API (fee 0) and the test
+  address deleted in the app (Nepali, with the confirm step). Nepali: Devanagari digits in wards and times, Bikram
+  Sambat day chips. The page is never wider than the phone (scrollWidth 375).
+- Backend unchanged in this step.
+
+### Not done / next
+- Photo upload is covered by tests only (the browser view would need a desktop file picker); real check on Android in 7.7.
+- Next: step 7.3 customer bookings and after (Bookings tab, detail, codes, cancel, confirm, reviews, quotes, cases).
+
+---
+
 ## Session 2026-12-21 (51)
 Phase / milestone: Phase 7 — plan and step 7.1 foundation and sign-in
 Status: DONE (step 7.1 — D-086)

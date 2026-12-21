@@ -1189,3 +1189,28 @@ push), a free Firebase project for Android push, and an Apple Developer account 
 and iPhone push. Without the Apple account the iOS part of the exit can't be met; that will be recorded, not skipped.
 
 Why: the tracker's Phase 7 work items and exit rules, in the same small-step way as Phases 5 and 6.
+
+### D-087 | 2026-12-21 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 7.2: finding and booking in the customer app
+**What the app does, the same as the website (Phase 5) unless said here.** Home with a search box and the category
+tiles → category (C-03) → service (C-04) → where and when (C-05) → providers (C-06) → provider profile (C-07) →
+review and send (C-08) → "request sent". Saved addresses (list, add, edit, delete with a confirm step), edit profile,
+and the language switch are under Account. Texts are the website's (copied into the app's `en.json` / `ne.json`)
+plus a few app-only ones; a test checks both languages have the same texts.
+**Visitors can look before signing in.** Without an account the customer picks an area (district → municipality →
+ward; a level with one choice fills itself in) instead of a saved address. Sign-in is asked for when they choose a
+provider; after the code they come straight back to "Review and send" with everything they chose. Account screens
+show a sign-in card instead of an error when nobody is signed in.
+**Photos** (exit rule "asked only when needed and explained"): "Add photos" first explains why, then offers
+"Take a photo" or "Choose photos". The camera permission is asked only when "Take a photo" is chosen; if refused, the
+app says so and offers the phone's settings. Photos are made smaller (quality 0.7), must be JPEG / PNG / WebP up to
+8 MB, at most 5, and upload as soon as they are picked; the request can't be sent until they have finished. They can
+be added on "Where and when" (signed in) or on "Review and send" (so visitors who sign in at the provider step can
+still add them).
+**Sending** uses one request key per attempt and sends the price the customer saw; if the price, the time, or the
+provider changed meanwhile the app explains and lets them choose again (same codes as the website). A new key is used
+after a refused attempt.
+**Left for step 7.3:** the Bookings tab and booking detail, reviews on the provider profile, and quotes — a service
+that needs a quote shows a note pointing to the website until then.
+
+Why: D-086 step 7.2, reusing the website's flow so both behave the same.
+

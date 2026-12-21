@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-21 (Phase 7 — mobile apps IN PROGRESS, plan D-086; step 7.1 DONE; 7.2 next)
+Last updated: 2026-12-21 (Phase 7 — mobile apps IN PROGRESS, plan D-086; steps 7.1–7.2 DONE; 7.3 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -106,6 +106,12 @@ Full truth: `PROJECT_CONTEXT.md`.
     secure storage, customer tabs (Home with categories, Bookings, Account) and provider tabs (Home, Jobs, Profile,
     Account) — most tabs are placeholders until 7.2–7.5. API allows the app's browser view in Development (CORS).
     41 app tests; checked in the browser view against the real API (PROGRESS_LOG session 51). No emulator yet (KI-034).
+  - Step 7.2 DONE (D-087): customer finding and booking in the app — home search and categories, category, service,
+    where and when (saved address or area for visitors, Bikram Sambat days, time grid, problem, photos), providers,
+    provider profile, review and send with price preview and confirm, "request sent"; saved addresses, edit profile.
+    Visitors sign in when choosing a provider and return to review. Photos via expo-image-picker (camera asked only
+    when chosen). 49 app tests; a real booking made in the browser view (WM-12177, then cancelled) (PROGRESS_LOG
+    session 52).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -149,12 +155,14 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 7.2 (D-086): customer finding and booking in the app — category → services → providers → provider
-   profile → fixed-price booking with description and photos (expo-image-picker, asked only when needed), reusing
-   the website's API calls and wording. App: `cd Frontend/mobile`, Node 22 on PATH
+1. Step 7.3 (D-086): customer bookings and after in the app — Bookings tab (upcoming / past / cancelled), booking
+   detail with codes and history, cancel, check the work and confirm, report a problem, reviews (also on the provider
+   profile), quotes (ask, compare, choose, prices on a booking), cases — reusing the website's API calls and wording
+   (`Frontend/web/src/api/bookings.ts` etc.). Booking flow pieces to reuse: `src/booking/draft.ts`, `PhotoPicker`,
+   `ConfirmBox`, `ChoiceList`. App: `cd Frontend/mobile`, Node 22 on PATH
    (`export PATH="/c/Users/ACER/tools/node22:$PATH"`), `npx jest`, `npx tsc --noEmit`, `npx oxlint src`; quick look:
    preview server `mobile-web` (or `mobile-web-provider`) on port 8081 — only one at a time; the first bundle takes
-   up to a minute. Screen tests: RNTL 14's `fireEvent` is async (always `await` it); give the test QueryClient
+   up to a minute. Screen tests: RNTL 14's `render` and `fireEvent` are async (always `await` them); fake the API by replacing `globalThis.fetch` (see `src/test/booking.test.tsx`); give the test QueryClient
    `networkMode: 'always'`; keep tests out of `src/app` (every file there is a screen). Browser tests (website):
    start the `api` preview server before `npx playwright test` (about 15 min); stop it before `dotnet test`.
    Dev accounts: customer +9779800000151; sample workers Sita S. +9779800000101, Hari T. +9779800000102, Maya G.
@@ -168,4 +176,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 7 with step 7.2 (customer finding and booking in the app)."
+then continue Phase 7 with step 7.3 (customer bookings and after in the app)."
