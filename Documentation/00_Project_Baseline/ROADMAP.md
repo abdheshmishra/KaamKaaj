@@ -22,7 +22,7 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 | 4 | Booking and quotation engine | M06 | Phase 7 | DONE |
 | 5 | Customer web application | M07 | Phase 8 | DONE |
 | 6 | Worker web and company portal | M07 | Phase 9 | DONE |
-| 7 | Mobile applications | M08 | Phase 10 | NOT STARTED |
+| 7 | Mobile applications | M08 | Phase 10 | IN PROGRESS |
 | 8 | Real-time, maps and notifications | M09 | Phase 11 | NOT STARTED |
 | 9 | Payments, ledger and reconciliation | M10 | Phase 12 | NOT STARTED |
 | 10 | Admin, trust and support | M11 | Phase 13 | NOT STARTED |
@@ -209,8 +209,14 @@ Original checklist:
 Exit: worker completes test job request→submission · company boundaries tested · worker can't change approved pricing or bypass status rules.
 - [x] Exit met — 2026-12-21, D-085 (Playwright: worker and customer in two browsers, boundaries, price and step rules, 21 provider screens × 3 sizes and all states).
 
-## Phase 7 — Mobile applications  (3–5 weeks)
-- [ ] Expo Router + shared tokens/components. - [ ] Auth + secure token storage.
+## Phase 7 — Mobile applications  (3–5 weeks) — IN PROGRESS
+Status: IN PROGRESS (started 2026-12-21). Step plan: D-086.
+- [x] 7.1 Foundation, sign-in, secure storage (2026-12-21). - [ ] 7.2 Customer finding and booking. - [ ] 7.3 Customer bookings and after.
+- [ ] 7.4 Provider jobs (and company). - [ ] 7.5 Becoming a provider, settings. - [ ] 7.6 Push and deep links.
+- [ ] 7.7 Device checks (Android emulator, iOS cloud build). - [ ] 7.8 Exit check.
+
+Original checklist:
+- [x] Expo Router + shared tokens/components. - [x] Auth + secure token storage.
 - [ ] Customer discovery/booking/history. - [ ] Worker onboarding, inbox, job updates.
 - [ ] Push registration and deep links. - [ ] Permissions, camera/photo, location consent, lifecycle.
 

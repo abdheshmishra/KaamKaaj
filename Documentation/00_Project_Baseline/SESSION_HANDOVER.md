@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-21 (Phase 6 — worker web and company portal DONE, exit check D-085; Phase 7 next)
+Last updated: 2026-12-21 (Phase 7 — mobile apps IN PROGRESS, plan D-086; step 7.1 DONE; 7.2 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -100,7 +100,12 @@ Full truth: `PROJECT_CONTEXT.md`.
     refused, 21 provider screens at 3 sizes with loading / empty / error / offline states — passed twice in a row.
     Fixed on the way: "Check the work" shows the provider's notes and hand-in time; "Switch to provider mode" stays on
     the page; the dev-data test picks a free hour (PROGRESS_LOG session 50).
-- Phase 7 — Mobile applications: **NOT STARTED**. First write its step plan as a new decision (as D-076 for Phase 6).
+- Phase 7 — Mobile applications: **IN PROGRESS** (started 2026-12-21; step plan D-086, steps 7.1–7.8).
+  - Step 7.1 DONE: `Frontend/mobile` — one Expo SDK 58 / Expo Router code base, two apps (`APP_VARIANT=customer|provider`),
+    same look as the website (theme test against `tokens.css`), English / Nepali, sign-in with the refresh token in
+    secure storage, customer tabs (Home with categories, Bookings, Account) and provider tabs (Home, Jobs, Profile,
+    Account) — most tabs are placeholders until 7.2–7.5. API allows the app's browser view in Development (CORS).
+    41 app tests; checked in the browser view against the real API (PROGRESS_LOG session 51). No emulator yet (KI-034).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -137,28 +142,30 @@ Full truth: `PROJECT_CONTEXT.md`.
   Quoted, inspection and "starting from" jobs work from request to completion, including extra work. Cancellation
   works (fees recorded, not collected). Problem reports open dispute cases, but nobody can read or resolve a case yet
   (KI-022). No payments, reviews or events yet. Location rows are empty (KI-009).
-- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031, KI-032, KI-033.
+- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031, KI-032, KI-033; mobile: KI-034.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window). This PC builds with SDK 9.0.124 (KI-021 resolved). KI-023: no test sends
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Phase 7 (mobile apps, Expo) — write the step plan first as a new decision (D-086): Expo Router with shared tokens
-   and components, sign-in with secure token storage, customer discovery / booking / history, worker inbox and job
-   steps, push registration and deep links, permissions (camera, photos, location consent). Check current Expo /
-   React Native versions and what the baseline PDF says for this phase before choosing; nothing beyond what
-   PROJECT_CONTEXT allows. Browser tests: start the `api` preview server before `npx playwright test` (about
-   15 min); stop it before `dotnet test`. Node 22 is at `C:\Users\ACER\tools\node22` (not on PATH). Dev
-   accounts: customer +9779800000151; sample workers Sita S. +9779800000101, Hari T. +9779800000102, Maya G.
+1. Step 7.2 (D-086): customer finding and booking in the app — category → services → providers → provider
+   profile → fixed-price booking with description and photos (expo-image-picker, asked only when needed), reusing
+   the website's API calls and wording. App: `cd Frontend/mobile`, Node 22 on PATH
+   (`export PATH="/c/Users/ACER/tools/node22:$PATH"`), `npx jest`, `npx tsc --noEmit`, `npx oxlint src`; quick look:
+   preview server `mobile-web` (or `mobile-web-provider`) on port 8081 — only one at a time; the first bundle takes
+   up to a minute. Screen tests: RNTL 14's `fireEvent` is async (always `await` it); give the test QueryClient
+   `networkMode: 'always'`; keep tests out of `src/app` (every file there is a screen). Browser tests (website):
+   start the `api` preview server before `npx playwright test` (about 15 min); stop it before `dotnet test`.
+   Dev accounts: customer +9779800000151; sample workers Sita S. +9779800000101, Hari T. +9779800000102, Maya G.
    +9779800000103; sample company "Sample Cleaners (sample)": admin Ramesh +9779800000111, member Bikash
    +9779800000112 (can take jobs), member Sunita +9779800000113 (ID not checked), joined member Gita +9779800000114
    (ID check draft); test applicants +9779800000171 and +9779800000172. Dev SMS codes in
    `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour; about a minute between codes).
-2. Owner: look over D-067…D-085 (approved on your behalf); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
+2. Owner: look over D-067…D-086 (approved on your behalf); for Phase 7 later: an Expo account, a Firebase project and an Apple Developer account (D-086); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then start Phase 7 by writing its step plan (nothing else)."
+then continue Phase 7 with step 7.2 (customer finding and booking in the app)."

@@ -1130,3 +1130,62 @@ Answers the colour part of OD-01 for now; a later brand (name, logo) changes tok
 - **KI-031 items planned for 6.8:** "Switch to provider mode" now stays on the page that asked for it; the dev-data
   test looks for a free hour over three days instead of only tomorrow 10:00.
 - Why: D-076 sets this as the Phase 6 exit. Next is Phase 7 (mobile apps), which gets its own step plan first.
+
+### D-086 | 2026-12-21 | ACCEPTED (owner handed approval to Claude, as D-068) — Phase 7 step plan: the mobile apps
+**Where.** One Expo app in `Frontend/mobile` (React Native + Expo + TypeScript + Expo Router, as the baseline and
+D-019 say). It builds two store apps from the same code: a **customer app** and a **provider app**, chosen at build
+time by `APP_VARIANT=customer|provider` in `app.config.ts` (own name, app id and icon each; final names and icons wait
+for the brand, OD-01). The apps sign in as `CustomerApp` / `ProviderApp`, which the API already supports.
+**Expo SDK 58** (the current stable release on 2026-12-21); Node 22 as for the web.
+
+**Same tools as the web where they run on phones** (approved in D-067): TanStack Query, i18next + react-i18next,
+React Hook Form, nepali-date-converter. **Expo's own modules** (part of the approved Expo stack): expo-router,
+expo-secure-store, expo-image-picker (camera and photo library), expo-notifications, expo-linking, expo-font with the
+Noto Sans fonts (OFL, as the design system says). **Icons:** lucide-react-native + react-native-svg (design system
+§2.5). **Tests:** jest-expo + React Native Testing Library for screens. **Device tests (from step 7.7):** Maestro
+(Apache-2.0) flows on an Android emulator. **Development checks:** Expo can also show the app in a browser
+(react-native-web), used only to look at screens quickly on this PC; real checks are on Android.
+
+**Design.** `src/theme.ts` holds the design tokens with the same names as the web's `tokens.css` (design system §2:
+"mobile as a TypeScript theme object"); a unit test compares the two files so the colours can't drift apart. Base
+components (Text, Button, TextField, Card, Banner, Chip, and one screen frame with loading / empty / error / offline
+states) follow the web's look (D-077).
+
+**Sign-in and storage** (exit rule "tokens not in plain storage"): the refresh token is kept only in the phone's
+secure storage (Keychain on iOS, Keystore on Android, via expo-secure-store); the access token only in memory. Nothing
+sensitive goes to plain storage. Renewal uses one shared request at a time (rotation, as on the web), and happens
+again when the app comes back to the foreground.
+
+**Permissions** (exit rule "asked only when needed and explained"): camera / photos only when the person taps
+"Add photo", after a short explanation; notifications after a first booking or job, with an explanation first, and
+the app keeps working if refused. **No location permission in Phase 7:** MVP has no live location (D-020) and the
+optional map pin on an address comes with maps in Phase 8, so the apps don't ask for location at all yet.
+
+**Steps**
+- 7.1 Foundation: the Expo app and its two variants, theme and base components, English / Nepali, API client with
+  secure token storage and renewal, sign-in (A-01 phone, A-02 code, A-03 finish profile), sign-out, the tab layout of
+  each app, session restore on start and on return to the app. Development-only CORS on the API for the browser view.
+  Install the Android tools on this PC (JDK 17, Android SDK command-line tools, emulator) for native checks.
+- 7.2 Customer finding and booking: home, categories, service, where and when, providers, provider profile, booking
+  with description and photos, saved addresses, profile and account, language.
+- 7.3 Customer bookings and after: my bookings, booking detail with codes and history, cancel, check the work and
+  confirm, report a problem, reviews, quotes (ask, compare, choose, prices on a booking), cases.
+- 7.4 Provider app — jobs: role choice, home with on / off duty, job lists, accept / turn down, travel, arrival code,
+  start work, hand in with camera photos and notes, completion code, cancel, answer quote requests, reviews received;
+  company admins: jobs, assign, team list; members: their jobs.
+- 7.5 Provider app — becoming a provider and settings: the application steps with ID photos and selfie by camera,
+  status; profile, services and rates, areas, hours, days off.
+- 7.6 Push and deep links: backend `PUT /me/device-tokens` and `POST /me/device-tokens/disable` as the API contract
+  drafts (sign-out turns off push for that phone); the app registers its Expo push token after permission; a
+  development command sends a test notification through Expo's push service; tapping a notification or a
+  `workermarketplace://` link opens the booking, job or invitation. Real notification events stay in Phase 8.
+- 7.7 Device checks: Maestro flows on the Android emulator (sign-in, booking, worker job); permission allowed /
+  refused; app sent to the background, killed and reopened, offline; an iOS build through Expo's cloud build (EAS).
+- 7.8 Exit check, as the tracker lists: Android and iOS builds install and complete core flows; push works in a test
+  set-up; tokens in secure storage; permissions only when needed and explained.
+
+**Needs the owner (before 7.6 / 7.7; Android work goes ahead without them):** a free Expo account (cloud builds and
+push), a free Firebase project for Android push, and an Apple Developer account (paid, yearly) for any iPhone build
+and iPhone push. Without the Apple account the iOS part of the exit can't be met; that will be recorded, not skipped.
+
+Why: the tracker's Phase 7 work items and exit rules, in the same small-step way as Phases 5 and 6.

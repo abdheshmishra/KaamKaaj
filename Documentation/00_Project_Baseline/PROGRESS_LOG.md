@@ -4,6 +4,46 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-21 (51)
+Phase / milestone: Phase 7 — plan and step 7.1 foundation and sign-in
+Status: DONE (step 7.1 — D-086)
+
+### Completed
+- Phase 7 step plan written as D-086 (steps 7.1–7.8) and added to the ROADMAP.
+- `Frontend/mobile`: one Expo (SDK 58, Expo Router) code base that builds the customer app and the provider app
+  (`APP_VARIANT=customer|provider`: own name, store id and link scheme).
+  - Same look as the website: `src/theme.ts` mirrors `tokens.css` (a test compares colours, tints, spacing and
+    corners), Noto Sans and Noto Sans Devanagari fonts, gradient brand band, bottom tabs.
+  - English and Nepali (texts copied from the website, plus a small `mobile` group); the choice is kept on the phone.
+  - Sign-in: welcome → phone number → code (sends itself on the 6th digit) → finish profile or home. The refresh
+    token is kept in the phone's secure storage (Keychain / Keystore), the access token only in memory; the app
+    renews it on a 401 and when it comes back to the front; at start it retries 1–2–4–8 s if the API can't be
+    reached and keeps the token. Log out ends the session on the server.
+  - Shared parts: text, buttons, fields, cards, banners, loading / error (with trace id) / empty / offline states.
+  - Customer app: Home ("Namaste, {name}" and the categories), Bookings and Account tabs. Provider app: Home, Jobs,
+    Profile, Account; people without a provider role get a page pointing to the website. Most tabs say
+    "comes in a later update" until steps 7.2–7.5.
+- Backend: in Development only, the API lets the app's browser view (http://localhost:8081) call it (CORS).
+- Notes: `Frontend/mobile/README.md`; ENVIRONMENT_SETUP "Mobile apps"; preview servers `mobile-web` and
+  `mobile-web-provider` in `.claude/launch.json` (local only).
+
+### Evidence
+- `Frontend/mobile`, Node 22: `npx tsc --noEmit` → exit 0; `npx oxlint src` → exit 0; `npx jest` →
+  **3 suites, 41 passed** (theme matches the website, 9 session / token tests, 3 sign-in screen tests);
+  `npx expo-doctor` → **20/20 checks passed**.
+- In the browser view at phone size against the real API and dev data: customer +9779800000151 signed in with the
+  dev code and saw "Namaste, Test" and 3 sample categories; the database recorded the session as `CustomerApp`
+  / `web`; Nepali switch shows Devanagari everywhere (tab labels fixed to the Nepali font on the way); Log out went
+  back to Welcome and the session shows `RevokedReason = Logout`. Provider app: Sita S. (sample) signed in straight
+  into provider mode with the four tabs, then logged out.
+- Backend, API stopped, `WM_TEST_DB` set: `dotnet test` → **359 passed, 0 failed** (with the Development-only CORS change).
+
+### Not done / next
+- Android emulator and Maestro not installed yet — moved to step 7.7 (KI-034). No check on a real phone yet.
+- Next: step 7.2 customer finding and booking in the app.
+
+---
+
 ## Session 2026-12-21 (50)
 Phase / milestone: Phase 6 — step 6.8 exit check
 Status: DONE (Phase 6 complete — D-085)

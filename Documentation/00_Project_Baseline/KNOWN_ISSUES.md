@@ -4,6 +4,15 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-034 | 2026-12-21 | Low — Mobile apps: what step 7.1 leaves for later (D-086)
+- No Android SDK, Java or emulator on this PC yet, so the apps have only run in the browser view (Expo web) and in
+  tests. Action: install JDK 17, the Android SDK and an emulator (and Maestro) in step 7.7; try Expo Go on a phone
+  before then if the owner wants an early look.
+- iOS builds need the owner's Apple Developer account (EAS Build); push in step 7.6 needs an Expo account and a
+  Firebase project (D-086).
+- Most tabs are placeholders ("comes in a later update") until steps 7.2–7.5; category tiles on the customer home
+  can't be tapped yet. Terms and privacy are plain text on the sign-in screen (no links yet).
+
 ### KI-033 | 2026-12-21 | Low — Small things seen in the Phase 6 exit check (D-085)
 - Opening the assign page of a finished company job says the member can't be changed because travel may have
   started; the job is in fact finished. The page is only reached by typing its address (finished jobs have no assign
