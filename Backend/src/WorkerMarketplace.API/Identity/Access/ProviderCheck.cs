@@ -6,4 +6,7 @@ internal enum ProviderCheck
     ApprovedProvider,
     ActiveMembership,
     CanDoJobs,
+
+    /// <summary>Company members: an active membership; everyone else: an approved provider.</summary>
+    ApprovedOrMember,
 }

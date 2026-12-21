@@ -187,7 +187,7 @@ function JobDetail({ bookingId }: { bookingId: string }) {
         <section className={styles.card} aria-labelledby="member-title">
           <h2 id="member-title">{t('detail.member')}</h2>
           <p>{b.member ? b.member.firstName : t('detail.notAssigned')}</p>
-          {!b.member && b.assignDueAtUtc && <p className={b.assignmentOverdue ? styles.due : styles.muted}>{t('jobs.assignBy', { time: formatDayTime(b.assignDueAtUtc, lang) })}</p>}
+          {!b.member && b.assignDueAtUtc && b.status !== 'Completed' && b.status !== 'Cancelled' && <p className={b.assignmentOverdue ? styles.due : styles.muted}>{t('jobs.assignBy', { time: formatDayTime(b.assignDueAtUtc, lang) })}</p>}
           {can('reassign') && <Link to={`/work/jobs/${bookingId}/assign`}>{t('company.assign.titleChange')}</Link>}
         </section>
       )}

@@ -93,6 +93,7 @@ function EditView() {
         <li><Link to="/work/profile/areas">{t('settings.areas.title')}</Link></li>
         <li><Link to="/work/profile/hours">{t(company ? 'settings.hours.titleCompany' : 'settings.hours.title')}</Link></li>
         <li><Link to="/work/profile/days-off">{t(company ? 'settings.daysOff.titleCompany' : 'settings.daysOff.title')}</Link></li>
+        <li><Link to="/work/reviews">{t('reviews.received.title')}</Link></li>
       </ul>
 
       <AboutForm key={profile.data.etag} versioned={profile.data} save={save} />
@@ -201,6 +202,7 @@ function MemberProfile() {
       <ul className={accountStyles.menu}>
         <li><Link to="/work/profile/hours">{t('settings.hours.title')}</Link></li>
         <li><Link to="/work/profile/days-off">{t('settings.daysOff.title')}</Link></li>
+        <li><Link to="/work/reviews">{t('reviews.received.memberTitle')}</Link></li>
       </ul>
     </>
   )

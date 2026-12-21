@@ -96,6 +96,9 @@ internal sealed class AccessHandler(IProviderAccess providers) : IAuthorizationH
                 await providers.IsApprovedProviderAsync(userId, default).ConfigureAwait(false),
             ProviderCheck.ActiveMembership =>
                 await providers.HasActiveMembershipAsync(userId, default).ConfigureAwait(false),
+            ProviderCheck.ApprovedOrMember => user.FindFirstValue(AuthClaims.Role) == nameof(RoleId.CompanyMember)
+                ? await providers.HasActiveMembershipAsync(userId, default).ConfigureAwait(false)
+                : await providers.IsApprovedProviderAsync(userId, default).ConfigureAwait(false),
             _ => await providers.CanDoJobsAsync(userId, default).ConfigureAwait(false),
         };
         if (passed)

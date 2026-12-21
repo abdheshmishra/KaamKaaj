@@ -108,6 +108,7 @@ export const routes: RouteObject[] = [
           { path: 'jobs/:bookingId/cancel', lazy: async () => ({ Component: (await import('../work/jobs/JobFormsPages')).CancelJobPage }) },
           { path: 'jobs/:bookingId/report', lazy: async () => ({ Component: (await import('../work/jobs/JobFormsPages')).ReportJobProblemPage }) },
           { path: 'jobs/:bookingId/flag', lazy: async () => ({ Component: (await import('../work/jobs/JobFormsPages')).FlagExtraWorkPage }) },
+          { path: 'reviews', lazy: async () => ({ Component: (await import('../reviews/ReviewsReceivedPage')).ReviewsReceivedPage }) },
           { path: 'team', lazy: async () => ({ Component: (await import('../work/company/TeamPage')).TeamPage }) },
           { path: 'team/invite', lazy: async () => ({ Component: (await import('../work/company/InvitePage')).InvitePage }) },
           { path: 'jobs/:bookingId/assign', lazy: async () => ({ Component: (await import('../work/company/AssignPage')).AssignPage }) },

@@ -39,3 +39,37 @@ public sealed record PublicReview(int Rating, string? Comment, string? ReviewerF
     DateTime CreatedAtUtc, ReviewReplyView? Reply);
 
 public sealed record PublicReviewPage(RatingSummary Summary, IReadOnlyList<PublicReview> Items, string? NextCursor);
+
+/// <summary>POST /provider/reviews/{id}/reply: the public answer, 2 to 500 characters.</summary>
+public sealed record ReplyToReviewRequest(string? Body);
+
+/// <summary>The reply just posted.</summary>
+public sealed record ReplyPosted(Guid ReviewId, string Body, DateTime CreatedAtUtc);
+
+/// <summary>
+/// The provider's own reply as the provider sees it: also when a moderator hid it, with the reason where one was
+/// given.
+/// </summary>
+public sealed record ProviderReplyView(string Body, DateTime CreatedAtUtc, bool IsHidden, string? HiddenReasonLabel);
+
+/// <summary>
+/// Visible reviews only: the average (null below the "new provider" line, as everywhere else), the count and how
+/// many of each star.
+/// </summary>
+public sealed record ProviderReviewSummary(decimal? RatingAverage, int RatingCount,
+    IReadOnlyDictionary<string, int> Distribution);
+
+/// <summary>
+/// One review received. Customers by first name only. <c>member</c> (who did the job) is filled for company admins
+/// only. A hidden review keeps its stars but not its comment.
+/// </summary>
+public sealed record ProviderReview(Guid ReviewId, int Rating, string? Comment, string? CustomerFirstName,
+    ServiceRef Service, DateTime CreatedAtUtc, Guid BookingId, string BookingNumber, MemberRef? Member,
+    bool IsHidden, ProviderReplyView? Reply, IReadOnlyList<string> AllowedActions);
+
+/// <summary>
+/// GET /provider/reviews. <c>scope</c> is "provider" (individual worker), "company" (company admin) or "member"
+/// (a company member: only reviews of their own jobs, and the summary covers only those).
+/// </summary>
+public sealed record ProviderReviewPage(string Scope, string ProviderName, ProviderReviewSummary Summary,
+    IReadOnlyList<ProviderReview> Items, string? NextCursor);

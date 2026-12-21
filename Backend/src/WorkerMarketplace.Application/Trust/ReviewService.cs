@@ -233,7 +233,7 @@ public sealed class ReviewService(
     }
 
     /// <summary>Newest first, continuing after the last review sent.</summary>
-    private static async Task<(List<Review> Page, string? NextCursor)> PageAsync(IQueryable<Review> query,
+    internal static async Task<(List<Review> Page, string? NextCursor)> PageAsync(IQueryable<Review> query,
         string? cursorText, int? limit, CancellationToken ct)
     {
         var cursor = ListCursor.Decode(cursorText);

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, newIdempotencyKey, refreshSession } from './client'
+import { api, ApiError, newIdempotencyKey, refreshSession, restoreSession } from './client'
 import { session } from './session'
 
 function json(status: number, body: unknown) {
@@ -66,6 +66,33 @@ describe('api', () => {
 
     await expect(api('/me/profile')).rejects.toMatchObject({ status: 401 })
     expect(session.get().status).toBe('signedIn')
+  })
+
+  it('on page load, tries again while the API is restarting, then restores the session', async () => {
+    const waits: number[] = []
+    fetchMock
+      .mockResolvedValueOnce(new Response('Bad gateway', { status: 502 }))
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(json(200, tokens('back-token')))
+
+    await restoreSession(async (ms) => { waits.push(ms) })
+
+    expect(session.get()).toMatchObject({ status: 'signedIn', accessToken: 'back-token' })
+    expect(waits).toEqual([1000, 2000])
+  })
+
+  it('on page load, continues signed out if the API stays unreachable, and stops at once when refused', async () => {
+    fetchMock.mockResolvedValue(new Response('Bad gateway', { status: 502 }))
+    await restoreSession(async () => {})
+    expect(session.get().status).toBe('signedOut')
+    expect(fetchMock).toHaveBeenCalledTimes(5)
+
+    session.reset()
+    fetchMock.mockReset()
+    fetchMock.mockResolvedValueOnce(json(401, { code: 'REFRESH_TOKEN_INVALID' }))
+    await restoreSession(async () => {})
+    expect(session.get().status).toBe('signedOut')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('shares one refresh between calls made at the same moment', async () => {

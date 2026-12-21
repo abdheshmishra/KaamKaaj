@@ -11,7 +11,8 @@ import { useOnline } from '../components/useOnline'
 
 /**
  * Provider-mode account: who is signed in, back to customer mode (A-04), application, help and sign out. Profile and
- * settings are under "Profile" (step 6.3); company admins also reach their team here (CO-03); reviews come with 6.7.
+ * settings are under "Profile" (step 6.3); company admins also reach their team here (CO-03); reviews received are
+ * under "Profile" too (step 6.7).
  */
 export function WorkAccountPage() {
   const { t } = useTranslation()

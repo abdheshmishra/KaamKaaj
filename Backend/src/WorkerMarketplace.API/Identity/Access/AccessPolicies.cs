@@ -13,6 +13,9 @@ public static class AccessPolicies
     public const string CompanyAdmin = "CompanyAdmin";
     public const string CompanyMember = "CompanyMember";
 
+    /// <summary>Reviews received: approved individual workers and company admins, or active company members.</summary>
+    public const string ProviderReviews = "ProviderReviews";
+
     /// <summary>Support agents: staff with <c>cases.assigned</c>.</summary>
     public const string Support = StaffPrefix + "cases.assigned";
 

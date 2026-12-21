@@ -142,17 +142,27 @@ public sealed class BookingLookups(IAppDbContext db, FileService files)
             cancelledAt, booking.CancellationFee);
     }
 
-    /// <summary>The member currently assigned to each of these bookings (company jobs with a member only).</summary>
+    /// <summary>
+    /// The member on each of these bookings (company jobs with a member only): the one currently assigned, or, once
+    /// the job is completed, the one whose assignment finished it.
+    /// </summary>
     public async Task<Dictionary<long, (long UserId, MemberRef Ref)>> MembersAsync(IEnumerable<long> bookingIds,
         CancellationToken ct)
     {
         var ids = bookingIds.Distinct().ToList();
         var rows = await (from assignment in db.Set<BookingAssignment>().AsNoTracking()
                           join user in db.Set<User>().AsNoTracking() on assignment.MemberUserId equals user.Id
-                          where ids.Contains(assignment.BookingId) && assignment.IsActive
-                          select new { assignment.BookingId, user.Id, user.PublicId, user.FullName })
+                          where ids.Contains(assignment.BookingId)
+                                && (assignment.IsActive || assignment.EndReason == AssignmentEndReason.Completed)
+                          select new
+                          {
+                              assignment.BookingId, assignment.IsActive, AssignmentId = assignment.Id,
+                              user.Id, user.PublicId, user.FullName,
+                          })
             .ToListAsync(ct).ConfigureAwait(false);
-        return rows.ToDictionary(r => r.BookingId, r => (r.Id, new MemberRef(r.PublicId, FirstNameOf(r.FullName))));
+        return rows.GroupBy(r => r.BookingId)
+            .Select(g => g.OrderByDescending(r => r.IsActive).ThenByDescending(r => r.AssignmentId).First())
+            .ToDictionary(r => r.BookingId, r => (r.Id, new MemberRef(r.PublicId, FirstNameOf(r.FullName))));
     }
 
     public async Task<MemberRef?> MemberOfBookingAsync(long bookingId, CancellationToken ct)

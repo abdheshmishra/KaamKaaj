@@ -87,6 +87,26 @@ export function refreshSession(): Promise<boolean> {
   return refreshInFlight
 }
 
+const restoreDelaysMs = [1000, 2000, 4000, 8000]
+
+/**
+ * Page load: the access token lives in memory, so the session comes back from the refresh cookie. While the API is
+ * unreachable or restarting the answer says nothing about the sign-in, so try again a few times (about 15 s in all)
+ * instead of leaving the page waiting. If it is still unreachable, continue signed out for now; the cookie is kept,
+ * so a later reload signs the person back in.
+ */
+export async function restoreSession(
+  wait: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+): Promise<void> {
+  for (const delay of [...restoreDelaysMs, null]) {
+    if (await refreshSession()) return
+    if (session.get().status !== 'unknown') return // refused (signed out), or signed in meanwhile
+    if (delay === null) break
+    await wait(delay)
+  }
+  session.signOut()
+}
+
 async function send(path: string, options: RequestOptions): Promise<Response> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   const isForm = options.body instanceof FormData // The browser sets the multipart boundary itself.
