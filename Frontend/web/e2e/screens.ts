@@ -60,3 +60,54 @@ export async function customerScreens(page: Page): Promise<Screen[]> {
     { name: 'quote-form', path: `/services/${serviceId}/quotes/new`, focus: true },
   ]
 }
+
+
+/** A past job from the provider's job list (the list opens on another tab, so switch to Past first). */
+async function pastJob(page: Page) {
+  await page.goto('/work/jobs?tab=past')
+  const link = page.locator('a[href^="/work/jobs/"]').first()
+  await link.waitFor()
+  return (await link.getAttribute('href'))!
+}
+
+/**
+ * Every provider screen an individual worker uses (Phase 6), with real ids from Sita S. (sample)'s own jobs. A price
+ * request page is added when Sita has one open.
+ */
+export async function workerScreens(page: Page): Promise<Screen[]> {
+  const job = await pastJob(page)
+  await page.goto('/work/jobs?tab=inbox')
+  await page.getByRole('tabpanel').waitFor()
+  await page.waitForLoadState('networkidle')
+  const request = await page.locator('a[href^="/work/requests/"]').first().getAttribute('href').catch(() => null)
+  return [
+    { name: 'work-home', path: '/work' },
+    { name: 'work-jobs', path: '/work/jobs' },
+    { name: 'work-job-detail', path: job },
+    ...(request ? [{ name: 'work-request', path: request }] : []),
+    { name: 'work-profile', path: '/work/profile' },
+    { name: 'work-services', path: '/work/profile/services' },
+    { name: 'work-areas', path: '/work/profile/areas' },
+    { name: 'work-hours', path: '/work/profile/hours' },
+    { name: 'work-days-off', path: '/work/profile/days-off' },
+    { name: 'work-reviews', path: '/work/reviews' },
+    { name: 'work-account', path: '/work/account' },
+  ]
+}
+
+/** Every company admin screen (Phase 6), with a real job of "Sample Cleaners (sample)". */
+export async function adminScreens(page: Page): Promise<Screen[]> {
+  const job = await pastJob(page)
+  return [
+    { name: 'company-home', path: '/work' },
+    { name: 'company-jobs', path: '/work/jobs' },
+    { name: 'company-job-detail', path: job },
+    { name: 'company-assign', path: `${job}/assign` },
+    { name: 'company-team', path: '/work/team' },
+    { name: 'company-invite', path: '/work/team/invite' },
+    { name: 'company-profile', path: '/work/profile' },
+    { name: 'company-services', path: '/work/profile/services' },
+    { name: 'company-reviews', path: '/work/reviews' },
+    { name: 'company-account', path: '/work/account' },
+  ]
+}

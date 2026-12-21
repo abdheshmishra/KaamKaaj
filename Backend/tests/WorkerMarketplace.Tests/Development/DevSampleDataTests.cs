@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -52,15 +53,33 @@ public sealed class DevSampleDataTests : IDisposable
         var ward = await _factory.WithDbValueAsync(db => db.Set<Ward>()
             .Where(w => w.MunicipalityId == DevSampleData.MunicipalityId && w.WardNo == 1).Select(w => w.Id)
             .SingleAsync());
+        // The shared dev database may hold sample bookings (browser checks), so look for a free hour in the next days.
         var tomorrow = DateOnly.FromDateTime(_factory.Clock.UtcNow.UtcDateTime.AddMinutes(345)).AddDays(1);
-        var response = await _client.GetAsync(
-            $"/api/v1/providers/search?serviceId={tapRepair}&wardId={ward}"
-            + $"&slotStartUtc={SearchTestWorld.Iso(SearchTestWorld.NepalTimeToUtc(tomorrow, "10:00"))}"
-            + $"&slotEndUtc={SearchTestWorld.Iso(SearchTestWorld.NepalTimeToUtc(tomorrow, "11:00"))}");
+        List<JsonElement> items = [];
+        foreach (var day in Enumerable.Range(0, 3).Select(tomorrow.AddDays))
+        {
+            foreach (var hour in new[] { "10:00", "11:00", "13:00", "14:00", "15:00" })
+            {
+                var end = TimeOnly.Parse(hour, CultureInfo.InvariantCulture).AddHours(1).ToString("HH:mm", CultureInfo.InvariantCulture);
+                var response = await _client.GetAsync(
+                    $"/api/v1/providers/search?serviceId={tapRepair}&wardId={ward}"
+                    + $"&slotStartUtc={SearchTestWorld.Iso(SearchTestWorld.NepalTimeToUtc(day, hour))}"
+                    + $"&slotEndUtc={SearchTestWorld.Iso(SearchTestWorld.NepalTimeToUtc(day, end))}");
+                Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+                using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                items = body.RootElement.GetProperty("items").EnumerateArray().Select(i => i.Clone()).ToList();
+                if (items.Count == 3)
+                {
+                    break;
+                }
+            }
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        var items = body.RootElement.GetProperty("items").EnumerateArray().ToList();
+            if (items.Count == 3)
+            {
+                break;
+            }
+        }
+
         Assert.Equal(3, items.Count);
         Assert.All(items, item =>
         {

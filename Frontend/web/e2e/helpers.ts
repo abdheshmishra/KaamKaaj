@@ -6,6 +6,10 @@ import { request, type APIRequestContext, type APIResponse, type Page } from '@p
 
 /** Dev accounts from `seed-dev-data` and earlier checks (Development only, clearly fake numbers). */
 export const customerPhone = '+9779800000151'
+/** Sample company "Sample Cleaners (sample)": admin and a member who can take jobs. */
+export const companyAdminPhone = '+9779800000111'
+export const companyMemberPhone = '+9779800000112'
+export const sitaPhone = '+9779800000101'
 export const workers: Record<string, string> = {
   'Sita S. (sample)': '+9779800000101',
   'Hari T. (sample)': '+9779800000102',
@@ -44,10 +48,26 @@ export async function signInOnPage(page: Page, phone: string) {
   await page.waitForURL((url) => !url.pathname.startsWith('/sign-in'))
 }
 
-/** A signed-in API caller, used for the provider's side (the provider web comes in Phase 6). */
+/**
+ * Signs in through the web pages and switches to provider mode: sample accounts start in customer mode on the
+ * website. A person with several provider roles picks one on A-04 ("Continue as …").
+ */
+export async function signInAsProvider(page: Page, phone: string, roleLabel: string) {
+  await signInOnPage(page, phone)
+  await page.goto('/account/roles')
+  const button = page.getByRole('button', { name: `Continue as ${roleLabel}` })
+  const current = page.getByText('Current')
+  await button.or(current).first().waitFor()
+  if (await button.isVisible()) {
+    await button.click()
+    await page.waitForURL((url) => url.pathname.startsWith('/work'))
+  }
+}
+
+/** A signed-in API caller for the sides the browser test is not driving. */
 export class ApiUser {
   private readonly http: APIRequestContext
-  private readonly token: string
+  private token: string
 
   private constructor(http: APIRequestContext, token: string) {
     this.http = http
@@ -91,19 +111,40 @@ export class ApiUser {
     return new ApiUser(await request.newContext(), token)
   }
 
-  /** Calls the API; returns status and parsed body. */
-  async call(method: 'GET' | 'POST', path: string, data?: unknown) {
+  /**
+   * Whoever is signed in to this browser page, as an API caller (in the mode the page is in). It refreshes inside
+   * the page, so the browser keeps the newest sign-in cookie and no extra code is needed.
+   */
+  static async fromBrowser(page: Page) {
+    await page.goto('/help')
+    const token = await page.evaluate(async () => {
+      const res = await fetch('/api/v1/auth/refresh', { method: 'POST', credentials: 'include' })
+      return ((await res.json()) as { accessToken: string }).accessToken
+    })
+    return new ApiUser(await request.newContext(), token)
+  }
+
+  /** Calls the API; returns status, parsed body and the ETag (for If-Match). */
+  async call(method: 'GET' | 'POST' | 'PUT', path: string, data?: unknown, headers: Record<string, string> = {}) {
     const res = await this.http.fetch(`${api}${path}`, {
       method,
       data,
-      headers: { Authorization: `Bearer ${this.token}`, 'Idempotency-Key': randomUUID() },
+      headers: { Authorization: `Bearer ${this.token}`, 'Idempotency-Key': randomUUID(), ...headers },
     })
     const text = await res.text()
-    return { status: res.status(), body: text ? (JSON.parse(text) as Record<string, unknown>) : {} }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const body = (text ? JSON.parse(text) : {}) as Record<string, any>
+    return { status: res.status(), body, etag: res.headers()['etag'] }
+  }
+
+  /** Switches this caller's session to another role (A-04) and keeps the new access token. */
+  async switchRole(role: string) {
+    const res = await this.ok('PUT', '/auth/me/active-role', { role })
+    this.token = res.accessToken as string
   }
 
   /** Like call, but fails the test unless the API says yes. */
-  async ok(method: 'GET' | 'POST', path: string, data?: unknown) {
+  async ok(method: 'GET' | 'POST' | 'PUT', path: string, data?: unknown) {
     const r = await this.call(method, path, data)
     if (r.status >= 300) throw new Error(`${method} ${path} → ${r.status}: ${JSON.stringify(r.body)}`)
     return r.body
@@ -129,4 +170,34 @@ async function keep(res: APIResponse, file: string) {
 /** Anonymous API caller for permission checks. */
 export async function anonymous() {
   return request.newContext({ baseURL: `${api}/` })
+}
+
+/**
+ * The customer books a fixed-price "Tap repair (sample)" job with the named sample worker at the first time, from
+ * tomorrow on, when that worker is free. Returns the booking id and number.
+ */
+export async function bookWith(customer: ApiUser, serviceId: string, providerName: string) {
+  const addresses = await customer.ok('GET', '/me/addresses')
+  const address = addresses.items[0] as { addressId: string; ward: { wardId: number } }
+  const wardId = address.ward.wardId
+  for (let d = 1; d <= 14; d++) {
+    const date = new Date(Date.now() + d * 86_400_000 + 345 * 60_000).toISOString().slice(0, 10)
+    const day = await customer.ok('GET', `/catalog/services/${serviceId}/slots?wardId=${wardId}&date=${date}`)
+    for (const slot of (day.slots as { slotStartUtc: string; slotEndUtc: string; hasAvailableProvider: boolean }[])
+      .filter((s) => s.hasAvailableProvider)) {
+      const found = await customer.ok('GET', `/providers/search?serviceId=${serviceId}&wardId=${wardId}`
+        + `&slotStartUtc=${slot.slotStartUtc}&slotEndUtc=${slot.slotEndUtc}&limit=20`)
+      const provider = (found.items as { providerId: string; displayName: string }[])
+        .find((p) => p.displayName === providerName)
+      if (!provider) continue
+      const input = { serviceId, providerId: provider.providerId, addressId: address.addressId,
+        slotStartUtc: slot.slotStartUtc, slotEndUtc: slot.slotEndUtc }
+      const preview = await customer.ok('POST', '/bookings/price-preview', input)
+      const booking = await customer.ok('POST', '/bookings', { ...input,
+        description: 'E2E check (provider web): the bathroom tap drips.', uploadIds: [], paymentMethod: 'Cash',
+        expectedEstimatedTotal: preview.estimatedTotal })
+      return { bookingId: booking.publicId as string, bookingNumber: booking.bookingNumber as string }
+    }
+  }
+  throw new Error(`${providerName} has no free time in the next 14 days`)
 }

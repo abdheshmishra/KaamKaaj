@@ -587,6 +587,8 @@
     "title": "Check the work",
     "evidence": "Provider's photos",
     "noEvidence": "{{name}} didn't add photos.",
+    "notes": "Notes from {{name}}",
+    "handedIn": "Handed in {{time}}",
     "total": "Total to pay: {{money}}",
     "cashLater": "Confirming the cash amount opens with payments.",
     "intro": "Check the work before confirming. Once you confirm, the booking is completed.",

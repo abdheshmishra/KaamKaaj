@@ -23,3 +23,4 @@
 .contact { display: grid; gap: var(--space-2); }
 .contact a { font: var(--font-body-strong); }
 .footer { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+.notes { white-space: pre-line; margin: 0; }

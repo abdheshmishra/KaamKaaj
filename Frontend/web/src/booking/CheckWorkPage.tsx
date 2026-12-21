@@ -11,6 +11,7 @@ import { formStyles } from '../components/formStyles'
 import { errorText } from '../components/errorText'
 import { ErrorState, LoadingState } from '../components/States'
 import { useOnline } from '../components/useOnline'
+import { formatDayTime } from '../format/dates'
 import { formatMoney } from '../format/format'
 import { BookingCodeCard, BookingPhotos } from './BookingParts'
 import styles from './BookingDetail.module.css'
@@ -68,6 +69,13 @@ export function CheckWorkPage() {
       <section className={styles.card} aria-labelledby="evidence-title">
         <h2 id="evidence-title">{t('check.evidence')}</h2>
         {evidence.length === 0 ? <p>{t('check.noEvidence', { name })}</p> : <BookingPhotos fileIds={evidence} label={t('check.evidence')} />}
+        {b.workNotes && (
+          <>
+            <h3>{t('check.notes', { name })}</h3>
+            <p className={styles.notes}>{b.workNotes}</p>
+          </>
+        )}
+        {b.workSubmittedAtUtc && <p className={formStyles.helper}>{t('check.handedIn', { time: formatDayTime(b.workSubmittedAtUtc, lang) })}</p>}
       </section>
       <section className={styles.card}>
         {total !== null && <p><strong>{t('check.total', { money: formatMoney(total, lang) })}</strong></p>}

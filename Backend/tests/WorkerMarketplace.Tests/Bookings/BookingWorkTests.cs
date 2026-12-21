@@ -51,6 +51,7 @@ public sealed class BookingWorkTests : IDisposable
         var working = await Json(await Step(worker.Account, bookingId, "start-work"));
         var submitted = await Json(await Step(worker.Account, bookingId, "submit-work",
             new { photoUploadIds = new[] { photo }, notes = "Replaced the washer and tested it." }));
+        var toCheck = await Json(await _client.Get(customer.Account, Booking(bookingId)));
         var completionCode = await CodeAsync(customer, bookingId, "completion");
         var completed = await Json(await Step(worker.Account, bookingId, "verify-completion",
             new { code = completionCode }));
@@ -63,6 +64,10 @@ public sealed class BookingWorkTests : IDisposable
         Assert.Equal(["start-work", "cancel"], Strings(arrived.GetProperty("allowedActions")));
         Assert.Equal("InProgress", working.GetProperty("status").GetString());
         Assert.Equal("WorkSubmitted", submitted.GetProperty("status").GetString());
+        // C-18: the customer checks the work with the provider's notes and the hand-in time in front of them.
+        Assert.Equal("Replaced the washer and tested it.", toCheck.GetProperty("workNotes").GetString());
+        Assert.NotEqual(JsonValueKind.Null, toCheck.GetProperty("workSubmittedAtUtc").ValueKind);
+        Assert.Equal(JsonValueKind.Null, customerView.GetProperty("workNotes").ValueKind);
         Assert.Equal("Completed", completed.GetProperty("status").GetString());
         Assert.Equal(["report-problem"], Strings(completed.GetProperty("allowedActions")));
 

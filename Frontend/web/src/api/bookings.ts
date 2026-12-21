@@ -80,6 +80,9 @@ export interface BookingDetail {
   /** Last moment a review can be written (14 days after completion), and whether one was written. */
   reviewDueAtUtc: string | null
   reviewed: boolean
+  /** When the provider handed in the work, and their notes (C-18). */
+  workSubmittedAtUtc?: string | null
+  workNotes?: string | null
 }
 
 export interface TimelineItem {

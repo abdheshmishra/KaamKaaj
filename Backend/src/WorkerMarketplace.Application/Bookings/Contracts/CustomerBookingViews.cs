@@ -44,6 +44,12 @@ public sealed record CustomerBookingDetail(
     DateTime? ReviewDueAtUtc,
     bool Reviewed)
 {
+    /// <summary>When the provider handed in the work (C-18); null until then.</summary>
+    public DateTime? WorkSubmittedAtUtc { get; init; }
+
+    /// <summary>The provider's notes from handing in the work, if any (C-18).</summary>
+    public string? WorkNotes { get; init; }
+
     /// <summary>Sent as the ETag header, not in the body.</summary>
     [JsonIgnore]
     public string Etag { get; init; } = "";

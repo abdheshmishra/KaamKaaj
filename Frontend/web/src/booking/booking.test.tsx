@@ -239,7 +239,8 @@ describe('cancel, confirm and report (C-22, C-18)', () => {
       'GET /auth/me': { body: me() },
       'GET /bookings/b1': () => ({ body: detail(done
         ? { status: 'Completed', allowedActions: [], completedAtUtc: '2026-12-15T03:05:00Z' }
-        : { status: 'WorkSubmitted', allowedActions: ['show-completion-code', 'confirm-completion', 'report-problem'] }) }),
+        : { status: 'WorkSubmitted', allowedActions: ['show-completion-code', 'confirm-completion', 'report-problem'],
+          workSubmittedAtUtc: '2026-12-15T03:00:00Z', workNotes: 'Replaced the washer.' }) }),
       'GET /bookings/b1/timeline': { body: timeline },
       'GET /bookings/b1/otp/completion': { body: { purpose: 'completion', code: '135790', state: 'Active', expiresAtUtc: '2026-12-15T04:00:00Z', attemptsLeft: 5 } },
       'POST /bookings/b1/confirm-completion': () => { done = true; return { body: { publicId: 'b1', status: 'Completed' } } },
@@ -248,6 +249,9 @@ describe('cancel, confirm and report (C-22, C-18)', () => {
     const router = renderApp('/bookings/b1/check', { signedIn: true })
 
     expect(await screen.findByText("Sita S. didn't add photos.")).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Notes from Sita S.' })).toBeInTheDocument()
+    expect(screen.getByText('Replaced the washer.')).toBeInTheDocument()
+    expect(screen.getByText(/^Handed in /)).toBeInTheDocument()
     expect(screen.getByText('Total to pay: Rs. 500')).toBeInTheDocument()
     expect(await screen.findByText('135790')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Confirm work is complete' }))

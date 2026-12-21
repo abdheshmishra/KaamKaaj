@@ -145,7 +145,9 @@ describe('provider mode (D-076, step 6.1)', () => {
     expect(await screen.findByRole('heading', { name: 'Switch to customer mode' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to my jobs' })).toHaveAttribute('href', '/work')
     await user.click(screen.getByRole('button', { name: 'Switch to customer mode' }))
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    // Stays on the page that asked for the switch (KI-031).
+    await waitFor(() => expect(router.state.location.pathname).toBe('/bookings'))
+    expect(await screen.findByText('No upcoming bookings.')).toBeInTheDocument()
   })
 
   it('someone with no provider role is told provider mode is not for them yet', async () => {

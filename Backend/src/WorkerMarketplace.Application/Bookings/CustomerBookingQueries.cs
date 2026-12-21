@@ -80,6 +80,14 @@ public sealed class CustomerBookingQueries(
             actions.Add(BookingActions.Review);
         }
 
+        // The provider's notes from handing in the work: the latest hand-in in the history.
+        var workNotes = booking.WorkSubmittedAt is null
+            ? null
+            : await db.Set<BookingStatusChange>().AsNoTracking()
+                .Where(c => c.BookingId == booking.Id && c.ToStatus == BookingStatus.WorkSubmitted)
+                .OrderByDescending(c => c.Id)
+                .Select(c => c.Note)
+                .FirstOrDefaultAsync(ct).ConfigureAwait(false);
         return new CustomerBookingDetail(
             booking.PublicId,
             booking.BookingNumber,
@@ -105,6 +113,8 @@ public sealed class CustomerBookingQueries(
             booking.CompletedAt is { } completed ? ReviewService.DueAt(completed) : null,
             reviewed)
         {
+            WorkSubmittedAtUtc = booking.WorkSubmittedAt,
+            WorkNotes = workNotes,
             Etag = Concurrency.ETag(booking.RowVersion),
         };
     }

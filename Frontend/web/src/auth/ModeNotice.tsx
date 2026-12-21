@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { isProviderRole } from '../api/work'
 import { Button } from '../components/Button'
 import { buttonClass } from '../components/buttonClass'
@@ -12,13 +12,15 @@ import { useSwitchRole } from './useSwitchRole'
 
 /**
  * Shown instead of a page that needs the other mode: customer pages while in provider mode, provider pages while in
- * customer mode. Offers the switch (A-04) when the person holds the role; otherwise explains how to become a provider.
+ * customer mode. Offers the switch (A-04) when the person holds the role, and stays on the same page afterwards;
+ * otherwise explains how to become a provider.
  */
 export function ModeNotice({ want }: { want: 'customer' | 'provider' }) {
   const { t } = useTranslation()
   const online = useOnline()
   const me = useMe()
   const switchRole = useSwitchRole()
+  const location = useLocation()
   const providerRole = me.data?.roles.map((r) => r.role).find(isProviderRole)
 
   if (want === 'provider' && !providerRole) {
@@ -43,7 +45,7 @@ export function ModeNotice({ want }: { want: 'customer' | 'provider' }) {
       {switchRole.isError && <Banner tone="danger">{errorText(t, switchRole.error)}</Banner>}
       <div className={styles.actions}>
         {(want === 'provider' || holdsCustomer) && (
-          <Button disabled={!online || switchRole.isPending} onClick={() => switchRole.mutate(target)}>
+          <Button disabled={!online || switchRole.isPending} onClick={() => switchRole.mutate({ role: target, to: location.pathname + location.search })}>
             {t(want === 'provider' ? 'mode.switchToProvider' : 'mode.switchToCustomer')}
           </Button>
         )}
