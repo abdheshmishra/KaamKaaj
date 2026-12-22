@@ -1,0 +1,27 @@
+# A worker takes a job from start to hand-in in the provider app. The job is opened through its link
+# (workermarketplace-provider://work/job/<id>), which also checks deep links.
+# Needs: APP_ID (provider app), BOOKING_ID, and ARRIVAL_CODE once run.sh has read it from the customer's side.
+appId: ${APP_ID}
+---
+- openLink: workermarketplace-provider://work/job/${BOOKING_ID}
+- extendedWaitUntil:
+    visible:
+      id: "accept"
+    timeout: 20000
+- takeScreenshot: out/job-opened-by-link
+- tapOn:
+    id: "accept"
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    visible:
+      id: "start-travel"
+    timeout: 20000
+- tapOn:
+    id: "start-travel"
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    visible:
+      id: "code"
+    timeout: 20000

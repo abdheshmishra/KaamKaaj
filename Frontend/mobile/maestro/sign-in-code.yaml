@@ -1,0 +1,12 @@
+# Part 2 of signing in: type the 6-digit code (the screen checks it by itself once all digits are in).
+# Needs: APP_ID, CODE.
+appId: ${APP_ID}
+---
+- tapOn:
+    id: "code"
+- inputText: ${CODE}
+- extendedWaitUntil:
+    notVisible:
+      id: "code"
+    timeout: 15000
+- takeScreenshot: out/signed-in-${APP_ID}

@@ -1,0 +1,44 @@
+# How the app copes with a real phone's life (step 7.7): a link that opens a booking, going to the background,
+# being closed by Android and opened again (still signed in), and losing the internet.
+# Starts signed in as the sample customer. Needs: APP_ID (customer app), BOOKING_ID (one of the customer's bookings).
+appId: ${APP_ID}
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Plumbing \\(sample\\)"
+    timeout: 180000
+
+# A link from a notification or message opens the booking itself.
+- openLink: workermarketplace://booking/${BOOKING_ID}
+- extendedWaitUntil:
+    visible: "Booking WM-.*"
+    timeout: 30000
+- takeScreenshot: out/booking-opened-by-link
+
+# To the background and back: the same screen, nothing lost.
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- assertVisible: "Booking WM-.*"
+
+# Closed completely and opened again: still signed in, back on the home screen.
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "Plumbing \\(sample\\)"
+    timeout: 180000
+- assertNotVisible: "Sign in"
+- takeScreenshot: out/reopened-signed-in
+
+# No internet: the app says so instead of failing, and recovers when the connection is back.
+- setAirplaneMode: enabled
+- extendedWaitUntil:
+    visible: "You.re offline.*"
+    timeout: 20000
+- takeScreenshot: out/offline
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible: "You.re offline.*"
+    timeout: 30000
+- assertVisible: "Plumbing \\(sample\\)"

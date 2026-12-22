@@ -1,0 +1,60 @@
+# The customer books the sample tap repair: where and when, choose a worker, send the request.
+# Starts signed in as the sample customer (+9779800000151, who has a saved address).
+appId: ${APP_ID}
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Plumbing \\(sample\\)"
+    timeout: 180000
+- tapOn: "Plumbing \\(sample\\)"
+- tapOn: "Tap repair \\(sample\\)"
+- tapOn:
+    id: "book-now"
+- tapOn:
+    id: "address-.*"
+    index: 0
+# Tomorrow, so the test doesn't depend on the time of day.
+- tapOn:
+    id: "day-.*"
+    index: 1
+# The first free time; the list starts at midnight, so scroll down to it.
+- scrollUntilVisible:
+    element:
+      id: "slot-.*"
+      enabled: true
+    timeout: 30000
+- tapOn:
+    id: "slot-.*"
+    enabled: true
+    index: 0
+- scrollUntilVisible:
+    element:
+      id: "description"
+- tapOn:
+    id: "description"
+- inputText: "Maestro check: the kitchen tap drips all night."
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "see-providers"
+- tapOn:
+    id: "see-providers"
+- scrollUntilVisible:
+    element:
+      id: "select-provider"
+    timeout: 20000
+- tapOn:
+    id: "select-provider"
+    index: 0
+- scrollUntilVisible:
+    element: "Cash to the provider"
+- tapOn: "Cash to the provider"
+- tapOn:
+    id: "send-booking"
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    visible:
+      id: "sent-title"
+    timeout: 20000
+- takeScreenshot: out/booking-sent

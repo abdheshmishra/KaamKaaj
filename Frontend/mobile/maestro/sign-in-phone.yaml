@@ -1,0 +1,19 @@
+# Part 1 of signing in: open the app fresh, go to Sign in and ask for a code.
+# The code arrives in the API's dev SMS file, so run.sh reads it and starts sign-in-code.yaml.
+# Needs: APP_ID, PHONE (the 10 digits after +977).
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+# A development build loads its code from the code server first, which can take a while.
+- extendedWaitUntil:
+    visible: "Sign in"
+    timeout: 180000
+- tapOn: "Sign in"
+- tapOn:
+    id: "phone"
+- inputText: ${PHONE}
+- tapOn:
+    id: "send-code"
+- assertVisible:
+    id: "code"

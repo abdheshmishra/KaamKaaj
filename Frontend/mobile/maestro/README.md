@@ -1,0 +1,54 @@
+# App checks on an Android emulator (step 7.7)
+
+Maestro taps through the real apps on an Android emulator: sign-in, a booking, the worker's job from the link to
+hand-in, the camera refused and allowed, a photo from the gallery, the app sent to the background / closed /
+reopened, no internet, and links into screens. `run.sh` does it all in one go.
+
+## One-time setup on this PC (D-093)
+
+Portable copies under `C:\Users\ACER\tools` (no admin rights needed):
+
+| Tool | Where | Notes |
+|---|---|---|
+| Java 17 (Microsoft OpenJDK) | `tools\jdk-17.0.21.1+2` | for Gradle and Maestro |
+| Android SDK | `tools\android-sdk` | platform-tools, emulator, platform 37, build-tools 37, NDK 27.1, system image Android 16 (Google APIs, x86_64); Google's licence accepted by the owner on 22 Dec 2026; usage data off |
+| Maestro 2.14 | `tools\maestro` | usage data off (`MAESTRO_CLI_NO_ANALYTICS=1`, `~/.maestro/analytics.json`) |
+
+Emulator: `wm_pixel` (Pixel 7, Android 16), started with
+`emulator -avd wm_pixel -no-snapshot-save -no-boot-anim -memory 4096 -cores 4 -gpu host`.
+With less memory or cores, adb lost the emulator now and then in the middle of a flow.
+
+## Building the apps — from a short folder
+
+Windows limits file paths to 260 characters, and one C++ file of the gesture library goes past it when built from
+`C:\KaamKaaj\Frontend\mobile`. Long paths can only be turned on by an administrator, so the apps are built from a copy
+at `C:\wm` (same code, its own `node_modules`):
+
+```bash
+robocopy C:\KaamKaaj\Frontend\mobile C:\wm /MIR /XD node_modules android .expo maestro\out   # then: npm ci in C:\wm
+cd /c/wm && APP_VARIANT=customer npx expo prebuild --platform android --clean --no-install
+cd android && ./gradlew.bat app:installDebug -PreactNativeDevServerPort=8082 -PreactNativeArchitectures=x86_64
+# the same with APP_VARIANT=provider and port 8083
+```
+
+Each app loads its code from its own code server, started in `C:\wm`:
+`APP_VARIANT=customer npx expo start --port 8082` and `APP_VARIANT=provider npx expo start --port 8083`.
+After copying a changed file to `C:\wm`, restart that code server.
+
+## Running
+
+The API runs in Development (port 5080). Then, from `Frontend/mobile`:
+
+```bash
+bash maestro/run.sh
+```
+
+Screenshots and logs go to `maestro/out/` (not kept in Git).
+
+## What the emulator can't show
+
+- **The "Please wait" dialog.** It appears only when the server takes longer than about a third of a second. On this
+  PC it answers faster, and the emulator's network-delay setting did not slow the app's requests, so the dialog is
+  checked by the app tests (`src/test/loading.test.tsx`) instead.
+- **Real push notifications.** These need the owner's Expo account and Firebase project (KI-034).
+- **iPhone.** That needs the owner's Apple account and a cloud build (KI-034).

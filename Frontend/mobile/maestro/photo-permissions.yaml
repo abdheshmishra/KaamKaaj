@@ -1,0 +1,78 @@
+# Photos on a real phone (step 7.7): the camera refused and then allowed in Android's own dialog, and a photo picked
+# from the gallery uploads with its progress bar. Starts signed in as the sample customer, with one picture in the
+# gallery (run.sh puts it there).
+# Needs: APP_ID (customer app).
+appId: ${APP_ID}
+---
+# Camera permission not decided yet, so Android asks.
+- launchApp:
+    permissions:
+      camera: unset
+- extendedWaitUntil:
+    visible: "Plumbing \\(sample\\)"
+    timeout: 180000
+- tapOn: "Plumbing \\(sample\\)"
+- tapOn: "Tap repair \\(sample\\)"
+- tapOn:
+    id: "book-now"
+- scrollUntilVisible:
+    element:
+      id: "add-photos"
+- tapOn:
+    id: "add-photos"
+
+# Refused: the app says how to turn it on and offers the gallery instead.
+- tapOn:
+    id: "photo-camera"
+- tapOn: "Don.t allow"
+- scrollUntilVisible:
+    element: "Camera access is off for this app.*"
+- scrollUntilVisible:
+    element: "Open settings"
+- takeScreenshot: out/camera-refused
+
+# Android 16 takes one "Don't allow" as final, so the app keeps pointing to phone settings. Turned on there
+# (here: the app opened again with camera allowed), the phone's camera opens; going back without a photo is fine.
+- launchApp:
+    permissions:
+      camera: allow
+- extendedWaitUntil:
+    visible: "Plumbing \\(sample\\)"
+    timeout: 180000
+- tapOn: "Plumbing \\(sample\\)"
+- tapOn: "Tap repair \\(sample\\)"
+- tapOn:
+    id: "book-now"
+- scrollUntilVisible:
+    element:
+      id: "add-photos"
+- tapOn:
+    id: "add-photos"
+- tapOn:
+    id: "photo-camera"
+- extendedWaitUntil:
+    notVisible:
+      id: "photo-library"
+    timeout: 15000
+- takeScreenshot: out/camera-opened
+- back
+- scrollUntilVisible:
+    element:
+      id: "photo-library"
+    timeout: 15000
+
+# Gallery: Android's photo picker needs no permission; the photo uploads with a progress bar, then shows as sent.
+- tapOn:
+    id: "photo-library"
+- extendedWaitUntil:
+    visible: ".*sample-tap.*|Photos|Albums"
+    timeout: 15000
+- takeScreenshot: out/photo-picker
+- tapOn: "Photo taken on.*"
+- tapOn:
+    text: "Add|Done"
+    optional: true
+- scrollUntilVisible:
+    element: "Uploaded"
+    timeout: 60000
+- takeScreenshot: out/photo-uploaded

@@ -1,0 +1,37 @@
+# Second half of the worker's job: type the arrival code the customer reads out, start work, hand it in.
+# Needs: APP_ID, ARRIVAL_CODE.
+appId: ${APP_ID}
+---
+- tapOn:
+    id: "code"
+- inputText: ${ARRIVAL_CODE}
+- hideKeyboard
+- tapOn:
+    id: "check-code"
+- extendedWaitUntil:
+    visible:
+      id: "start-work"
+    timeout: 20000
+- tapOn:
+    id: "start-work"
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    visible:
+      id: "submit-work"
+    timeout: 20000
+- tapOn:
+    id: "submit-work"
+- tapOn:
+    id: "notes"
+- inputText: "Washer replaced (Maestro check)."
+- hideKeyboard
+- tapOn:
+    id: "send-work"
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    notVisible:
+      id: "send-work"
+    timeout: 20000
+- takeScreenshot: out/work-handed-in
