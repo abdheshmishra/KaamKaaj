@@ -571,6 +571,7 @@
     "notNow": "This booking can't be cancelled now.",
     "backToBooking": "Back to the booking",
     "free": "Free cancellation — {{name}} hasn't started travelling.",
+    "freeAfterTravel": "Free cancellation — {{name}} is on the way, but this booking has no visit fee.",
     "fee": "A visit fee of {{money}} applies because {{name}} started travelling at {{time}}. You can't make new bookings until it's paid.",
     "reason": "Reason (required)",
     "note": "Anything else? (optional)",

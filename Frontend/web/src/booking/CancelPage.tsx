@@ -79,7 +79,7 @@ export function CancelPage() {
       {p.feeApplies
         ? <Banner tone="warning">{p.feeReasonText ?? t('cancel.fee', { money: formatMoney(p.fee, lang), name,
             time: p.travelStartedAtUtc ? formatTime(p.travelStartedAtUtc, lang) : '' })}</Banner>
-        : <Banner tone="success">{t('cancel.free', { name })}</Banner>}
+        : <Banner tone="success">{t(p.travelStartedAtUtc ? 'cancel.freeAfterTravel' : 'cancel.free', { name })}</Banner>}
       {problem && <Banner tone="danger">{problem}</Banner>}
 
       <fieldset className={styles.section} style={{ border: 0, padding: 0, marginTop: 'var(--space-4)' }}>
