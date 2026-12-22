@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-22 (Phase 7 — mobile apps IN PROGRESS, plan D-086; steps 7.1–7.3 DONE; 7.4 next)
+Last updated: 2026-12-22 (Phase 7 — mobile apps IN PROGRESS, plan D-086; steps 7.1–7.4 DONE; 7.5 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -118,6 +118,12 @@ Full truth: `PROJECT_CONTEXT.md`.
     detail with messages, new). Tab labels now follow a language switch; cancel wording fixed for "on the way but no
     visit fee" (website too). 58 app tests; full run in the browser view: WM-12178 confirmed and reviewed, WM-12179
     from a quote with extra work approved and a complaint (CS-1161), WM-12180 cancelled (PROGRESS_LOG session 53).
+  - Step 7.4 DONE (D-089): provider jobs and company in the provider app — Home with duty and count tiles, Jobs per
+    role, job screen (accept / turn down, next step with arrival and completion codes, money, prices on the booking,
+    history, cancel, report), hand in with photos and notes, price form, quote request answers, company assign and
+    team list, reviews received with reply, "Continue as …" for other provider roles. Fixed a Home re-load loop.
+    68 app tests; browser view: WM-12179 completed by Hari, WM-12181 accepted → in progress, WM-12182 accepted by
+    Ramesh and given to Bikash (PROGRESS_LOG session 54).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -161,27 +167,30 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 7.4 (D-086): provider jobs (and company) in the provider app — Home with duty status, Jobs (new requests
-   with answer timers, upcoming, past), job detail with the "next step" card (accept / decline, start travel, arrival
-   code, start inspection / work, photos and notes, hand in, completion code), quotes and prices from the provider
-   side, company assign / reassign and member views — reusing the website's work pages (`Frontend/web/src/work/`,
-   `src/api/work.ts`) and wording. App pieces to reuse: `components/BookingParts.tsx` (status chip, timeline, code
-   card), `quotes/quoteParts.tsx`, `lib/flash.ts` (one-time message after a step), `lib/useRefreshOnFocus.ts`,
-   `PhotoPicker`, `ConfirmBox`, `ChoiceList`, `Segments`. Provider preview server: `mobile-web-provider`. App: `cd Frontend/mobile`, Node 22 on PATH
-   (`export PATH="/c/Users/ACER/tools/node22:$PATH"`), `npx jest`, `npx tsc --noEmit`, `npx oxlint src`; quick look:
-   preview server `mobile-web` (or `mobile-web-provider`) on port 8081 — only one at a time; the first bundle takes
-   up to a minute. Screen tests: RNTL 14's `render` and `fireEvent` are async (always `await` them); fake the API by replacing `globalThis.fetch` (see `src/test/booking.test.tsx`); give the test QueryClient
-   `networkMode: 'always'`; keep tests out of `src/app` (every file there is a screen). Browser tests (website):
-   start the `api` preview server before `npx playwright test` (about 15 min); stop it before `dotnet test`.
-   Dev accounts: customer +9779800000151; sample workers Sita S. +9779800000101, Hari T. +9779800000102, Maya G.
-   +9779800000103; sample company "Sample Cleaners (sample)": admin Ramesh +9779800000111, member Bikash
-   +9779800000112 (can take jobs), member Sunita +9779800000113 (ID not checked), joined member Gita +9779800000114
-   (ID check draft); test applicants +9779800000171 and +9779800000172. Dev SMS codes in
+1. Step 7.5 (D-086): becoming a provider and settings in the provider app — the application steps (individual or
+   company) with ID photos and selfie by camera, review and send, status; then the Profile tab: profile, services and
+   rates, areas, hours, days off — reusing the website's pages (`Frontend/web/src/apply/`, `src/work/profile/`,
+   `src/api/apply.ts` / provider settings API) and wording. Replace the placeholders `app/(provider)/profile.tsx` and
+   `app/not-provider.tsx` (it already offers "Continue as …" for other provider roles). App pieces to reuse:
+   `work/` (jobParts, JobFrame, useBackToJob, QuoteForm day picker), `components/RoleSwitch.tsx`, `PhotoPicker`,
+   `SelectField`, `ChoiceList`, `Segments`, `lib/flash.ts`, `lib/useRefreshOnFocus.ts` (pass it a stable function —
+   a new one each render re-loads in a loop). Provider preview server: `mobile-web-provider`. App: `cd Frontend/mobile`,
+   Node 22 on PATH (`export PATH="/c/Users/ACER/tools/node22:$PATH"`), `npx jest`, `npx tsc --noEmit`, `npx oxlint`;
+   new routes need the preview server running once so Expo Router writes the route types (else tsc rejects the
+   paths). Only one mobile preview server at a time; the first bundle takes up to a minute. Screen tests: RNTL 14's
+   `render` and `fireEvent` are async (always `await`); fake the API by replacing `globalThis.fetch` (see
+   `src/test/providerJobs.test.tsx` — replies can be a list, answered in turn); QueryClient `networkMode: 'always'`;
+   keep tests out of `src/app`. Browser tests (website): start the `api` preview server before `npx playwright
+   test` (about 15 min); stop it before `dotnet test`. Sign-in through the API for checks: `app` is `CustomerApp` or
+   `ProviderApp`. Dev accounts: customer +9779800000151; sample workers Sita S. +9779800000101, Hari T.
+   +9779800000102, Maya G. +9779800000103; sample company "Sample Cleaners (sample)": admin Ramesh +9779800000111,
+   member Bikash +9779800000112 (can take jobs), member Sunita +9779800000113 (ID not checked), joined member Gita
+   +9779800000114 (ID check draft); test applicants +9779800000171 and +9779800000172. Dev SMS codes in
    `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour; about a minute between codes).
-2. Owner: look over D-067…D-088 (approved on your behalf); for Phase 7 later: an Expo account, a Firebase project and an Apple Developer account (D-086); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
+2. Owner: look over D-067…D-089 (approved on your behalf); for Phase 7 later: an Expo account, a Firebase project and an Apple Developer account (D-086); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 7 with step 7.4 (provider jobs and company in the app)."
+then continue Phase 7 with step 7.5 (becoming a provider and settings in the provider app)."

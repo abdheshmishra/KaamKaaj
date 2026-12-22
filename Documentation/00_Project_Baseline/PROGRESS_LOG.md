@@ -4,6 +4,54 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-22 (54)
+Phase / milestone: Phase 7 — step 7.4 provider jobs and company in the provider app
+Status: DONE (step 7.4 — D-089)
+
+### Completed
+- Provider Home: greeting, on / off duty switch, count tiles (worker: New · Today · Upcoming; company admin: New ·
+  Needs action · Today) that open the matching Jobs tab, today's jobs; company admins get "Your team".
+- Jobs tab: tabs per role (worker, team member, company admin), quote requests and booking requests, load more,
+  re-loads when opened again.
+- Job screen: accept (asks first) / turn down (reason, "Other" needs a note); the "Next step" card — start travel,
+  arrival code, start inspection / work, hand in, completion code (English or Nepali digits; wrong code says how many
+  tries are left); money with platform fee and "you get about"; prices on the booking (send, change, take back);
+  history from the provider's side; cancel, report a problem, contact support; refreshes every 20 seconds while active.
+- Hand in work (up to 10 photos by camera or gallery, notes), cancel, report a problem, "extra work needed" for team
+  members, the price form (lines as cards, discount, time, valid-until day, terms, live total), quote request screen
+  (quote, inspection offer with a visit time, not interested, take back an offer).
+- Company admin: choose / change the team member (members who can't take jobs greyed out with the reason), team list
+  (inviting and removing stay on the website). Reviews received with one public reply. Account: reviews received,
+  team, cases, and "Continue as …" for other provider roles (also on the "not a provider" screen).
+- Fixed while testing: Home re-loaded its lists in a loop (its refresh function was new on every render) — now
+  stable; checked in the browser that the request count stays flat.
+
+### Evidence
+- `Frontend/mobile`, Node 22: `npx tsc --noEmit` → exit 0; `npx oxlint` → exit 0; `npx jest` → **8 suites, 68
+  passed** (new `providerJobs.test.tsx`, 10 tests with the real screens and a fake API: duty switch sends
+  `{isOnDuty: false}` with `If-Match: "v7"`; counts include quote requests; worker and member tabs; accept asks first
+  then shows address and phone; turn down needs a reason and a note for "Other"; arrival code — short code refused,
+  wrong code "4 tries left", Nepali digits sent as `735839`; hand in needs evidence then sends the notes; company
+  admin can't pick a member who isn't ready and sends `{memberUserId}`; quote form checks lines and shows the total;
+  decline sends `{reasonCode: null, note: null}`); `npx expo-doctor` → **20/20 checks passed**. Website unchanged.
+- In the browser view (provider app, `mobile-web-provider`) against the real API:
+  - Hari (+9779800000102): duty off and on; WM-12179 — sent an extra-work price (Rs. 600), took it back, handed in
+    the work with notes, wrong completion code ("4 tries left"), then the customer's code typed in Nepali digits →
+    Completed. New booking **WM-12181** (made as the customer through the API): turn-down panel, accept → address and
+    phone shown, start travel, arrival code, start work → In progress. Quote request screen; reviews received — replied
+    to the WM-12178 review.
+  - Ramesh (company admin, +9779800000111): new company booking **WM-12182** → accepted → chose Bikash (Sunita, Gita
+    and Ramesh greyed out with reasons) → "Team member chosen"; team list.
+  - Bikash (member, +9779800000112): Jobs shows Today · Upcoming · Past and WM-12182.
+  - Console: only the expected 422 from the wrong code and old 401 / 429 from earlier loads.
+
+### Not done / notes
+- Profile tab and becoming a provider: step 7.5. Inviting / removing team members: website only (D-089).
+- `GET /company/members` has no `isMe`, so no "You" on the admin's own row (website too) — KI-034.
+- Test data left: WM-12181 (Hari, in progress), WM-12182 (Sample Cleaners, Bikash assigned), WM-12179 now completed.
+
+---
+
 ## Session 2026-12-22 (53)
 Phase / milestone: Phase 7 — step 7.3 customer bookings and after in the app
 Status: DONE (step 7.3 — D-088)

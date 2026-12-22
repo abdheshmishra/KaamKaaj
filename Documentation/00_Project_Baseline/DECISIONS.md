@@ -1231,3 +1231,30 @@ visit fee" when travel started and there is no fee; bottom tab labels follow a l
 
 Why: D-086 step 7.3, reusing the website's flows so both behave the same.
 
+
+### D-089 | 2026-12-22 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 7.4: provider jobs and company in the provider app
+**What the app does, the same as the website (Phase 6) unless said here.** Home (P-10) with greeting, on / off duty
+(saved with the version read, If-Match) and count tiles that open the matching Jobs tab; Jobs (New · Today · Upcoming
+· Past for individual workers; Today · Upcoming · Past for team members; New · Needs action · Active · Past for
+company admins) with quote requests and booking requests; job screen (P-11 / P-13) with accept / turn down (reason
+list, "Other" needs a note), the one "Next step" (start travel, arrival code, start inspection / work, hand in,
+completion code; codes accept English or Nepali digits), money with the platform fee and "you get about", prices on
+the booking (send, change, take back), history in the provider's words ("You" / "Customer"), cancel, report a
+problem, contact support; hand in with up to 10 photos (camera or gallery) and notes; a member's "extra work needed"
+note; quote request screen with quote, inspection offer or "not interested"; the quote form; company admin: choose /
+change the team member, team list; reviews received with one public reply. The website's texts are copied into the
+app, as in D-087.
+**Phone layout.** Quote lines are cards (one per line) instead of the website's grid; dates in the quote and visit
+forms are picked from a day list (today … 30 days, or the customer's dates) instead of a calendar field.
+**Team in the app is a list only.** Members with ID check, whether they can take jobs and job counts, and
+invitations; inviting and removing stay on the website for now (a note says so). The assign screen shows members who
+can't take jobs greyed out with the reason.
+**Role choice.** Account (and the "not a provider" screen) offers "Continue as …" for the person's other provider
+roles; switching gets new tokens, clears what was loaded and opens that role's home. Switching to the customer role
+is done in the customer app.
+**Staying current.** The job screen refreshes every 20 seconds while the job is active; Home and Jobs re-load when
+opened again.
+**Small change on the way (both apps' shared parts):** the history and price versions can be shown from the
+provider's side (`viewer="provider"`), as on the website.
+
+Why: D-086 step 7.4, reusing the website's flows so both behave the same.
