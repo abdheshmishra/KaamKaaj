@@ -4,6 +4,63 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-22 (55)
+Phase / milestone: Phase 7 — step 7.5 becoming a provider and provider settings in the provider app
+Status: DONE (step 7.5 — D-090)
+
+### Completed
+- "Work with us" in the provider app: what you need, individual worker or company, start (switches to the new role
+  and opens step 1), continue an application, join a company that invited you, "Continue as …" other provider roles.
+- The application steps for individuals, companies and team members (personal details, ID photos and selfie, services,
+  rates, areas, hours, company details, company documents): "Step n of N" with a progress bar, Save and continue /
+  Save draft (sent with the version read, If-Match), the reviewer's reason, read-only while being checked; review and
+  send with the confirmation; status. Each photo is a slot: camera (front camera for selfie and profile photo) or
+  gallery, uploaded straight away.
+- Home and the Profile tab show the application until it is approved.
+- Profile tab after approval: can customers book you, with "Fix this" for each reason; photo and about text (English,
+  Nepali); labels; Edit / Public view (the customer view, now one shared piece with the customer app); services and
+  rates (add, remove, range check); service areas; working hours (team members can follow the company's); days off (a
+  first day and how many days; company admins: closed days); reviews received. Team members: hours, days off, reviews.
+- Fixed while testing: (1) account calls made while the app is still restoring the saved sign-in (a screen opened
+  straight from a link) went out without the token — they now wait for it; (2) the days-off screen drew an empty text
+  outside a text box ("Unexpected text node", a crash risk on phones) — optional texts now use safe conditions.
+
+### Evidence
+- `Frontend/mobile`, Node 22: `npx tsc --noEmit` → exit 0; `npx oxlint` → exit 0; `npx jest` → **9 suites, 82
+  passed** (14 new: `providerApply.test.tsx` 11 — start as individual sends `{type: 'Individual'}` then switches to
+  `IndividualWorker` and opens "Step 1 of 6"; personal details sends nothing while fields are missing and a filled step
+  saves with `If-Match: "1"` and moves to the ID step; ID step needs both sides, selfie, number, district, consent;
+  rates outside the range refused, quote-only services need none; hours need one working time and send the week as set;
+  sending needs every step and the confirmation, sends `{providerAgreementVersion, confirmInformationTrue: true}`, then
+  shows "We're checking"; Home and Profile show the application before approval (no duty call); profile reasons with
+  three "Fix this" and the about text saved with `If-Match: "p1"`; services range check and remove; team member follows
+  company hours (`{weekly: null, followCompanyHours: true}`); days off sends first day and first + 2 and shows the
+  "2 bookings" warning. `client.test.ts` +1: a call made during the sign-in restore waits and carries the new token.
+  `photos.test.tsx` +2: a photo slot uploads as `KycDocument`; the selfie opens the front camera after asking);
+  `npx expo-doctor` → **20/20 checks passed**. Website unchanged.
+- In the browser view (provider app, `mobile-web-provider`) against the real API:
+  - New person +9779800000173: sign-in, finish profile → "Work with us" → Start → role switched, "Step 1 of 6". The
+    gallery picker in the browser view can't be driven by the checking tool, so the profile, ID and selfie photos
+    were uploaded through the API (`POST /uploads`, purposes ProfilePhoto / KycDocument → 4 upload ids) and the
+    personal and ID steps saved through the API (200, 200). Then in the app: Home "2 of 6 steps done"; personal
+    details showed the saved photo, name, date of birth, gender, ward → Save and continue (saved); ID step: "Please
+    agree…" without the tick, then saved; services (Tap repair, Bathroom refit, 5 years); rates: Rs 1,200 → "Must be
+    between Rs. 400 and Rs. 900.", Rs 650 → saved; areas: Sample Metro, all 5 wards; hours (starting week) → review:
+    all six Done, Send off until ticked → sent → "We're checking your application", status Sent.
+  - Hari (+9779800000102): Profile "Customers can book you.", labels, menu; Public view; days off: 11 Jan + 2 days with
+    a note → "Days off added.", both listed, then both removed; working hours (his 08:00–18:00) saved → "Saved.";
+    services saved → "Saved.".
+  - Console: only old 401 / 429 from sign-outs, the dev-only "POP_TO_TOP" warning after sign-in, and two "Unexpected
+    text node" from before the fix (re-opening days off after the fix added none).
+
+### Not done / notes
+- Company documents: photos in the app, PDFs only on the website (D-090). Inviting / removing team members: website.
+- Test data left: applicant +9779800000173 with application Submitted (Individual, Tap repair Rs 650, Sample Metro
+  wards 1–5). Hari's settings unchanged (days off added and removed).
+- Next: step 7.6 push and deep links (needs the owner's Expo account and Firebase project for real push).
+
+---
+
 ## Session 2026-12-22 (54)
 Phase / milestone: Phase 7 — step 7.4 provider jobs and company in the provider app
 Status: DONE (step 7.4 — D-089)

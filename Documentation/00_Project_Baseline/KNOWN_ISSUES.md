@@ -10,12 +10,16 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
   before then if the owner wants an early look.
 - iOS builds need the owner's Apple Developer account (EAS Build); push in step 7.6 needs an Expo account and a
   Firebase project (D-086).
-- The provider Profile tab is a placeholder until step 7.5 (jobs, company and reviews are in the app since step 7.4,
-  D-089); applying to become a provider still opens the website. Inviting and removing team members is website-only
-  for now (D-089). Terms and privacy are plain text on the sign-in screen (no links yet).
+- Inviting and removing team members is website-only for now (D-089). Company documents can be sent as photos in
+  the app; PDFs only from the website (D-090). Terms and privacy are plain text on the sign-in screen (no links yet);
+  the provider agreement opens on the website.
 - Team and assign screens (website and app) never mark the admin's own row "You": `GET /company/members` has no
   `isMe` field (checked 2026-12-22 as Ramesh; the screens expect one). Small API addition; not blocking.
-- Photo picking and upload (bookings, reports, cases, work hand-in) are checked by tests only, not yet on a phone.
+- Photo picking and upload (bookings, reports, cases, work hand-in, application photos, profile photo) are checked by
+  tests only, not yet on a phone. In the browser view the gallery picker can't be driven by the checking tool, so the
+  application photos in the step 7.5 check were uploaded through the API (PROGRESS_LOG session 55).
+- A screen opened by its address while signed out shows "Something went wrong" instead of the sign-in card (only the
+  tab screens and a few account screens show the card). Seen in the browser view, where a reload signs out.
 - After cancelling, the booking screen can show the old status for a moment before it re-loads (seen once in the
   browser view; it corrects itself within a second).
 - In the browser view the sign-in is forgotten on page reload (secure storage is phone-only); on phones it is kept.

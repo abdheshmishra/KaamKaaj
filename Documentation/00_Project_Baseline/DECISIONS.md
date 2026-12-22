@@ -1258,3 +1258,32 @@ opened again.
 provider's side (`viewer="provider"`), as on the website.
 
 Why: D-086 step 7.4, reusing the website's flows so both behave the same.
+
+
+### D-090 | 2026-12-22 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 7.5: becoming a provider and provider settings in the provider app
+**What the app does, the same as the website (D-079, D-080) unless said here.** "Work with us" (P-01) for someone
+signed in to the provider app without a provider role: what you need, individual worker or company, start (the app
+then switches to the new role and opens step 1), continue an application already started, join a company that
+invited you, or "Continue as …" another provider role. The steps (P-02…P-07, CO-01, CO-02) with "Step n of N", Save
+and continue / Save draft, the reviewer's reason when changes were asked for, and read-only while being checked;
+review and send (P-08) with the confirmation and the agreement version the API asks for; status (P-09). Until the
+application is approved, Home and the Profile tab show it (a re-review round of an approved provider keeps the normal
+home, as on the website). After approval the Profile tab (P-18): whether customers can book you and a "Fix this" for
+each reason, photo and about text (English and Nepali), labels, Edit / Public view (exactly what customers see),
+services and rates, service areas, working hours (team members: own hours or the company's), days off (company
+admins: company closed days), reviews received. Team members see only hours, days off and reviews.
+**Photos by camera.** Each ID photo, the selfie, the profile photo and the company documents is one photo slot:
+take a photo (the selfie and profile photo open the front camera) or choose one from the gallery; uploaded straight
+away, private on the server. The camera permission is asked only when "Take a photo" is chosen (as D-086).
+**Company documents are photos in the app.** There is no file picker for PDFs in the app (it would be a new
+library); the screen says PDFs can be sent from the website.
+**Phone layout.** Date of birth is three lists (day, month, year) instead of a date field; days off are a first day
+from a list (the next 180 days) and "how many days" (1–30) instead of two date fields; wards are ticked two per row.
+**Shared parts.** The customer app's provider profile layout is now one shared piece, so "Public view" in the
+provider app shows the same thing customers see.
+**Fixed on the way (both apps):** an account call made while the app is still restoring the saved sign-in at start
+(a screen opened straight from a link) now waits for it instead of going out without the token; screens no longer
+draw an empty text outside a text box (a crash risk on phones) when an optional value is empty.
+
+Why: D-086 step 7.5, reusing the website's flows so both behave the same.
+
