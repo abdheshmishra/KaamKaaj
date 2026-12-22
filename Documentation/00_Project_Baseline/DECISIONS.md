@@ -1365,3 +1365,29 @@ iPhone needs the owner's Apple account and a cloud build (EAS); real push needs 
 project (KI-034). Both are recorded, not skipped.
 
 Why: D-086 step 7.7.
+
+### D-094 | 2026-12-22 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 7.8: Phase 7 exit check — met for Android; iPhone and real push wait for the owner's accounts
+The exit in the roadmap has four parts. Result on the Android emulator (`wm_pixel`, Android 16):
+- **Builds install and complete core flows: met for Android.** Besides the development builds of both apps (step 7.7),
+  a standalone customer build (release, the app's code inside, no code server; 42.7 MB) was installed fresh and passed
+  sign-in, a booking, the camera refused and allowed, a gallery upload, a link, background / closed / reopened and
+  offline. The provider app's whole job flow passed in step 7.7 the same day. **iPhone: not met** — needs the owner's
+  Apple Developer account for a cloud build (EAS).
+- **Push works in a test set-up: partly.** Server side, Expo's real push service and the app side are built and
+  tested (D-091), but no message can reach a phone until the owner's Expo account and Firebase project exist.
+- **Tokens in secure storage: met.** On the phone the refresh token is stored only encrypted (Android Keystore,
+  AES-GCM) in secure storage; the access token stays in memory; no token in plain text in either app's files; secure
+  storage is left out of cloud backup and phone-to-phone transfer.
+- **Permissions only when needed and explained: met.** A fresh install asks nothing at start; camera and notifications
+  are the only permissions the phone can ask for, both "not granted" until the person chooses a photo by camera or
+  presses "Turn on notifications" after the explanation card. Found and fixed: libraries added the microphone,
+  fingerprint and "draw over other apps" permissions, which the apps never use — now removed in `app.config.ts`
+  (`microphonePermission: false` for the image picker, `blockedPermissions`); the iPhone permission texts for camera
+  and photos now say why ("…photos of the job to show the problem or the finished work").
+**Decision.** Phase 7 is closed for Android. The iPhone build and a real push message are not dropped: they stay in
+KI-034 and are done as soon as the owner's Apple, Expo and Firebase accounts exist (push again in Phase 8, which
+brings the real notification events). The next phase is Phase 8 (real-time, maps and notifications).
+**Local-only build changes.** The standalone check needed a short C++ build folder and plain-http permission for the
+development API, put only into the generated `android` folder (not in Git; `Frontend/mobile/maestro/README.md`).
+
+Why: D-086 step 7.8.

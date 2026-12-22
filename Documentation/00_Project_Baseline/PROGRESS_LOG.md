@@ -4,6 +4,46 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-22 (58)
+Phase / milestone: Phase 7 — step 7.8 exit check
+Status: DONE for Android (D-094); iPhone build and a real push message wait for the owner's accounts (KI-034)
+
+### Completed
+- Exit check against the four parts of the Phase 7 exit (ROADMAP), on the emulator `wm_pixel` (Android 16).
+- Found and fixed: the apps asked Android for the microphone, fingerprint and "draw over other apps", which they never
+  use (added by libraries). `app.config.ts`: image picker with `microphonePermission: false` and iPhone texts for
+  camera and photos; `android.blockedPermissions` for the other three.
+- `maestro/run.sh` waits 65 s between the API's sign-in code and the app's (the server sends one code a minute per
+  number; the standalone app reaches sign-in in seconds and got "Too many requests. Try again in 0:16."). README: how
+  to make the standalone build.
+
+### Evidence
+- `npx tsc --noEmit` → exit 0; `npx oxlint app.config.ts src` → exit 0; `npx expo-doctor` → "20/20 checks passed";
+  `npx expo config --type introspect` → RECORD_AUDIO, USE_BIOMETRIC, USE_FINGERPRINT, SYSTEM_ALERT_WINDOW all
+  `tools:node: remove`; NSCameraUsageDescription / NSPhotoLibraryUsageDescription set.
+- Tokens (development builds, both apps signed in): `run-as … cat shared_prefs/SecureStore.xml` → `key_v1-wm.refreshToken`
+  holds only `{"ct":…,"iv":…}` (encrypted); a search of each app's files for a token (`eyJ…`) found none (the only
+  hit for the word "refreshToken" is the app's own code bundle); expo-secure-store's backup rules exclude
+  `SecureStore` from cloud backup and device transfer.
+- Standalone customer build in `C:\wm` (`./gradlew.bat app:assembleRelease -PreactNativeArchitectures=x86_64`): first
+  try "BUILD FAILED in 16m 36s" (`ninja: error: mkdir(…rngesturehandler_codegen…)`, the path limit again with the
+  longer "RelWithDebInfo" folder); with the C++ build folder at `C:\x` → "BUILD SUCCESSFUL in 9m 38s", APK 42,750,172
+  bytes, `adb install` → Success.
+- Fresh start of the standalone app (no code server, adb reverse removed): welcome screen ("Sign in", "Browse
+  services"), no permission dialog; `dumpsys package` → only CAMERA and POST_NOTIFICATIONS, both `granted=false`.
+- On the standalone app: `bash maestro/run.sh customer` → "Customer part passed." (34 steps; booking **WM-12333**
+  Requested); `photo-permissions.yaml` → 31 steps, 0 failed; `lifecycle.yaml` with WM-12333 → 19 steps, 0 failed.
+- Provider app: whole job flow passed in session 57 the same day (development build).
+
+### Not done / notes
+- iPhone build (owner's Apple account) and a real push message (owner's Expo account and Firebase project): KI-034.
+- Test data left: WM-12333 (Requested, Tap repair, will expire by its answer timer).
+- The emulator now has the standalone customer app installed; reinstall the development build for code changes
+  (README).
+- Next: Phase 8 — real-time, maps and notifications (needs a step plan first).
+
+---
+
 ## Session 2026-12-22 (57)
 Phase / milestone: Phase 7 — loading improvements (owner's request) and step 7.7 device checks
 Status: DONE (D-092; step 7.7 — D-093), except the iPhone cloud build (waits for the owner's Apple account)

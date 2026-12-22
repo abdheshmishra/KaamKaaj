@@ -11,7 +11,7 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
   administrator: `LongPathsEnabled` = 1); the emulator sometimes drops off adb under load (fewer problems with
   4 cores and 4 GB); the "Please wait" dialog (D-092) could not be made to appear on the emulator (the API answers
   too fast), so it is checked by app tests only.
-- iOS builds need the owner's Apple Developer account (EAS Build). Push (step 7.6, D-091) is built and tested, but no
+- Phase 7 exit (D-094) is met for Android only. iOS builds need the owner's Apple Developer account (EAS Build). Push (step 7.6, D-091) is built and tested, but no
   message has reached a real phone yet: that needs the owner's free Expo account (project id → `EAS_PROJECT_ID`), a
   free Firebase project for Android, a development build (Expo Go can't receive push on Android) and, for iPhone, the
   Apple account. Until then the apps don't offer notifications. Checked so far: the API endpoints, sign-out turning

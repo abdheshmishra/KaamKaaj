@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-22 (Phase 7 — mobile apps IN PROGRESS, plan D-086; steps 7.1–7.7 DONE; 7.8 exit check next)
+Last updated: 2026-12-22 (Phase 7 — mobile apps DONE for Android, exit D-094; Phase 8 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -100,7 +100,8 @@ Full truth: `PROJECT_CONTEXT.md`.
     refused, 21 provider screens at 3 sizes with loading / empty / error / offline states — passed twice in a row.
     Fixed on the way: "Check the work" shows the provider's notes and hand-in time; "Switch to provider mode" stays on
     the page; the dev-data test picks a free hour (PROGRESS_LOG session 50).
-- Phase 7 — Mobile applications: **IN PROGRESS** (started 2026-12-21; step plan D-086, steps 7.1–7.8).
+- Phase 7 — Mobile applications: **DONE for Android** 2026-12-22 (exit check D-094; step plan D-086). iPhone build and a
+  real push message wait for the owner's Apple, Expo and Firebase accounts (KI-034).
   - Step 7.1 DONE: `Frontend/mobile` — one Expo SDK 58 / Expo Router code base, two apps (`APP_VARIANT=customer|provider`),
     same look as the website (theme test against `tokens.css`), English / Nepali, sign-in with the refresh token in
     secure storage, customer tabs (Home with categories, Bookings, Account) and provider tabs (Home, Jobs, Profile,
@@ -145,6 +146,10 @@ Full truth: `PROJECT_CONTEXT.md`.
     refused / allowed, gallery upload, links, background / closed / reopened, offline). Found and fixed: an unknown
     link showed Expo Router's developer page — now "We couldn't find this" + "Go to home". 93 app tests
     (PROGRESS_LOG session 57).
+  - Step 7.8 exit check DONE for Android (D-094): a standalone customer build (no code server) installed fresh asks
+    nothing at start and passed sign-in, booking WM-12333, camera / gallery, link, background / reopen, offline; refresh
+    token stored only encrypted, left out of backups; unused microphone, fingerprint and overlay permissions removed;
+    iPhone permission texts added (PROGRESS_LOG session 58).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -188,11 +193,11 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 7.8 (D-086): Phase 7 exit check — Android build installs and completes the core flows (`bash
-   maestro/run.sh`, see `Frontend/mobile/maestro/README.md`), tokens in secure storage, permissions asked only when
-   needed and explained; push in a test set-up and the iOS build need the owner's Expo / Firebase / Apple accounts —
-   if still missing, record the exit as met for Android with those parts waiting (KI-034), not skipped. To run the
-   emulator checks: start the API (`api` preview server), the emulator
+1. Phase 8 — real-time, maps and notifications (ROADMAP): first write its step plan as a new D-NNN (as D-086 did for
+   Phase 7), covering authenticated SignalR with group checks, a transactional outbox with retries, push + SMS
+   provider, maps / service-area search and booking-scoped location sharing; real push messages need the owner's
+   Expo account and Firebase project. The emulator currently has the standalone customer app (D-094); reinstall the
+   development build for app work (`Frontend/mobile/maestro/README.md`). To run the emulator checks: start the API (`api` preview server), the emulator
    (`~/tools/android-sdk/emulator/emulator.exe -avd wm_pixel -no-snapshot-save -no-boot-anim -memory 4096 -cores 4 -gpu host`),
    and each app's code server from `C:\wm` (`APP_VARIANT=customer npx expo start --port 8082`, provider on 8083;
    copy changed files from the repo with robocopy first, see the README). Set `JAVA_HOME` to
@@ -207,10 +212,10 @@ Full truth: `PROJECT_CONTEXT.md`.
    +9779800000151; workers Sita +9779800000101, Hari +9779800000102, Maya +9779800000103; company "Sample Cleaners
    (sample)": admin Ramesh +9779800000111, members Bikash …112, Sunita …113, Gita …114; applicants …171, …172, …173.
    Dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour).
-2. Owner: look over D-067…D-093 (approved on your behalf); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7 now: a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
+2. Owner: look over D-067…D-094 (approved on your behalf); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7 now: a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 7 with step 7.8 (the Phase 7 exit check)."
+then start Phase 8 with its step plan."

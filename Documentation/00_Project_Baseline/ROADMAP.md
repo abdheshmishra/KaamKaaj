@@ -209,18 +209,19 @@ Original checklist:
 Exit: worker completes test job request→submission · company boundaries tested · worker can't change approved pricing or bypass status rules.
 - [x] Exit met — 2026-12-21, D-085 (Playwright: worker and customer in two browsers, boundaries, price and step rules, 21 provider screens × 3 sizes and all states).
 
-## Phase 7 — Mobile applications  (3–5 weeks) — IN PROGRESS
-Status: IN PROGRESS (started 2026-12-21). Step plan: D-086.
+## Phase 7 — Mobile applications  (3–5 weeks) — DONE for Android
+Status: DONE for Android 2026-12-22 (exit check D-094; started 2026-12-21, step plan D-086). iPhone build and a real push message wait for the owner's Apple, Expo and Firebase accounts (KI-034).
 - [x] 7.1 Foundation, sign-in, secure storage (2026-12-21). - [x] 7.2 Customer finding and booking (2026-12-21). - [x] 7.3 Customer bookings and after (2026-12-22).
 - [x] 7.4 Provider jobs (and company) (2026-12-22). - [x] 7.5 Becoming a provider, settings (2026-12-22). - [x] 7.6 Push and deep links (2026-12-22; real push to a phone waits for the owner's Expo and Firebase accounts, KI-034).
-- [x] 7.7 Device checks (2026-12-22; Android emulator with Maestro, D-093; iOS cloud build waits for the owner's Apple account, KI-034). - [ ] 7.8 Exit check.
+- [x] 7.7 Device checks (2026-12-22; Android emulator with Maestro, D-093; iOS cloud build waits for the owner's Apple account, KI-034). - [x] 7.8 Exit check (2026-12-22, D-094: met for Android; iPhone and real push wait for the owner).
 
 Original checklist:
 - [x] Expo Router + shared tokens/components. - [x] Auth + secure token storage.
-- [ ] Customer discovery/booking/history. - [ ] Worker onboarding, inbox, job updates.
-- [ ] Push registration and deep links. - [x] Permissions, camera/photo, lifecycle (location consent: no location use yet).
+- [x] Customer discovery/booking/history. - [x] Worker onboarding, inbox, job updates.
+- [x] Push registration and deep links (a real message waits for the owner's accounts). - [x] Permissions, camera/photo, lifecycle (location consent: no location use yet).
 
 Exit: Android+iOS builds complete core flows · push works in test envs · tokens in secure storage · permissions requested only when needed.
+- [x] Exit met for Android — 2026-12-22, D-094 (standalone build on the emulator; tokens encrypted; no permission asked at start). - [ ] iOS build and a real push message (owner's Apple, Expo, Firebase accounts; KI-034).
 
 ## Phase 8 — Real-time, maps and notifications  (1–3 weeks)
 - [ ] Authenticated SignalR + group authorization. - [ ] Transactional outbox + retrying delivery.
