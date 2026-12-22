@@ -48,6 +48,8 @@ export interface RequestOptions {
   ifMatch?: string
   /** Send the access token (default true). Sign-in calls turn it off. */
   auth?: boolean
+  /** Uploads: called with 0…1 as the file goes out, for a progress bar. */
+  onUploadProgress?: (fraction: number) => void
 }
 
 export function newIdempotencyKey(): string {
@@ -134,6 +136,10 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
   const token = options.auth === false ? null : session.accessToken()
   if (token) headers.Authorization = `Bearer ${token}`
 
+  if (isForm && options.onUploadProgress && typeof XMLHttpRequest !== 'undefined') {
+    return sendWithProgress(`${apiBase}${path}`, options.method ?? 'POST', headers, options.body as FormData,
+      options.onUploadProgress, options.signal)
+  }
   try {
     return await fetch(`${apiBase}${path}`, {
       method: options.method ?? 'GET',
@@ -145,6 +151,37 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
     if (error instanceof Error && error.name === 'AbortError') throw error
     throw new ApiError(0, 'NETWORK_ERROR', 'The server could not be reached.', null)
   }
+}
+
+/**
+ * fetch can't report how much of a file has gone out, so uploads that show a progress bar use XMLHttpRequest. The
+ * answer is turned into a normal Response, so errors and the one silent token renewal work as for any other call.
+ */
+function sendWithProgress(url: string, method: string, headers: Record<string, string>, body: FormData,
+  onProgress: (fraction: number) => void, signal?: AbortSignal): Promise<Response> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open(method, url)
+    Object.entries(headers).forEach(([name, value]) => xhr.setRequestHeader(name, value))
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0) onProgress(Math.min(event.loaded / event.total, 1))
+    }
+    xhr.onload = () => {
+      onProgress(1)
+      const responseHeaders = new Headers()
+      xhr.getAllResponseHeaders().trim().split(/[\r\n]+/).forEach((line) => {
+        const at = line.indexOf(':')
+        if (at > 0) responseHeaders.append(line.slice(0, at).trim(), line.slice(at + 1).trim())
+      })
+      const empty = xhr.status === 204 || xhr.status === 205 || xhr.status === 304
+      resolve(new Response(empty ? null : xhr.responseText, { status: xhr.status, headers: responseHeaders }))
+    }
+    xhr.onerror = () => reject(new ApiError(0, 'NETWORK_ERROR', 'The server could not be reached.', null))
+    xhr.ontimeout = xhr.onerror
+    xhr.onabort = () => reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }))
+    signal?.addEventListener('abort', () => xhr.abort())
+    xhr.send(body)
+  })
 }
 
 async function toApiError(response: Response): Promise<ApiError> {

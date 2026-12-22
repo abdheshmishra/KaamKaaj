@@ -51,6 +51,7 @@ export function NextJobStep({ job, context, online, onDone }: {
   const [confirming, setConfirming] = useState<Step | null>(null)
   const key = useRef(newIdempotencyKey())
   const step = useMutation({
+    meta: { blocking: 'mobile.busy.updatingJob' },
     mutationFn: (which: Step) => {
       const call = which === 'start-travel' ? jobStepsApi.startTravel : which === 'start-inspection' ? jobStepsApi.startInspection : jobStepsApi.startWork
       return call(job.publicId, key.current)
@@ -131,6 +132,7 @@ function CodeEntry({ job, purpose, online, onDone }: {
   const key = useRef(newIdempotencyKey())
   const name = job.customer.firstName ?? t('jobs.customer')
   const check = useMutation({
+    meta: { blocking: 'mobile.busy.updatingJob' },
     mutationFn: () => (purpose === 'arrival' ? jobStepsApi.verifyArrival : jobStepsApi.verifyCompletion)(job.publicId, westernDigits(code.trim()), key.current),
     onSuccess: async () => { setCode(''); await onDone(purpose === 'arrival' ? 'arrived' : 'completed') },
     onError: async (error) => {

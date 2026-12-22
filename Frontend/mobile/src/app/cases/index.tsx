@@ -11,6 +11,8 @@ import { Screen } from '../../components/Screen'
 import { Segments } from '../../components/Segments'
 import { SignedInOnly } from '../../components/SignedInOnly'
 import { EmptyState, ErrorState, LoadingState } from '../../components/States'
+import { LoadMore } from '../../components/LoadMore'
+import { loadNext } from '../../lib/pagedList'
 import { CaseStatusChip } from '../../cases/caseParts'
 import { categoryLabel } from '../../cases/categoryLabel'
 import { formatDayTime } from '../../lib/format'
@@ -36,7 +38,7 @@ function MyCases() {
   const items = list.data?.pages.flatMap((p) => p.items) ?? []
   const newCase = () => router.push('/cases/new')
   return (
-    <Screen back title={t('cases.myTitle')} onRefresh={() => void list.refetch()} refreshing={list.isRefetching}>
+    <Screen back title={t('cases.myTitle')} onRefresh={() => void list.refetch()} refreshing={list.isRefetching} onEndReached={loadNext(list)}>
       <Button variant="secondary" label={t('cases.newCase')} onPress={newCase} testID="new-case" />
       <Segments label={t('cases.myTitle')} value={group} onChange={setGroup}
         options={(['open', 'closed'] as const).map((g) => ({ value: g, label: t(`cases.tab.${g}`) }))} />
@@ -60,9 +62,7 @@ function MyCases() {
                     </Card>
                   </Pressable>
                 ))}
-                {list.hasNextPage && (
-                  <Button variant="secondary" label={t('providers.loadMore')} busy={list.isFetchingNextPage} onPress={() => void list.fetchNextPage()} />
-                )}
+                <LoadMore list={list} label={t('providers.loadMore')} />
               </>
             )}
     </Screen>

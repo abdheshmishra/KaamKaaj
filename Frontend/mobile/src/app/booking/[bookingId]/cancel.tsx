@@ -41,6 +41,7 @@ function Cancel() {
   const preview = useQuery({ queryKey: ['cancel-preview', bookingId, lang], queryFn: () => bookingsApi.cancelPreview(bookingId) })
 
   const cancel = useMutation({
+    meta: { blocking: 'mobile.busy.cancelling' },
     mutationFn: () => bookingsApi.cancel(bookingId, { reasonCode: reason, note: note.trim() || undefined, expectedFee: preview.data!.fee },
       idempotencyKey.current),
     onSuccess: async () => {

@@ -2,12 +2,13 @@ import * as ImagePicker from 'expo-image-picker'
 import { Camera, Check, ImagePlus, Plus } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, Image, Linking, Platform, Pressable, StyleSheet, View } from 'react-native'
+import { Image, Linking, Platform, Pressable, StyleSheet, View } from 'react-native'
 import { bookingsApi } from '../api/bookings'
 import { localDigits } from '../i18n'
 import { errorText } from '../lib/errorText'
 import { color, radius, space, touchTarget } from '../theme'
 import { AppText } from './AppText'
+import { ProgressBar } from './ProgressBar'
 import { Banner } from './Banner'
 import { Button } from './Button'
 
@@ -41,6 +42,7 @@ export function PhotoSlot({ label, helper, value, onChange, purpose, camera = 'b
   const { t, i18n } = useTranslation()
   const [choosing, setChoosing] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [progress, setProgress] = useState<number | undefined>(undefined)
   const [problem, setProblem] = useState<string | null>(null)
   const [cameraRefused, setCameraRefused] = useState(false)
   const has = !!value.uploadId || !!value.existing
@@ -64,8 +66,9 @@ export function PhotoSlot({ label, helper, value, onChange, purpose, camera = 'b
     if (!/^image\/(jpeg|png|webp)$/.test(type)) { setProblem(t('photos.wrongType')); return }
     counter += 1
     setUploading(true)
+    setProgress(0)
     try {
-      const uploaded = await bookingsApi.upload({ uri: asset.uri, name: asset.fileName ?? `photo-${counter}.jpg`, type }, purpose)
+      const uploaded = await bookingsApi.upload({ uri: asset.uri, name: asset.fileName ?? `photo-${counter}.jpg`, type }, purpose, setProgress)
       onChange({ uploadId: uploaded.uploadId, previewUri: asset.uri })
     } catch (failure) {
       setProblem(errorText(t, failure))
@@ -90,7 +93,7 @@ export function PhotoSlot({ label, helper, value, onChange, purpose, camera = 'b
           <AppText variant="small" tone={has ? 'success' : 'muted'}>
             {uploading ? t('photos.uploading') : value.uploadId ? t('mobile.photoUploaded') : value.existing ? t('apply.file.onFile') : t('apply.file.none')}
           </AppText>
-          {uploading ? <ActivityIndicator color={color.primary} style={{ alignSelf: 'flex-start' }} /> : !disabled && !choosing && (
+          {uploading ? <ProgressBar value={progress} label={t('photos.uploading')} testID={testID ? `${testID}-progress` : undefined} /> : !disabled && !choosing && (
             <Button variant="link" label={has ? t('apply.file.replace') : t('apply.file.choose')} onPress={() => setChoosing(true)}
               testID={testID ? `${testID}-choose` : undefined} />
           )}

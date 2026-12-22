@@ -10,6 +10,8 @@ import { Reply, Stars, Tag } from '../../components/ReviewParts'
 import { Screen } from '../../components/Screen'
 import { SignedInOnly } from '../../components/SignedInOnly'
 import { EmptyState, ErrorState, LoadingState } from '../../components/States'
+import { LoadMore } from '../../components/LoadMore'
+import { loadNext } from '../../lib/pagedList'
 import { formatDay, nepalDateOf } from '../../lib/format'
 import { useOnline } from '../../lib/useOnline'
 import { space } from '../../theme'
@@ -37,7 +39,7 @@ function MyReviews() {
   const waiting = pending.data?.items ?? []
 
   return (
-    <Screen back title={t('reviews.myTitle')} onRefresh={() => { void pending.refetch(); void mine.refetch() }} refreshing={mine.isRefetching}>
+    <Screen back title={t('reviews.myTitle')} onRefresh={() => { void pending.refetch(); void mine.refetch() }} refreshing={mine.isRefetching} onEndReached={loadNext(mine)}>
       {waiting.length > 0 && (
         <>
           <AppText variant="h2">{t('reviews.waiting')}</AppText>
@@ -72,9 +74,7 @@ function MyReviews() {
                     onPress={() => router.push(`/booking/${r.booking.publicId}`)} />
                 </Card>
               ))}
-              {mine.hasNextPage && (
-                <Button variant="secondary" label={t('providers.loadMore')} busy={mine.isFetchingNextPage} onPress={() => void mine.fetchNextPage()} />
-              )}
+              <LoadMore list={mine} label={t('providers.loadMore')} />
             </>
           )}
     </Screen>

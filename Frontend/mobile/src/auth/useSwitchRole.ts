@@ -12,6 +12,7 @@ import { meKey } from './useMe'
 export function useSwitchRole() {
   const queryClient = useQueryClient()
   return useMutation({
+    meta: { blocking: 'mobile.busy.switching' },
     mutationFn: async ({ role }: { role: RoleId; then?: Href }) => {
       const tokens = await accountApi.switchRole(role)
       await session.signIn(tokens.accessToken, tokens.accessTokenExpiresAtUtc, tokens.refreshToken)

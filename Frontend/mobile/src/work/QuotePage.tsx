@@ -46,6 +46,7 @@ export function QuotePage({ target, refresh }: { target: QuoteTarget; refresh: r
   const versionNo = (target.current?.versionNo ?? 0) + 1
 
   const send = useMutation({
+    meta: { blocking: 'mobile.busy.sendingQuote' },
     mutationFn: () => target.send(draftToInput(draft, target.visitWindow !== null), sendKey.current),
     onSuccess: async (version) => {
       await queryClient.invalidateQueries({ queryKey: refresh })

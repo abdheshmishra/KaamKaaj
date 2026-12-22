@@ -307,7 +307,19 @@
       "openSettings": "Open phone settings",
       "reasonBooking": "We'll tell you when the worker accepts, is on the way, or needs something from you.",
       "reasonJobs": "We'll tell you straight away when a customer asks for you, so you don't miss a job."
-    }
+    },
+    "busy": {
+      "saving": "Saving…",
+      "sendingBooking": "Sending your booking…",
+      "sendingRequest": "Sending your quote request…",
+      "sendingApplication": "Sending your application…",
+      "cancelling": "Cancelling…",
+      "updatingJob": "Updating the job…",
+      "sendingQuote": "Sending your quote…",
+      "switching": "Switching…",
+      "keepOpen": "Please keep the app open."
+    },
+    "loadingMore": "Loading more…"
   },
   "bookings": {
     "title": "My bookings",

@@ -35,6 +35,7 @@ function SubmitForm({ job }: { job: ProviderJobDetail }) {
   const key = useRef(newIdempotencyKey())
   const name = job.customer.firstName ?? t('jobs.customer')
   const submit = useMutation({
+    meta: { blocking: 'mobile.busy.updatingJob' },
     mutationFn: () => jobStepsApi.submitWork(job.publicId, { photoUploadIds: photos.map((p) => p.uploadId!), notes: notes.trim() || null }, key.current),
     onSuccess: () => backToJob(job.publicId, { note: 'submitted' }),
     onError: (error) => {

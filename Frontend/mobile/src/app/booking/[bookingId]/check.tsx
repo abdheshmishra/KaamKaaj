@@ -39,6 +39,7 @@ function CheckWork() {
     refetchInterval: 15_000, // The provider may enter the completion code meanwhile.
   })
   const confirm = useMutation({
+    meta: { blocking: 'mobile.busy.saving' },
     mutationFn: () => bookingsApi.confirmCompletion(bookingId, idempotencyKey.current),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['booking', bookingId] })

@@ -54,6 +54,7 @@ function QuoteRequest() {
     refetchInterval: (q) => (online && q.state.data && open(q.state.data.status) ? 30_000 : false),
   })
   const cancel = useMutation({
+    meta: { blocking: 'mobile.busy.cancelling' },
     mutationFn: () => quotesApi.cancel(requestId, cancelKey.current),
     onSuccess: async () => {
       setCancelling(false)

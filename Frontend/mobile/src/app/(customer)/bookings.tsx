@@ -14,6 +14,8 @@ import { Screen } from '../../components/Screen'
 import { Segments } from '../../components/Segments'
 import { SignInCard } from '../../components/SignInCard'
 import { EmptyState, ErrorState, LoadingState } from '../../components/States'
+import { LoadMore } from '../../components/LoadMore'
+import { loadNext } from '../../lib/pagedList'
 import { formatDayTime, formatMoney } from '../../lib/format'
 import { useRefreshOnFocus } from '../../lib/useRefreshOnFocus'
 import { color, space } from '../../theme'
@@ -46,7 +48,7 @@ function BookingList({ group, setGroup }: { group: BookingGroup; setGroup: (g: B
   useRefreshOnFocus(list.refetch)
   const items = list.data?.pages.flatMap((p) => p.items) ?? []
   return (
-    <Screen title={t('bookings.title')} onRefresh={() => void list.refetch()} refreshing={list.isRefetching}>
+    <Screen title={t('bookings.title')} onRefresh={() => void list.refetch()} refreshing={list.isRefetching} onEndReached={loadNext(list)}>
       <Segments label={t('bookings.title')} value={group} onChange={setGroup} testID="group"
         options={groups.map((g) => ({ value: g, label: t(`bookings.${g}`) }))} />
       <Button variant="link" label={t('requests.title')} onPress={() => router.push('/quotes')} testID="quote-requests" />
@@ -78,10 +80,7 @@ function BookingList({ group, setGroup }: { group: BookingGroup; setGroup: (g: B
                     </Card>
                   </Pressable>
                 ))}
-                {list.hasNextPage && (
-                  <Button variant="secondary" label={t('providers.loadMore')} busy={list.isFetchingNextPage}
-                    onPress={() => void list.fetchNextPage()} />
-                )}
+                <LoadMore list={list} label={t('providers.loadMore')} />
               </>
             )}
     </Screen>

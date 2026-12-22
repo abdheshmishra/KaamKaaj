@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { quotesApi } from '../../api/quotes'
 import { AppText } from '../../components/AppText'
-import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Screen } from '../../components/Screen'
 import { SignedInOnly } from '../../components/SignedInOnly'
 import { EmptyState, ErrorState, LoadingState } from '../../components/States'
+import { LoadMore } from '../../components/LoadMore'
+import { loadNext } from '../../lib/pagedList'
 import { localDigits } from '../../i18n'
 import { formatDay, nepalDateOf } from '../../lib/format'
 import { RequestChip } from '../../quotes/quoteParts'
@@ -29,7 +30,7 @@ function QuoteRequests() {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   })
   return (
-    <Screen back title={t('requests.title')} onRefresh={() => void list.refetch()} refreshing={list.isRefetching}>
+    <Screen back title={t('requests.title')} onRefresh={() => void list.refetch()} refreshing={list.isRefetching} onEndReached={loadNext(list)}>
       {list.isPending ? <LoadingState />
         : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} />
           : list.data.pages[0].items.length === 0
@@ -50,9 +51,7 @@ function QuoteRequests() {
                     </Card>
                   </Pressable>
                 ))}
-                {list.hasNextPage && (
-                  <Button variant="secondary" label={t('providers.loadMore')} busy={list.isFetchingNextPage} onPress={() => void list.fetchNextPage()} />
-                )}
+                <LoadMore list={list} label={t('providers.loadMore')} />
               </>
             )}
     </Screen>

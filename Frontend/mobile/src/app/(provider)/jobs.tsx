@@ -1,16 +1,17 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { router, useLocalSearchParams } from 'expo-router'
-import { useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../../api/client'
 import { companyApi, companyJobViews, type CompanyJobView } from '../../api/company'
 import { workApi, type JobView } from '../../api/work'
 import { useMe } from '../../auth/useMe'
 import { AppText } from '../../components/AppText'
-import { Button } from '../../components/Button'
 import { Screen } from '../../components/Screen'
 import { Segments } from '../../components/Segments'
 import { EmptyState, ErrorState, LoadingState } from '../../components/States'
+import { LoadMore } from '../../components/LoadMore'
+import { loadNext } from '../../lib/pagedList'
 import { useRefreshOnFocus } from '../../lib/useRefreshOnFocus'
 import { JobCard, RequestCard } from '../../work/jobParts'
 
@@ -34,21 +35,23 @@ export default function Jobs() {
   const wanted = picked?.opened === opened ? picked.view : (tab as View | undefined)
   const shown = wanted && views.includes(wanted) ? wanted : views[0]
   const setView = (view: View) => setPicked({ opened, view })
+  // The shown list tells the screen how to load its next page when scrolled near the bottom.
+  const nextPageRef = useRef<(() => void) | undefined>(undefined)
 
   return (
-    <Screen title={t('work.jobsTitle')}>
+    <Screen title={t('work.jobsTitle')} onEndReached={() => nextPageRef.current?.()}>
       {!me.data ? <LoadingState /> : (
         <>
           <Segments label={t('work.jobsTitle')} value={shown} onChange={setView} testID="view"
             options={views.map((v) => ({ value: v, label: t(company ? `company.tab.${v}` : `work.tab.${v}`) }))} />
-          <JobList key={`${company}-${shown}`} view={shown} company={company} />
+          <JobList key={`${company}-${shown}`} view={shown} company={company} nextPageRef={nextPageRef} />
         </>
       )}
     </Screen>
   )
 }
 
-function JobList({ view, company }: { view: View; company: boolean }) {
+function JobList({ view, company, nextPageRef }: { view: View; company: boolean; nextPageRef: RefObject<(() => void) | undefined> }) {
   const { t } = useTranslation()
   const list = useInfiniteQuery({
     queryKey: ['work', 'jobs', company ? 'company' : 'own', view, 'all'],
@@ -57,6 +60,7 @@ function JobList({ view, company }: { view: View; company: boolean }) {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   })
   useRefreshOnFocus(list.refetch)
+  useEffect(() => { nextPageRef.current = loadNext(list) })
   if (list.isPending) return <LoadingState />
   if (list.error instanceof ApiError && list.error.code === 'PROVIDER_NOT_APPROVED') {
     return <EmptyState message={t('work.empty.notApproved')} action={{ label: t('apply.home.seeApplication'), onPress: () => router.push('/apply/review') }} />
@@ -75,9 +79,7 @@ function JobList({ view, company }: { view: View; company: boolean }) {
       {requests.map((r) => <RequestCard key={r.publicId} request={r} />)}
       {items.length > 0 && headed && <AppText variant="h2">{t('work.bookingRequests')}</AppText>}
       {items.map((job) => <JobCard key={job.publicId} job={job} />)}
-      {list.hasNextPage && (
-        <Button variant="secondary" label={t('work.loadMore')} busy={list.isFetchingNextPage} onPress={() => void list.fetchNextPage()} />
-      )}
+      <LoadMore list={list} label={t('work.loadMore')} />
     </>
   )
 }

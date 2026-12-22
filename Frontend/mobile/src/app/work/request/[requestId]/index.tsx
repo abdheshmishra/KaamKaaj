@@ -163,6 +163,7 @@ function InspectionOfferPanel({ request, onDone, onCancel, onConflict }: {
   const [confirming, setConfirming] = useState(false)
   const sendKey = useRef(newIdempotencyKey())
   const send = useMutation({
+    meta: { blocking: 'mobile.busy.sendingQuote' },
     mutationFn: () => workApi.offerInspection(request.publicId, {
       termsText: terms.trim(), proposedSlotStartUtc: nepalMomentUtc(visit.day, visit.start), proposedSlotEndUtc: nepalMomentUtc(visit.day, visit.end),
     }, sendKey.current),

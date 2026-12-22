@@ -56,6 +56,7 @@ function BookingPrices() {
   })
 
   const decide = useMutation({
+    meta: { blocking: 'mobile.busy.saving' },
     mutationFn: async ({ thread, action }: { thread: BookingQuoteThread; action: 'approve' | 'reject' }): Promise<BookingFlash> => {
       const v = thread.latest
       if (action === 'approve') {

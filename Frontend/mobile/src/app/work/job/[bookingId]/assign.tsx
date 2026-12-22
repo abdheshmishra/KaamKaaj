@@ -47,6 +47,7 @@ function AssignForm({ job }: { job: ProviderJobDetail }) {
   const key = useRef(newIdempotencyKey())
   const reassigning = job.allowedActions.includes('reassign')
   const save = useMutation({
+    meta: { blocking: 'mobile.busy.updatingJob' },
     mutationFn: () => reassigning
       ? companyApi.reassign(job.publicId, picked, note.trim() || null, key.current)
       : companyApi.assign(job.publicId, picked, key.current),

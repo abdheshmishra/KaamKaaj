@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react'
 import { AppState } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { ApiError, refreshIfStale, restoreSession } from '../api/client'
+import { BusyDialog } from '../components/BusyDialog'
 import { loadSavedLanguage } from '../i18n'
 import { usePush } from '../lib/push'
 import { color } from '../theme'
@@ -64,6 +65,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <StatusBar style="dark" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }} />
+        <BusyDialog />
       </SafeAreaProvider>
     </QueryClientProvider>
   )

@@ -93,6 +93,7 @@ function ConfirmForm({ draft }: { draft: ReadyDraft }) {
   const name = provider.data?.displayName ?? ''
 
   const send = useMutation({
+    meta: { blocking: 'mobile.busy.sendingBooking' },
     mutationFn: () => bookingsApi.create({
       ...previewInput!, description: draft.description, uploadIds: photos.map((p) => p.uploadId!),
       paymentMethod: payment!, expectedEstimatedTotal: preview.data!.estimatedTotal,

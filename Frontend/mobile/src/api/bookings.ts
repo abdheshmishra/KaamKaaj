@@ -139,7 +139,8 @@ export const bookingsApi = {
   code: (id: string, purpose: 'arrival' | 'completion') => api<BookingCode>(`/bookings/${id}/otp/${purpose}`),
   newCode: (id: string, purpose: 'arrival' | 'completion') =>
     api<BookingCode>(`/bookings/${id}/otp/${purpose}/regenerate`, { method: 'POST', idempotencyKey: newIdempotencyKey() }),
-  upload: async (photo: LocalPhoto, purpose: UploadPurpose) => {
+  /** Sends one photo; `onProgress` gets 0…1 as it goes out (for the progress bar). */
+  upload: async (photo: LocalPhoto, purpose: UploadPurpose, onProgress?: (fraction: number) => void) => {
     const form = new FormData()
     form.append('purpose', purpose)
     if (Platform.OS === 'web') {
@@ -150,7 +151,7 @@ export const bookingsApi = {
       // React Native reads the file from its address while sending.
       form.append('file', { uri: photo.uri, name: photo.name, type: photo.type } as unknown as Blob)
     }
-    return api<Upload>('/uploads', { method: 'POST', body: form, idempotencyKey: newIdempotencyKey() })
+    return api<Upload>('/uploads', { method: 'POST', body: form, idempotencyKey: newIdempotencyKey(), onUploadProgress: onProgress })
   },
   viewLink: (fileId: string) => api<{ fileId: string; url: string; expiresAtUtc: string }>(`/files/${fileId}/view-link`),
 }

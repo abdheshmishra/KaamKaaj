@@ -33,7 +33,7 @@ it('uploads chosen photos straight away and only allows sending once they are do
   await fireEvent.press(screen.getByTestId('add-photos'))
   await fireEvent.press(screen.getByTestId('photo-library'))
   expect(await screen.findByText('Uploading…')).toBeTruthy()
-  expect(upload).toHaveBeenCalledWith({ uri: 'file:///tap.jpg', name: 'tap.jpg', type: 'image/jpeg' }, 'BookingPhoto')
+  expect(upload).toHaveBeenCalledWith({ uri: 'file:///tap.jpg', name: 'tap.jpg', type: 'image/jpeg' }, 'BookingPhoto', expect.any(Function))
   expect(photosReady(latest)).toBe(false)
   finish({ uploadId: 'up-1', contentType: 'image/jpeg', sizeBytes: 200_000 })
   await waitFor(() => expect(photosReady(latest)).toBe(true))
@@ -76,7 +76,7 @@ it('a photo slot uploads the chosen photo privately and shows it is done', async
   await fireEvent.press(screen.getByTestId('selfie-choose'))
   await fireEvent.press(screen.getByTestId('selfie-library'))
   expect(await screen.findByText('Photo uploaded')).toBeTruthy()
-  expect(upload).toHaveBeenCalledWith({ uri: 'file:///front.png', name: 'front.png', type: 'image/png' }, 'KycDocument')
+  expect(upload).toHaveBeenCalledWith({ uri: 'file:///front.png', name: 'front.png', type: 'image/png' }, 'KycDocument', expect.any(Function))
   expect(slot).toEqual({ uploadId: 'kyc-1', previewUri: 'file:///front.png' })
 })
 

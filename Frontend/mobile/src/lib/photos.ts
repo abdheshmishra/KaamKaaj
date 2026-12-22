@@ -6,6 +6,8 @@ export interface PickedPhoto {
   type: string
   uploadId?: string
   status: 'uploading' | 'done' | 'failed'
+  /** 0…1 while uploading, for the progress bar. */
+  progress?: number
   error?: string
 }
 

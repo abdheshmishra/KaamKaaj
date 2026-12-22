@@ -47,6 +47,7 @@ function WriteReview() {
   })
 
   const send = useMutation({
+    meta: { blocking: 'mobile.busy.saving' },
     mutationFn: () => reviewsApi.write(bookingId, { rating, ...(comment.trim() ? { comment: comment.trim() } : {}) }, idempotencyKey.current),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['booking', bookingId] })

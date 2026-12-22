@@ -11,6 +11,7 @@ import { color, radius, space, touchTarget } from '../theme'
 import { AppText } from './AppText'
 import { Banner } from './Banner'
 import { Button } from './Button'
+import { ProgressBar } from './ProgressBar'
 
 const maxBytes = 8 * 1024 * 1024 // Server limit for images (FilesOptions.MaxImageBytes).
 let counter = 0
@@ -45,10 +46,11 @@ export function PhotoPicker({ photos, onChange, purpose, max = 5, label }: {
   }
 
   async function upload(photo: PickedPhoto) {
-    patch(photo.key, { status: 'uploading', error: undefined })
+    patch(photo.key, { status: 'uploading', error: undefined, progress: 0 })
     try {
-      const result = await bookingsApi.upload({ uri: photo.uri, name: photo.name, type: photo.type }, purpose)
-      patch(photo.key, { status: 'done', uploadId: result.uploadId })
+      const result = await bookingsApi.upload({ uri: photo.uri, name: photo.name, type: photo.type }, purpose,
+        (progress) => patch(photo.key, { progress }))
+      patch(photo.key, { status: 'done', uploadId: result.uploadId, progress: 1 })
     } catch (error) {
       patch(photo.key, { status: 'failed', error: errorText(t, error) })
     }
@@ -103,6 +105,9 @@ export function PhotoPicker({ photos, onChange, purpose, max = 5, label }: {
               <AppText variant="caption" tone={p.status === 'failed' ? 'danger' : 'muted'} numberOfLines={2}>
                 {p.status === 'uploading' ? t('photos.uploading') : p.status === 'failed' ? t('photos.failed') : t('photos.uploaded')}
               </AppText>
+              {p.status === 'uploading'
+                ? <ProgressBar value={p.progress} label={t('photos.uploading')} testID={`progress-${p.key}`} />
+                : null}
               {p.status === 'failed' && <Button variant="link" label={t('common.retry')} onPress={() => void upload(p)} />}
               <Pressable accessibilityRole="button" accessibilityLabel={t('photos.removeNamed', { name: p.name })}
                 onPress={() => publish(latest.current.filter((x) => x.key !== p.key))}

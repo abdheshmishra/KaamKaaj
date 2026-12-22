@@ -35,6 +35,7 @@ function CancelForm({ job }: { job: ProviderJobDetail }) {
   const key = useRef(newIdempotencyKey())
   const preview = useQuery({ queryKey: [...jobKey(job.publicId), 'cancel-preview', i18n.language], queryFn: () => bookingsApi.cancelPreview(job.publicId) })
   const cancel = useMutation({
+    meta: { blocking: 'mobile.busy.cancelling' },
     mutationFn: () => jobStepsApi.cancel(job.publicId, { reasonCode: code, note: note.trim() || null }, key.current),
     onSuccess: () => backToJob(job.publicId, { note: 'cancelled' }),
     onError: (error) => {

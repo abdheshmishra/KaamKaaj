@@ -123,6 +123,7 @@ function SubmitPanel({ app }: { app: Application }) {
   const [asking, setAsking] = useState(false)
   const complete = app.steps.every((s) => s.state === 'Complete')
   const submit = useMutation({
+    meta: { blocking: 'mobile.busy.sendingApplication' },
     mutationFn: () => applicationsApi.submit(app.applicationId, app.providerAgreementVersion),
     onSuccess: () => {
       setAsking(false)

@@ -16,6 +16,8 @@ import { Avatar, Badges, Rating } from '../../components/ProviderBits'
 import { Screen } from '../../components/Screen'
 import { SelectField } from '../../components/SelectField'
 import { EmptyState, ErrorState, LoadingState } from '../../components/States'
+import { LoadMore } from '../../components/LoadMore'
+import { loadNext } from '../../lib/pagedList'
 import { localDigits } from '../../i18n'
 import { formatDayTime, formatMoney, formatNumber, formatTime, nepalDateOf } from '../../lib/format'
 import { useOnline } from '../../lib/useOnline'
@@ -68,7 +70,7 @@ export default function ProvidersScreen() {
   const s = service.data
 
   return (
-    <Screen back onRefresh={() => void results.refetch()} refreshing={results.isRefetching}>
+    <Screen back onRefresh={() => void results.refetch()} refreshing={results.isRefetching} onEndReached={loadNext(results)}>
       <AppText variant="small" tone="muted">{t('book.step', { n: localDigits(2, lang), total: localDigits(3, lang) })}</AppText>
       <AppText variant="h1">{t('providers.title')}</AppText>
       <Card style={styles.summary}>
@@ -121,10 +123,7 @@ export default function ProvidersScreen() {
                 ? <EmptyState message={t('providers.noMatch')} action={{ label: t('providers.clearFilters'), onPress: clear }} />
                 : <EmptyState message={t('providers.noneFree')} action={{ label: t('providers.tryAnotherTime'), onPress: () => router.back() }} />
             ) : items.map((p) => <ProviderResult key={p.providerId} provider={p} start={draft.slotStartUtc} />)}
-            {results.hasNextPage && (
-              <Button variant="secondary" busy={results.isFetchingNextPage} label={t('providers.loadMore')}
-                onPress={() => void results.fetchNextPage()} />
-            )}
+            <LoadMore list={results} label={t('providers.loadMore')} />
           </>
         )}
     </Screen>

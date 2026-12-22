@@ -59,6 +59,7 @@ function Compare() {
   const compared = useQuery({ queryKey: ['job-request-quotes', requestId, sort, lang], queryFn: () => quotesApi.compare(requestId, sort) })
 
   const choose = useMutation({
+    meta: { blocking: 'mobile.busy.sendingBooking' },
     mutationFn: (c: Choice) => c.kind === 'quote'
       ? quotesApi.selectQuote(requestId, c.quote.quoteId, { versionNo: c.quote.latest.versionNo, paymentMethod: payment as PaymentMethod }, key.current)
       : quotesApi.selectInspection(requestId, c.offer.offerId, { paymentMethod: payment as PaymentMethod }, key.current),

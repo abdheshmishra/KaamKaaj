@@ -80,6 +80,7 @@ function QuoteForm({ service }: { service: ServiceDetail }) {
   const budgetValue = budget.trim() === '' ? undefined : Number(westernDigits(budget.trim()).replace(/,/g, ''))
 
   const send = useMutation({
+    meta: { blocking: 'mobile.busy.sendingRequest' },
     mutationFn: () => {
       // A request can't start in the past: from today means from a minute from now.
       const fromUtc = new Date(Math.max(Date.parse(dayStartUtc(from)), Date.now() + 60_000)).toISOString()

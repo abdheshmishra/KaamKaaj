@@ -46,6 +46,7 @@ export default function NotProvider() {
   const switchRole = useSwitchRole()
   const [type, setType] = useState<'Individual' | 'Company'>('Individual')
   const start = useMutation({
+    meta: { blocking: 'mobile.busy.saving' },
     mutationFn: (chosen: 'Individual' | 'Company') => applicationsApi.start(chosen),
     onSuccess: (_created, chosen) => {
       void queryClient.invalidateQueries({ queryKey: myApplicationsKey })
@@ -142,6 +143,7 @@ function JoinCompany({ invitation }: { invitation: { invitationId: string; compa
   const [confirming, setConfirming] = useState(false)
   const key = useRef(newIdempotencyKey())
   const join = useMutation({
+    meta: { blocking: 'mobile.busy.saving' },
     mutationFn: () => companyApi.acceptInApp(invitation.invitationId, key.current),
     onSuccess: () => switchRole.mutate({ role: 'CompanyMember', then: '/apply/review' }),
     onError: (error) => {

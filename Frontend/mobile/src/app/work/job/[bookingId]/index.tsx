@@ -82,11 +82,13 @@ function JobDetail() {
     if (isConflict(error)) void refresh()
   }
   const accept = useMutation({
+    meta: { blocking: 'mobile.busy.updatingJob' },
     mutationFn: () => workApi.accept(bookingId, acceptKey.current),
     onSuccess: async () => { setPanel(null); setDone({ note: 'accepted' }); await refresh() },
     onError: (error) => { acceptKey.current = newIdempotencyKey(); onError(error) },
   })
   const reject = useMutation({
+    meta: { blocking: 'mobile.busy.updatingJob' },
     mutationFn: () => workApi.reject(bookingId, { reasonCode: reason.code, note: reason.note.trim() || null }, rejectKey.current),
     onSuccess: async () => { setPanel(null); setDone({ note: 'rejected' }); await refresh() },
     onError: (error) => {

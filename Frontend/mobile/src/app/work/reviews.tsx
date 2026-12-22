@@ -14,6 +14,8 @@ import { Reply, Stars } from '../../components/ReviewParts'
 import { Screen } from '../../components/Screen'
 import { SignedInOnly } from '../../components/SignedInOnly'
 import { EmptyState, ErrorState, LoadingState } from '../../components/States'
+import { LoadMore } from '../../components/LoadMore'
+import { loadNext } from '../../lib/pagedList'
 import { TextField } from '../../components/TextField'
 import { errorText } from '../../lib/errorText'
 import { formatDay, formatNumber, nepalDateOf } from '../../lib/format'
@@ -47,15 +49,13 @@ function ReviewsReceived() {
   const items = reviews.data.pages.flatMap((p) => p.items)
   return (
     <Screen back title={t(member ? 'reviews.received.memberTitle' : 'reviews.received.title')}
-      onRefresh={() => void reviews.refetch()} refreshing={reviews.isRefetching}>
+      onRefresh={() => void reviews.refetch()} refreshing={reviews.isRefetching} onEndReached={loadNext(reviews)}>
       <AppText tone="muted">{member ? t('reviews.received.memberIntro', { name: first.providerName }) : t('reviews.received.intro')}</AppText>
       <Overview page={first} />
       {items.length === 0
         ? <EmptyState message={`${t(member ? 'reviews.received.memberNone' : 'reviews.received.none')}. ${t('reviews.received.noneHint')}`} />
         : items.map((r) => <ReviewCard key={r.reviewId} review={r} page={first} />)}
-      {reviews.hasNextPage && (
-        <Button variant="secondary" label={t('reviews.received.more')} busy={reviews.isFetchingNextPage} onPress={() => void reviews.fetchNextPage()} />
-      )}
+      <LoadMore list={reviews} label={t('reviews.received.more')} />
     </Screen>
   )
 }

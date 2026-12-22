@@ -21,19 +21,28 @@ export interface ScreenProps {
   back?: boolean
   /** Kept under the scrolling content, e.g. the main action of a form. */
   footer?: ReactNode
+  /** Long lists: called when the person scrolls near the bottom, to load the next page (lazy loading). */
+  onEndReached?: () => void
 }
+
+/** How close to the bottom (in points) the next page starts loading. */
+const endThreshold = 600
 
 /**
  * The frame of every screen: safe areas, the offline notice, a scrolling column with the page padding and the
  * screen title as a heading.
  */
-export function Screen({ title, children, onRefresh, refreshing = false, edges = ['top'], back, footer }: ScreenProps) {
+export function Screen({ title, children, onRefresh, refreshing = false, edges = ['top'], back, footer, onEndReached }: ScreenProps) {
   const online = useOnline()
   const { t } = useTranslation()
   return (
     <SafeAreaView style={styles.safe} edges={edges}>
       {!online && <OfflineBanner />}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" testID="screen-scroll"
+        scrollEventThrottle={200}
+        onScroll={onEndReached ? ({ nativeEvent: e }) => {
+          if (e.layoutMeasurement.height + e.contentOffset.y >= e.contentSize.height - endThreshold) onEndReached()
+        } : undefined}
         refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh}
           colors={[color.primary]} tintColor={color.primary} /> : undefined}>
         {back && (
