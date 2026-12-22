@@ -8,8 +8,11 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 - No Android SDK, Java or emulator on this PC yet, so the apps have only run in the browser view (Expo web) and in
   tests. Action: install JDK 17, the Android SDK and an emulator (and Maestro) in step 7.7; try Expo Go on a phone
   before then if the owner wants an early look.
-- iOS builds need the owner's Apple Developer account (EAS Build); push in step 7.6 needs an Expo account and a
-  Firebase project (D-086).
+- iOS builds need the owner's Apple Developer account (EAS Build). Push (step 7.6, D-091) is built and tested, but no
+  message has reached a real phone yet: that needs the owner's free Expo account (project id → `EAS_PROJECT_ID`), a
+  free Firebase project for Android, a development build (Expo Go can't receive push on Android) and, for iPhone, the
+  Apple account. Until then the apps don't offer notifications. Checked so far: the API endpoints, sign-out turning
+  push off, and Expo's real service answering a made-up address (PROGRESS_LOG session 56).
 - Inviting and removing team members is website-only for now (D-089). Company documents can be sent as photos in
   the app; PDFs only from the website (D-090). Terms and privacy are plain text on the sign-in screen (no links yet);
   the provider agreement opens on the website.

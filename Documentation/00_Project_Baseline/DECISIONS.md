@@ -1287,3 +1287,34 @@ draw an empty text outside a text box (a crash risk on phones) when an optional 
 
 Why: D-086 step 7.5, reusing the website's flows so both behave the same.
 
+
+### D-091 | 2026-12-22 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 7.6: push notifications and links into the apps
+**Server.** `PUT /me/device-tokens` and `POST /me/device-tokens/disable` as the API contract drafts (no new table:
+`idn.DeviceTokens` exists since migration 001). One change from the draft: the app stored with the address is the
+session's app, not the `app` sent in the body (the body value is still checked), so a phone can't sign up for the
+other app's messages. Signing out already turned the session's addresses off; a test now proves it.
+**Sending.** One sender for Expo's push service (which passes messages on to Google for Android and Apple for
+iPhone), in batches of 100; an address Expo calls "DeviceNotRegistered" (app removed from the phone) is turned off.
+An optional Expo access token goes in user-secrets (`Push:ExpoAccessToken`), never in Git. A development-only
+command, `dotnet run --project src/WorkerMarketplace.API -- send-test-push <phone> [link]`, sends one test message to
+every phone of that person. Real notification events (booking accepted, new job, …) stay in Phase 8.
+**When the app asks.** Never at start. An explanation card comes first ("Get told when something changes", why, "you
+can change this in Account"), with "Turn on notifications" and "Not now": in the customer app after a booking
+request is sent, in the provider app on the worker's Home. Only "Turn on" shows the phone's own question. "Not now"
+is remembered on that phone. Account has a Notifications card: on; off with "Turn on"; or refused, with "Open phone
+settings". The app works the same without notifications.
+**Keeping the server right.** After every sign-in and app start the phone's address is registered again (so it moves
+to whoever is signed in on that phone); if the permission was taken away in the phone's settings, the address is
+turned off on the server.
+**Links.** A notification carries a `url`. Tapping it (also when the tap starts the app) opens that screen. The
+customer app's links start `workermarketplace://` and the provider app's `workermarketplace-provider://` (the
+schemes set in step 7.1, so a link opens the right app). Only these screens open from a notification: a booking
+(and its review, prices, check), a quote request (and compare), a help case, a provider job, a quote request sent to a
+provider, "Work with us" (invitations) and the team. Anything else is ignored rather than guessed.
+**Waits for the owner.** The app gets a push address only when it belongs to an Expo project (`EAS_PROJECT_ID` at
+build time, from the owner's free Expo account); Android push also needs the owner's free Firebase project. Until
+then the apps simply don't offer notifications. No extra library: expo-notifications only (named in D-086); the
+"is this a real phone" check is left out (asking for a push address on an emulator just fails quietly).
+
+Why: D-086 step 7.6.
+

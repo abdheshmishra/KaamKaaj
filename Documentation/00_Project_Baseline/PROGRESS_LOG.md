@@ -4,6 +4,55 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-22 (56)
+Phase / milestone: Phase 7 — step 7.6 push notifications and links into the apps
+Status: DONE (step 7.6 — D-091), except a message to a real phone (waits for the owner's Expo / Firebase accounts)
+
+### Completed
+- Server: `PUT /me/device-tokens` (register this phone; the app is taken from the session), `POST
+  /me/device-tokens/disable` (404 for someone else's or an unknown address); one push sender for Expo's push service
+  (batches of 100; "DeviceNotRegistered" turns the address off); `send-test-push <phone> [link]` development command.
+- Apps: expo-notifications (D-086); explanation card before the phone's question (customer: after a booking request is
+  sent; provider: worker's Home) with "Turn on notifications" / "Not now"; Account → Notifications (on / turn on /
+  open phone settings); the address is registered after sign-in and app start, and turned off on the server if the
+  phone permission was taken away; tapping a notification opens the screen in its link (only booking, quote, case,
+  job, provider quote request, "Work with us", team).
+- Small fix on the way: the "request sent" screen drew an empty text when the booking number was missing (same
+  crash-risk pattern as session 55).
+
+### Evidence
+- Backend (`dotnet build` → 0 warnings, 0 errors), API stopped, `WM_TEST_DB` = the dev database (each test rolls
+  back): `dotnet test` → **368 total, 367 passed, 1 failed** on the first run (my new sign-out test: moving the test
+  clock forward made the new access token look issued in the future; the test now starts the clock two minutes back),
+  then after the fix `dotnet test` → **368 passed, 0 failed** (9 new: 7 API tests: register and
+  register again keeps one row; app taken from the session; a phone that changes hands moves to the new person (the
+  old one gets 404 when turning it off); 513-character address / unknown platform → 422, signed out → 401; turning
+  off twice → 204 and nothing is sent; sign-out turns off that phone only; a message carries its link and a gone
+  address is turned off. 2 new unit tests of the Expo sender against a fake Expo: message shape, access token,
+  DeviceNotRegistered; a refused request is reported, not thrown).
+- App (`Frontend/mobile`, Node 22): `npx tsc --noEmit` → exit 0; `npx oxlint` → exit 0; `npx jest` → **10 suites, 88
+  passed** (6 new in `push.test.tsx`: explanation first, then the phone's question, then `PUT /me/device-tokens` with
+  `{token, platform, app: 'CustomerApp'}` and the bearer token; "Not now" never asks and stays hidden; Account shows
+  "turned off in your phone's settings" with Open phone settings, then "on"; after sign-in it registers, and when the
+  permission is gone it sends `POST /me/device-tokens/disable` once; a tapped notification opens
+  `/work/job/…` and an unknown link is ignored; link rules); `npx expo-doctor` → **20/20 checks passed**.
+- Real API (`api` preview server) as Maya (+9779800000103, ProviderApp): register → `{"registered":true,…}`, row
+  ProviderApp / android / on; 513 characters → 422 `MAX_LENGTH`; `dotnet run --no-build --project
+  src/WorkerMarketplace.API -- send-test-push +9779800000103 "workermarketplace-provider://work/job/test"` → "Accepted
+  by Expo: 0; phones no longer registered (turned off): 1; errors: none." (Expo's real service answered the made-up
+  address; the row was turned off); register again → turn off → 204; unknown address → 404; register again → sign
+  out → 204 and the row is off.
+- Browser view (provider app): loads to the welcome screen with no new console errors after adding the library; the
+  browser view never offers notifications (phones only).
+
+### Not done / notes
+- No message has reached a real phone: needs the owner's Expo account (`EAS_PROJECT_ID`), Firebase project and a
+  development build (KI-034). The rest of 7.6 is done and tested.
+- Test data left: Maya has one made-up push address, turned off.
+- Next: step 7.7 device checks (Android emulator — JDK 17, Android SDK, emulator, Maestro).
+
+---
+
 ## Session 2026-12-22 (55)
 Phase / milestone: Phase 7 — step 7.5 becoming a provider and provider settings in the provider app
 Status: DONE (step 7.5 — D-090)

@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-22 (Phase 7 — mobile apps IN PROGRESS, plan D-086; steps 7.1–7.5 DONE; 7.6 next)
+Last updated: 2026-12-22 (Phase 7 — mobile apps IN PROGRESS, plan D-086; steps 7.1–7.6 DONE; 7.7 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -130,6 +130,11 @@ Full truth: `PROJECT_CONTEXT.md`.
     areas, hours, days off, reviews). Fixed: calls during the sign-in restore now wait for the token; no empty text
     outside text boxes. 82 app tests; browser view: applicant +9779800000173 sent an application, Hari's settings
     saved (PROGRESS_LOG session 55).
+  - Step 7.6 DONE (D-091), except a message to a real phone: `PUT /me/device-tokens`, `POST /me/device-tokens/disable`,
+    Expo push sender, `send-test-push` dev command; apps explain before asking (customer after a booking request,
+    provider on Home), Account → Notifications, register after sign-in, open the screen from a tapped notification.
+    Real push waits for the owner's Expo account and Firebase project (KI-034). 368 backend tests, 88 app tests
+    (PROGRESS_LOG session 56).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -173,21 +178,22 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 7.6 (D-086): push and deep links — backend `PUT /me/device-tokens` and `POST /me/device-tokens/disable`
-   (as the API contract drafts; sign-out turns push off for that phone); the app asks for notification permission
-   with the reason first, registers its Expo push token, a development command sends a test notification through
-   Expo's push service; tapping a notification or a `workermarketplace://` link opens the booking, job or invitation
-   (screens: `app/booking/[bookingId]`, `app/work/job/[bookingId]`, `app/not-provider` for invitations). Real
-   notification events stay in Phase 8. Real push needs the owner's free Expo account and Firebase project — build
-   and test everything else first, record what waits. Since 7.5, account calls wait for the sign-in restore, so a
-   screen opened from a link loads with the token (`api/client.ts` `request`). App: `cd Frontend/mobile`, Node 22 on
-   PATH (`export PATH="/c/Users/ACER/tools/node22:$PATH"`), `npx jest`, `npx tsc --noEmit`, `npx oxlint`,
-   `npx expo-doctor`; new routes need the preview server running once so Expo Router writes the route types. Only
-   one mobile preview server at a time (`mobile-web` customer / `mobile-web-provider`). Browser view: a page reload
-   signs out (secure storage is phone-only) — move around inside the app; the gallery picker can't be driven by the
-   checking tool (upload through the API instead). Screen tests: RNTL 14's `render` / `fireEvent` are async (always
-   `await`); fake the API by replacing `globalThis.fetch` (see `src/test/providerApply.test.tsx`; replies can be a
-   list, answered in turn); QueryClient `networkMode: 'always'`; keep tests out of `src/app`; never draw
+1. Step 7.7 (D-086): device checks — install JDK 17, the Android SDK and an emulator, and Maestro (KI-034); build
+   the apps for the emulator (`npx expo run:android` with APP_VARIANT=customer / provider, API at 10.0.2.2:5080);
+   Maestro flows: sign-in, a booking (customer), a worker job (provider); camera / photo permission allowed and
+   refused; app sent to the background, killed and reopened, offline; links `workermarketplace://booking/<id>` and
+   `workermarketplace-provider://work/job/<id>` (`adb shell am start -d …`). Real push on the emulator needs the
+   owner's Expo account (`EAS_PROJECT_ID`) and Firebase project (`google-services.json`) — ask; without them record
+   it. iOS build through Expo's cloud (EAS) needs the owner's Apple account. Push pieces: `src/lib/push.ts`,
+   `src/lib/links.ts`, `src/components/PushPrompt.tsx`; backend `DeviceTokenService`, `ExpoPushSender`,
+   `send-test-push`. App: `cd Frontend/mobile`, Node 22 on PATH (`export PATH="/c/Users/ACER/tools/node22:$PATH"`),
+   `npx jest`, `npx tsc --noEmit`, `npx oxlint`, `npx expo-doctor`. Backend tests: stop the `api` preview server,
+   `export WM_TEST_DB='Server=localhost\SQLEXPRESS;Database=WorkerMarketplace_Dev;Trusted_Connection=True;TrustServerCertificate=True'`
+   (each test rolls back), `dotnet test`; the test clock must not run ahead of real time when a test uses a new access
+   token (30 s tolerance). Browser view: a page reload signs out — move around inside the app; the gallery picker
+   can't be driven by the checking tool. Screen tests: RNTL 14's `render` / `fireEvent` are async (always `await`);
+   fake the API by replacing `globalThis.fetch`; QueryClient `networkMode: 'always'` and `queryClient.clear()` after
+   each test (else jest doesn't exit); variables used in `jest.mock` factories must start with `mock`; never draw
    `{text && …}` where text can be '' (use `? … : null`). Sign-in through the API for checks: `app` is `CustomerApp`
    or `ProviderApp` (signing in through the API as the same person on the same app ends the browser's session).
    Dev accounts: customer +9779800000151; sample workers Sita S. +9779800000101, Hari T. +9779800000102, Maya G.
@@ -196,10 +202,10 @@ Full truth: `PROJECT_CONTEXT.md`.
    (ID check draft); test applicants +9779800000171 (sent), +9779800000172 (company draft), +9779800000173 (sent in
    the app). Dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour; about a minute
    between codes).
-2. Owner: look over D-067…D-090 (approved on your behalf); for Phase 7 later: an Expo account, a Firebase project and an Apple Developer account (D-086); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
+2. Owner: look over D-067…D-091 (approved on your behalf); for Phase 7 now: a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 7 with step 7.6 (push and deep links)."
+then continue Phase 7 with step 7.7 (device checks on the Android emulator)."
