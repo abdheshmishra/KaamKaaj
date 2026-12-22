@@ -77,7 +77,7 @@ export function QuoteView({ version, previous }: { version: QuoteVersion; previo
 }
 
 /** Every version, newest first, with who decided and when (FR-QUO-009: approvals are kept). */
-export function VersionHistory({ versions }: { versions: QuoteVersion[] }) {
+export function VersionHistory({ versions, viewer = 'customer' }: { versions: QuoteVersion[]; viewer?: 'customer' | 'provider' }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const sorted = [...versions].sort((a, b) => b.versionNo - a.versionNo)
@@ -94,7 +94,7 @@ export function VersionHistory({ versions }: { versions: QuoteVersion[] }) {
           {v.decision.decidedAtUtc && (
             <AppText variant="small" tone="muted">
               {t('quote.decided', {
-                who: v.decision.decidedByRole === 'Customer' ? t('timeline.you') : t('timeline.support'),
+                who: v.decision.decidedByRole === 'Customer' ? t(viewer === 'customer' ? 'timeline.you' : 'jobs.customer') : t('timeline.support'),
                 when: formatDayTime(v.decision.decidedAtUtc, lang),
                 channel: v.decision.channel === 'Web' ? t('quote.channelWeb') : t('quote.channelApp'),
               })}

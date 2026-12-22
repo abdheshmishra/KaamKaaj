@@ -41,7 +41,8 @@
       "switchRole": "Switch to provider mode",
       "workWithUs": "Work with us",
       "reviews": "My reviews",
-      "cases": "My cases"
+      "cases": "My cases",
+      "reviewsReceived": "Reviews received"
     }
   },
   "state": {
@@ -977,6 +978,453 @@
       "verification": "Verification",
       "payments-or-payouts": "Payments",
       "other": "Something else"
+    }
+  },
+  "jobStatus": {
+    "Requested": "New request",
+    "Assigned": "Assigned",
+    "Accepted": "Accepted",
+    "WorkerEnRoute": "On the way",
+    "Arrived": "Arrived",
+    "Inspection": "Inspecting",
+    "QuotationPending": "Quote sent",
+    "QuotationApproved": "Quote approved",
+    "InProgress": "Working",
+    "WorkSubmitted": "Waiting for customer",
+    "Completed": "Completed",
+    "Disputed": "Problem reported",
+    "Cancelled": "Cancelled",
+    "Refunded": "Refunded"
+  },
+  "jobs": {
+    "back": "‹ Back",
+    "backToJobs": "‹ My jobs",
+    "needsInternet": "Needs internet. Answers can be sent once you are back online.",
+    "whenWhere": "When and where",
+    "when": "When",
+    "where": "Where",
+    "customer": "Customer",
+    "addressLater": "The exact address shows after you accept.",
+    "phoneVerified": "phone verified",
+    "changePrice": "Change price",
+    "priceSent": "Price v{{n}} sent. Waiting for the customer.",
+    "accepted": {
+      "self": "Job accepted. The full address and the customer’s phone are now shown.",
+      "company": "Job accepted. Choose a team member for it at least 2 hours before the start."
+    },
+    "rejected": "You turned down this request. The customer has been told.",
+    "withdrawn": "Price taken back.",
+    "answerTimeOver": "The time to answer this request is over.",
+    "assignBy": "Choose a team member by {{time}}",
+    "cancelledOn": "Cancelled on {{when}}.",
+    "prices": "Prices on this booking",
+    "accept": {
+      "FixedPrice": "Accept job",
+      "Quotation": "Confirm time",
+      "Inspection": "Confirm visit"
+    },
+    "acceptSure": {
+      "FixedPrice": "Accept this job on {{when}} for {{money}}? The time will be blocked for you.",
+      "Quotation": "Confirm {{when}}? The quote the customer chose ({{money}}) becomes the approved price.",
+      "Inspection": "Confirm the inspection visit on {{when}}? After inspecting you send the price."
+    },
+    "reject": "Turn down",
+    "rejectIntro": "Tell the customer why. They can then book someone else.",
+    "rejectSend": "Turn down request",
+    "sendPrice": {
+      "AfterInspection": "Send price after inspection",
+      "Initial": "Send on-site price",
+      "ExtraWork": "Add extra work price"
+    },
+    "money": "Money",
+    "basePrice": "Booked price",
+    "total": "Total",
+    "visitFee": "Visit fee",
+    "platformFee": "Platform fee",
+    "youGet": "You get about",
+    "payment": {
+      "Cash": "The customer pays cash after the work is done.",
+      "Online": "The customer pays online after the work is done."
+    },
+    "withdraw": "Take back price",
+    "withdrawSure": "Take back this price? The customer can no longer approve it.",
+    "withdrawCancels": "Taking back this price cancels the booking. Please give a reason.",
+    "reasonLabel": "Reason",
+    "reasonOptional": "Reason (optional)",
+    "chooseReason": "Choose a reason",
+    "noReason": "No reason given",
+    "noteRequired": "A few words about the reason",
+    "noteOptional": "Note (optional)",
+    "reason": {
+      "not-available": "Not available at that time",
+      "outside-service-area": "Outside my service area",
+      "not-in-my-skills": "Job not in my skills",
+      "price-not-suitable": "Price not suitable",
+      "other": "Other"
+    },
+    "cancelReason": {
+      "emergency-or-illness": "Emergency or illness",
+      "transport-problem": "Transport problem",
+      "customer-unreachable": "Customer unreachable",
+      "unsafe-location": "Unsafe location",
+      "other": "Other"
+    },
+    "visit": {
+      "title": "Proposed visit time",
+      "helper": "Inside the customer’s dates. If they choose you, this becomes the booking time.",
+      "day": "Day",
+      "from": "From",
+      "to": "To",
+      "outsideWindow": "Choose a day inside the customer’s dates.",
+      "inPast": "Choose a time in the future.",
+      "endAfterStart": "The end must be after the start."
+    },
+    "quote": {
+      "newTitle": "New quote",
+      "reviseTitle": "Change price (v{{n}})",
+      "bookingTitle": {
+        "AfterInspection": "Price after inspection",
+        "Initial": "On-site price",
+        "ExtraWork": "Extra work price"
+      },
+      "notNow": "A price can’t be sent here right now. The request or job may have moved on.",
+      "currentVersion": "Price now: v{{n}} · {{money}}",
+      "lines": "What the price covers",
+      "lineNo": "Line {{n}}",
+      "description": "Description",
+      "type": "Type",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "unitHint": "e.g. hour, metre",
+      "unitPrice": "Price per unit",
+      "remove": "Remove",
+      "removeLine": "Remove line {{n}}",
+      "addLine": "+ Add line",
+      "discount": "Discount (optional)",
+      "duration": "Time needed (optional)",
+      "durationHint": "e.g. 2 hours, 1 day",
+      "validUntil": "Price valid until",
+      "validHelper": "Up to {{days}} days from today.",
+      "validRange": "Choose a day within {{days}} days from today.",
+      "terms": "Terms and notes (optional)",
+      "termsHelper": "For example who buys the materials, or what is not included.",
+      "preview": "Preview — the final total is worked out by the server.",
+      "quantityPositive": "Must be more than 0.",
+      "discountTooBig": "The discount can’t be more than the subtotal.",
+      "send": "Send price",
+      "sendSure": "Send price v{{n}} for about {{money}}? You can’t edit it after sending; changes need a new version."
+    },
+    "request": {
+      "what": "The request",
+      "when": "Customer’s dates",
+      "budgetRange": "{{min}} – {{max}}",
+      "quoteSent": "Quote v{{n}} sent. The customer compares quotes and chooses one.",
+      "done": {
+        "offered": "Inspection offer sent.",
+        "declined": "Marked as not interested.",
+        "withdrawn": "Inspection offer taken back."
+      },
+      "closed": "This request is no longer open for answers.",
+      "yourQuote": "Your quote v{{n}}",
+      "yourOffer": "Your inspection offer",
+      "declined": "You said you are not interested in this request.",
+      "createQuote": "Create quote",
+      "notInterested": "Not interested",
+      "declineIntro": "The customer is not told who said no. A reason helps us send you better requests.",
+      "declineSend": "Send"
+    },
+    "inspect": {
+      "offer": "Offer inspection",
+      "fee": "Inspection fee",
+      "intro": "Offer to come and look first. The inspection fee is {{money}} (set by the platform). After inspecting you send the price.",
+      "terms": "What the visit covers",
+      "termsHelper": "For example: “I will check the pipes and give you a full price.”",
+      "send": "Send offer",
+      "sendSure": "Send inspection offer? If the customer chooses it, a visit is booked and you send the price after inspecting.",
+      "withdraw": "Take back offer",
+      "withdrawSure": "Take back this inspection offer? You can’t send another answer to this request."
+    },
+    "error": {
+      "ALREADY_ACCEPTED": "This job was already accepted.",
+      "INVALID_STATE_TRANSITION": "This job has moved on. The page now shows where it is.",
+      "RESPONSE_WINDOW_EXPIRED": "The time to answer this request is over.",
+      "SLOT_TAKEN": "You already have a job at that time.",
+      "PROVIDER_UNAVAILABLE": "You are not available at that time (hours, days off or another job).",
+      "ALREADY_RESPONDED": "You have already answered this request.",
+      "JOB_REQUEST_CLOSED": "This request is no longer open — it expired, was cancelled or the customer chose someone.",
+      "VALIDITY_OUT_OF_RANGE": "Choose a “valid until” day within 30 days.",
+      "QUOTE_EXPIRED": "This price is no longer valid.",
+      "QUOTE_SUPERSEDED": "There is a newer version of this price.",
+      "QUOTE_NOT_AVAILABLE": "This price can’t be changed now.",
+      "OFFER_NOT_AVAILABLE": "This inspection offer is no longer available.",
+      "INSPECTION_NOT_OFFERED": "This service has no inspection visit.",
+      "QUOTE_EXISTS": "This booking already has this price. Change it instead.",
+      "EXTRA_WORK_QUOTE_PENDING": "An extra work price is still waiting for the customer.",
+      "QUOTE_BELOW_STARTING_PRICE": "The on-site price can’t be lower than the starting price the customer booked.",
+      "PROVIDER_NOT_APPROVED": "You can answer requests once your application is approved."
+    },
+    "requestStatus": {
+      "Open": "Open",
+      "QuotesReceived": "Open",
+      "Booked": "Closed — customer chose a provider",
+      "Expired": "Expired",
+      "Cancelled": "Cancelled by the customer"
+    },
+    "moreActions": "More",
+    "contactSupport": "Contact support",
+    "myCases": "My support cases",
+    "notNow": "This can’t be done on this job right now. It may have moved on.",
+    "done": {
+      "start-travel": "You are on the way. The customer has been told.",
+      "arrived": "Arrival confirmed.",
+      "start-inspection": "Inspection started. Send the price when you have checked the job.",
+      "start-work": "Work started.",
+      "submitted": "Work handed in. The customer now checks it.",
+      "completed": "Job completed. Thank you!",
+      "cancelled": "Job cancelled. The customer has been told.",
+      "reported": "Problem reported — case {{number}}. Our support team will contact you.",
+      "flagged": "Your company admin has been asked to send a price for the extra work.",
+      "changed": "This job has moved on. The page now shows where it is.",
+      "assigned": "Team member chosen. They have been told.",
+      "reassigned": "Job moved to the new team member. Both have been told."
+    },
+    "step": {
+      "title": "Next step",
+      "start-travel": {
+        "intro": "When you set off, tap Start travel. The customer is told you are on the way; after that they pay the visit fee if they cancel.",
+        "button": "Start travel",
+        "sure": "Start travel now? {{name}} will be told you are on the way."
+      },
+      "start-inspection": {
+        "intro": "Check the job, then send the price for the work.",
+        "button": "Start inspection",
+        "sure": "Start the inspection now?"
+      },
+      "start-work": {
+        "intro": "Start when you are ready to begin the work.",
+        "button": "Start work",
+        "sure": "Start work now?"
+      },
+      "submit-work": {
+        "intro": "When the work is done, hand it in with photos or notes. {{name}} then checks it.",
+        "button": "Hand in work"
+      },
+      "onSiteFirst": "This service is priced on site. Send the on-site price first; work can start once the customer approves it.",
+      "extraWorkPending": "Waiting for the customer to answer the extra work price. You can hand in the work after they answer, or take the price back.",
+      "waitingPrice": "Waiting for the customer to answer your price.",
+      "waitingCustomer": "Waiting for the customer to confirm the work in their app.",
+      "waitingMember": "Waiting for a team member to be assigned.",
+      "disputed": "A problem was reported. Support will contact you; the job stays on hold until then.",
+      "completed": "This job is completed."
+    },
+    "code": {
+      "sixDigits": "Enter the 6-digit code.",
+      "cantFind": "Customer can’t find the code?",
+      "wrong_one": "Wrong code — {{n}} try left.",
+      "wrong_other": "Wrong code — {{n}} tries left.",
+      "OTP_EXPIRED": "The code has expired. Ask {{name}} to get a new one in their app.",
+      "OTP_ATTEMPTS_EXCEEDED": "Too many wrong tries. Ask {{name}} to get a new code in their app.",
+      "arrival": {
+        "intro": "Ask {{name}} for the 6-digit arrival code from their app.",
+        "label": "Arrival code",
+        "button": "Confirm arrival",
+        "help": "{{name}} finds the code on the booking page in their app or on the website. If it expired, they can get a new one there. You can also call them."
+      },
+      "completion": {
+        "intro": "{{name}} can confirm the work in their app, or read you their 6-digit completion code.",
+        "label": "Completion code",
+        "button": "Confirm with code",
+        "help": "The completion code is on {{name}}’s booking page. Only the customer can confirm the job — in their app or by giving you this code."
+      }
+    },
+    "submit": {
+      "title": "Hand in work",
+      "intro": "Add photos of the finished work, notes, or both. {{name}} sees them when checking the work.",
+      "photos": "Photos of the finished work (optional)",
+      "notes": "Notes (optional)",
+      "notesHelper": "What was done, parts used, advice for the customer.",
+      "needEvidence": "Add at least one photo, or notes of at least 10 characters.",
+      "rule": "Only the customer can confirm the job — in their app or by giving you their completion code.",
+      "send": "Hand in work",
+      "sure": "Hand in the work for {{name}} to check? You can’t change the photos or notes afterwards."
+    },
+    "cancel": {
+      "link": "Cancel job",
+      "title": "Cancel job",
+      "button": "Cancel job",
+      "keep": "Keep the job",
+      "consequence": "Provider cancellations are recorded and reviewed. Penalties apply only after review.",
+      "sure": "Cancel this job for {{name}}? This can’t be undone."
+    },
+    "report": {
+      "link": "Report a problem",
+      "title": "Report a problem",
+      "intro": "Tell our support team what went wrong with this job.",
+      "replyTime": "Our team replies within 4 support hours (9:00–18:00 every day)."
+    },
+    "problem": {
+      "payment-issue": "Customer did not pay",
+      "rude-or-unsafe": "Rude or unsafe behaviour",
+      "damage-to-property": "Damage or accident",
+      "other": "Something else"
+    },
+    "flag": {
+      "link": "More work needed? Tell your company admin",
+      "title": "Extra work needed",
+      "intro": "Describe the extra work. Your company admin sends the customer a price for it.",
+      "note": "What extra work is needed?",
+      "send": "Send to company admin"
+    },
+    "flags": {
+      "title": "Extra work asked for",
+      "by": "{{name}} · {{time}}",
+      "member": "Team member",
+      "price": "Send a price for the extra work",
+      "line": "{{name}}: {{note}}"
+    }
+  },
+  "company": {
+    "tab": {
+      "new": "New",
+      "needs-action": "Needs action",
+      "active": "Active",
+      "past": "Past"
+    },
+    "empty": {
+      "new": "No new requests.",
+      "needs-action": "Nothing needs your action.",
+      "active": "No active jobs.",
+      "past": "No past jobs yet."
+    },
+    "needsAction": {
+      "assign-member": "Choose a team member",
+      "assignment-overdue": "Choose a team member now — time is nearly up",
+      "extra-work-flagged": "A member says more work is needed — send a price"
+    },
+    "idCheck": {
+      "NotStarted": "ID check not started",
+      "Draft": "ID check not sent",
+      "Submitted": "ID check sent",
+      "UnderReview": "ID being checked",
+      "ChangesRequested": "ID needs changes",
+      "Approved": "ID approved",
+      "Rejected": "ID not approved"
+    },
+    "ready": {
+      "yes": "Can be given jobs",
+      "removed": "Removed from the team",
+      "idNotApproved": "Can’t be given jobs until their ID is approved",
+      "offDuty": "Off duty",
+      "dayOff": "Day off today"
+    },
+    "invitationStatus": {
+      "Pending": "Invited",
+      "Accepted": "Joined",
+      "Expired": "Expired",
+      "Revoked": "Cancelled"
+    },
+    "team": {
+      "title": "Team",
+      "open": "Your team",
+      "invite": "Invite member",
+      "members": "Members",
+      "invitations": "Invitations",
+      "tab": {
+        "all": "All",
+        "active": "Can take jobs",
+        "pending": "Waiting for ID",
+        "invited": "Invited",
+        "removed": "Removed"
+      },
+      "empty": "No members yet. Invite your staff.",
+      "emptyTab": "Nobody here.",
+      "you": "You",
+      "owner": "Owner",
+      "admin": "Company admin",
+      "member": "Member",
+      "counts": "{{upcoming}} upcoming · {{done}} done",
+      "joined": "Joined {{date}}",
+      "removedOn": "Removed {{date}}",
+      "invitedOn": "Invited {{date}}",
+      "expires": "Link works until {{time}}",
+      "remove": "Remove from team",
+      "removeReason": "Why are they leaving? (only your company and support see this)",
+      "removeSure": "Remove {{name}} from the team? They lose access at once. Past jobs stay.",
+      "cancelInvite": "Cancel invitation",
+      "cancelInviteSure": "Cancel the invitation to {{name}}? The link stops working.",
+      "sendAgain": "Send again",
+      "invitedDone": "Invitation sent by SMS.",
+      "onWebsite": "Invite or remove members on the website."
+    },
+    "invite": {
+      "title": "Invite a member",
+      "phone": "Mobile number",
+      "name": "Name (optional)",
+      "nameHelper": "Only for your team list.",
+      "info1": "They get an SMS link, sign in with a code and do their own ID check. You can give them jobs after we approve their ID.",
+      "info2": "A person can be a member of only one company and can’t also work as an individual worker.",
+      "info3": "The link works for 7 days.",
+      "send": "Send invitation",
+      "sendAgain": "Send a new link",
+      "resendNote": "A new link is sent and the old one stops working."
+    },
+    "assign": {
+      "title": "Choose team member",
+      "titleChange": "Change team member",
+      "who": "Who will do this job?",
+      "stepIntro": "Choose the team member who will do this job.",
+      "button": "Give them the job",
+      "buttonChange": "Give the job to them instead",
+      "sure": "Give this job on {{when}} to {{name}}?",
+      "sureChange": "Move this job on {{when}} to {{name}}? The current member is told.",
+      "changeNote": "{{name}} has this job now. You can move it until travel starts; they are told.",
+      "noteLabel": "Note for the record (optional)",
+      "pickFirst": "Choose a team member first.",
+      "customerSees": "The customer sees your company name, the member’s first name and phone, and the company phone while the job is under way.",
+      "notNow": "The team member can’t be chosen or changed now. Travel may have started.",
+      "nobody": "Nobody else in your team can take jobs yet. Invite members, or wait for their ID check."
+    },
+    "notEligible": {
+      "DEACTIVATED": "This member has been removed from the team.",
+      "ID_NOT_APPROVED": "Their ID check isn’t approved yet.",
+      "OFF_DUTY": "They are off duty.",
+      "DAY_OFF": "They have a day off then.",
+      "OUTSIDE_HOURS": "That time is outside their working hours.",
+      "other": "This member can’t take this job."
+    },
+    "error": {
+      "INVITATION_ALREADY_PENDING": "This number already has an open invitation. Send a new link to replace it.",
+      "INVITEE_NOT_ELIGIBLE": "This person can’t be invited. Ask them to contact support.",
+      "INVITATION_NOT_PENDING": "This invitation is no longer open.",
+      "INVITATION_PHONE_MISMATCH": "This invitation was sent to a different number. Sign in with the number that got the SMS.",
+      "MEMBER_HAS_JOBS": "This member still has jobs. Give them to someone else or cancel them first:",
+      "ALREADY_ASSIGNED": "Someone already chose a team member for this job. The page now shows who.",
+      "PROVIDER_IDENTITY_CONFLICT": "You are already registered as a worker or company member. A person can’t be both.",
+      "MEMBER_NOT_ASSIGNED": "This job has no team member yet."
+    },
+    "join": {
+      "kicker": "Company invitation",
+      "title": "{{name}} invited you to join their team",
+      "verified": "Business verified",
+      "expires": "The invitation is open until {{time}}.",
+      "meansTitle": "What this means",
+      "means1": "You see only the jobs your company gives you.",
+      "means2": "You can’t send prices or see company earnings.",
+      "means3": "You can’t work as an individual worker at the same time.",
+      "means4": "You do your own ID check before you get jobs.",
+      "means5": "Your company can’t see your ID documents.",
+      "accept": "Join the team",
+      "notNow": "Not now",
+      "signIn": "Sign in to join",
+      "sure": "Join {{name}} as a team member?",
+      "notFound": "This invitation link isn’t valid. Ask the company to send a new one.",
+      "expired": "This invitation has expired or was cancelled. Ask the company to send a new one.",
+      "used": "This invitation has already been used."
+    }
+  },
+  "apply": {
+    "error": {
+      "checkFields": "Please check the highlighted fields."
     }
   }
 }

@@ -20,3 +20,8 @@ export interface BookingFlash {
 export const bookingFlashKey = (id: string) => `booking:${id}`
 export const requestSentKey = (id: string) => `request:${id}`
 export const caseFlashKey = (id: string) => `case:${id}`
+
+/** What a job step tells the provider's job screen: a done-step key (`jobs.done.*`, accepted, withdrawn…) or a price sent. */
+export interface JobFlash { note?: string; caseNumber?: string; sent?: number }
+export const jobFlashKey = (id: string) => `job:${id}`
+export const workRequestFlashKey = (id: string) => `work-request:${id}`

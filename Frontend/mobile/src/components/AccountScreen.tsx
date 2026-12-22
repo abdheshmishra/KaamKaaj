@@ -9,11 +9,15 @@ import { AppText } from './AppText'
 import { Button } from './Button'
 import { Card } from './Card'
 import { LanguageSwitch } from './LanguageSwitch'
+import { RoleSwitch } from './RoleSwitch'
 import { Screen } from './Screen'
 import { SignInCard } from './SignInCard'
 import { ErrorState, LoadingState } from './States'
 
-/** Account tab of both apps (C-28 / P account): who is signed in, language, sign out. Profile and (customer app) saved addresses, reviews and cases; more comes with 7.4–7.5. */
+/**
+ * Account tab of both apps (C-28 / P account): who is signed in, language, sign out. Customer app: addresses, reviews
+ * and cases. Provider app: reviews received, team (company admins), cases and switching between provider roles.
+ */
 export function AccountScreen() {
   const { t } = useTranslation()
   const state = useSession()
@@ -36,6 +40,16 @@ export function AccountScreen() {
                 <Button variant="link" label={t('account.menu.addresses')} onPress={() => router.push('/account/addresses')} testID="addresses" />
                 <Button variant="link" label={t('account.menu.reviews')} onPress={() => router.push('/account/reviews')} testID="my-reviews" />
                 <Button variant="link" label={t('account.menu.cases')} onPress={() => router.push('/cases')} testID="my-cases" />
+              </>
+            )}
+            {variant === 'provider' && (
+              <>
+                <Button variant="link" label={t('account.menu.reviewsReceived')} onPress={() => router.push('/work/reviews')} testID="reviews-received" />
+                {me.data.activeRole === 'CompanyAdmin' && (
+                  <Button variant="link" label={t('company.team.open')} onPress={() => router.push('/work/team')} testID="team-link" />
+                )}
+                <Button variant="link" label={t('account.menu.cases')} onPress={() => router.push('/cases')} testID="my-cases" />
+                <RoleSwitch roles={me.data.roles.map((r) => r.role)} active={me.data.activeRole} />
               </>
             )}
           </Card>
