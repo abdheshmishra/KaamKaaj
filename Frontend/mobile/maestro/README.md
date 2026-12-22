@@ -35,6 +35,21 @@ Each app loads its code from its own code server, started in `C:\wm`:
 `APP_VARIANT=customer npx expo start --port 8082` and `APP_VARIANT=provider npx expo start --port 8083`.
 After copying a changed file to `C:\wm`, restart that code server.
 
+**A standalone build** (the app's code inside, no code server; used for the Phase 7 exit check). Two local-only
+changes go into the generated `C:\wm\android` folder after `expo prebuild`, because the release build's C++ folder
+name is longer and the development API is plain `http`:
+
+```bash
+# in android/app/build.gradle, first line inside "android {":
+#   externalNativeBuild { cmake { buildStagingDirectory = file("C:/x") } }
+# android/app/src/release/AndroidManifest.xml:
+#   <application android:usesCleartextTraffic="true" tools:replace="android:usesCleartextTraffic" />
+cd android && APP_VARIANT=customer ./gradlew.bat app:assembleRelease -PreactNativeArchitectures=x86_64
+adb uninstall np.workermarketplace.customer && adb install app/build/outputs/apk/release/app-release.apk
+```
+
+Real store builds will use the https API and Expo's cloud build, so neither change is needed there.
+
 ## Running
 
 The API runs in Development (port 5080). Then, from `Frontend/mobile`:

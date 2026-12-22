@@ -32,12 +32,28 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    // Permissions the apps never use, which libraries add by default (step 7.8): fingerprint (secure storage works
+    // without it) and drawing over other apps (only the development menu needs that).
+    blockedPermissions: [
+      'android.permission.USE_BIOMETRIC',
+      'android.permission.USE_FINGERPRINT',
+      'android.permission.SYSTEM_ALERT_WINDOW',
+    ],
   },
   web: { favicon: './assets/favicon.png', bundler: 'metro' },
   plugins: [
     'expo-router',
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: '#3448C5' }],
     'expo-secure-store',
+    // Photos only: no microphone. The texts are what iPhone shows when it asks (Android uses its own wording).
+    [
+      'expo-image-picker',
+      {
+        microphonePermission: false,
+        cameraPermission: 'Take photos of the job to show the problem or the finished work.',
+        photosPermission: 'Choose photos of the job to show the problem or the finished work.',
+      },
+    ],
     'expo-font',
     ['expo-notifications', { color: '#3448C5' }],
   ],

@@ -72,6 +72,8 @@ part="${1:-all}"
 api_sign_in "$CUSTOMER_PHONE" CustomerApp
 ids() { get "/bookings?group=upcoming&limit=50" | json 'j.items.map((i) => i.publicId).join(" ")'; }
 before_ids=" $(ids) "
+# The server sends one code a minute per number; a standalone app reaches its sign-in screen in seconds.
+sleep 65
 
 sign_in "$CUSTOMER_APP" "$CUSTOMER_PHONE"
 flow -e APP_ID="$CUSTOMER_APP" customer-booking.yaml
