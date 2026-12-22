@@ -13,7 +13,7 @@ import { Screen } from './Screen'
 import { SignInCard } from './SignInCard'
 import { ErrorState, LoadingState } from './States'
 
-/** Account tab of both apps (C-28 / P account): who is signed in, language, sign out. Profile and (customer app) saved addresses; more comes with 7.3–7.5. */
+/** Account tab of both apps (C-28 / P account): who is signed in, language, sign out. Profile and (customer app) saved addresses, reviews and cases; more comes with 7.4–7.5. */
 export function AccountScreen() {
   const { t } = useTranslation()
   const state = useSession()
@@ -32,7 +32,11 @@ export function AccountScreen() {
             <AppText tone="muted">{t(`roles.name.${me.data.activeRole}`)} · {formatPhone(me.data.phone)}</AppText>
             <Button variant="link" label={t('account.editProfile')} onPress={() => router.push('/account/profile')} testID="edit-profile" />
             {variant === 'customer' && (
-              <Button variant="link" label={t('account.menu.addresses')} onPress={() => router.push('/account/addresses')} testID="addresses" />
+              <>
+                <Button variant="link" label={t('account.menu.addresses')} onPress={() => router.push('/account/addresses')} testID="addresses" />
+                <Button variant="link" label={t('account.menu.reviews')} onPress={() => router.push('/account/reviews')} testID="my-reviews" />
+                <Button variant="link" label={t('account.menu.cases')} onPress={() => router.push('/cases')} testID="my-cases" />
+              </>
             )}
           </Card>
         )}

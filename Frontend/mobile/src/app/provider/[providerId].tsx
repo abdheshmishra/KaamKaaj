@@ -11,6 +11,7 @@ import { AppText } from '../../components/AppText'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Avatar, Badges, Rating } from '../../components/ProviderBits'
+import { ProviderReviews } from '../../components/ReviewParts'
 import { Screen } from '../../components/Screen'
 import { ErrorState, LoadingState } from '../../components/States'
 import { localDigits } from '../../i18n'
@@ -21,7 +22,6 @@ import { color, space } from '../../theme'
 /**
  * C-07 Provider public profile: labels with what was checked, rating, jobs, about, services and rates, areas served
  * and, when opened from results, the next free times and "Select". Never phone, full name or address (FR-WRK-011).
- * The list of reviews comes to the app with step 7.3.
  */
 export default function ProviderScreen() {
   const { t, i18n } = useTranslation()
@@ -107,6 +107,11 @@ export default function ProviderScreen() {
           </View>
         ))}
         {p.areas.length > 5 && !allAreas && <Button variant="secondary" label={t('provider.showAll')} onPress={() => setAllAreas(true)} />}
+      </Card>
+
+      <Card>
+        <AppText variant="h2">{t('provider.reviewsTitle')}</AppText>
+        <ProviderReviews providerId={p.providerId} providerName={p.displayName} />
       </Card>
     </Screen>
   )

@@ -18,6 +18,7 @@ import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { ChoiceList } from '../../components/Choice'
 import { ConfirmBox } from '../../components/ConfirmBox'
+import { Fact } from '../../components/Section'
 import { PhotoPicker } from '../../components/PhotoPicker'
 import { Screen } from '../../components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '../../components/States'
@@ -238,14 +239,6 @@ function ConfirmForm({ draft }: { draft: ReadyDraft }) {
   )
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={{ gap: 2 }}>
-      <AppText variant="small" tone="muted">{label}</AppText>
-      <AppText>{value}</AppText>
-    </View>
-  )
-}
 
 const styles = StyleSheet.create({
   inline: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
