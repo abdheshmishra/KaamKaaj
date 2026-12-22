@@ -1214,3 +1214,20 @@ that needs a quote shows a note pointing to the website until then.
 
 Why: D-086 step 7.2, reusing the website's flow so both behave the same.
 
+### D-088 | 2026-12-22 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 7.3: bookings and after in the customer app
+**What the app does, the same as the website (Phase 5) unless said here.** Bookings tab (C-25), booking detail
+(C-15) with codes and history, cancel, check the work and confirm, report a problem, reviews (write, mine, on the
+provider profile), quotes (ask, my requests, request detail, compare and choose, prices on a booking) and cases (mine,
+detail with messages, new). The website's texts are copied into the app, as in D-087.
+**Phone layout.** Compare shows one card per quote (provider, rating, total, breakdown, "View full quote", choose)
+instead of the website's side-by-side table. Confirm steps sit in the bottom bar. Quotes moved into the app, so the
+"use the website" note from D-087 is gone.
+**After a step the app goes back to the booking** and shows a one-time message there (kept in memory until the
+booking screen reads it), instead of the website's page-to-page message.
+**Staying current.** The booking screen refreshes every 20 seconds while the booking is active (the provider's steps
+appear by themselves); the Bookings tab re-loads when it is opened again; pull down to refresh everywhere.
+**Small changes on the way (both apps):** cancel shows "free — the provider is on the way, but this booking has no
+visit fee" when travel started and there is no fee; bottom tab labels follow a language switch at once.
+
+Why: D-086 step 7.3, reusing the website's flows so both behave the same.
+

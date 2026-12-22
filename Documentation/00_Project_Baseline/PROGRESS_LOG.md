@@ -4,6 +4,58 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-22 (53)
+Phase / milestone: Phase 7 — step 7.3 customer bookings and after in the app
+Status: DONE (step 7.3 — D-088)
+
+### Completed
+- Bookings tab (C-25): Upcoming · Past · Cancelled, 20 at a time, "Action needed" on bookings waiting for the
+  customer, a link to quote requests; it re-loads when the tab is opened again.
+- Booking detail (C-15): status, next step (arrival code while the worker is on the way, "Check and confirm",
+  "Review the price", "Write a review", "Book again"), call buttons while active, job, photos, price, history; it
+  refreshes every 20 seconds while the booking is active. One-time messages after each step ("Booking cancelled.",
+  "Thank you. The booking is completed.", "Price approved: Rs. 800.", "Thanks for your review.").
+- Cancel (fee shown first, reason required, the fee shown is sent), check the work and confirm (or read the completion
+  code), report a problem, write a review (stars required), prices and approvals (approve / turn down; turning down
+  the main price asks what happens next).
+- Quotes: "Get quotes" on a quote service (visitors sign in first), the request form (C-09), my requests, request
+  detail (C-10), compare and choose (C-16 — one card per quote on a phone, payment method required).
+- Reviews on the provider profile; My reviews (waiting and written); My cases, case detail with messages and photos,
+  new case (complaint about a booking or contact support).
+- Fixes found while checking: the bottom tab labels stayed in the old language after switching (now each label reads
+  the language itself — customer and provider tabs); the cancel screen said "hasn't started travelling" when the
+  provider was on the way but the service has no visit fee — new text, fixed on the website too.
+
+### Evidence
+- `Frontend/mobile`, Node 22: `npx tsc --noEmit` → exit 0; `npx oxlint src` → exit 0; `npx jest` →
+  **7 suites, 58 passed** (new `afterBooking.test.tsx`, 9 tests with the real screens and a fake API: list with
+  "Action needed"; cancel needs a reason, asks first, sends `{reasonCode, expectedFee: 200}` with a request key and
+  shows "Booking cancelled."; free-after-travel text; check and confirm; review needs stars then sends
+  `{rating: 4, comment}` once; choose a quote needs a payment method then sends `{versionNo: 2, paymentMethod:
+  "Cash"}`; approve extra work; turning down the main price needs a next step; complaint sends the right case);
+  `npx expo-doctor` → **20/20 checks passed**.
+- `Frontend/web`: `npx tsc -b --noEmit` → exit 0; `npx oxlint` → exit 0; `npx vitest run` → **20 files, 172
+  passed** (cancel text change only).
+- In the browser view at phone size (375×812) against the real API, signed in as +9779800000151: Bookings tab →
+  **WM-12178** (Hari, on the way) showed the arrival code; Hari (API) entered that code, started and handed in the
+  work; the app switched to "Check and confirm" by itself → notes and total shown → confirmed → "Completed" → review 4
+  stars → it shows on Hari's profile and in My reviews. Bathroom refit → Get quotes → request sent (3 invited) → Hari
+  quoted Rs. 13,000 (API) → it appeared without reloading → compare → chosen → **WM-12179**; Hari started, sent extra
+  work Rs. 800 → "Review the price" → approved → total Rs. 13,800. Complaint on WM-12179 → case **CS-1161**. New
+  booking **WM-12180** with Hari on the way → cancel (reason required) → Cancelled. Nepali: lists, cases and tabs in
+  Devanagari.
+- Database (sqlcmd): WM-12178 `Completed`, review 4 with the comment; WM-12179 `InProgress`, request `Booked`,
+  quotes Initial v1 + ExtraWork v1, estimated total 13,800; WM-12180 `Cancelled`; CS-1161 `Complaint` `Open` on
+  WM-12179. WM-12179 was saved with payment `Online` although Cash was meant — most likely a mis-tap while the page
+  moved; the new test proves the screen sends the method chosen.
+- Backend unchanged in this step.
+
+### Not done / next
+- Test data left on purpose: WM-12179 in progress and case CS-1161 open (marked as tests).
+- Next: step 7.4 provider jobs (and company) in the app.
+
+---
+
 ## Session 2026-12-21 (52)
 Phase / milestone: Phase 7 — step 7.2 customer finding and booking in the app
 Status: DONE (step 7.2 — D-087)

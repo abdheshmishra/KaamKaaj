@@ -10,11 +10,11 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
   before then if the owner wants an early look.
 - iOS builds need the owner's Apple Developer account (EAS Build); push in step 7.6 needs an Expo account and a
   Firebase project (D-086).
-- Most tabs are placeholders ("comes in a later update") until steps 7.3–7.5 — after step 7.2 the customer Bookings
-  tab still is, so "Bookings" on "Request sent" opens the placeholder. Terms and privacy are plain text on the sign-in
-  screen (no links yet).
-- Step 7.2 (D-087) leaves for 7.3: reviews on the provider profile; quotes (a quote service points to the website).
-  Photo picking and upload are checked by tests only, not yet on a phone.
+- Provider tabs are placeholders ("comes in a later update") until steps 7.4–7.5; the customer app is complete after
+  step 7.3 (D-088). Terms and privacy are plain text on the sign-in screen (no links yet).
+- Photo picking and upload (bookings, reports, cases) are checked by tests only, not yet on a phone.
+- After cancelling, the booking screen can show the old status for a moment before it re-loads (seen once in the
+  browser view; it corrects itself within a second).
 - In the browser view the sign-in is forgotten on page reload (secure storage is phone-only); on phones it is kept.
 
 ### KI-033 | 2026-12-21 | Low — Small things seen in the Phase 6 exit check (D-085)

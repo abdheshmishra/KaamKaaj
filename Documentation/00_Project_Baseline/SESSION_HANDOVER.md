@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-21 (Phase 7 — mobile apps IN PROGRESS, plan D-086; steps 7.1–7.2 DONE; 7.3 next)
+Last updated: 2026-12-22 (Phase 7 — mobile apps IN PROGRESS, plan D-086; steps 7.1–7.3 DONE; 7.4 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -112,6 +112,12 @@ Full truth: `PROJECT_CONTEXT.md`.
     Visitors sign in when choosing a provider and return to review. Photos via expo-image-picker (camera asked only
     when chosen). 49 app tests; a real booking made in the browser view (WM-12177, then cancelled) (PROGRESS_LOG
     session 52).
+  - Step 7.3 DONE (D-088): customer bookings and after in the app — Bookings tab, booking detail (codes, next step,
+    history, refresh every 20 s while active), cancel, check and confirm, report a problem, reviews (write, mine, on
+    the provider profile), quotes (ask, my requests, detail, compare and choose, prices on a booking), cases (mine,
+    detail with messages, new). Tab labels now follow a language switch; cancel wording fixed for "on the way but no
+    visit fee" (website too). 58 app tests; full run in the browser view: WM-12178 confirmed and reviewed, WM-12179
+    from a quote with extra work approved and a complaint (CS-1161), WM-12180 cancelled (PROGRESS_LOG session 53).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -155,11 +161,13 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 7.3 (D-086): customer bookings and after in the app — Bookings tab (upcoming / past / cancelled), booking
-   detail with codes and history, cancel, check the work and confirm, report a problem, reviews (also on the provider
-   profile), quotes (ask, compare, choose, prices on a booking), cases — reusing the website's API calls and wording
-   (`Frontend/web/src/api/bookings.ts` etc.). Booking flow pieces to reuse: `src/booking/draft.ts`, `PhotoPicker`,
-   `ConfirmBox`, `ChoiceList`. App: `cd Frontend/mobile`, Node 22 on PATH
+1. Step 7.4 (D-086): provider jobs (and company) in the provider app — Home with duty status, Jobs (new requests
+   with answer timers, upcoming, past), job detail with the "next step" card (accept / decline, start travel, arrival
+   code, start inspection / work, photos and notes, hand in, completion code), quotes and prices from the provider
+   side, company assign / reassign and member views — reusing the website's work pages (`Frontend/web/src/work/`,
+   `src/api/work.ts`) and wording. App pieces to reuse: `components/BookingParts.tsx` (status chip, timeline, code
+   card), `quotes/quoteParts.tsx`, `lib/flash.ts` (one-time message after a step), `lib/useRefreshOnFocus.ts`,
+   `PhotoPicker`, `ConfirmBox`, `ChoiceList`, `Segments`. Provider preview server: `mobile-web-provider`. App: `cd Frontend/mobile`, Node 22 on PATH
    (`export PATH="/c/Users/ACER/tools/node22:$PATH"`), `npx jest`, `npx tsc --noEmit`, `npx oxlint src`; quick look:
    preview server `mobile-web` (or `mobile-web-provider`) on port 8081 — only one at a time; the first bundle takes
    up to a minute. Screen tests: RNTL 14's `render` and `fireEvent` are async (always `await` them); fake the API by replacing `globalThis.fetch` (see `src/test/booking.test.tsx`); give the test QueryClient
@@ -170,10 +178,10 @@ Full truth: `PROJECT_CONTEXT.md`.
    +9779800000112 (can take jobs), member Sunita +9779800000113 (ID not checked), joined member Gita +9779800000114
    (ID check draft); test applicants +9779800000171 and +9779800000172. Dev SMS codes in
    `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour; about a minute between codes).
-2. Owner: look over D-067…D-086 (approved on your behalf); for Phase 7 later: an Expo account, a Firebase project and an Apple Developer account (D-086); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
+2. Owner: look over D-067…D-088 (approved on your behalf); for Phase 7 later: an Expo account, a Firebase project and an Apple Developer account (D-086); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 7 with step 7.3 (customer bookings and after in the app)."
+then continue Phase 7 with step 7.4 (provider jobs and company in the app)."

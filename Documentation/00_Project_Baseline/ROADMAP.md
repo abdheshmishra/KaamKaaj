@@ -211,7 +211,7 @@ Exit: worker completes test job request→submission · company boundaries teste
 
 ## Phase 7 — Mobile applications  (3–5 weeks) — IN PROGRESS
 Status: IN PROGRESS (started 2026-12-21). Step plan: D-086.
-- [x] 7.1 Foundation, sign-in, secure storage (2026-12-21). - [x] 7.2 Customer finding and booking (2026-12-21). - [ ] 7.3 Customer bookings and after.
+- [x] 7.1 Foundation, sign-in, secure storage (2026-12-21). - [x] 7.2 Customer finding and booking (2026-12-21). - [x] 7.3 Customer bookings and after (2026-12-22).
 - [ ] 7.4 Provider jobs (and company). - [ ] 7.5 Becoming a provider, settings. - [ ] 7.6 Push and deep links.
 - [ ] 7.7 Device checks (Android emulator, iOS cloud build). - [ ] 7.8 Exit check.
 
