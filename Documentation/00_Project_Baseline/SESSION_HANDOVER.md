@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-22 (Phase 7 — mobile apps IN PROGRESS, plan D-086; steps 7.1–7.6 DONE; 7.7 next)
+Last updated: 2026-12-22 (Phase 7 — mobile apps IN PROGRESS, plan D-086; steps 7.1–7.7 DONE; 7.8 exit check next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -135,6 +135,16 @@ Full truth: `PROJECT_CONTEXT.md`.
     provider on Home), Account → Notifications, register after sign-in, open the screen from a tapped notification.
     Real push waits for the owner's Expo account and Firebase project (KI-034). 368 backend tests, 88 app tests
     (PROGRESS_LOG session 56).
+  - Loading in the apps (D-092, owner's request): long lists load the next 20 by themselves near the end ("Loading
+    more…"), a "Please wait" dialog blocks the screen during important actions that take over 350 ms, every photo
+    upload shows a filling bar. 92 app tests (PROGRESS_LOG session 57).
+  - Step 7.7 DONE (D-093), except iPhone (owner's Apple account): Java 17, Android SDK, emulator `wm_pixel`
+    (Android 16) and Maestro 2.14 installed under `C:\Users\ACER\tools`; both apps built (from the short folder
+    `C:\wm` because of the Windows path limit) and run on the emulator; `Frontend/mobile/maestro/run.sh` passes
+    end to end (9 flows, 120 steps: sign-in, booking WM-12332 by the customer, Sita's job from link to hand-in, camera
+    refused / allowed, gallery upload, links, background / closed / reopened, offline). Found and fixed: an unknown
+    link showed Expo Router's developer page — now "We couldn't find this" + "Go to home". 93 app tests
+    (PROGRESS_LOG session 57).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -178,34 +188,29 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 7.7 (D-086): device checks — install JDK 17, the Android SDK and an emulator, and Maestro (KI-034); build
-   the apps for the emulator (`npx expo run:android` with APP_VARIANT=customer / provider, API at 10.0.2.2:5080);
-   Maestro flows: sign-in, a booking (customer), a worker job (provider); camera / photo permission allowed and
-   refused; app sent to the background, killed and reopened, offline; links `workermarketplace://booking/<id>` and
-   `workermarketplace-provider://work/job/<id>` (`adb shell am start -d …`). Real push on the emulator needs the
-   owner's Expo account (`EAS_PROJECT_ID`) and Firebase project (`google-services.json`) — ask; without them record
-   it. iOS build through Expo's cloud (EAS) needs the owner's Apple account. Push pieces: `src/lib/push.ts`,
-   `src/lib/links.ts`, `src/components/PushPrompt.tsx`; backend `DeviceTokenService`, `ExpoPushSender`,
-   `send-test-push`. App: `cd Frontend/mobile`, Node 22 on PATH (`export PATH="/c/Users/ACER/tools/node22:$PATH"`),
-   `npx jest`, `npx tsc --noEmit`, `npx oxlint`, `npx expo-doctor`. Backend tests: stop the `api` preview server,
-   `export WM_TEST_DB='Server=localhost\SQLEXPRESS;Database=WorkerMarketplace_Dev;Trusted_Connection=True;TrustServerCertificate=True'`
-   (each test rolls back), `dotnet test`; the test clock must not run ahead of real time when a test uses a new access
-   token (30 s tolerance). Browser view: a page reload signs out — move around inside the app; the gallery picker
-   can't be driven by the checking tool. Screen tests: RNTL 14's `render` / `fireEvent` are async (always `await`);
-   fake the API by replacing `globalThis.fetch`; QueryClient `networkMode: 'always'` and `queryClient.clear()` after
-   each test (else jest doesn't exit); variables used in `jest.mock` factories must start with `mock`; never draw
-   `{text && …}` where text can be '' (use `? … : null`). Sign-in through the API for checks: `app` is `CustomerApp`
-   or `ProviderApp` (signing in through the API as the same person on the same app ends the browser's session).
-   Dev accounts: customer +9779800000151; sample workers Sita S. +9779800000101, Hari T. +9779800000102, Maya G.
-   +9779800000103; sample company "Sample Cleaners (sample)": admin Ramesh +9779800000111, member Bikash
-   +9779800000112 (can take jobs), member Sunita +9779800000113 (ID not checked), joined member Gita +9779800000114
-   (ID check draft); test applicants +9779800000171 (sent), +9779800000172 (company draft), +9779800000173 (sent in
-   the app). Dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour; about a minute
-   between codes).
-2. Owner: look over D-067…D-091 (approved on your behalf); for Phase 7 now: a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
+1. Step 7.8 (D-086): Phase 7 exit check — Android build installs and completes the core flows (`bash
+   maestro/run.sh`, see `Frontend/mobile/maestro/README.md`), tokens in secure storage, permissions asked only when
+   needed and explained; push in a test set-up and the iOS build need the owner's Expo / Firebase / Apple accounts —
+   if still missing, record the exit as met for Android with those parts waiting (KI-034), not skipped. To run the
+   emulator checks: start the API (`api` preview server), the emulator
+   (`~/tools/android-sdk/emulator/emulator.exe -avd wm_pixel -no-snapshot-save -no-boot-anim -memory 4096 -cores 4 -gpu host`),
+   and each app's code server from `C:\wm` (`APP_VARIANT=customer npx expo start --port 8082`, provider on 8083;
+   copy changed files from the repo with robocopy first, see the README). Set `JAVA_HOME` to
+   `~/tools/jdk-17.0.21.1+2` and `ANDROID_HOME` to `~/tools/android-sdk` (Windows paths via `cygpath -w`). Stop
+   Gradle with `./gradlew.bat --stop` after building (it holds a lot of memory). App: `cd Frontend/mobile`, Node 22
+   on PATH (`export PATH="/c/Users/ACER/tools/node22:$PATH"`), `npx jest`, `npx tsc --noEmit`, `npx oxlint src`,
+   `npx expo-doctor`. Backend tests: stop the `api` preview server, `export
+   WM_TEST_DB='Server=localhost\SQLEXPRESS;Database=WorkerMarketplace_Dev;Trusted_Connection=True;TrustServerCertificate=True'`
+   (each test rolls back), `dotnet test`. Screen tests: RNTL 14's `render` / `fireEvent` are async (always
+   `await`); fake the API by replacing `globalThis.fetch`; `queryClient.clear()` after each test; variables in
+   `jest.mock` factories start with `mock`; never `{text && …}` where text can be ''. Dev accounts: customer
+   +9779800000151; workers Sita +9779800000101, Hari +9779800000102, Maya +9779800000103; company "Sample Cleaners
+   (sample)": admin Ramesh +9779800000111, members Bikash …112, Sunita …113, Gita …114; applicants …171, …172, …173.
+   Dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour).
+2. Owner: look over D-067…D-093 (approved on your behalf); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7 now: a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 7 with step 7.7 (device checks on the Android emulator)."
+then continue Phase 7 with step 7.8 (the Phase 7 exit check)."

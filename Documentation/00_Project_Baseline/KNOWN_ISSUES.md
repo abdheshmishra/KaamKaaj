@@ -5,9 +5,12 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 ## Open
 
 ### KI-034 | 2026-12-21 | Low — Mobile apps: what step 7.1 leaves for later (D-086)
-- No Android SDK, Java or emulator on this PC yet, so the apps have only run in the browser view (Expo web) and in
-  tests. Action: install JDK 17, the Android SDK and an emulator (and Maestro) in step 7.7; try Expo Go on a phone
-  before then if the owner wants an early look.
+- ~~No Android SDK, Java or emulator on this PC yet.~~ Done in step 7.7 (D-093): Java 17, the Android SDK, an Android
+  16 emulator and Maestro are installed; both apps run on the emulator and the Maestro checks pass. Still open: the apps
+  must be built from the short folder `C:\wm` because Windows long paths are off (turning them on needs an
+  administrator: `LongPathsEnabled` = 1); the emulator sometimes drops off adb under load (fewer problems with
+  4 cores and 4 GB); the "Please wait" dialog (D-092) could not be made to appear on the emulator (the API answers
+  too fast), so it is checked by app tests only.
 - iOS builds need the owner's Apple Developer account (EAS Build). Push (step 7.6, D-091) is built and tested, but no
   message has reached a real phone yet: that needs the owner's free Expo account (project id → `EAS_PROJECT_ID`), a
   free Firebase project for Android, a development build (Expo Go can't receive push on Android) and, for iPhone, the
@@ -18,9 +21,9 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
   the provider agreement opens on the website.
 - Team and assign screens (website and app) never mark the admin's own row "You": `GET /company/members` has no
   `isMe` field (checked 2026-12-22 as Ramesh; the screens expect one). Small API addition; not blocking.
-- Photo picking and upload (bookings, reports, cases, work hand-in, application photos, profile photo) are checked by
-  tests only, not yet on a phone. In the browser view the gallery picker can't be driven by the checking tool, so the
-  application photos in the step 7.5 check were uploaded through the API (PROGRESS_LOG session 55).
+- ~~Photo picking and upload checked by tests only.~~ Checked on the Android emulator in step 7.7 (camera refused
+  and allowed, gallery photo uploaded on the booking form; D-093). In the browser view the gallery picker still
+  can't be driven by the checking tool (PROGRESS_LOG session 55).
 - A screen opened by its address while signed out shows "Something went wrong" instead of the sign-in card (only the
   tab screens and a few account screens show the card). Seen in the browser view, where a reload signs out.
 - After cancelling, the booking screen can show the old status for a moment before it re-loads (seen once in the

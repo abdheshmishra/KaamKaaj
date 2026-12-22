@@ -4,6 +4,64 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-22 (57)
+Phase / milestone: Phase 7 — loading improvements (owner's request) and step 7.7 device checks
+Status: DONE (D-092; step 7.7 — D-093), except the iPhone cloud build (waits for the owner's Apple account)
+
+### Completed
+- Loading in the apps (D-092): long lists load the next 20 by themselves near the end with "Loading more…" (customer
+  bookings, reviews, choose a provider, cases, quote requests; provider jobs and reviews); a "Please wait" dialog for
+  important actions that take over 350 ms; a filling bar on every photo upload (upload progress through the phone's
+  request object). Texts in English and Nepali.
+- Device tools (D-093), portable under `C:\Users\ACER\tools`: Microsoft OpenJDK 17.0.21.1; Android SDK (platform-tools
+  37.0.3, emulator 37.3.10, platform android-37.0, build-tools 37.0.0, NDK 27.1.12297006, system image Android 16
+  Google APIs x86_64) after the owner accepted Google's licence in chat; Maestro 2.14.0. Usage data off for both.
+  Emulator `wm_pixel` (Pixel 7). Windows Hypervisor Platform was already usable (`emulator -accel-check` →
+  "WHPX(10.0.26300) is installed and usable").
+- Both apps built for the emulator and installed side by side. The first build from the repo failed: "Filename longer
+  than 260 characters" (a gesture-library C++ file; Windows long paths are off and need an administrator). Building
+  through a W: drive letter and a folder link didn't help; building from a copy at `C:\wm` works.
+- Maestro flows in `Frontend/mobile/maestro/` and `run.sh` to run them all (README with the set-up).
+- Found and fixed: a link to a screen the app doesn't have showed Expo Router's developer page ("Unmatched Route" with
+  a site map). New `src/app/+not-found.tsx`: "We couldn't find this" and "Go to home" (existing texts, both languages).
+
+### Evidence
+- Loading work: `npx tsc --noEmit` → exit 0; `npx oxlint src` → exit 0; `npx jest` → **11 suites, 92 passed** (4 new in
+  `loading.test.tsx`: the "Please wait" dialog; the next page loading near the end of a list; upload progress with the
+  sign-in header; the photo slot's bar). Committed as "Apps load long lists by themselves, show "Please wait" and
+  upload bars".
+- Builds (`C:\wm\android`, `./gradlew.bat app:installDebug -PreactNativeDevServerPort=8082|8083
+  -PreactNativeArchitectures=x86_64`): customer "BUILD SUCCESSFUL in 12m 48s", provider "BUILD SUCCESSFUL in 16m 18s",
+  both "Installing APK 'app-debug.apk' on 'wm_pixel(AVD) - 16'".
+- `bash maestro/run.sh` (API in Development, both code servers) → "All flows passed", exit 0: **9 flows, 120 steps
+  completed, 0 failed**. The customer signed in with the code from the dev SMS file and booked Tap repair (sample) for
+  tomorrow → **WM-12332** went to Sita; Sita signed in on the provider app, opened the job from
+  `workermarketplace-provider://work/job/<id>`, accepted, set off, typed the arrival code, started work and handed in
+  (database: WM-12332 `WorkSubmitted`); camera refused in Android's dialog → "Camera access is off for this app…" and
+  "Open settings"; camera allowed → the phone's camera opened; a gallery photo → "Uploaded"; booking link opened
+  "Booking WM-12332"; Home key and back → same screen; app closed and opened → still signed in; airplane mode → "You're
+  offline…" banner, then gone when back online; unknown link → "We couldn't find this".
+- Earlier single runs: WM-12331 (same flows), then confirmed by the customer in the app → "Thank you. The booking is
+  completed.", and reviewed → "Thanks for your review." (database: WM-12331 `Completed`). Links with `adb shell am
+  start -W -a android.intent.action.VIEW -d …` with each app closed first opened the job (provider) and "Booking
+  WM-12331" (customer).
+- After the fixes: `npx tsc --noEmit` → exit 0; `npx oxlint src` → exit 0; `npx jest` → **12 suites, 93 passed** (new
+  `notFound.test.tsx`: unknown address → "We couldn't find this", no "Unmatched Route", "Go to home" → home).
+
+### Not done / notes
+- iPhone: a cloud build (EAS) needs the owner's Apple Developer account; real push needs the owner's Expo account and
+  Firebase project (KI-034). Recorded, not skipped.
+- The "Please wait" dialog never appeared on the emulator: the API answers in under 350 ms and `adb emu network delay
+  3000` (also with Wi-Fi off) did not slow the app's requests. Covered by `loading.test.tsx`.
+- Emulator quirks met and handled in `run.sh`: UTC clock (set to Asia/Kathmandu), a stylus tutorial over the keyboard
+  (turned off), Android 16 remembering one "Don't allow" (permission reset with `pm clear-permission-flags`), adb
+  dropping the emulator under load (restarted with 4 cores and 4 GB, Gradle stopped after builds).
+- Test data left: WM-12331 completed and reviewed (5 stars, "Quick and tidy (Maestro check)."); WM-12332 handed in,
+  waiting for the customer's check.
+- Next: step 7.8, the Phase 7 exit check.
+
+---
+
 ## Session 2026-12-22 (56)
 Phase / milestone: Phase 7 — step 7.6 push notifications and links into the apps
 Status: DONE (step 7.6 — D-091), except a message to a real phone (waits for the owner's Expo / Firebase accounts)
