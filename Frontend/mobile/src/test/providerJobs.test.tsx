@@ -93,6 +93,8 @@ beforeEach(async () => {
 it('home shows duty and counts, and going off duty sends the version it read', async () => {
   fakeApi({
     'GET /auth/me': { body: me('IndividualWorker') },
+    'GET /provider-applications/me': { body: { items: [{ applicationId: 'a1', type: 'Individual', status: 'Approved', currentStep: null,
+      submittedAtUtc: null, reapplyAllowedFromUtc: null }], pendingInvitation: null } },
     'GET /provider/duty-status': { body: { scope: 'Individual', isOnDuty: true }, etag: '"v7"' },
     'PUT /provider/duty-status': { body: { scope: 'Individual', isOnDuty: false }, etag: '"v8"' },
     'GET /provider/jobs?view=inbox&limit=20': { body: page([listItem('WM-1', 'Requested')], {

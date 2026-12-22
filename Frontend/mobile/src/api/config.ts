@@ -14,3 +14,6 @@ export const clientApp = variant === 'provider' ? 'ProviderApp' : 'CustomerApp'
  */
 const fallback = Platform.OS === 'android' ? 'http://10.0.2.2:5080' : 'http://localhost:5080'
 export const apiBase = `${(process.env.EXPO_PUBLIC_API_URL || fallback).replace(/\/$/, '')}/api/v1`
+
+/** The website, for the few things the app links to there (provider agreement, PDFs). Set EXPO_PUBLIC_WEB_URL. */
+export const webBase = (process.env.EXPO_PUBLIC_WEB_URL || 'http://localhost:5173').replace(/\/$/, '')

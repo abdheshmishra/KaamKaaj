@@ -37,6 +37,13 @@ export const session = {
   /** Not signed in right now, but keep the stored refresh token (the API could not be reached). */
   offlineSignedOut: () => publish({ status: 'signedOut' }),
   storedRefreshToken: () => storage.get(refreshTokenKey),
+  /** Resolves once the sign-in saved on the phone has been restored (or found missing) at app start. */
+  settled: () => new Promise<void>((resolve) => {
+    if (state.status !== 'unknown') { resolve(); return }
+    const stop = session.subscribe(() => {
+      if (state.status !== 'unknown') { stop(); resolve() }
+    })
+  }),
   subscribe: (listener: () => void) => {
     listeners.add(listener)
     return () => listeners.delete(listener)

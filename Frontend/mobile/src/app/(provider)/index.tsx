@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { companyApi } from '../../api/company'
 import { workApi } from '../../api/work'
+import { ApplicationHome } from '../../apply/ApplicationHome'
+import { usePendingApplication } from '../../apply/useApplication'
 import { useMe } from '../../auth/useMe'
 import { AppText } from '../../components/AppText'
 import { Banner } from '../../components/Banner'
@@ -23,11 +25,23 @@ import { JobCard } from '../../work/jobParts'
 import { dutyKey, jobsKey } from '../../work/queryKeys'
 
 /**
- * P-10 provider home (D-076): greeting, on / off duty, how many new requests and jobs, and today's jobs. Company
- * admins have no duty switch or personal inbox: they see the company inbox counts and a link to their team (CO-05,
- * CO-03). Applying to become a provider comes in step 7.5.
+ * Provider home. Until the sign-up is approved it shows the application (jobs and duty are refused before then); a
+ * re-review round of an approved provider keeps the normal home (D-079).
  */
 export default function ProviderHome() {
+  const pending = usePendingApplication()
+  if (pending.failed) return <Screen><ErrorState error={pending.failed.error} onRetry={() => void pending.failed?.refetch()} /></Screen>
+  if (pending.loading) return <Screen><LoadingState /></Screen>
+  if (pending.app) return <Screen><ApplicationHome app={pending.app} /></Screen>
+  return <WorkHome />
+}
+
+/**
+ * P-10 provider home (D-076): greeting, on / off duty, how many new requests and jobs, and today's jobs. Company
+ * admins have no duty switch or personal inbox: they see the company inbox counts and a link to their team (CO-05,
+ * CO-03).
+ */
+function WorkHome() {
   const { t, i18n } = useTranslation()
   const queryClient = useQueryClient()
   const me = useMe()

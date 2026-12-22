@@ -163,8 +163,12 @@ async function toApiError(response: Response): Promise<ApiError> {
     problem, Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null)
 }
 
-/** Calls the API. A 401 while signed in triggers one silent renewal and one retry. */
+/**
+ * Calls the API. A 401 while signed in triggers one silent renewal and one retry. Account calls made while the app is
+ * still restoring the saved sign-in (a screen opened straight from a link) wait for it, so they carry the token.
+ */
 async function request(path: string, options: RequestOptions): Promise<Response> {
+  if (options.auth !== false && session.get().status === 'unknown') await session.settled()
   let response = await send(path, options)
   if (response.status === 401 && options.auth !== false && session.get().status === 'signedIn') {
     if (await refreshSession()) response = await send(path, options)

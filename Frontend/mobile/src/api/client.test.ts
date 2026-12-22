@@ -39,6 +39,17 @@ describe('sign-in session on the phone', () => {
     expect(session.accessToken()).toBe('access-2')
   })
 
+  it('an account call made while the saved sign-in is still being restored waits for it and sends the token', async () => {
+    mockVault.set(refreshTokenKey, 'refresh-1')
+    fetchMock.mockImplementation(async (url: string) => (url.endsWith('/auth/refresh') ? json(200, tokens(2)) : json(200, { ok: true })))
+    const early = api('/provider-applications/me') // A screen opened straight from a link, before the restore.
+    await restoreSession()
+    await early
+    const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/provider-applications/me'))
+    expect(call?.[1].headers.Authorization).toBe('Bearer access-2')
+    expect(fetchMock.mock.calls.map(([url]) => String(url).replace(/^.*\/api\/v1/, ''))).toEqual(['/auth/refresh', '/provider-applications/me'])
+  })
+
   it('calls made together share one renewal (an old token is never sent twice)', async () => {
     mockVault.set(refreshTokenKey, 'refresh-1')
     fetchMock.mockResolvedValueOnce(json(200, tokens(2)))

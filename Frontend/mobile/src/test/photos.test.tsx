@@ -3,12 +3,14 @@ import * as ImagePicker from 'expo-image-picker'
 import { useState } from 'react'
 import { bookingsApi } from '../api/bookings'
 import { PhotoPicker } from '../components/PhotoPicker'
+import { PhotoSlot, type SlotValue } from '../components/PhotoSlot'
 import { photosReady, type PickedPhoto } from '../lib/photos'
 
 jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(),
   launchCameraAsync: jest.fn(),
   requestCameraPermissionsAsync: jest.fn(),
+  CameraType: { front: 'front', back: 'back' },
 }))
 const picker = ImagePicker as jest.Mocked<typeof ImagePicker>
 
@@ -57,4 +59,35 @@ it('asks for the camera only when the customer chooses it, and offers settings w
   await fireEvent.press(screen.getByTestId('photo-camera'))
   expect(await screen.findByText('Open settings')).toBeTruthy()
   expect(picker.launchCameraAsync).not.toHaveBeenCalled()
+})
+
+// Step 7.5: one photo for an application step (ID sides, selfie, profile photo).
+let slot: SlotValue = {}
+function SlotHost({ camera }: { camera?: 'front' | 'back' }) {
+  const [value, setValue] = useState<SlotValue>({})
+  return <PhotoSlot label="Selfie" purpose="KycDocument" camera={camera} value={value} onChange={(v) => { slot = v; setValue(v) }} testID="selfie" />
+}
+
+it('a photo slot uploads the chosen photo privately and shows it is done', async () => {
+  const upload = jest.spyOn(bookingsApi, 'upload').mockResolvedValue({ uploadId: 'kyc-1', contentType: 'image/png', sizeBytes: 3000 })
+  picker.launchImageLibraryAsync.mockResolvedValue({ canceled: false, assets: [asset('front.png', 'image/png', 3000)] })
+  await render(<SlotHost />)
+  expect(screen.getByText('No file yet')).toBeTruthy()
+  await fireEvent.press(screen.getByTestId('selfie-choose'))
+  await fireEvent.press(screen.getByTestId('selfie-library'))
+  expect(await screen.findByText('Photo uploaded')).toBeTruthy()
+  expect(upload).toHaveBeenCalledWith({ uri: 'file:///front.png', name: 'front.png', type: 'image/png' }, 'KycDocument')
+  expect(slot).toEqual({ uploadId: 'kyc-1', previewUri: 'file:///front.png' })
+})
+
+it('a selfie slot opens the front camera, after asking for the camera', async () => {
+  jest.spyOn(bookingsApi, 'upload').mockResolvedValue({ uploadId: 'kyc-2', contentType: 'image/jpeg', sizeBytes: 3000 })
+  picker.requestCameraPermissionsAsync.mockResolvedValue({ granted: true } as ImagePicker.CameraPermissionResponse)
+  picker.launchCameraAsync.mockResolvedValue({ canceled: false, assets: [asset('me.jpg', 'image/jpeg', 3000)] })
+  await render(<SlotHost camera="front" />)
+  await fireEvent.press(screen.getByTestId('selfie-choose'))
+  await fireEvent.press(screen.getByText('Take a photo'))
+  expect(await screen.findByText('Photo uploaded')).toBeTruthy()
+  expect(picker.launchCameraAsync).toHaveBeenCalledWith(expect.objectContaining({ cameraType: 'front' }))
+  expect(slot.uploadId).toBe('kyc-2')
 })

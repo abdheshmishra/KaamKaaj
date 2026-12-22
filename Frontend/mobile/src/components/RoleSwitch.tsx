@@ -23,7 +23,7 @@ export function RoleSwitch({ roles, active }: { roles: RoleId[]; active: RoleId 
       {others.map((role) => (
         <View key={role} style={{ gap: 2 }}>
           <Button variant="secondary" label={t('roles.continueAs', { role: t(`roles.name.${role}`) })} disabled={!online}
-            busy={switchRole.isPending && switchRole.variables === role} onPress={() => switchRole.mutate(role)} testID={`role-${role}`} />
+            busy={switchRole.isPending && switchRole.variables?.role === role} onPress={() => switchRole.mutate({ role })} testID={`role-${role}`} />
           <AppText variant="small" tone="muted">{t(`roles.about.${role}`)}</AppText>
         </View>
       ))}

@@ -141,9 +141,9 @@ export const accountApi = {
   deleteAddress: (id: string) => api<void>(`/me/addresses/${id}`, { method: 'DELETE' }),
 
   /** Areas open for bookings, one level at a time (Province → District → Municipality → Ward). */
-  areas: (level: GeoLevel, parentId?: number) =>
+  areas: (level: GeoLevel, parentId?: number, all = false) =>
     api<{ items: GeoArea[] }>(
-      `/geo/areas?level=${level}${parentId === undefined ? '' : `&parentId=${parentId}`}&enabledOnly=true`,
+      `/geo/areas?level=${level}${parentId === undefined ? '' : `&parentId=${parentId}`}&enabledOnly=${!all}`,
       { auth: false },
     ),
 }

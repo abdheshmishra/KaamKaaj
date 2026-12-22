@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { useLocalSearchParams } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../../api/client'
@@ -58,7 +58,9 @@ function JobList({ view, company }: { view: View; company: boolean }) {
   })
   useRefreshOnFocus(list.refetch)
   if (list.isPending) return <LoadingState />
-  if (list.error instanceof ApiError && list.error.code === 'PROVIDER_NOT_APPROVED') return <EmptyState message={t('work.empty.notApproved')} />
+  if (list.error instanceof ApiError && list.error.code === 'PROVIDER_NOT_APPROVED') {
+    return <EmptyState message={t('work.empty.notApproved')} action={{ label: t('apply.home.seeApplication'), onPress: () => router.push('/apply/review') }} />
+  }
   if (list.isError) return <ErrorState error={list.error} onRetry={() => void list.refetch()} />
   const items = list.data.pages.flatMap((p) => p.items)
   const requests = list.data.pages[0].jobRequests ?? []

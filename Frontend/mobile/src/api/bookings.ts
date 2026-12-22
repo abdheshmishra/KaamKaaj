@@ -117,6 +117,7 @@ export interface BookingCode {
 export interface LocalPhoto { uri: string; name: string; type: string }
 
 export interface Upload { uploadId: string; contentType: string; sizeBytes: number }
+export type UploadPurpose = 'BookingPhoto' | 'CaseEvidence' | 'WorkEvidence' | 'KycDocument' | 'ProfilePhoto'
 
 export const bookingsApi = {
   preview: (input: PreviewInput) => api<PricePreview>('/bookings/price-preview', { method: 'POST', body: input }),
@@ -138,7 +139,7 @@ export const bookingsApi = {
   code: (id: string, purpose: 'arrival' | 'completion') => api<BookingCode>(`/bookings/${id}/otp/${purpose}`),
   newCode: (id: string, purpose: 'arrival' | 'completion') =>
     api<BookingCode>(`/bookings/${id}/otp/${purpose}/regenerate`, { method: 'POST', idempotencyKey: newIdempotencyKey() }),
-  upload: async (photo: LocalPhoto, purpose: 'BookingPhoto' | 'CaseEvidence' | 'WorkEvidence') => {
+  upload: async (photo: LocalPhoto, purpose: UploadPurpose) => {
     const form = new FormData()
     form.append('purpose', purpose)
     if (Platform.OS === 'web') {
