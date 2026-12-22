@@ -9,6 +9,7 @@ import { AppText } from './AppText'
 import { Button } from './Button'
 import { Card } from './Card'
 import { LanguageSwitch } from './LanguageSwitch'
+import { PushSetting } from './PushPrompt'
 import { RoleSwitch } from './RoleSwitch'
 import { Screen } from './Screen'
 import { SignInCard } from './SignInCard'
@@ -58,6 +59,7 @@ export function AccountScreen() {
         <AppText variant="h2">{t('language.label')}</AppText>
         <LanguageSwitch />
       </Card>
+      {state.status === 'signedIn' ? <PushSetting /> : null}
       {state.status === 'signedIn' && (
         <Button label={t('account.signOut')} variant="secondary" testID="sign-out"
           onPress={() => void signOut().then(() => router.replace('/welcome'))} />

@@ -41,6 +41,9 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
 
     public CapturingSms Sms { get; } = new();
 
+    /// <summary>Push messages are kept here; tests never reach Expo.</summary>
+    public CapturingPush Push { get; } = new();
+
     public CapturingLogSink Logs { get; } = new();
 
     public HttpClient CreateHttpsClient() =>
@@ -88,6 +91,8 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IClock>(Clock);
             services.RemoveAll<ISmsSender>();
             services.AddSingleton<ISmsSender>(Sms);
+            services.RemoveAll<IPushSender>();
+            services.AddSingleton<IPushSender>(Push);
             services.AddSingleton<ILogEventSink>(Logs);
         });
     }

@@ -17,3 +17,11 @@ export const apiBase = `${(process.env.EXPO_PUBLIC_API_URL || fallback).replace(
 
 /** The website, for the few things the app links to there (provider agreement, PDFs). Set EXPO_PUBLIC_WEB_URL. */
 export const webBase = (process.env.EXPO_PUBLIC_WEB_URL || 'http://localhost:5173').replace(/\/$/, '')
+
+/**
+ * The Expo project the push addresses belong to (step 7.6). It comes from the owner's Expo account: set
+ * EAS_PROJECT_ID when building (app.config.ts puts it in `extra.eas.projectId`). Without it the app can't get a push
+ * address, so it doesn't offer notifications at all.
+ */
+export const easProjectId: string | null =
+  (Constants.expoConfig?.extra?.eas as { projectId?: string } | undefined)?.projectId || null

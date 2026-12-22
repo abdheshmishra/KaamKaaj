@@ -47,6 +47,11 @@ if (args.Length > 0 && args[0] == SetupCommands.CreateFirstAdmin)
     return await SetupCommands.RunAsync(app, args).ConfigureAwait(false);
 }
 
+if (args.Length > 0 && args[0] == TestPushCommand.Name)
+{
+    return await TestPushCommand.RunAsync(app, args).ConfigureAwait(false);
+}
+
 if (args.Length > 0 && args[0] == DevDataCommand.Name)
 {
     return await DevDataCommand.RunAsync(app).ConfigureAwait(false);

@@ -15,6 +15,7 @@ import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Screen } from '../../components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '../../components/States'
+import { PushPrompt } from '../../components/PushPrompt'
 import { localDigits } from '../../i18n'
 import { errorText } from '../../lib/errorText'
 import { nepalDateOf, nepalToday } from '../../lib/format'
@@ -95,6 +96,8 @@ function WorkHome() {
           </Pressable>
         )}
       </BrandBand>
+
+      <PushPrompt reason={t('mobile.push.reasonJobs')} />
 
       <View style={styles.tiles}>
         {tiles.map((tile) => (

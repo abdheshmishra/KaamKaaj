@@ -11,6 +11,7 @@ import { AppState } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { ApiError, refreshIfStale, restoreSession } from '../api/client'
 import { loadSavedLanguage } from '../i18n'
+import { usePush } from '../lib/push'
 import { color } from '../theme'
 
 void SplashScreen.preventAutoHideAsync()
@@ -31,6 +32,7 @@ onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((s) => se
 /**
  * The app's root: fonts, language, data cache, and the sign-in. On start the session comes back from the refresh
  * token in secure storage; when the app returns to the front the token is renewed if it is about to run out.
+ * Push: registers this phone after sign-in and opens the right screen when a notification is tapped (step 7.6).
  */
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -38,6 +40,7 @@ export default function RootLayout() {
     NotoSansDevanagari_400Regular, NotoSansDevanagari_600SemiBold, NotoSansDevanagari_700Bold,
   })
   const [languageReady, setLanguageReady] = useState(false)
+  usePush()
 
   useEffect(() => {
     void loadSavedLanguage().finally(() => setLanguageReady(true))

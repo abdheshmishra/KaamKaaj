@@ -294,7 +294,20 @@
     "howManyDays": "How many days",
     "daysCount_one": "{{n}} day",
     "daysCount_other": "{{n}} days",
-    "lastDayOff": "Last day off: {{day}}"
+    "lastDayOff": "Last day off: {{day}}",
+    "push": {
+      "title": "Get told when something changes",
+      "later": "You can change this any time in Account.",
+      "turnOn": "Turn on notifications",
+      "notNow": "Not now",
+      "setting": "Notifications",
+      "on": "Notifications are on for this phone.",
+      "off": "Notifications are off. Turn them on to hear about your bookings and jobs straight away.",
+      "blocked": "Notifications are turned off for this app in your phone's settings.",
+      "openSettings": "Open phone settings",
+      "reasonBooking": "We'll tell you when the worker accepts, is on the way, or needs something from you.",
+      "reasonJobs": "We'll tell you straight away when a customer asks for you, so you don't miss a job."
+    }
   },
   "bookings": {
     "title": "My bookings",

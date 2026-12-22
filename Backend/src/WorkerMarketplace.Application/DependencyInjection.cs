@@ -44,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped<AccountSummaryService>();
         services.AddScoped<AccountActivation>();
         services.AddScoped<TermsAcceptanceService>();
+        services.AddScoped<DeviceTokenService>();
         services.AddScoped<Customers.UserProfileService>();
         services.AddScoped<Customers.AddressService>();
         services.AddScoped<StaffSignInService>();

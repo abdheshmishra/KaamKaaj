@@ -8,6 +8,7 @@ using WorkerMarketplace.Application.Files;
 using WorkerMarketplace.Infrastructure.Files;
 using WorkerMarketplace.Infrastructure.Persistence;
 using WorkerMarketplace.Infrastructure.Services;
+using WorkerMarketplace.Infrastructure.Push;
 using WorkerMarketplace.Infrastructure.Sms;
 
 namespace WorkerMarketplace.Infrastructure;
@@ -62,6 +63,9 @@ public static class DependencyInjection
                 "DevFile" => ActivatorUtilities.CreateInstance<DevFileSmsSender>(provider),
                 _ => new UnconfiguredSmsSender(),
             });
+
+        services.AddOptions<PushOptions>().Bind(configuration.GetSection(PushOptions.Section));
+        services.AddHttpClient<IPushSender, ExpoPushSender>(client => client.Timeout = TimeSpan.FromSeconds(15));
 
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddSingleton<IFileScanner>(provider =>

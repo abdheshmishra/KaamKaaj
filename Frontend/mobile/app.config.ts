@@ -39,7 +39,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: '#3448C5' }],
     'expo-secure-store',
     'expo-font',
+    ['expo-notifications', { color: '#3448C5' }],
   ],
   experiments: { typedRoutes: true },
-  extra: { variant },
+  // The Expo project for push (the owner's Expo account, D-086); absent until it exists.
+  extra: { variant, ...(process.env.EAS_PROJECT_ID ? { eas: { projectId: process.env.EAS_PROJECT_ID } } : {}) },
 })
