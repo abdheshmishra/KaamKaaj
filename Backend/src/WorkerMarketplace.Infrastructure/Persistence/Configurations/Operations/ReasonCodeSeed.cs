@@ -4,7 +4,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Configurations.Operations
 
 /// <summary>
 /// The starting reason lists, copied from the design system (section 5.7). English only: an admin adds the Nepali
-/// labels. Lists the design system does not fill in yet (quote-reject, admin-cancel and others) start empty.
+/// labels. Lists the design system does not fill in yet (quote-reject and others) start empty; the restriction and
+/// admin-cancel lists were added in step 10.2.
 /// The system-cancel reasons are recorded by timers and never offered as a choice.
 /// </summary>
 internal static class ReasonCodeSeed
@@ -65,6 +66,25 @@ internal static class ReasonCodeSeed
             ("abusive-or-rude", "Abusive or rude"),
             ("harassment", "Harassment or threats"),
             ("spam-or-scam", "Spam or scam"),
+            ("other", "Other")),
+
+        // Step 10.2 (D-116): reasons staff choose when restricting an account or cancelling a booking.
+        .. List(ReasonLists.RestrictionReason,
+            ("cash-mismatch-pattern", "Repeated cash mismatches"),
+            ("safety-concern", "Safety concern"),
+            ("policy-breach", "Breach of platform rules"),
+            ("fraud-suspected", "Suspected fraud"),
+            ("abusive-behaviour", "Abusive behaviour"),
+            ("repeated-no-shows", "Repeated no-shows"),
+            ("other", "Other")),
+        .. List(ReasonLists.AdminCancel,
+            ("customer-not-reachable", "Customer not reachable"),
+            ("provider-not-reachable", "Provider not reachable"),
+            ("provider-suspended-safety", "Provider suspended for safety"),
+            ("customer-suspended-safety", "Customer suspended for safety"),
+            ("duplicate-booking", "Duplicate booking"),
+            ("asked-by-customer", "Customer asked support to cancel"),
+            ("asked-by-provider", "Provider asked support to cancel"),
             ("other", "Other")),
     ];
 

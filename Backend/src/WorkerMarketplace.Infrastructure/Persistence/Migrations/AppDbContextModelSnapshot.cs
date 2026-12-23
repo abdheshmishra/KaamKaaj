@@ -2752,6 +2752,61 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WorkerMarketplace.Core.Operations.ProductEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid?>("AnonymousId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("PropsJson")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<Guid?>("SessionPublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventType", "OccurredAt")
+                        .HasDatabaseName("IX_ProductEvents_EventType_OccurredAt");
+
+                    b.ToTable("ProductEvents", "ops", t =>
+                        {
+                            t.HasTrigger("TR_ProductEvents_AppendOnly");
+
+                            t.HasCheckConstraint("CK_ProductEvents_EventType", "[EventType] IN ('search', 'provider-viewed', 'booking-started', 'booking-submitted', 'quote-request-started', 'quote-request-submitted')");
+
+                            t.HasCheckConstraint("CK_ProductEvents_PropsJson", "[PropsJson] IS NULL OR ISJSON([PropsJson]) = 1");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("WorkerMarketplace.Core.Operations.ReasonCode", b =>
                 {
                     b.Property<int>("Id")
@@ -3315,7 +3370,238 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                             ListCode = "message-report",
                             RequiresText = true,
                             SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 46,
+                            Code = "cash-mismatch-pattern",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Repeated cash mismatches",
+                            ListCode = "restriction",
+                            RequiresText = false,
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 47,
+                            Code = "safety-concern",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Safety concern",
+                            ListCode = "restriction",
+                            RequiresText = false,
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 48,
+                            Code = "policy-breach",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Breach of platform rules",
+                            ListCode = "restriction",
+                            RequiresText = false,
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 49,
+                            Code = "fraud-suspected",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Suspected fraud",
+                            ListCode = "restriction",
+                            RequiresText = false,
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 50,
+                            Code = "abusive-behaviour",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Abusive behaviour",
+                            ListCode = "restriction",
+                            RequiresText = false,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 51,
+                            Code = "repeated-no-shows",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Repeated no-shows",
+                            ListCode = "restriction",
+                            RequiresText = false,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 52,
+                            Code = "other",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Other",
+                            ListCode = "restriction",
+                            RequiresText = true,
+                            SortOrder = 7
+                        },
+                        new
+                        {
+                            Id = 53,
+                            Code = "customer-not-reachable",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Customer not reachable",
+                            ListCode = "admin-cancel",
+                            RequiresText = false,
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 54,
+                            Code = "provider-not-reachable",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Provider not reachable",
+                            ListCode = "admin-cancel",
+                            RequiresText = false,
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 55,
+                            Code = "provider-suspended-safety",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Provider suspended for safety",
+                            ListCode = "admin-cancel",
+                            RequiresText = false,
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 56,
+                            Code = "customer-suspended-safety",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Customer suspended for safety",
+                            ListCode = "admin-cancel",
+                            RequiresText = false,
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 57,
+                            Code = "duplicate-booking",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Duplicate booking",
+                            ListCode = "admin-cancel",
+                            RequiresText = false,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 58,
+                            Code = "asked-by-customer",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Customer asked support to cancel",
+                            ListCode = "admin-cancel",
+                            RequiresText = false,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 59,
+                            Code = "asked-by-provider",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Provider asked support to cancel",
+                            ListCode = "admin-cancel",
+                            RequiresText = false,
+                            SortOrder = 7
+                        },
+                        new
+                        {
+                            Id = 60,
+                            Code = "other",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Other",
+                            ListCode = "admin-cancel",
+                            RequiresText = true,
+                            SortOrder = 8
                         });
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Operations.SystemSetting", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("ValidFromUtc")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("ValidFromUtc");
+
+                    b.Property<DateTime>("ValidToUtc")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("ValidToUtc");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<string>("ValueType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("SystemSettings", "ops", t =>
+                        {
+                            t.HasCheckConstraint("CK_SystemSettings_ValueType", "[ValueType] IN ('int', 'decimal', 'bool', 'string')");
+                        });
+
+                    b.ToTable(tb => tb.IsTemporal(ttb =>
+                            {
+                                ttb.UseHistoryTable("SystemSettingsHistory", "ops");
+                                ttb
+                                    .HasPeriodStart("ValidFromUtc")
+                                    .HasColumnName("ValidFromUtc");
+                                ttb
+                                    .HasPeriodEnd("ValidToUtc")
+                                    .HasColumnName("ValidToUtc");
+                            }));
                 });
 
             modelBuilder.Entity("WorkerMarketplace.Core.Payments.CashCommissionSettlement", b =>
@@ -5789,6 +6075,92 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("WorkerMarketplace.Core.Trust.AccountRestriction", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("EndsAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<DateTime?>("LiftedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("LiftedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("ReasonCodeId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LiftedByUserId");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AccountRestrictions_PublicId");
+
+                    b.HasIndex("ReasonCodeId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AccountRestrictions_UserId_Current")
+                        .HasFilter("[LiftedAt] IS NULL");
+
+                    b.HasIndex("UserId", "StartsAt")
+                        .HasDatabaseName("IX_AccountRestrictions_UserId_StartsAt");
+
+                    b.ToTable("AccountRestrictions", "trs", t =>
+                        {
+                            t.HasCheckConstraint("CK_AccountRestrictions_Level", "[Level] IN ('Restricted', 'Suspended')");
+
+                            t.HasCheckConstraint("CK_AccountRestrictions_Lifted", "([LiftedAt] IS NULL AND [LiftedByUserId] IS NULL) OR [LiftedAt] IS NOT NULL");
+                        });
+                });
+
             modelBuilder.Entity("WorkerMarketplace.Core.Trust.CaseMessage", b =>
                 {
                     b.Property<long>("Id")
@@ -5850,6 +6222,283 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Trust.CaseRecommendation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AgentUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CaseId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("RecommendedOutcomesJson")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AgentUserId");
+
+                    b.HasIndex("CaseId")
+                        .HasDatabaseName("IX_CaseRecommendations_CaseId");
+
+                    b.ToTable("CaseRecommendations", "trs", t =>
+                        {
+                            t.HasTrigger("TR_CaseRecommendations_AppendOnly");
+
+                            t.HasCheckConstraint("CK_CaseRecommendations_RecommendedOutcomesJson", "ISJSON([RecommendedOutcomesJson]) = 1");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Trust.DisputeOutcome", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal?>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("FaultParty")
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<long?>("RefundId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ResolutionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RefundId");
+
+                    b.HasIndex("ResolutionId", "Outcome")
+                        .IsUnique()
+                        .HasDatabaseName("UX_DisputeOutcomes_ResolutionId_Outcome");
+
+                    b.ToTable("DisputeOutcomes", "trs", t =>
+                        {
+                            t.HasCheckConstraint("CK_DisputeOutcomes_Amount", "[Amount] IS NULL OR [Amount] > 0");
+
+                            t.HasCheckConstraint("CK_DisputeOutcomes_FaultParty", "[FaultParty] IS NULL OR [FaultParty] IN ('Provider', 'Platform')");
+
+                            t.HasCheckConstraint("CK_DisputeOutcomes_Outcome", "[Outcome] IN ('NoAction', 'PriceReduction', 'PartialRefund', 'FullRefund', 'Rework', 'ProviderPenalty', 'CustomerPenalty')");
+                        });
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Trust.DisputeResolution", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CaseId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("FinalBookingStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<long?>("FollowUpBookingId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ReasonNote")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("ResolvedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long>("ResolvedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CaseId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_DisputeResolutions_CaseId");
+
+                    b.HasIndex("FollowUpBookingId");
+
+                    b.HasIndex("ResolvedByUserId");
+
+                    b.ToTable("DisputeResolutions", "trs", t =>
+                        {
+                            t.HasCheckConstraint("CK_DisputeResolutions_FinalBookingStatus", "[FinalBookingStatus] IN ('Completed', 'Refunded', 'Cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Trust.FraudFlag", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("BookingId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("FlagType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<long?>("ProviderId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("ResolvedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<long?>("SubjectUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId")
+                        .HasDatabaseName("IX_FraudFlags_BookingId");
+
+                    b.HasIndex("ProviderId")
+                        .HasDatabaseName("IX_FraudFlags_ProviderId");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_FraudFlags_PublicId");
+
+                    b.HasIndex("ResolvedByUserId");
+
+                    b.HasIndex("SubjectUserId")
+                        .HasDatabaseName("IX_FraudFlags_SubjectUserId");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("IX_FraudFlags_Status_CreatedAt");
+
+                    b.ToTable("FraudFlags", "trs", t =>
+                        {
+                            t.HasCheckConstraint("CK_FraudFlags_Severity", "[Severity] IN ('Low', 'Medium', 'High')");
+
+                            t.HasCheckConstraint("CK_FraudFlags_Source", "[Source] IN ('Rule', 'Admin')");
+
+                            t.HasCheckConstraint("CK_FraudFlags_Status", "[Status] IN ('Open', 'Dismissed', 'Actioned')");
+
+                            t.HasCheckConstraint("CK_FraudFlags_Subject", "[SubjectUserId] IS NOT NULL OR [ProviderId] IS NOT NULL OR [BookingId] IS NOT NULL");
+                        });
                 });
 
             modelBuilder.Entity("WorkerMarketplace.Core.Trust.Review", b =>
@@ -7124,6 +7773,26 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("WorkerMarketplace.Core.Trust.AccountRestriction", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("LiftedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Operations.ReasonCode", null)
+                        .WithMany()
+                        .HasForeignKey("ReasonCodeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("WorkerMarketplace.Core.Trust.CaseMessage", b =>
                 {
                     b.HasOne("WorkerMarketplace.Core.Identity.User", null)
@@ -7140,6 +7809,78 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.HasOne("WorkerMarketplace.Core.Files.StoredFile", null)
                         .WithMany()
                         .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Trust.CaseRecommendation", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("AgentUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Trust.SupportCase", null)
+                        .WithMany()
+                        .HasForeignKey("CaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Trust.DisputeOutcome", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Payments.Refund", null)
+                        .WithMany()
+                        .HasForeignKey("RefundId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Trust.DisputeResolution", null)
+                        .WithMany()
+                        .HasForeignKey("ResolutionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Trust.DisputeResolution", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Trust.SupportCase", null)
+                        .WithMany()
+                        .HasForeignKey("CaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Bookings.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("FollowUpBookingId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("ResolvedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Trust.FraudFlag", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Bookings.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Providers.Provider", null)
+                        .WithMany()
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("ResolvedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("SubjectUserId")
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 

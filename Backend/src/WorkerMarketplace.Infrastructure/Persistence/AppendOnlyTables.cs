@@ -80,6 +80,15 @@ public static class AppendOnlyTables
             ["Id", "JournalId", "PublicId", "AccountId", "Debit", "Credit", "BookingId", "PaymentId", "RefundId",
              "PayoutId", "SettlementId", "ReversesEntryId", "Description", "PostedAt", "CreatedAt", "CreatedByUserId"],
             []),
+
+        // A support agent's recommendation and first-party usage events are records, never edited.
+        new("trs", "CaseRecommendations",
+            ["Id", "CaseId", "AgentUserId", "RecommendedOutcomesJson", "Note", "CreatedAt", "CreatedByUserId"],
+            []),
+        new("ops", "ProductEvents",
+            ["Id", "EventType", "UserId", "AnonymousId", "SessionPublicId", "OccurredAt", "PropsJson", "CreatedAt",
+             "CreatedByUserId"],
+            []),
     ];
 
     public static Definition Get(string schema, string table) =>

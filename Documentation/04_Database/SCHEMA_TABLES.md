@@ -561,6 +561,8 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - `Id` bigint IDENTITY PK; `UserId` FK; `Level` varchar(30) `{Restricted, Suspended}`
 - `ReasonCodeId` FK; `Note` nvarchar(1000); `StartsAt`; `EndsAt` NULL; `LiftedAt` NULL; `LiftedByUserId` NULL
 - `Users.Status` is the current effective value; this table is the history and reason.
+- As built (D-116): also `PublicId` uniqueidentifier UNIQUE (returned by the API) and a filtered unique index on
+  `UserId` WHERE `LiftedAt IS NULL` (one restriction in force per account).
 
 ---
 
