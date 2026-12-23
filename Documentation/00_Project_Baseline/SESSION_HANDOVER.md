@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-23 (Phase 8 DONE, exit D-103; Phase 9 — payments, ledger and reconciliation — IN PROGRESS, plan D-104; steps 9.1–9.7 DONE (D-105…D-111), step 9.8 next)
+Last updated: 2026-12-23 (Phase 8 DONE, exit D-103; Phase 9 — payments, ledger and reconciliation — IN PROGRESS, plan D-104; steps 9.1–9.8 DONE (D-105…D-112), step 9.9 waits for OD-03b, step 9.10 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -207,6 +207,9 @@ Full truth: `PROJECT_CONTEXT.md`.
     balances and statements, cash commission settlements (L-10), payout-account accept / reject; 437 tests (session 73).
   - Step 9.7 DONE (D-111): daily comparison with the payment company's report (job every 6 hours, last 7 days),
     reconciliation list and "run now", If-Match on resolving, correction by reversal; 439 tests (session 74).
+  - Step 9.8 DONE (D-112): payment screens on the website and both apps (pay, receipt, cash confirmation, record
+    cash, earnings, payouts, payout account); server time-zone fix for Nepal-day edges; 441 / 208 / 139 tests
+    (session 75).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -242,7 +245,7 @@ Full truth: `PROJECT_CONTEXT.md`.
 - Fixed-price bookings work end to end (request → accept → assign → travel → arrival code → work → completion).
   Quoted, inspection and "starting from" jobs work from request to completion, including extra work. Cancellation
   works (fees recorded, not collected). Problem reports open dispute cases, but nobody can read or resolve a case yet
-  (KI-022). No payments, reviews or events yet. Location rows are empty (KI-009).
+  (KI-022). Payments (cash and online) work end to end with the test payment company only (real eSewa / Khalti waits for OD-03b). Location rows are empty (KI-009).
 - Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031, KI-032, KI-033; mobile: KI-034.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
@@ -250,9 +253,14 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 9.8 (D-104): website and apps — customer: what is owed, pay online (test gateway) with "still checking" /
-   "try again" / "pay in cash instead", cash amount confirmed with completion, receipts; provider: record cash,
-   earnings, payouts, payout account (C-19, C-20, P-20, P-21). Server APIs from D-105…D-111 are ready.
+1. Step 9.9 (real eSewa / Khalti adapter) waits for the owner's choice and sandbox keys (OD-03b); if not chosen,
+   go to step 9.10 exit check (D-104): duplicate callbacks / verify / cash record don't double the ledger, a full week
+   (cash + online, a refund, a payout run, reconciliation, every journal balanced), Playwright (pay, receipt,
+   earnings) and Maestro (pay — `maestro/customer-pay.yaml` needs BOOKING_ID of an online job with work handed in
+   —, cash, earnings). On the emulator, Chrome shows a first-run screen: `adb shell am set-debug-app --persistent
+   com.android.chrome` + a `/data/local/tmp/chrome-command-line` with `--disable-fre --no-first-run` skips it
+   (undo after). Dev sign-in codes are limited per number, IP and device per hour; for a long local check the API
+   can be started with `Otp__MaxPerPhonePerHour` raised (local only, never committed).
    Python is not installed here. Both emulator builds now include `expo-location`; `bash maestro/run.sh`
    runs all app flows (7.7 + 8.8, about 25 minutes, run it alone). SMS alerts (8.6) land in `%TEMP%\WorkerMarketplace\dev-sms.txt` next to the codes. Live layers: when adding
    a hub event, add it to `eventNames` in `src/realtime/hub.ts` (web and mobile) as well as `events.ts` — the fake
@@ -279,4 +287,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 9 with step 9.8 (payments on the website and apps; D-104)."
+then continue Phase 9: step 9.9 if the owner has chosen eSewa or Khalti (OD-03b), otherwise the 9.10 exit check (D-104)."

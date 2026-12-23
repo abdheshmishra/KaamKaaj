@@ -4,6 +4,37 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (75)
+Phase / milestone: Phase 9 — step 9.8 payment screens (website and both apps)
+Status: DONE (D-112)
+
+### Completed
+- Website: pay page, receipt (print / PDF), cash amount on the check-work page, payment card on the booking page,
+  record cash, earnings, payout details and payout account, job page payments; Earnings tab (wide screens).
+- Apps: the same screens (pay in the phone's browser and back by app link, receipt shared as text), provider earnings
+  and payouts, links on the account screen.
+- Server: provider job detail `payments`; time-zone bug fixed in earnings / payout cutoff / reconciliation.
+- Tests: website `payments.test.tsx` (8) and `money.test.tsx` (7); app `payments.test.tsx` (10) and
+  `checkout.test.ts` (3); server `The_job_page_shows_what_is_owed_and_whether_cash_can_be_recorded` and
+  `A_job_finished_late_in_the_evening_counts_for_that_day` (fails on the old code: expected 1, actual 0).
+
+### Evidence
+- Backend: `dotnet build -v q` → 0 warnings, 0 errors; with `WM_TEST_DB`: `dotnet test` → **441 passed** (1 m 50 s).
+- Website: `npx tsc -b` clean, `npx oxlint src` clean, `npx vitest run` → **208 passed** (25 files), `npm run build` OK.
+- Apps: `npx tsc --noEmit` clean, `npx oxlint src` clean, `npx jest` → **139 passed** (19 suites).
+- Browser, real API: WM-14846 online — fails once ("try again"), then paid → receipt RC-10185; WM-14847 cash —
+  worker recorded Rs. 500, customer confirmed, both amounts 500 in the database; earnings list both jobs (after the
+  time-zone fix; before it the page said "no earnings" with Rs. 500 on hold); payout account saved (being checked);
+  Nepali and phone width checked; header fits at 1024 px.
+- Emulator: `maestro test customer-pay.yaml` on WM-14990 → test payment page in Chrome, back in the app, receipt
+  RC-10216 (first run found the bug that the app could not open the server's relative payment page address — fixed);
+  provider app earnings screen shows WM-14989.
+
+### Not done / notes
+- KI-044.
+
+---
+
 ## Session 2026-12-23 (74)
 Phase / milestone: Phase 9 — step 9.7 reconciliation (server)
 Status: DONE (D-111)

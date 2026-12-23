@@ -4,6 +4,15 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-044 | 2026-12-23 | Low — Payment screens: what step 9.8 leaves for later (D-112)
+- eSewa-style payment pages (posted form) can't be opened from the apps yet; the app tells the customer to use the
+  website. Comes with the real adapter in step 9.9 (OD-03b).
+- The app shares the receipt as text only; no PDF in the apps.
+- Online payments stay blocked for 15 minutes (`Payments:CheckoutMinutes`) after a started payment that was not
+  finished; the customer sees "still checking … try again in a few minutes" or can pay in cash.
+- Playwright and full Maestro runs for pay / cash / earnings are part of the 9.10 exit check; 9.8 was checked by
+  hand in the browser and with one new Maestro flow (`maestro/customer-pay.yaml`).
+
 ### KI-043 | 2026-12-23 | Low — Reconciliation: what step 9.7 leaves for later (D-111)
 - The real report format waits for OD-03b (eSewa or Khalti); only the test company's report exists.
 - A correction changes only the ledger, not the item's amount or the commission row; an online item paid with the

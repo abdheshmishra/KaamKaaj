@@ -1970,3 +1970,29 @@ Decision:
   the same lines are posted again scaled to `correctAmount` (rounded per side, the rounding cent on the largest
   line); the same amount → 422 `NO_CHANGE`. Item amounts and the commission row are not changed by a correction.
 
+
+## D-112 — Payment screens on the website and both apps (step 9.8 done)
+Date: 2026-12-23. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- Customer (website and customer app): the check-work page says what comes next — "pay online next" or the worker's
+  recorded cash amount with "is this right? / I paid a different amount" (the amount goes with the confirmation);
+  online jobs go to the pay page (C-19) after confirming. The pay page shows what is owed with its lines, lets the
+  customer switch between online and cash while allowed, opens the payment company's page, checks the payment on
+  return ("still checking" / "check again", "try again", "pay in cash instead") and goes to the receipt (C-20). The
+  booking page shows a payment card with the next step and the receipt link.
+- Provider: the job page shows each payment with "record cash" (P-16) where allowed; earnings (P-17 / CO-07: this
+  week, last week, this month, custom dates; Friday–Thursday weeks), payout details (P-21: payout account add /
+  change with the "being checked" state, cash commission owed, payout history). Provider account pages link to both.
+- Added beyond the API design: the provider job detail has `payments` (purpose, method, status, amount due, cash
+  recorded / confirmed, `canRecordCash`), so the job page needs no extra call. No database change.
+- Apps pay in the phone's browser and come back through the app link (`workermarketplace://booking/<id>/pay`); a
+  payment page given as a path on the server gets the API host in front. Companies that need a posted form (eSewa)
+  are handled in step 9.9; until then the app says to use the website. The app shares the receipt as text (no PDF);
+  the website prints it or saves it as PDF with the browser.
+- Website header: Earnings is a top tab on wide screens only; on phones it is under Account. Between 1024 and 1279 px
+  the header is tighter and the word "Language" is hidden (still read out by screen readers).
+- Bug fixed on the server: earnings, the payout cutoff and reconciliation day windows used the computer's time zone
+  for the Nepal-day edges, so on a PC not set to Nepal time jobs finished late in the evening fell out of the day.
+  They now use `NepalCalendar.StartOfDayUtc`; a test finishes a job at 23:30 and 00:30 Nepal time.
+- New error message for `PAYMENT_VERIFICATION_PENDING` ("we're still checking an online payment you started").
