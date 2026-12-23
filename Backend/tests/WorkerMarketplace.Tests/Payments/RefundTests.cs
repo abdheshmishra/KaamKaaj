@@ -196,11 +196,18 @@ public sealed class RefundTests : IDisposable
         var accept = new { resolution = "AcceptCashAmount", acceptedCashAmount = 500, reason = new { text = "Both agreed Rs 500 on the phone." } };
 
         var byViewer = await _client.Post(viewer, resolveUrl, accept);
-        var reversal = await _client.Post(reconciler, resolveUrl,
-            new { resolution = "CorrectWithReversal", reason = new { text = "Trying the wrong option here." } });
-        var resolved = await _client.Post(reconciler, resolveUrl, accept);
+        var reversal = await _client.Post(reconciler, resolveUrl, new
+        {
+            resolution = "CorrectWithReversal", reversal = new { journalId = Guid.NewGuid(), correctAmount = 500 },
+            reason = new { text = "Trying the wrong option here." },
+        });
+        var noVersion = await _client.Post(reconciler, resolveUrl, accept);
+        var queue = await Json(await _client.Get(viewer, $"{Payments}/reconciliation?status=Open&type=CashMismatch&pageSize=100"));
+        var etag = queue.GetProperty("items").EnumerateArray()
+            .Single(i => i.GetProperty("exceptionPublicId").GetString() == exceptionId.ToString()).GetProperty("etag").GetString();
+        var resolved = await _client.SendAsync(reconciler, HttpMethod.Post, resolveUrl, accept, idempotencyKey: true, ifMatch: etag);
         var resolvedBody = await Json(resolved);
-        var twice = await _client.Post(reconciler, resolveUrl, accept);
+        var twice = await _client.SendAsync(reconciler, HttpMethod.Post, resolveUrl, accept, idempotencyKey: true, ifMatch: etag);
         var detail = await Json(await _client.Get(viewer, $"{Payments}/{paymentId}"));
         var list = await Json(await _client.Get(viewer, $"{Payments}?status=Paid&method=Cash"));
         var badStatus = await _client.Get(viewer, $"{Payments}?status=Lost");
@@ -210,6 +217,7 @@ public sealed class RefundTests : IDisposable
 
         Assert.Equal(HttpStatusCode.Forbidden, byViewer.StatusCode);
         Assert.Equal("RESOLUTION_NOT_ALLOWED", await Code(reversal));
+        Assert.Equal((HttpStatusCode)428, noVersion.StatusCode);
         Assert.Equal(HttpStatusCode.OK, resolved.StatusCode);
         Assert.Equal(500m, resolvedBody.GetProperty("commissionBase").GetDecimal());
         Assert.Equal(3, resolvedBody.GetProperty("journalsPosted").GetArrayLength()); // L-11, L-1, L-3

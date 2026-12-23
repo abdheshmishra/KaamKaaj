@@ -81,19 +81,23 @@ public sealed class AdminPaymentService(
     /// <summary>
     /// <c>MatchedNoChange</c> closes it with no ledger change. <c>AcceptCashAmount</c> (cash mismatches only) marks the
     /// item Paid at the accepted amount: if that differs from what was due, the item's L-1 is reversed and posted again
-    /// on the accepted amount (commission on it), then L-3. <c>CorrectWithReversal</c> comes with the daily
-    /// reconciliation (step 9.7).
+    /// on the accepted amount (commission on it), then L-3. <c>CorrectWithReversal</c> (online exceptions with a payment,
+    /// step 9.7) reverses one journal of that payment (L-11) and posts it again scaled to the correct amount; the
+    /// original entries are never changed. If-Match is the exception's version from the list.
     /// </summary>
-    public async Task<ExceptionResolved> ResolveAsync(Guid exceptionId, ResolveExceptionInput input, CancellationToken ct)
+    public async Task<ExceptionResolved> ResolveAsync(Guid exceptionId, string? ifMatch, ResolveExceptionInput input,
+        CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(input);
         var found = await db.Set<ReconciliationException>().AsNoTracking()
                         .FirstOrDefaultAsync(e => e.PublicId == exceptionId, ct).ConfigureAwait(false)
                     ?? throw AppException.NotFound();
-        if (input.Resolution == CorrectWithReversal)
+        var correct = input.Resolution == CorrectWithReversal;
+        if (correct && (found.PaymentId is null || found.ExceptionType == ReconciliationExceptionType.CashMismatch))
         {
-            throw new AppException(ErrorKind.BusinessRule, ResolutionNotAllowed,
-                "Corrections with a reversal come with the daily reconciliation.");
+            throw new AppException(ErrorKind.BusinessRule, ResolutionNotAllowed, found.PaymentId is null
+                ? "There is no payment on the platform to correct; close it with a note instead."
+                : "A cash mismatch is settled by accepting a cash amount.");
         }
 
         var accept = input.Resolution == AcceptCashAmount;
@@ -128,9 +132,16 @@ public sealed class AdminPaymentService(
                 throw new AppException(ErrorKind.Conflict, ErrorCodes.AlreadyInState, "This was already dealt with.");
             }
 
+            Concurrency.Require(ifMatch, ReconciliationService.ETag(exception));
             if (accept)
             {
                 await AcceptAsync(item!.Id, input.AcceptedCashAmount!.Value, token).ConfigureAwait(false);
+            }
+
+            if (correct)
+            {
+                await CorrectAsync(item!, input.Reversal!.JournalId!.Value, input.Reversal.CorrectAmount!.Value, token)
+                    .ConfigureAwait(false);
             }
 
             exception.Status = ReconciliationStatus.Resolved;
@@ -138,18 +149,80 @@ public sealed class AdminPaymentService(
             exception.ResolutionNote = input.Reason?.Text?.Trim();
             audit.Add("reconciliation.resolve", nameof(ReconciliationException), exception.PublicId.ToString(),
                 currentUser.UserId, currentUser.Role ?? "Staff",
-                after: new { input.Resolution, input.AcceptedCashAmount }, note: exception.ResolutionNote);
+                after: new { input.Resolution, input.AcceptedCashAmount, input.Reversal }, note: exception.ResolutionNote);
             await db.SaveChangesOrFailIfChangedAsync(token).ConfigureAwait(false);
             await transaction.CommitIfStartedAsync(token).ConfigureAwait(false);
         }, ct).ConfigureAwait(false);
 
-        var journals = item is null || !accept
+        var journals = item is null || !(accept || correct)
             ? []
             : await db.Set<LedgerEntry>().AsNoTracking()
                 .Where(e => e.PaymentId == item.Id && e.Id > lastEntry)
                 .OrderBy(e => e.Id).Select(e => e.JournalId).Distinct().ToListAsync(ct).ConfigureAwait(false);
         return new ExceptionResolved(found.PublicId, nameof(ReconciliationStatus.Resolved),
             accept ? input.AcceptedCashAmount : null, journals);
+    }
+
+    /// <summary>
+    /// L-11 reverses the chosen journal of this payment, then the same lines are posted again scaled to the correct
+    /// total (each side rounded to 2 decimals; any rounding cent goes on that side's largest line).
+    /// </summary>
+    private async Task CorrectAsync(Payment item, Guid journalId, decimal correctAmount, CancellationToken ct)
+    {
+        var entries = await (from e in db.Set<LedgerEntry>().AsNoTracking()
+                             join a in db.Set<LedgerAccount>().AsNoTracking() on e.AccountId equals a.Id
+                             where e.JournalId == journalId
+                             orderby e.Id
+                             select new { Entry = e, a.AccountType, a.ProviderId }).ToListAsync(ct).ConfigureAwait(false);
+        var ids = entries.Select(e => e.Entry.Id).ToList();
+        if (entries.Count == 0 || entries.Any(e => e.Entry.PaymentId != item.Id || e.Entry.ReversesEntryId != null)
+            || await db.Set<LedgerEntry>().AnyAsync(e => e.ReversesEntryId != null && ids.Contains(e.ReversesEntryId.Value), ct)
+                .ConfigureAwait(false))
+        {
+            throw new AppException(ErrorKind.BusinessRule, ResolutionNotAllowed,
+                "Choose a journal of this payment that has not been reversed and is not itself a reversal.");
+        }
+
+        var total = entries.Sum(e => e.Entry.Debit);
+        if (correctAmount == total)
+        {
+            throw FieldErrors.Invalid("reversal.correctAmount", "NO_CHANGE", "The journal already has this amount.");
+        }
+
+        var first = entries[0].Entry;
+        await ledger.ReverseAsync(journalId, $"L-11 correction: {first.Description}", ct).ConfigureAwait(false);
+        var scaled = entries.Select(e => new
+        {
+            e.AccountType, e.ProviderId,
+            Debit = Math.Round(e.Entry.Debit * correctAmount / total, 2, MidpointRounding.AwayFromZero),
+            Credit = Math.Round(e.Entry.Credit * correctAmount / total, 2, MidpointRounding.AwayFromZero),
+        }).ToList();
+        var debitFix = correctAmount - scaled.Sum(l => l.Debit);
+        var creditFix = correctAmount - scaled.Sum(l => l.Credit);
+        var largestDebit = scaled.IndexOf(scaled.MaxBy(l => l.Debit)!);
+        var largestCredit = scaled.IndexOf(scaled.MaxBy(l => l.Credit)!);
+        var journal = new LedgerJournal($"{first.Description} (corrected to {correctAmount:0.00})")
+        {
+            BookingId = first.BookingId, PaymentId = first.PaymentId, RefundId = first.RefundId,
+            PayoutId = first.PayoutId, SettlementId = first.SettlementId,
+        };
+        for (var i = 0; i < scaled.Count; i++)
+        {
+            var line = scaled[i];
+            var debit = line.Debit + (i == largestDebit ? debitFix : 0);
+            var credit = line.Credit + (i == largestCredit ? creditFix : 0);
+            if (debit != 0)
+            {
+                journal.Debit(line.AccountType, debit, line.ProviderId);
+            }
+
+            if (credit != 0)
+            {
+                journal.Credit(line.AccountType, credit, line.ProviderId);
+            }
+        }
+
+        await ledger.PostAsync(journal, ct).ConfigureAwait(false);
     }
 
     private async Task AcceptAsync(long paymentId, decimal accepted, CancellationToken ct)

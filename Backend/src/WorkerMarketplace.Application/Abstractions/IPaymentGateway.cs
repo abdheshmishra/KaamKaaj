@@ -5,7 +5,7 @@ namespace WorkerMarketplace.Application.Abstractions;
 /// <summary>
 /// The online payment company (D-104): start a checkout, ask it whether a checkout was paid, and read its signed
 /// callbacks. Only its own check counts — what the customer's browser comes back with is never trusted (FR-PAY-003).
-/// The daily report is added in step 9.7.
+/// It also gives a daily report of what it settled (step 9.7).
 /// </summary>
 public interface IPaymentGateway
 {
@@ -26,7 +26,18 @@ public interface IPaymentGateway
     /// when the company can't be reached.
     /// </summary>
     Task<GatewayRefund> RefundAsync(GatewayRefundRequest request, CancellationToken ct);
+
+    /// <summary>
+    /// The company's report of the payments it completed on one Nepal day, or null when the report is not ready yet.
+    /// Throws <see cref="PaymentGatewayUnavailableException"/> when the company can't be reached.
+    /// </summary>
+    Task<GatewayReport?> ReportAsync(DateOnly day, CancellationToken ct);
 }
+
+/// <summary>One completed payment in the company's daily report.</summary>
+public sealed record GatewayReportLine(string TransactionId, string? CheckoutId, decimal Amount, string Status);
+
+public sealed record GatewayReport(DateOnly Day, IReadOnlyList<GatewayReportLine> Lines);
 
 public sealed record GatewayRefundRequest(Guid RefundKey, string TransactionId, decimal Amount);
 

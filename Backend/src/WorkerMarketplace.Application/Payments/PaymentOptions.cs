@@ -29,4 +29,13 @@ public sealed class PaymentOptions
     public bool LedgerCheckEnabled { get; set; } = true;
 
     public int LedgerCheckIntervalHours { get; set; } = 24;
+
+    /// <summary>Run the daily comparison with the payment company's report (step 9.7).</summary>
+    public bool ReconciliationEnabled { get; set; } = true;
+
+    /// <summary>How often the comparison job wakes up; each wake-up compares the days not yet compared.</summary>
+    public int ReconciliationIntervalHours { get; set; } = 6;
+
+    /// <summary>How many past days a wake-up looks back for days whose report was missing.</summary>
+    public int ReconciliationLookBackDays { get; set; } = 7;
 }

@@ -80,7 +80,8 @@ public sealed class AdminRefundsController(RefundService refunds) : ControllerBa
 [ApiVersion(1)]
 [Route(ApiRoutes.Prefix + "/admin/payments")]
 [Produces("application/json")]
-public sealed class AdminPaymentsController(AdminPaymentService payments) : ControllerBase
+public sealed class AdminPaymentsController(AdminPaymentService payments, ReconciliationService reconciliation)
+    : ControllerBase
 {
     private const string View = AccessPolicies.StaffPrefix + "payments.view";
     private const string Reconcile = AccessPolicies.StaffPrefix + "payments.reconcile";
@@ -116,7 +117,28 @@ public sealed class AdminPaymentsController(AdminPaymentService payments) : Cont
         [FromServices] IValidator<ResolveExceptionInput> validator, CancellationToken ct)
     {
         await validator.ValidateOrThrowAsync(input, ct).ConfigureAwait(false);
-        return Ok(await payments.ResolveAsync(exceptionId, input, ct).ConfigureAwait(false));
+        return Ok(await payments.ResolveAsync(exceptionId, Request.IfMatch(), input, ct).ConfigureAwait(false));
+    }
+
+    /// <summary>Reconciliation exceptions (online differences and cash mismatches) with the day's run summary.</summary>
+    [HttpGet("reconciliation")]
+    [Authorize(Policy = View)]
+    public async Task<ActionResult<ReconciliationList>> Reconciliation([FromQuery] DateOnly? date,
+        [FromQuery] string? status, [FromQuery] string? type, [FromQuery] int? page, [FromQuery] int? pageSize,
+        CancellationToken ct) =>
+        Ok(await reconciliation.ListAsync(date, AdminQuery.Many<ReconciliationStatus>(status, "status"),
+            AdminQuery.Many<ReconciliationExceptionType>(type, "type"), ProviderMoneyController.PageOf(page),
+            ProviderMoneyController.SizeOf(pageSize), ct).ConfigureAwait(false));
+
+    /// <summary>Compare a day again now (for example when the company's report came late). Adds nothing twice.</summary>
+    [HttpPost("reconciliation/run")]
+    [Authorize(Policy = Reconcile)]
+    [RequireIdempotencyKey]
+    public async Task<ActionResult<ReconciliationRunSummary>> RunReconciliation(ReconciliationRunInput input,
+        [FromServices] IValidator<ReconciliationRunInput> validator, CancellationToken ct)
+    {
+        await validator.ValidateOrThrowAsync(input, ct).ConfigureAwait(false);
+        return Ok(await reconciliation.RunAsync(input.Date!.Value, ct).ConfigureAwait(false));
     }
 }
 

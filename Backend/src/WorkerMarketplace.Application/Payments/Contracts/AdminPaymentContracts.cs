@@ -104,10 +104,37 @@ public sealed record AdminPaymentDetail(
     IReadOnlyList<LedgerLine> Ledger,
     IReadOnlyList<RefundListItem> Refunds);
 
-public sealed record ResolveExceptionInput(string? Resolution, decimal? AcceptedCashAmount, ReasonBlock? Reason);
+public sealed record ResolveExceptionInput(string? Resolution, decimal? AcceptedCashAmount, ReasonBlock? Reason,
+    CorrectionInput? Reversal = null);
+
+/// <summary>CorrectWithReversal: which journal of the payment to reverse, and the amount it should have had.</summary>
+public sealed record CorrectionInput(Guid? JournalId, decimal? CorrectAmount);
 
 public sealed record ExceptionResolved(
     Guid ExceptionPublicId,
     string Status,
     decimal? CommissionBase,
     IReadOnlyList<Guid> JournalsPosted);
+
+public sealed record ReconciliationRunSummary(DateOnly Date, string OnlineProvider, bool ReportReceived, int? Matched,
+    int Exceptions);
+
+public sealed record ReconciliationItem(
+    Guid ExceptionPublicId,
+    string Type,
+    DateOnly RunDate,
+    Guid? PaymentPublicId,
+    string? BookingNumber,
+    string? ProviderTxnRef,
+    decimal? PlatformAmount,
+    decimal? ProviderAmount,
+    decimal? Difference,
+    int AgeMinutes,
+    string Status,
+    string? ResolutionNote,
+    string Etag);
+
+public sealed record ReconciliationList(ReconciliationRunSummary? Run, IReadOnlyList<ReconciliationItem> Items, int Page,
+    int PageSize, int TotalCount);
+
+public sealed record ReconciliationRunInput(DateOnly? Date);

@@ -16,7 +16,8 @@ namespace WorkerMarketplace.Infrastructure.Payments;
 /// cancelled, or paid with a different amount. It never takes real money. Callbacks are signed with a key made fresh
 /// each time the API starts.
 /// </summary>
-public sealed class TestPaymentGateway(IHostEnvironment environment, IOptions<PaymentOptions> options) : IPaymentGateway
+public sealed class TestPaymentGateway(IHostEnvironment environment, IOptions<PaymentOptions> options, IClock clock)
+    : IPaymentGateway
 {
     public const string Route = "test-gateway";
 
@@ -86,7 +87,6 @@ public sealed class TestPaymentGateway(IHostEnvironment environment, IOptions<Pa
         }
     }
 
-    /// <summary>The signature the gateway puts on a callback (hex HMAC-SHA256 of the body).</summary>
     /// <summary>Set by tests: the next refunds are refused by the "company".</summary>
     public bool RefundsFail { get; set; }
 
@@ -128,6 +128,53 @@ public sealed class TestPaymentGateway(IHostEnvironment environment, IOptions<Pa
         return Task.FromResult(answer);
     }
 
+    private readonly ConcurrentDictionary<string, decimal?> _reportChanges = new(StringComparer.Ordinal);
+    private readonly ConcurrentBag<(DateOnly Day, GatewayReportLine Line)> _reportExtras = [];
+
+    /// <summary>
+    /// The test company keeps payments only in memory, so it reports only days that began after it started (an API
+    /// restart must not make every earlier payment look missing). Tests move this back.
+    /// </summary>
+    public DateTime KnownSinceUtc { get; set; } = clock.UtcNow.UtcDateTime;
+
+    /// <summary>Tests: report days that are "not ready yet".</summary>
+    public HashSet<DateOnly> ReportsNotReady { get; } = [];
+
+    /// <summary>Tests: the report shows a different amount for a transaction, or leaves it out (null).</summary>
+    public void ChangeInReport(string transactionId, decimal? amount) => _reportChanges[transactionId] = amount;
+
+    /// <summary>Tests: the report shows a payment the platform never heard of.</summary>
+    public void AddToReport(DateOnly day, GatewayReportLine line) => _reportExtras.Add((day, line));
+
+    /// <summary>Completed checkouts by the Nepal day they were paid, with any changes the tests asked for.</summary>
+    public Task<GatewayReport?> ReportAsync(DateOnly day, CancellationToken ct)
+    {
+        EnsureReachable();
+        if (ReportsNotReady.Contains(day) || day.ToDateTime(TimeOnly.MinValue).AddHours(-5).AddMinutes(-45) < KnownSinceUtc)
+        {
+            return Task.FromResult<GatewayReport?>(null);
+        }
+
+        var lines = new List<GatewayReportLine>();
+        foreach (var (checkoutId, c) in _checkouts)
+        {
+            if (c.State != GatewayPaymentState.Completed || c.PaidOn != day)
+            {
+                continue;
+            }
+
+            var amount = _reportChanges.TryGetValue(c.TransactionId!, out var changed) ? changed : c.PaidAmount;
+            if (amount is { } shown)
+            {
+                lines.Add(new GatewayReportLine(c.TransactionId!, checkoutId, shown, "Completed"));
+            }
+        }
+
+        lines.AddRange(_reportExtras.Where(e => e.Day == day).Select(e => e.Line));
+        return Task.FromResult<GatewayReport?>(new GatewayReport(day, lines));
+    }
+
+    /// <summary>The signature the gateway puts on a callback (hex HMAC-SHA256 of the body).</summary>
     public string Sign(string body) =>
         Convert.ToHexStringLower(HMACSHA256.HashData(_signingKey, Encoding.UTF8.GetBytes(body)));
 
@@ -147,13 +194,18 @@ public sealed class TestPaymentGateway(IHostEnvironment environment, IOptions<Pa
         }
 
         var transactionId = "TGT-" + Guid.CreateVersion7().ToString("N")[..16].ToUpperInvariant();
+        var paidOn = DateOnly.FromDateTime(clock.UtcNow.UtcDateTime.AddHours(5).AddMinutes(45)); // Nepal day (UTC+5:45)
         var updated = outcome switch
         {
-            "pay" => checkout with { State = GatewayPaymentState.Completed, PaidAmount = checkout.Amount, TransactionId = transactionId },
+            "pay" => checkout with
+            {
+                State = GatewayPaymentState.Completed, PaidAmount = checkout.Amount, TransactionId = transactionId,
+                PaidOn = paidOn,
+            },
             "pay-less" => checkout with
             {
                 State = GatewayPaymentState.Completed, PaidAmount = Math.Max(1, checkout.Amount - 100),
-                TransactionId = transactionId,
+                TransactionId = transactionId, PaidOn = paidOn,
             },
             "fail" => checkout with { State = GatewayPaymentState.Failed },
             "cancel" => checkout with { State = GatewayPaymentState.Abandoned },
@@ -198,6 +250,7 @@ public sealed class TestPaymentGateway(IHostEnvironment environment, IOptions<Pa
         public GatewayPaymentState State { get; init; } = GatewayPaymentState.Pending;
         public decimal? PaidAmount { get; init; }
         public string? TransactionId { get; init; }
+        public DateOnly? PaidOn { get; init; }
     }
 
     private sealed record CallbackBody(string? CheckoutId, string? TransactionId, string? Status, decimal? Amount,

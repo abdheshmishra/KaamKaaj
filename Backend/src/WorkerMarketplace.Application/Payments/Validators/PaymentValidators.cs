@@ -107,6 +107,14 @@ public sealed class ResolveExceptionInputValidator : AbstractValidator<ResolveEx
         RuleFor(x => x.AcceptedCashAmount).NotNull().WithErrorCode("REQUIRED")
             .Must(a => a > 0 && CatalogInputRules.IsMoney(a)).WithErrorCode("OUT_OF_RANGE")
             .When(x => x.Resolution == AdminPaymentService.AcceptCashAmount);
+        RuleFor(x => x.Reversal).NotNull().WithErrorCode("REQUIRED")
+            .When(x => x.Resolution == AdminPaymentService.CorrectWithReversal);
+        RuleFor(x => x.Reversal!.JournalId).NotNull().WithErrorCode("REQUIRED").OverridePropertyName("reversal.journalId")
+            .When(x => x.Resolution == AdminPaymentService.CorrectWithReversal && x.Reversal is not null);
+        RuleFor(x => x.Reversal!.CorrectAmount).NotNull().WithErrorCode("REQUIRED")
+            .Must(a => a > 0 && CatalogInputRules.IsMoney(a)).WithErrorCode("OUT_OF_RANGE")
+            .OverridePropertyName("reversal.correctAmount")
+            .When(x => x.Resolution == AdminPaymentService.CorrectWithReversal && x.Reversal is not null);
         CatalogInputRules.RequireReason(this, x => x.Reason);
     }
 }
@@ -174,4 +182,9 @@ public sealed class SettlementInputValidator : AbstractValidator<SettlementInput
         RuleFor(x => x.Reference).NotEmpty().WithErrorCode("REQUIRED").MaximumLength(100).WithErrorCode("TOO_LONG");
         RuleFor(x => x.ReceivedOn).NotNull().WithErrorCode("REQUIRED");
     }
+}
+
+public sealed class ReconciliationRunInputValidator : AbstractValidator<ReconciliationRunInput>
+{
+    public ReconciliationRunInputValidator() => RuleFor(x => x.Date).NotNull().WithErrorCode("REQUIRED");
 }

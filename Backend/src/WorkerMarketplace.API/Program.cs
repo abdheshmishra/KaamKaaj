@@ -42,6 +42,7 @@ builder.Services.AddRealtime();
 builder.Services.AddHostedService<BookingTimerWorker>();
 builder.Services.AddHostedService<WorkerMarketplace.API.Notifications.OutboxWorker>();
 builder.Services.AddHostedService<WorkerMarketplace.API.Payments.LedgerCheckWorker>();
+builder.Services.AddHostedService<WorkerMarketplace.API.Payments.ReconciliationWorker>();
 
 var app = builder.Build();
 
