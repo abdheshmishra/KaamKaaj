@@ -4,6 +4,12 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-039 | 2026-12-23 | Low — Payment pieces waiting for later steps (D-106)
+- The fraud flag "repeated cash mismatches" (FR-TRS-004) is not raised yet: the fraud-flag table comes with the
+  Phase 10 admin tools. Mismatches are already listed as Open reconciliation exceptions.
+- Admin cancellations marked customer-caused (L-1v) arrive with the Phase 10 admin booking tools; the charge code
+  (`BookingCharges.OnCancelledAsync`) is ready for them.
+
 ### KI-038 | 2026-12-23 | High (before real money) — Payments: owner decisions and the legal review (D-104)
 - Online money waits in the platform's merchant account until the weekly payout: collecting for providers. Before any
   real money is taken: legal review and an authorised payment partner (PROJECT_CONTEXT, D-008, ROADMAP Phase 9 exit).

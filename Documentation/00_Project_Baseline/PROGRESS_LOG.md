@@ -4,6 +4,31 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (69)
+Phase / milestone: Phase 9 — step 9.2 what is owed, and cash
+Status: DONE (D-106)
+
+### Completed
+- `BookingCharges`: items, commission row and L-1 on completion (job price + inspection fee); cancellation fee and
+  L-1v on a fee-paying cancellation. Hooked into completion (code and app), customer cancel and turning down a price.
+- `CashPayments`: record (worker) / confirm (customer) → Paid with `RC-` receipt number and L-3, or CashMismatch with a
+  reconciliation exception and no ledger. `confirm-completion` now takes `cashAmountConfirmed` once cash is recorded.
+- `BookingPaymentService` + `BookingPaymentsController`: payment summary with allowed actions, cash/online switch,
+  cash confirm, receipt. Four `payment.*` notifications (English and Nepali).
+- `Payments/PaymentFlowTests` (7): cash paid with receipt, books and notifications; mismatch; online owed then switched
+  to cash; visit fee without commission; free cancel owes nothing; refusals (too early, twice, wrong person, 0 /
+  fractions / unknown purpose, open dispute); receipt numbers increase.
+
+### Evidence
+- `dotnet build -v q` (Backend) → 0 warnings, 0 errors.
+- With `WM_TEST_DB` set: `dotnet test --filter "FullyQualifiedName~PaymentFlowTests"` → 7 passed;
+  `dotnet test` → **418 passed** (1 m 30 s).
+
+### Not done / notes
+- No database change in this step (tables from 9.1). Online paying is step 9.3. KI-039 lists two small leftovers.
+
+---
+
 ## Session 2026-12-23 (68)
 Phase / milestone: Phase 9 — step 9.1 money tables and ledger
 Status: DONE (D-105)

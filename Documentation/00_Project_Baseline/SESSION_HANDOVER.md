@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-23 (Phase 8 DONE, exit D-103; Phase 9 — payments, ledger and reconciliation — IN PROGRESS, plan D-104; step 9.1 DONE (D-105), step 9.2 next)
+Last updated: 2026-12-23 (Phase 8 DONE, exit D-103; Phase 9 — payments, ledger and reconciliation — IN PROGRESS, plan D-104; steps 9.1–9.2 DONE (D-105, D-106), step 9.3 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -193,6 +193,9 @@ Full truth: `PROJECT_CONTEXT.md`.
   No real money before the legal review (KI-038).
   - Step 9.1 DONE (D-105): migration 021 (`pay.*` + `prv.PayoutAccounts`), `Ledger` (balanced journals,
     reversals), daily `LedgerCheck`; 411 server tests pass (session 68).
+  - Step 9.2 DONE (D-106): amounts owed made by the server on completion / fee-paying cancellation (commission,
+    L-1 / L-1v), cash record + confirm → Paid (receipt `RC-…`, L-3) or CashMismatch; payment summary, cash/online
+    switch, receipts; `payment.*` notifications; 418 server tests pass (session 69).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -236,10 +239,11 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 9.2 (D-104): what is owed and cash — create the Payment items server-side when an amount becomes due
-   (job price at completion, inspection and cancellation fees), commission rows, cash recorded by the provider and
-   confirmed by the customer (mismatch → CashMismatch), receipts; post through `Ledger` (L-1, L-3, L-4) and the
-   `Payments` tables from 9.1 (D-105). Python is not installed here: add trigger SQL with a one-off script if needed. Both emulator builds now include `expo-location`; `bash maestro/run.sh`
+1. Step 9.3 (D-104): online payment flow — `IPaymentGateway` with a Development-only test gateway (fake checkout:
+   success, failure, abandon, changed amount), `POST /payments/initiate`, `POST /payments/{id}/verify`,
+   `POST /payments/webhook/{provider}`; Paid only after verify (L-2, receipt via `IReceiptNumbers`), one journal for
+   repeated callbacks, AmountMismatch exception, the Failed rule (new item via `BookingCharges.NewItemAsync`).
+   Builds on `BookingPaymentService` / `CashPayments` (D-106). Python is not installed here. Both emulator builds now include `expo-location`; `bash maestro/run.sh`
    runs all app flows (7.7 + 8.8, about 25 minutes, run it alone). SMS alerts (8.6) land in `%TEMP%\WorkerMarketplace\dev-sms.txt` next to the codes. Live layers: when adding
    a hub event, add it to `eventNames` in `src/realtime/hub.ts` (web and mobile) as well as `events.ts` — the fake
    hub in tests does not check this list. The emulator has both development builds (`C:\wm`); they
@@ -265,4 +269,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 9 with step 9.2 (what is owed, and cash; D-104)."
+then continue Phase 9 with step 9.3 (online payment flow with the test gateway; D-104)."

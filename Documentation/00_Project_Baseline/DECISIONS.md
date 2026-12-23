@@ -1788,3 +1788,32 @@ Decision:
   one-off script and `DatabaseModelTests` confirm it matches `AppendOnlyTables.cs`.
 
 Why: D-104 step 9.1; FR-PAY-007 (double entry, no edits), API_PAYMENTS_ADMIN_SUPPORT §2.
+
+## D-106 — What is owed, and cash (step 9.2 done)
+Date: 2026-12-23. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- The server makes payment items only from the booking's own amounts (`BookingCharges`):
+  - Completed (code, app confirmation): a `BookingPayment` item for the final price and, for an inspection booking,
+    a separate `InspectionFee` item — both with commission at the booking's saved percent; one `pay.Commissions`
+    row for the booking (gross = both items); journal L-1 per item. Nothing for a free follow-up (price 0).
+  - Cancelled with a fee the customer caused (customer cancel after travel; turning down a price after inspection /
+    on-site): a `CancellationFee` item, no commission (FR-PAY-018, FR-PAY-025), journal L-1v. Free cancellations and
+    provider / system cancellations owe nothing.
+  - Items are saved inside the booking's transaction before their journal so ledger lines point at them. Each item has
+    a server-made key `{booking}-{purpose}-{try}` (unique), so the same item can't be made twice.
+- Cash (`CashPayments`): the worker records from hand-in (the item is made then if needed) or for a fee on a
+  cancelled booking; the customer confirms once the job is complete (with `confirm-completion`'s
+  `cashAmountConfirmed` for the job price, or `POST …/cash/confirm`). Equal amounts → Paid, receipt number
+  `RC-10001…` (sequence) and journal L-3; otherwise CashMismatch, an Open `ReconciliationExceptions` row, no ledger,
+  nobody penalised. An inspection fee's cash is recorded and confirmed with its own purpose.
+- `PUT /bookings/{id}/payment-method` changes the booking's choice and any unpaid item (and how commission is
+  collected); refused when paid, when cash is already recorded, or while an online try is waiting for its check.
+- Endpoints: `GET /bookings/{id}/payment`, `PUT …/payment-method`, `POST …/cash/record` (worker), `POST …/cash/confirm`,
+  `GET …/receipt` (JSON; the website prints it — no PDF library, D-104). Open dispute → 409 `DISPUTE_OPEN`.
+- Notifications: `payment.cash-recorded` (customer), `payment.paid` (both sides), `payment.cash-mismatch` (both),
+  `payment.method-changed` (provider). As for every event, the person who did it is not told.
+- Not in this step: the fraud flag for repeated cash mismatches (FR-TRS-004, needs the Phase 10 fraud-flag table);
+  admin cancellations marked customer-caused (Phase 10 admin booking tools) — both listed in KI-039.
+
+Why: D-104 step 9.2; FR-PAY-001/002/008/016/018/021/025, API_PAYMENTS_ADMIN_SUPPORT §1–2.
