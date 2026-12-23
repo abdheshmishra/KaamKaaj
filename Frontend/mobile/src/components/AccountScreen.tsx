@@ -46,6 +46,12 @@ export function AccountScreen() {
             )}
             {variant === 'provider' && (
               <>
+                {me.data.activeRole !== 'CompanyMember' && (
+                  <>
+                    <Button variant="link" label={t('nav.earnings')} onPress={() => router.push('/work/earnings')} testID="earnings-link" />
+                    <Button variant="link" label={t('payouts.title')} onPress={() => router.push('/work/payouts')} testID="payouts-link" />
+                  </>
+                )}
                 <Button variant="link" label={t('account.menu.reviewsReceived')} onPress={() => router.push('/work/reviews')} testID="reviews-received" />
                 {me.data.activeRole === 'CompanyAdmin' && (
                   <Button variant="link" label={t('company.team.open')} onPress={() => router.push('/work/team')} testID="team-link" />

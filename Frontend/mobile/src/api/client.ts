@@ -46,6 +46,8 @@ export interface RequestOptions {
   idempotencyKey?: string
   signal?: AbortSignal
   ifMatch?: string
+  /** Extra headers, e.g. If-None-Match: * when creating something that must not exist yet. */
+  headers?: Record<string, string>
   /** Send the access token (default true). Sign-in calls turn it off. */
   auth?: boolean
   /** Uploads: called with 0…1 as the file goes out, for a progress bar. */
@@ -133,6 +135,7 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
   if (options.body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey
   if (options.ifMatch) headers['If-Match'] = options.ifMatch
+  if (options.headers) Object.assign(headers, options.headers)
   const token = options.auth === false ? null : session.accessToken()
   if (token) headers.Authorization = `Bearer ${token}`
 

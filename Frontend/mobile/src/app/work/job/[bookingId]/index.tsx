@@ -22,6 +22,7 @@ import { ErrorState, LoadingState } from '../../../../components/States'
 import { localDigits } from '../../../../i18n'
 import { flash, jobFlashKey, type JobFlash } from '../../../../lib/flash'
 import { formatDayTime, formatMoney, formatNumber, formatTime } from '../../../../lib/format'
+import { PaymentChip } from '../../../../payments/PaymentParts'
 import { openInMaps } from '../../../../lib/maps'
 import { useNow } from '../../../../lib/useNow'
 import { useOnline } from '../../../../lib/useOnline'
@@ -277,6 +278,25 @@ function MoneyCard({ job }: { job: ProviderJobDetail }) {
         </View>
       )}
       <AppText variant="small" tone="muted">{t(`jobs.payment.${job.paymentMethod}`)}</AppText>
+      {(job.payments ?? []).map((item) => (
+        <View key={item.purpose} style={styles.payment} testID={`payment-${item.purpose}`}>
+          <View style={styles.payRow}>
+            <PaymentChip status={item.status} />
+            <AppText style={{ flex: 1 }}>{t(`payPurpose.${item.purpose}`)}: <AppText variant="bodyStrong">{money(item.amountDue)}</AppText></AppText>
+          </View>
+          {item.cashRecordedAmount !== null && <AppText variant="small" tone="muted">{t('cash.youRecorded', { money: money(item.cashRecordedAmount) })}</AppText>}
+          {item.status === 'CashMismatch' && item.customerConfirmedAmount !== null && (
+            <Banner tone="info">{t('cash.mismatch', { money: money(item.customerConfirmedAmount) })}</Banner>
+          )}
+          {item.method === 'Cash' && item.status === 'Pending' && item.cashRecordedAmount !== null && (
+            <AppText variant="small" tone="muted">{t('cash.awaitingCustomer')}</AppText>
+          )}
+          {item.canRecordCash && (
+            <Button label={t(item.purpose === 'CancellationFee' ? 'cash.recordFee' : 'cash.record')} testID="record-cash"
+              onPress={() => router.push({ pathname: '/work/job/[bookingId]/cash', params: { bookingId: job.publicId, purpose: item.purpose } })} />
+          )}
+        </View>
+      ))}
     </Section>
   )
 }
@@ -344,6 +364,8 @@ function PriceThread({ job, thread, answering, onWithdrawn }: {
 }
 
 const styles = StyleSheet.create({
+  payment: { gap: space[2], marginTop: space[2], paddingTop: space[3], borderTopWidth: 1, borderTopColor: color.border },
+  payRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   header: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2] },
   thread: { gap: space[3], paddingTop: space[3], borderTopWidth: 1, borderTopColor: color.border },
   net: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: space[2], borderTopWidth: 1, borderTopColor: color.border },

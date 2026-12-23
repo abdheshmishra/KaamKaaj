@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Linking, StyleSheet, View } from 'react-native'
 import { bookingsApi, type BookingStatus } from '../../../api/bookings'
+import { paymentsApi } from '../../../api/payments'
 import { quotesApi } from '../../../api/quotes'
 import { AppText } from '../../../components/AppText'
 import { Banner } from '../../../components/Banner'
@@ -18,10 +19,13 @@ import { bookingFlashKey, flash, type BookingFlash } from '../../../lib/flash'
 import { formatDay, formatDayTime, formatMoney, formatNumber, nepalDateOf } from '../../../lib/format'
 import { formatPhone } from '../../../lib/phone'
 import { useOnline } from '../../../lib/useOnline'
+import { PaymentChip } from '../../../payments/PaymentParts'
 import { space } from '../../../theme'
 
 const finished: BookingStatus[] = ['Completed', 'Cancelled', 'Refunded']
 const working: BookingStatus[] = ['InProgress', 'WorkSubmitted']
+const withPayment: BookingStatus[] = ['Completed', 'Cancelled', 'Refunded', 'Disputed']
+const settled = ['Paid', 'Refunded', 'PartiallyRefunded']
 
 
 export default function BookingDetailScreen() {
@@ -58,6 +62,11 @@ function BookingDetail() {
     enabled: booking.isSuccess, refetchInterval: () => live(booking.data?.status),
   })
 
+  const payment = useQuery({
+    queryKey: ['payment', bookingId, lang, booking.data?.status], queryFn: () => paymentsApi.get(bookingId),
+    enabled: booking.data !== undefined && withPayment.includes(booking.data.status),
+  })
+
   if (booking.isPending) return <Screen back><LoadingState /></Screen>
   if (booking.isError) return <Screen back><ErrorState error={booking.error} onRetry={() => void booking.refetch()} /></Screen>
   const b = booking.data
@@ -68,6 +77,8 @@ function BookingDetail() {
   const pendingPrices = quotes.data?.pendingCount ?? 0
   const go = (path: string) => router.push(`/booking/${b.publicId}/${path}` as never)
   const call = (phone: string) => void Linking.openURL(`tel:${phone}`)
+  const payItems = payment.data?.items ?? []
+  const owed = payment.data?.paymentActionsPaused ? undefined : payItems.find((i) => !settled.includes(i.status) && i.status !== 'CashMismatch')
 
   return (
     <Screen back title={t('detail.title', { number: b.bookingNumber })}
@@ -88,6 +99,10 @@ function BookingDetail() {
         <NextStep booking={b} timeline={items} />
         {b.status === 'WorkSubmitted' && b.allowedActions.includes('confirm-completion') && (
           <Button label={t('detail.checkAndConfirm')} onPress={() => go('check')} testID="check-work" />
+        )}
+        {owed && (
+          <Button testID="go-pay" onPress={() => go('pay')} label={owed.method === 'Cash' ? t('pay.seeCash')
+            : t(owed.purpose === 'CancellationFee' ? 'pay.payFee' : 'pay.payNow', { money: formatMoney(owed.amountDue, lang) })} />
         )}
         {pendingPrices > 0 && <Button label={t('detail.reviewPrice')} onPress={() => go('prices')} testID="review-price" />}
         {(quotes.data?.items.length ?? 0) > 0 && pendingPrices === 0 && (
@@ -155,6 +170,24 @@ function BookingDetail() {
         <AppText variant="small" tone="muted">{t('service.payAfter')}</AppText>
       </Section>
 
+      {payItems.length > 0 && (
+        <Section title={t('pay.cardTitle')} testID="payments">
+          {payItems.map((item) => (
+            <View key={item.paymentPublicId} style={styles.payment}>
+              <View style={styles.header}>
+                <PaymentChip status={item.status} />
+                <AppText style={{ flex: 1 }}>{t(`payPurpose.${item.purpose}`)}: {formatMoney(item.amountDue, lang)}</AppText>
+              </View>
+              {item.receiptAvailable && (
+                <Button variant="link" label={t('pay.viewReceipt')}
+                  onPress={() => router.push({ pathname: '/booking/[bookingId]/receipt', params: { bookingId: b.publicId, paymentId: item.paymentPublicId } })} />
+              )}
+            </View>
+          ))}
+          <Button variant="link" label={t('pay.details')} onPress={() => go('pay')} />
+        </Section>
+      )}
+
       <Section title={t('detail.timeline')}>
         {timeline.isPending ? <LoadingState /> : <Timeline items={items} />}
       </Section>
@@ -182,4 +215,5 @@ function BookingDetail() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space[3], marginTop: -space[2] },
   footer: { gap: space[2] },
+  payment: { gap: space[1] },
 })

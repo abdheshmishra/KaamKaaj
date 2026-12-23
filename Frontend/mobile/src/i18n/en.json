@@ -12,7 +12,8 @@
     "jobs": "Jobs",
     "providerBadge": "Provider",
     "profile": "Profile",
-    "messages": "Messages"
+    "messages": "Messages",
+    "earnings": "Earnings"
   },
   "language": {
     "label": "Language",
@@ -98,7 +99,8 @@
       "RANGE_TOO_LONG": "Up to 30 days at a time.",
       "PIN_OUTSIDE_NEPAL": "This place is outside Nepal. Move the pin to the address.",
       "PIN_INCOMPLETE": "Place the pin again."
-    }
+    },
+    "paymentPending": "We're still checking an online payment you started. Please wait a few minutes and try again."
   },
   "status": {
     "restrictedBlocked": "Not available while your account is restricted.",
@@ -320,9 +322,16 @@
       "updatingJob": "Updating the job…",
       "sendingQuote": "Sending your quote…",
       "switching": "Switching…",
-      "keepOpen": "Please keep the app open."
+      "keepOpen": "Please keep the app open.",
+      "openingPayment": "Opening the payment page…"
     },
-    "loadingMore": "Loading more…"
+    "loadingMore": "Loading more…",
+    "pay": {
+      "useWebsite": "This payment company opens on the website for now. Please pay on the website or in cash."
+    },
+    "receipt": {
+      "share": "Share receipt"
+    }
   },
   "bookings": {
     "title": "My bookings",
@@ -703,7 +712,10 @@
     "confirm": "Confirm work is complete",
     "sure": "Confirm the work is complete? Total {{money}}.",
     "orCode": "Or read this code to {{name}}",
-    "changed": "This booking changed. It no longer waits for your check."
+    "changed": "This booking changed. It no longer waits for your check.",
+    "payOnlineNext": "Next you'll pay online. Nothing is charged before you confirm.",
+    "cashNotRecorded": "{{name}} hasn't recorded the cash yet. You'll confirm the amount after they do.",
+    "sureWithCash": "Confirm the work is complete and that you paid {{money}} in cash?"
   },
   "report": {
     "title": "Report a problem",
@@ -1228,7 +1240,8 @@
       "flagged": "Your company admin has been asked to send a price for the extra work.",
       "changed": "This job has moved on. The page now shows where it is.",
       "assigned": "Team member chosen. They have been told.",
-      "reassigned": "Job moved to the new team member. Both have been told."
+      "reassigned": "Job moved to the new team member. Both have been told.",
+      "cashRecorded": "Cash recorded. The customer will confirm the amount."
     },
     "step": {
       "title": "Next step",
@@ -1877,5 +1890,231 @@
     "appBlocked": "Location is turned off for this app. You can turn it on in Settings, or save without a pin.",
     "appFailed": "We couldn't find your location. Try again outdoors, or save without a pin.",
     "openSettings": "Open Settings"
+  },
+  "pay": {
+    "title": "Payment",
+    "titleFee": "Pay visit fee",
+    "paused": "Payment actions are paused while your reported problem is reviewed.",
+    "checking": "We're confirming your payment…",
+    "checkAgain": "Check again",
+    "notYet": "You pay after the work is done and you confirm it.",
+    "nothing": "Nothing to pay.",
+    "otherReceipt": "Receipt for {{money}}",
+    "amountDue": "Amount due",
+    "amountPaid": "Amount paid",
+    "total": "Total",
+    "paidAt": "Paid {{time}}",
+    "viewReceipt": "View receipt",
+    "mismatch": "The amounts recorded are different. We'll review this. Nobody is penalised automatically.",
+    "howToPay": "How do you want to pay?",
+    "online": "Pay online",
+    "cashTo": "Pay cash to {{name}}",
+    "stillChecking": "Still checking. We'll tell you when it's confirmed.",
+    "notConfirmed": "Payment not confirmed. You can try again or pay in cash instead.",
+    "contactSupport": "If money left your account, contact support with reference {{ref}}.",
+    "tryAgain": "Try again",
+    "payOnline": "Pay {{money}} online",
+    "cashInstead": "Pay in cash instead",
+    "onlineNote": "You pay on the payment company's page. We never see your card or wallet details.",
+    "offline": "You're offline. Paying and confirming need internet.",
+    "payCash": "Pay {{money}} in cash to {{name}}.",
+    "waitingRecord": "Waiting for {{name}} to record the payment.",
+    "recorded": "{{name}} recorded {{money}} received. Is this right?",
+    "sureCash": "Confirm you paid {{money}} in cash?",
+    "confirmAmount": "Confirm amount",
+    "youPaid": "Amount you paid",
+    "amountInvalid": "Enter an amount in rupees, like 1500.",
+    "yesPaid": "Yes, I paid {{money}}",
+    "paidDifferent": "No, I paid a different amount",
+    "rs": "Rs.",
+    "seeCash": "See cash payment",
+    "payFee": "Pay visit fee {{money}}",
+    "payNow": "Pay {{money}}",
+    "cardTitle": "Payment",
+    "details": "Payment details"
+  },
+  "payStatus": {
+    "Pending": "Unpaid",
+    "Paid": "Paid",
+    "Failed": "Not confirmed",
+    "CashMismatch": "Being reviewed",
+    "Refunded": "Refunded",
+    "PartiallyRefunded": "Partly refunded"
+  },
+  "payPurpose": {
+    "BookingPayment": "Job payment",
+    "CancellationFee": "Visit fee",
+    "InspectionFee": "Inspection fee"
+  },
+  "receipt": {
+    "title": "Receipt",
+    "notYet": "Your receipt will be ready after the payment is recorded.",
+    "goToPayment": "Go to payment",
+    "paid": "Payment received. Thank you!",
+    "print": "Print or save as PDF",
+    "document": "Payment receipt",
+    "booking": "Booking",
+    "issued": "Issued",
+    "customer": "Customer",
+    "provider": "Provider",
+    "regNo": "Reg. no. {{no}}",
+    "pan": "PAN {{no}}",
+    "service": "Service",
+    "area": "Area",
+    "method": "Paid by",
+    "cash": "Cash",
+    "online": "Online ({{provider}})",
+    "status": "Status",
+    "paidAt": "Paid at",
+    "reference": "Transaction reference",
+    "refunds": "Refunds",
+    "notTaxInvoice": "This is a payment receipt, not a tax invoice."
+  },
+  "refundStatus": {
+    "Requested": "Refund requested",
+    "Approved": "Refund approved",
+    "Processed": "Refunded",
+    "Failed": "Refund failed",
+    "Declined": "Refund declined"
+  },
+  "cash": {
+    "youRecorded": "You recorded {{money}} received.",
+    "mismatch": "The customer confirmed {{money}}. Our team will review. Nobody is penalised automatically.",
+    "awaitingCustomer": "Waiting for the customer to confirm the amount.",
+    "recordFee": "Record visit fee received",
+    "record": "Record cash",
+    "backToJob": "Back to the job",
+    "title": "Cash received",
+    "titleFee": "Visit fee received",
+    "already": "Already recorded: {{money}}.",
+    "notNow": "There is no cash to record on this job right now.",
+    "theCustomer": "the customer",
+    "due": "Amount due {{money}}",
+    "sure": "Record {{money}} received from {{name}}?",
+    "differs": "Different from the amount due ({{money}}). Our team will check the difference.",
+    "received": "Amount received",
+    "feeNote": "Recording this clears the customer's unpaid fee.",
+    "jobNote": "The customer confirms this amount when they confirm completion. Differences are checked by our team.",
+    "commissionNote": "Commission on cash jobs ({{percent}}%) is added to what you owe.",
+    "offline": "Money actions need internet."
+  },
+  "money": {
+    "title": "Earnings",
+    "companyTitle": "Earnings & reports",
+    "companyManages": "Your company manages earnings and payouts.",
+    "payoutDetails": "Payout details",
+    "period": "Period",
+    "periods": {
+      "thisWeek": "This week",
+      "lastWeek": "Last week",
+      "thisMonth": "This month",
+      "custom": "Custom"
+    },
+    "from": "From",
+    "to": "To",
+    "rangeInvalid": "Choose a start date before the end date.",
+    "bookingsTab": "Bookings",
+    "reportsTab": "Reports",
+    "jobsByMember": "Jobs completed by member",
+    "noJobs": "No jobs completed in this period.",
+    "unassigned": "Not assigned",
+    "cancellations": "Cancelled by the company",
+    "rating": "Average rating",
+    "acceptTime": "Typical time to accept",
+    "minutes": "{{n}} min",
+    "gross": "Gross",
+    "commission": "Commission",
+    "net": "Net",
+    "cashOwed": "Cash commission owed",
+    "seeDetails": "See details",
+    "nextPayout": "Next payout {{date}}",
+    "held": "{{money}} on hold",
+    "account": {
+      "PendingReview": "Payout account being checked",
+      "Missing": "Add a payout account",
+      "Active": "Payout account ready"
+    },
+    "empty": "No earnings in this period.",
+    "disputePaused": "Payout for a job with a reported problem is paused until the problem is resolved.",
+    "col": {
+      "date": "Date",
+      "job": "Job",
+      "member": "Member",
+      "method": "Method",
+      "payment": "Payment",
+      "payout": "Payout"
+    },
+    "method": {
+      "Cash": "Cash",
+      "Online": "Online"
+    },
+    "refundRecovered": "Refund recovered from payout"
+  },
+  "payoutStatus": {
+    "Pending": "Next payout",
+    "IncludedInPayout": "Paid out {{date}}",
+    "OnHoldDispute": "On hold — problem reported",
+    "OnHoldAccountReview": "On hold — account check",
+    "CommissionOwed": "Commission owed",
+    "Settled": "Commission settled"
+  },
+  "payouts": {
+    "title": "Payout details",
+    "backToEarnings": "Back to earnings",
+    "account": "Payout account",
+    "noAccount": "Add a payout account to receive weekly payouts.",
+    "rejected": "The account {{last}} was not accepted.",
+    "newAccount": "New account",
+    "reviewKeepsOld": "We're checking the new account. Payouts keep going to your current account until then.",
+    "reviewHolds": "We're checking this account. Payouts are held until it's checked.",
+    "change": "Change account",
+    "add": "Add payout account",
+    "accountStatus": {
+      "Active": "In use",
+      "PendingReview": "Being checked",
+      "Replaced": "Replaced",
+      "Rejected": "Not accepted"
+    },
+    "nameMismatch": "The holder name is different from your verified name. Our team will check it.",
+    "weeklyNote": "Payouts are sent weekly (Friday) to this account. Type the details yourself.",
+    "holder": "Account holder name",
+    "holderHelp": "As written at the bank.",
+    "bank": "Bank name",
+    "branch": "Branch (optional)",
+    "number": "Account number",
+    "required": "This is required.",
+    "numberInvalid": "Enter 6 to 20 digits.",
+    "sure": "Save payout account ending {{last}}? Future payouts go to this account.",
+    "save": "Save account",
+    "owedTitle": "Commission owed on cash jobs",
+    "owedNote": "Deducted from your online earnings or settled weekly.",
+    "noOwed": "No commission owed.",
+    "settlements": "Settlements",
+    "settledBy": {
+      "DeductedFromPayout": "Taken from payout",
+      "BankTransfer": "Bank transfer",
+      "Wallet": "Wallet",
+      "CashAtOffice": "Paid at office"
+    },
+    "history": "Payout history",
+    "none": "No payouts yet.",
+    "week": "{{from}} – {{to}}",
+    "status": {
+      "Pending": "Being prepared",
+      "Held": "On hold",
+      "Paid": "Paid",
+      "Failed": "Failed — sent again next week"
+    },
+    "gross": "Online earnings",
+    "cashDeducted": "Cash commission taken off",
+    "refundDeducted": "Refunds recovered",
+    "netPaid": "Net paid",
+    "hold": {
+      "NoPayoutAccount": "On hold: add a payout account.",
+      "AccountUnderReview": "On hold: your account is being checked.",
+      "OpenDispute": "On hold: a problem was reported on a job."
+    },
+    "reference": "Reference {{ref}}",
+    "included": "Bookings in this payout"
   }
 }

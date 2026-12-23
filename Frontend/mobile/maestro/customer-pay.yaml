@@ -1,0 +1,48 @@
+# Step 9.8: the customer checks the handed-in work, confirms it and pays online. The payment company's page (the
+# development test gateway) opens in the phone's browser; its "Pay" button sends the phone back into the app, which
+# asks the server to check the payment and then shows the receipt.
+# Needs: BOOKING_ID (an online-payment booking with the work handed in).
+appId: np.workermarketplace.customer
+---
+- openLink: workermarketplace://booking/${BOOKING_ID}/check
+- extendedWaitUntil:
+    visible:
+      id: "confirm-work"
+    timeout: 30000
+- assertVisible: "Next you'll pay online. Nothing is charged before you confirm."
+- runFlow: dismiss-dev-warning.yaml
+- scrollUntilVisible:
+    element:
+      id: "confirm-work"
+- tapOn:
+    id: "confirm-work"
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    visible:
+      id: "pay-online"
+    timeout: 20000
+- assertVisible:
+    id: "amount-due"
+- takeScreenshot: out/pay-1-due
+- tapOn:
+    id: "pay-online"
+# The phone's browser shows the test payment page.
+- extendedWaitUntil:
+    visible: "Test payment"
+    timeout: 30000
+# A fresh emulator's Chrome may first ask about its notifications: decline.
+- runFlow:
+    when:
+      visible: "No thanks"
+    commands:
+      - tapOn: "No thanks"
+- takeScreenshot: out/pay-2-gateway
+- tapOn: "Pay Rs .*"
+# Back in the app: the server confirms the payment, then the receipt.
+- extendedWaitUntil:
+    visible: "Payment received. Thank you!"
+    timeout: 30000
+- assertVisible:
+    id: "receipt-number"
+- takeScreenshot: out/pay-3-receipt
