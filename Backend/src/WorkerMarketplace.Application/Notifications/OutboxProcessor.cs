@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -14,6 +15,8 @@ namespace WorkerMarketplace.Application.Notifications;
 /// live updates for open screens go out last (D-097). A
 /// failure leaves the event to be tried again later, with growing waits; after the last try it is marked Dead.
 /// The business change itself was saved long before, so a retry never repeats it.
+/// Critical notifications also get an SMS (D-101): its own outbox row (channel <c>Sms</c>), saved with the
+/// notification and sent and retried on its own, so a slow gateway never holds up the push or live updates.
 /// </summary>
 public sealed partial class OutboxProcessor(
     IAppDbContext db,
@@ -22,16 +25,24 @@ public sealed partial class OutboxProcessor(
     Chat.ChatNotifications chatNotifications,
     Realtime.LiveEvents liveEvents,
     DeviceTokenService devices,
+    ISmsSender sms,
     IOptions<NotificationOptions> options,
     ILogger<OutboxProcessor> logger)
 {
     /// <summary>Handles the events that are due now; returns how many were handled (sent or not).</summary>
     public async Task<int> ProcessDueAsync(CancellationToken ct)
     {
+        // Events first; then SMS rows, including those the events just queued, so a text goes out in the same round.
+        var handled = await ProcessDueAsync(smsRows: false, ct).ConfigureAwait(false);
+        return handled + await ProcessDueAsync(smsRows: true, ct).ConfigureAwait(false);
+    }
+
+    private async Task<int> ProcessDueAsync(bool smsRows, CancellationToken ct)
+    {
         var settings = options.Value;
         var now = clock.UtcNow.UtcDateTime;
         var due = await db.Set<OutboxMessage>().AsNoTracking()
-            .Where(m => m.Channel == null
+            .Where(m => (smsRows ? m.Channel == OutboxChannel.Sms : m.Channel == null)
                         && (m.Status == OutboxStatus.Pending || m.Status == OutboxStatus.Failed
                             || m.Status == OutboxStatus.Processing)
                         && m.NextAttemptAt <= now)
@@ -65,6 +76,14 @@ public sealed partial class OutboxProcessor(
         try
         {
             var message = await db.Set<OutboxMessage>().FirstAsync(m => m.Id == messageId, ct).ConfigureAwait(false);
+            if (message.Channel == OutboxChannel.Sms)
+            {
+                await SendSmsAsync(message, ct).ConfigureAwait(false);
+                MarkSent(message);
+                await db.SaveChangesAsync(ct).ConfigureAwait(false);
+                return;
+            }
+
             var alreadyWritten = await db.Set<Notification>().AnyAsync(n => n.OutboxMessageId == messageId, ct)
                 .ConfigureAwait(false);
             if (!alreadyWritten)
@@ -76,6 +95,7 @@ public sealed partial class OutboxProcessor(
                 }
 
                 db.Set<Notification>().AddRange(planned);
+                QueueSms(planned);
                 await db.SaveChangesAsync(ct).ConfigureAwait(false);
             }
 
@@ -94,9 +114,7 @@ public sealed partial class OutboxProcessor(
                 .ToListAsync(ct).ConfigureAwait(false);
             await liveEvents.PublishAsync(message, all, ct).ConfigureAwait(false);
 
-            message.Status = OutboxStatus.Sent;
-            message.ProcessedAt = clock.UtcNow.UtcDateTime;
-            message.LastError = null;
+            MarkSent(message);
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
         }
         catch (Exception error) when (error is not OperationCanceledException)
@@ -105,6 +123,64 @@ public sealed partial class OutboxProcessor(
             await RecordFailureAsync(messageId, error, ct).ConfigureAwait(false);
         }
     }
+
+    private void MarkSent(OutboxMessage message)
+    {
+        message.Status = OutboxStatus.Sent;
+        message.ProcessedAt = clock.UtcNow.UtcDateTime;
+        message.LastError = null;
+    }
+
+    /// <summary>One SMS row per critical notification, in the same save, so a retried event never adds a second.</summary>
+    private void QueueSms(IEnumerable<Notification> planned)
+    {
+        if (!options.Value.CriticalSms || !sms.IsConfigured)
+        {
+            return;
+        }
+
+        foreach (var notification in planned.Where(n => NotificationCatalog.SmsTypes.Contains(n.Type)))
+        {
+            db.Set<OutboxMessage>().Add(new OutboxMessage
+            {
+                MessageType = SmsMessageType,
+                Channel = OutboxChannel.Sms,
+                PayloadJson = JsonSerializer.Serialize(new { notificationId = notification.PublicId }),
+                IdempotencyKey = $"sms:{notification.PublicId}",
+                NextAttemptAt = clock.UtcNow.UtcDateTime,
+            });
+        }
+    }
+
+    /// <summary>
+    /// The notification's own short text in the person's language, which is lock-screen safe: first name and service,
+    /// never codes, addresses, amounts or chat text (API §10.0). Nobody to send to (no phone, account removed) → done.
+    /// </summary>
+    private async Task SendSmsAsync(OutboxMessage message, CancellationToken ct)
+    {
+        using var payload = JsonDocument.Parse(message.PayloadJson);
+        var notificationId = payload.RootElement.GetProperty("notificationId").GetGuid();
+        var target = await db.Set<Notification>().AsNoTracking()
+            .Where(n => n.PublicId == notificationId)
+            .Join(db.Set<User>(), n => n.UserId, u => u.Id,
+                (n, u) => new { n.Body, u.PhoneNumber, u.AnonymisedAt })
+            .FirstOrDefaultAsync(ct).ConfigureAwait(false);
+        if (target is null || target.PhoneNumber is null || target.AnonymisedAt is not null)
+        {
+            LogSmsSkipped(message.Id);
+            return;
+        }
+
+        await sms.SendAsync(target.PhoneNumber, SmsText(target.Body), ct).ConfigureAwait(false);
+    }
+
+    /// <summary>"Worker Marketplace: {body}" — the name first so people know who it is from.</summary>
+    public static string SmsText(string body) => $"{SmsSenderName}: {body}";
+
+    /// <summary>Outbox type of an SMS row.</summary>
+    public const string SmsMessageType = "sms.notification";
+
+    private const string SmsSenderName = "Worker Marketplace";
 
     private async Task DeliverAsync(Notification notification, CancellationToken ct)
     {
@@ -158,6 +234,9 @@ public sealed partial class OutboxProcessor(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Event {MessageId} ({Type}) given up after {Attempts} tries")]
     private partial void LogDead(Exception error, long messageId, string type, int attempts);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "SMS {MessageId} not sent: nobody to send it to")]
+    private partial void LogSmsSkipped(long messageId);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Push for notification {NotificationId} had errors: {Errors}")]
     private partial void LogPushErrors(long notificationId, string errors);

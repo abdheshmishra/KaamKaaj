@@ -194,6 +194,13 @@ internal static class NotificationCatalog
 
     public static EventRule? For(string messageType) => Rules.GetValueOrDefault(messageType);
 
+    /// <summary>
+    /// Notification types that also go by SMS (FR-NOT-002, D-101): the booking was accepted, cancelled (the person who
+    /// cancelled is never told), the worker is on the way, a problem was reported. Kept short because every SMS costs.
+    /// </summary>
+    public static readonly IReadOnlySet<string> SmsTypes =
+        new HashSet<string>(["booking.accepted", "booking.cancelled", "booking.en-route", "booking.disputed"], StringComparer.Ordinal);
+
     /// <summary>Every rule, for tests.</summary>
     internal static IReadOnlyDictionary<string, EventRule> All => Rules;
 

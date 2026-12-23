@@ -7,4 +7,7 @@ namespace WorkerMarketplace.Application.Abstractions;
 public interface ISmsSender
 {
     Task SendAsync(string phoneNumberE164, string message, CancellationToken cancellationToken);
+
+    /// <summary>False when no gateway is set up: alerts by SMS are then not queued at all (D-101).</summary>
+    bool IsConfigured => true;
 }

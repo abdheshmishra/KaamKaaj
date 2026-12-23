@@ -11,8 +11,20 @@ public sealed partial class CapturingSms : ISmsSender
 
     public IEnumerable<string> AllText => _messages.Select(m => m.Message);
 
+    /// <summary>Every message so far, oldest first.</summary>
+    public IReadOnlyList<(string Phone, string Message)> All => [.. _messages];
+
+    /// <summary>The next this many sends fail, as a gateway that is down would.</summary>
+    public int FailNext { get; set; }
+
     public Task SendAsync(string phoneNumberE164, string message, CancellationToken cancellationToken)
     {
+        if (FailNext > 0)
+        {
+            FailNext--;
+            throw new HttpRequestException("SMS gateway down (test)");
+        }
+
         _messages.Enqueue((phoneNumberE164, message));
         return Task.CompletedTask;
     }

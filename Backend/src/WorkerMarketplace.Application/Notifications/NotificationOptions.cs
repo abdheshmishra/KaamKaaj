@@ -19,4 +19,7 @@ public sealed class NotificationOptions
 
     /// <summary>Seconds an event stays claimed; one left in "Processing" longer (a crash) is tried again.</summary>
     public int ClaimSeconds { get; set; } = 120;
+
+    /// <summary>Also send the critical notifications (<see cref="NotificationCatalog.SmsTypes"/>) by SMS (D-101).</summary>
+    public bool CriticalSms { get; set; } = true;
 }
