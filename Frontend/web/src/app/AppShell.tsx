@@ -14,11 +14,13 @@ const tabs: Record<Mode, readonly { to: string; key: string; end: boolean }[]> =
   customer: [
     { to: '/', key: 'nav.home', end: true },
     { to: '/bookings', key: 'nav.bookings', end: false },
+    { to: '/messages', key: 'nav.messages', end: false },
     { to: '/account', key: 'nav.account', end: false },
   ],
   provider: [
     { to: '/work', key: 'nav.workHome', end: true },
     { to: '/work/jobs', key: 'nav.jobs', end: false },
+    { to: '/work/messages', key: 'nav.messages', end: false },
     { to: '/work/profile', key: 'nav.profile', end: false },
     { to: '/work/account', key: 'nav.account', end: false },
   ],

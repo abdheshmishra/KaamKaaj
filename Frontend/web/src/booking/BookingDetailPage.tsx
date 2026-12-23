@@ -162,6 +162,9 @@ export function BookingDetailPage() {
       </section>
 
       <div className={styles.footer}>
+        {b.status !== 'Requested' && (
+          <Link className={buttonClass('secondary')} to={`/bookings/${b.publicId}/chat`}>{t('chat.open')}</Link>
+        )}
         {canCancel && (online
           ? <Link className={buttonClass('secondary')} to={`/bookings/${b.publicId}/cancel`}>{t('detail.cancel')}</Link>
           : <p className={formStyles.helper}>{t('service.offline')}</p>)}

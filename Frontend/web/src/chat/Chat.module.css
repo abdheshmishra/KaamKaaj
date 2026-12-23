@@ -1,0 +1,68 @@
+/* Booking chat (C-26 / P-13) and the messages list (C-29). */
+.page { display: grid; gap: var(--space-3); max-width: 760px; }
+.title { margin: 0; }
+.muted { margin: 0; color: var(--color-text-muted); font: var(--font-caption); }
+.thread {
+  background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  padding: var(--space-4); max-height: min(62vh, 640px); overflow-y: auto;
+}
+.older { display: flex; justify-content: center; margin-bottom: var(--space-3); }
+.empty { text-align: center; color: var(--color-text-muted); margin: var(--space-6) 0; }
+.messages { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.day { justify-self: center; margin: var(--space-3) 0 var(--space-1); }
+.day span {
+  font: var(--font-caption); color: var(--color-text-muted); background: var(--color-surface);
+  border: 1px solid var(--color-border); border-radius: var(--radius-full); padding: 2px var(--space-3);
+}
+.bubble {
+  max-width: min(78%, 520px); padding: var(--space-2) var(--space-3); border-radius: 18px;
+  box-shadow: var(--elevation-1); display: grid; gap: var(--space-1);
+}
+.bubble p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.theirs { justify-self: start; background: var(--color-surface); border-bottom-left-radius: 6px; }
+.mine {
+  justify-self: end; background: var(--color-primary); color: var(--color-on-primary, #fff);
+  border-bottom-right-radius: 6px;
+}
+.mine .meta, .mine .linkButton { color: inherit; opacity: 0.85; }
+.pending { opacity: 0.75; }
+.meta { font: var(--font-caption); color: var(--color-text-muted); }
+.photo { display: block; max-width: 100%; max-height: 260px; border-radius: 12px; }
+.linkButton {
+  background: none; border: 0; padding: 0; font: inherit; color: var(--color-primary); text-decoration: underline;
+  cursor: pointer;
+}
+.report {
+  margin-top: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-bg);
+  color: var(--color-text); display: grid; gap: var(--space-2);
+}
+.composer {
+  display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-lg);
+  background: var(--color-surface); border: 1px solid var(--color-border);
+}
+
+/* Messages list */
+.list { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.row {
+  display: grid; grid-template-columns: 44px 1fr auto; gap: var(--space-3); align-items: center;
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface);
+  border: 1px solid var(--color-border); color: inherit; text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.row:hover { border-color: var(--color-primary); box-shadow: var(--elevation-1); }
+.avatar {
+  width: 44px; height: 44px; border-radius: var(--radius-full); display: inline-flex; align-items: center;
+  justify-content: center; background: var(--color-primary-subtle); color: var(--color-primary); font-weight: 700;
+}
+.name { margin: 0; font-weight: 600; }
+.preview { margin: 0; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.unreadRow .preview { color: var(--color-text); font-weight: 600; }
+.side { display: grid; justify-items: end; gap: var(--space-1); }
+.count {
+  min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--radius-full); background: var(--color-accent);
+  color: #1f1300; font: var(--font-caption); font-weight: 700; line-height: 22px; text-align: center;
+}
+.tag {
+  font: var(--font-caption); color: var(--color-text-muted); border: 1px solid var(--color-border);
+  border-radius: var(--radius-full); padding: 0 var(--space-2);
+}

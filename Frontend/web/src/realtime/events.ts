@@ -8,7 +8,7 @@ export function keysFor(name: string, payload: Record<string, unknown>): QueryKe
   const id = (field: string) => (typeof payload[field] === 'string' ? (payload[field] as string) : null)
   const bookingId = id('bookingId')
   const booking = (b: string | null): QueryKey[] => b === null ? [] : [
-    ['booking', b], ['booking-timeline', b], ['booking-quotes', b], ['cancel-preview', b], ['work', 'job', b],
+    ['booking', b], ['booking-timeline', b], ['booking-quotes', b], ['cancel-preview', b], ['work', 'job', b], ['chat', b],
   ]
   const lists: QueryKey[] = [['bookings'], ['work', 'jobs'], ['work', 'duty']]
   const request = (r: string | null): QueryKey[] => r === null ? [['job-requests']] : [
@@ -40,7 +40,14 @@ export function keysFor(name: string, payload: Record<string, unknown>): QueryKe
     case 'OtpIssued':
       return bookingId === null ? [] : [['booking-code', bookingId], ['booking', bookingId]]
     case 'NotificationCreated':
+    case 'NotificationsRead':
       return [['notifications']]
+    case 'MessageCreated':
+      return bookingId === null ? [['chat-threads']] : [['chat', bookingId], ['chat-threads']]
+    case 'MessagesRead':
+      return bookingId === null ? [] : [['chat', bookingId], ['chat-threads']]
+    case 'ChatStateChanged':
+      return bookingId === null ? [] : [['chat', bookingId], ['chat-threads'], ['booking', bookingId], ['work', 'job', bookingId]]
     default:
       return []
   }

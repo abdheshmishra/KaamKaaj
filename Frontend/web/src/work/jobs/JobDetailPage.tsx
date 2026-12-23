@@ -247,6 +247,12 @@ function JobDetail({ bookingId }: { bookingId: string }) {
         </details>
       )}
 
+      {b.status !== 'Requested' && (
+        <div className={styles.actions}>
+          <Link className={buttonClass('secondary')} to={`/work/jobs/${bookingId}/chat`}>{t('chat.open')}</Link>
+        </div>
+      )}
+
       <nav className={styles.menu} aria-label={t('jobs.moreActions')}>
         {can('cancel') && <Link to={`/work/jobs/${bookingId}/cancel`}>{t('jobs.cancel.link')}</Link>}
         {can('report-problem') && <Link to={`/work/jobs/${bookingId}/report`}>{t('jobs.report.link')}</Link>}

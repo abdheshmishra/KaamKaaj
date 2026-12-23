@@ -17,7 +17,7 @@ const types = ['image/jpeg', 'image/png', 'image/webp']
 export function PhotoPicker({ photos, onChange, purpose, max = 5, label }: {
   photos: PickedPhoto[]
   onChange: (update: (photos: PickedPhoto[]) => PickedPhoto[]) => void
-  purpose: 'BookingPhoto' | 'CaseEvidence' | 'WorkEvidence'
+  purpose: 'BookingPhoto' | 'CaseEvidence' | 'WorkEvidence' | 'ChatPhoto'
   max?: number
   label: string
 }) {
@@ -65,7 +65,9 @@ export function PhotoPicker({ photos, onChange, purpose, max = 5, label }: {
   return (
     <div className={formStyles.field}>
       <span className={formStyles.label}>{label}</span>
-      <span className={formStyles.helper}>{t('photos.helper', { max: localDigits(max, i18n.language), mb: localDigits(8, i18n.language) })}</span>
+      <span className={formStyles.helper}>{max === 1
+        ? t('photos.helperOne', { mb: localDigits(8, i18n.language) })
+        : t('photos.helper', { max: localDigits(max, i18n.language), mb: localDigits(8, i18n.language) })}</span>
       {photos.length > 0 && (
         <ul className={styles.list}>
           {photos.map((p) => (

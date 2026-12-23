@@ -134,7 +134,7 @@ export const bookingsApi = {
   code: (id: string, purpose: 'arrival' | 'completion') => api<BookingCode>(`/bookings/${id}/otp/${purpose}`),
   newCode: (id: string, purpose: 'arrival' | 'completion') =>
     api<BookingCode>(`/bookings/${id}/otp/${purpose}/regenerate`, { method: 'POST', idempotencyKey: newIdempotencyKey() }),
-  upload: (file: Blob, name: string, purpose: 'BookingPhoto' | 'CaseEvidence' | 'KycDocument' | 'ProfilePhoto' | 'WorkEvidence') => {
+  upload: (file: Blob, name: string, purpose: 'BookingPhoto' | 'CaseEvidence' | 'KycDocument' | 'ProfilePhoto' | 'WorkEvidence' | 'ChatPhoto') => {
     const form = new FormData()
     form.append('purpose', purpose)
     form.append('file', file, name)

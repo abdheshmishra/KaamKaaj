@@ -23,7 +23,8 @@ export interface HubHandlers {
 export const eventNames = [
   'BookingStatusChanged', 'BookingAssignmentChanged', 'InboxItemAdded', 'InboxItemRemoved', 'JobRequestUpdated',
   'QuoteVersionSubmitted', 'QuoteVersionStatusChanged', 'InspectionOfferSubmitted', 'ExtraWorkFlagged',
-  'ReviewReceived', 'CaseUpdated', 'CaseMessageCreated', 'NotificationCreated', 'OtpIssued',
+  'ReviewReceived', 'CaseUpdated', 'CaseMessageCreated', 'NotificationCreated', 'NotificationsRead', 'OtpIssued',
+  'MessageCreated', 'MessagesRead', 'ChatStateChanged',
 ] as const
 
 export function createHub(accessToken: () => Promise<string>, handlers: HubHandlers): Hub {

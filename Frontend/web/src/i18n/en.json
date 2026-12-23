@@ -11,7 +11,8 @@
     "workHome": "Home",
     "jobs": "Jobs",
     "providerBadge": "Provider",
-    "profile": "Profile"
+    "profile": "Profile",
+    "messages": "Messages"
   },
   "language": {
     "label": "Language",
@@ -415,7 +416,8 @@
     "wrongType": "Use a JPG, PNG or WebP photo.",
     "tooBig": "This photo is larger than {{mb}} MB.",
     "waitForUploads": "Wait for the photos to finish uploading, or remove the failed ones.",
-    "signInFirst": "Sign in to add photos. You can add them on the next steps."
+    "signInFirst": "Sign in to add photos. You can add them on the next steps.",
+    "helperOne": "One photo, up to {{mb}} MB. It is made smaller before upload."
   },
   "confirm": {
     "title": "Review and send",
@@ -1789,5 +1791,47 @@
       "phone": "Alerts on your phone come from the app: allow notifications there.",
       "sms": "Important booking updates may also come by SMS."
     }
+  },
+  "chat": {
+    "title": "Chat",
+    "open": "Message",
+    "backToBooking": "Back to booking {{number}}",
+    "backToJob": "Back to job {{number}}",
+    "privacy": "Keep chats about this booking. Phone numbers are shared only when the visit is close. Never pay outside the app; if something feels wrong, report the message or contact support.",
+    "older": "Show older messages",
+    "empty": "No messages yet. Say hello to {{name}}.",
+    "sending": "Sending…",
+    "failed": "Not sent",
+    "retry": "Retry",
+    "seen": "Seen",
+    "report": "Report",
+    "reported": "Reported",
+    "photoAlt": "Photo in chat",
+    "loading": "Loading…",
+    "notOpen": "You can chat once {{name}} accepts the booking.",
+    "closed": "This chat is closed. You can still read it.",
+    "closedOn": "This chat closed on {{date}}. You can still read it.",
+    "reportWhy": "Why are you reporting this message?",
+    "reportNote": "Tell us more",
+    "reportKept": "The message stays in the chat and our team reviews it. The other person isn't told who reported it.",
+    "reportSend": "Send report",
+    "writeSomething": "Write a message or add a photo.",
+    "message": "Message",
+    "photo": "Photo (one)",
+    "send": "Send",
+    "offline": "You're offline. Your message is kept here; send it when you're back online.",
+    "listTitle": "Messages",
+    "listEmpty": "No chats yet. A chat opens when a provider accepts your booking.",
+    "listEmptyProvider": "No chats yet. A chat opens when you accept a job.",
+    "bookService": "Book a service",
+    "more": "Show more",
+    "photoPreview": "Photo",
+    "you": "You",
+    "readOnlyTag": "Closed",
+    "rowLabel_one": "{{name}}, {{service}}, {{count}} unread message",
+    "rowLabel_other": "{{name}}, {{service}}, {{count}} unread messages",
+    "rowLabel_zero": "{{name}}, {{service}}",
+    "signIn": "Sign in to see chats with your providers.",
+    "addPhoto": "Add a photo"
   }
 }
