@@ -24,7 +24,7 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 | 6 | Worker web and company portal | M07 | Phase 9 | DONE |
 | 7 | Mobile applications | M08 | Phase 10 | DONE (Android; iPhone waits for accounts, KI-034) |
 | 8 | Real-time, maps and notifications | M09 | Phase 11 | DONE |
-| 9 | Payments, ledger and reconciliation | M10 | Phase 12 | NOT STARTED |
+| 9 | Payments, ledger and reconciliation | M10 | Phase 12 | IN PROGRESS |
 | 10 | Admin, trust and support | M11 | Phase 13 | NOT STARTED |
 | 11 | QA, security and pilot launch | M12 | Phase 14 | NOT STARTED |
 
@@ -235,7 +235,12 @@ Original checklist:
 Exit: authorized real-time events · offline users see durable notifications · retries without duplicate actions · location scoped/consented/time-limited.
 - [x] Exit met — 2026-12-23, D-103 (two browsers live + chat + stranger refused; offline sign-in finds notifications; failed push retried once; pin asked on tap, refusal respected, shown to workers only in the contact window). Real push and SMS gateway wait for the owner's accounts (KI-034, OD-15).
 
-## Phase 9 — Payments, ledger and reconciliation  (2–4 weeks)
+## Phase 9 — Payments, ledger and reconciliation  (2–4 weeks) — IN PROGRESS
+Status: IN PROGRESS (started 2026-12-23). Step plan: D-104. Online payments use a test gateway until the owner chooses eSewa or Khalti (OD-03b); real money waits for the legal review (KI-038).
+- [ ] 9.1 Money tables and ledger. - [ ] 9.2 What is owed, and cash. - [ ] 9.3 Online payment flow. - [ ] 9.4 Provider and company money.
+- [ ] 9.5 Refunds and mismatches (admin API). - [ ] 9.6 Weekly payouts. - [ ] 9.7 Reconciliation. - [ ] 9.8 Website and apps. - [ ] 9.9 Real payment company (OD-03b). - [ ] 9.10 Exit check.
+
+Original checklist:
 - [ ] Payment/ledger/commission/refund/payout rules. - [ ] Cash collection + customer confirmation.
 - [ ] Merchant onboarding + sandbox. - [ ] Server-side verification, authenticated webhooks.
 - [ ] Idempotency, reconciliation, refunds, audit reports.

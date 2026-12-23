@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-23 (Phase 8 — real-time, maps and notifications DONE, exit D-103; Phase 9 — payments — next, step plan first)
+Last updated: 2026-12-23 (Phase 8 DONE, exit D-103; Phase 9 — payments, ledger and reconciliation — IN PROGRESS, plan D-104; step 9.1 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -187,6 +187,10 @@ Full truth: `PROJECT_CONTEXT.md`.
     live accept / travel, chat both ways with "Seen", stranger refused); Maestro on the emulator (chat both ways,
     notification list, pin refused then allowed). Fixed: the keyboard covered the bottom of app screens (`Screen`
     now uses `KeyboardAvoidingView`). Small leftovers: KI-037 (session 67).
+- Phase 9 — Payments, ledger and reconciliation: **IN PROGRESS** (started 2026-12-23; step plan D-104, steps 9.1–9.10:
+  money tables and ledger, what is owed and cash, online flow with a test gateway, provider money, refunds and
+  mismatches, weekly payouts, reconciliation, website and apps, real eSewa / Khalti once chosen (OD-03b), exit check).
+  No real money before the legal review (KI-038).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -230,10 +234,9 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Phase 9 (payments, ledger and reconciliation): write the step plan first as D-104 (ROADMAP Phase 9 list; exit:
-   duplicate callbacks don't duplicate the ledger, success only after the provider confirms, cash and online
-   reconcile, legal review before any fund-holding). A payment provider's sandbox needs the owner's merchant
-   account — plan cash and the ledger first. Both emulator builds now include `expo-location`; `bash maestro/run.sh`
+1. Step 9.1 (D-104): migration 021 with the `pay.*` tables and `prv.PayoutAccounts`, the ledger posting service
+   (balanced journals only, reversals) and the nightly balance check; tests for every posting in
+   API_PAYMENTS_ADMIN_SUPPORT §2 including its worked example. Both emulator builds now include `expo-location`; `bash maestro/run.sh`
    runs all app flows (7.7 + 8.8, about 25 minutes, run it alone). SMS alerts (8.6) land in `%TEMP%\WorkerMarketplace\dev-sms.txt` next to the codes. Live layers: when adding
    a hub event, add it to `eventNames` in `src/realtime/hub.ts` (web and mobile) as well as `events.ts` — the fake
    hub in tests does not check this list. The emulator has both development builds (`C:\wm`); they
@@ -253,10 +256,10 @@ Full truth: `PROJECT_CONTEXT.md`.
    +9779800000151; workers Sita +9779800000101, Hari +9779800000102, Maya +9779800000103; company "Sample Cleaners
    (sample)": admin Ramesh +9779800000111, members Bikash …112, Sunita …113, Gita …114; applicants …171, …172, …173.
    Dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour).
-2. Owner: look over D-067…D-100 (approved on your behalf); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7/8 now: the SMS gateway (OD-15), a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
+2. Owner: look over D-067…D-104 (approved on your behalf); for Phase 9: choose eSewa or Khalti and open a merchant / sandbox account (OD-03b), fee amounts (OD-04b), and arrange the legal review before real money (KI-038); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7/8 now: the SMS gateway (OD-15), a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then start Phase 9 by writing its step plan (D-104)."
+then continue Phase 9 with step 9.1 (money tables and ledger, D-104)."

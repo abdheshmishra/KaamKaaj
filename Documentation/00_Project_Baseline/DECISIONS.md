@@ -1679,3 +1679,83 @@ Why: D-095 step 8.7; FR-CUS-002, D-020, D-026.
 KI-034); a real SMS gateway (OD-15); production map tiles (KI-036).
 
 Why: D-095 step 8.8; ROADMAP Phase 8 exit.
+
+### D-104 | 2026-12-23 | ACCEPTED (owner handed approval to Claude, as D-068) — Phase 9 step plan: payments, ledger and reconciliation
+**Starting point (checked 2026-12-23).** Bookings already keep what money needs: the commission percent in force at
+booking time, the final amount, cash or online, the visit / inspection fee and any cancellation fee — but nothing is
+charged, recorded or paid out yet. The design is ready and approved: tables `pay.*` and `prv.PayoutAccounts`
+(SCHEMA_TABLES §7, §4), the 11 ledger postings L-1…L-11 with a worked example (API_PAYMENTS_ADMIN_SUPPORT §2), the
+customer / provider endpoints (§1, §3) and the admin money endpoints (§11 refunds, payments, payouts). None of these
+tables exist yet.
+
+**Rules kept (no change):** online payment only **after** the customer confirms completion, so the platform never
+holds money before the work (D-010, FR-PAY-005); a payment is Paid only after the server checks it with the payment
+company — a browser or app redirect is never trusted (FR-PAY-003); duplicate callbacks never make duplicate records
+(FR-PAY-004); every money movement is an append-only, balanced ledger journal, corrections are reversals
+(FR-PAY-007); commission only on job price and inspection fees, never on cancellation / visit fees (FR-PAY-018);
+fault-based refunds (FR-PAY-017); weekly payouts Friday–Thursday, accounts reviewed before the first payout
+(FR-PAY-020/022); admins never record payments, they resolve mismatches (FR-PAY-023).
+
+**Open items and how this plan handles them.**
+- *eSewa or Khalti (OD-03b)* needs the owner's merchant account. The online part is built behind one
+  `IPaymentGateway` (start, verify, check callback, refund, daily report). Development and tests use a **test
+  gateway** inside the API (a fake checkout page that can succeed, fail, be abandoned or change the amount — only in
+  Development). The real eSewa or Khalti adapter is one step (9.9) done once the owner chooses and has sandbox keys;
+  until then every other part is complete and tested.
+- *Inspection-fee timing and fee amounts (OD-04b):* amounts are the admin-set values already on each service; an
+  inspection fee is collected with the job payment at completion, or alone if the booking ends after inspection
+  (FR-PAY-025). No VAT; receipts are not tax invoices (OD-04).
+- *Legal review before any fund-holding (roadmap exit):* online money lands in the platform's merchant account until
+  the weekly payout. That is collecting for providers, which needs the legal review and an authorised payment
+  partner (PROJECT_CONTEXT, D-008) **before real money is taken**. Recorded as an owner gate (KNOWN_ISSUES); the code
+  never takes real money while only the test gateway exists.
+- *Receipts as PDF:* no PDF library is approved; receipts are JSON for the apps plus a printable website page (the
+  browser's "Save as PDF"). A PDF file can come later if needed.
+- *Admin screens* belong to Phase 10 (admin portal). This phase builds and tests the admin money **API**
+  (refunds, mismatches, payouts, settlements, account review); the screens follow in Phase 10.
+
+**New tools.** None. Payout account numbers are encrypted with .NET's built-in AES-GCM, key in `dotnet user-secrets`
+(`Payments:AccountKey`), only the last 4 digits stored in clear.
+
+**Steps.**
+- **9.1 Money tables and the ledger (server).** Migration 021: `pay.Payments`, `PaymentTransactions`,
+  `LedgerAccounts` (+ platform accounts), `LedgerEntries` (append-only trigger), `Commissions`, `Refunds`,
+  `PayoutRuns`, `Payouts`, `CashCommissionSettlements`, `ReconciliationExceptions`, `pay.ReceiptNumberSeq`,
+  `prv.PayoutAccounts`. One posting service that refuses an unbalanced journal, reversals that point at the lines
+  they undo, and a nightly check that flags any unbalanced journal. Tests: every L-row of §2 sums to zero, the worked
+  example, reversal + correction gives the corrected balance, the nightly check finds an injected bad journal.
+- **9.2 What is owed, and cash (server).** When a booking is Completed a Pending `BookingPayment` item, the
+  commission row and journal L-1 are written in the same save; a cancellation fee makes a `CancellationFee` item and
+  L-1v. `GET /bookings/{id}/payment`, `PUT /bookings/{id}/payment-method`, `POST …/cash/record` (provider, from
+  WorkSubmitted), `POST …/cash/confirm` (customer, when confirming completion) → Paid (L-3) or CashMismatch;
+  receipt numbers `RC-10001…`, `GET /bookings/{id}/receipt`; notifications `payment.*`; open dispute → 409.
+- **9.3 Online payment flow (server).** `IPaymentGateway` + test gateway; `POST /payments/initiate` (amount never
+  from the client), `POST /payments/{id}/verify`, `POST /payments/webhook/{provider}` (signature check, unique
+  provider reference); Paid only after verify (L-2); amount differs → not Paid + reconciliation exception; the
+  Failed rule (FR-PAY-024); "try again" and "pay in cash instead". Tests include the same callback ten times → one
+  journal, and a redirect saying "success" while verify says failed → not Paid.
+- **9.4 Provider and company money (server).** Earnings per booking (gross, commission, net, payment and payout
+  status), summary with commission owed, payouts and their bookings, payout account (encrypted, masked, PendingReview,
+  payouts held meanwhile), company earnings and simple reports.
+- **9.5 Refunds and mismatches (admin API).** Refund list / detail / approve / decline / record manual transfer, fault
+  rules L-6a / L-6c / L-6b / L-7, online refunds through the gateway; cash mismatch resolution (accepted amount,
+  L-11 re-basing); payment list / search / detail with transactions and ledger. Permission-checked and audited.
+- **9.6 Weekly payouts and settlements (admin API).** Prepare a Friday–Thursday run (Draft), approve, record each
+  transfer (L-9, cash commission deducted L-8), mark failed (L-11), close; disputed bookings and accounts under
+  review held; cash commission settlements (L-10); balances and per-provider statements; payout-account review.
+- **9.7 Reconciliation (server).** Daily job compares the platform's online payments with the gateway's report
+  (the test gateway gives one) and records MissingOnPlatform / MissingAtProvider / AmountMismatch / StatusMismatch;
+  cash mismatches listed too; admin list and resolve (§11).
+- **9.8 Website and apps.** Customer: what is owed on the booking, pay online (test gateway in development) with
+  "still checking" / "try again" / "pay in cash instead", cash amount confirmed with completion, receipts (printable
+  page on the website). Provider: record cash received, earnings, payouts, payout account. Both apps the same where
+  the screen exists (C-19, C-20, P-20, P-21).
+- **9.9 Real payment company (waits for OD-03b).** eSewa or Khalti adapter against its sandbox with the owner's test
+  keys (secrets in `dotnet user-secrets`), checked end to end. Skipped, and listed as not done, if the owner has not
+  chosen by the exit check.
+- **9.10 Exit check.** Backend tests; duplicate callbacks / verify / cash record don't duplicate the ledger; success
+  only after verification; a full week: cash and online bookings, a refund, a payout run, reconciliation with no
+  unexplained difference and every journal balanced; Playwright (pay, receipt, earnings) and Maestro (pay, cash,
+  earnings). The legal-review gate stays open for the owner.
+
+Why: ROADMAP Phase 9; FR-PAY-001…025, D-010, D-014; owner's hand-over of approvals (D-068).

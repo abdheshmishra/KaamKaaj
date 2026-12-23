@@ -4,6 +4,13 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-038 | 2026-12-23 | High (before real money) — Payments: owner decisions and the legal review (D-104)
+- Online money waits in the platform's merchant account until the weekly payout: collecting for providers. Before any
+  real money is taken: legal review and an authorised payment partner (PROJECT_CONTEXT, D-008, ROADMAP Phase 9 exit).
+- OD-03b: eSewa or Khalti, with the owner's merchant / sandbox account. Until then a test gateway (Development only).
+- OD-04b: fee amounts and whether a visit fee is refunded when the job goes ahead; VAT and tax invoices (OD-04).
+- How the platform actually sends weekly payouts (bank or wallet transfers by hand, recorded with a reference).
+
 ### KI-037 | 2026-12-23 | Low — Seen in the Phase 8 exit check (D-103)
 - The development builds of the apps show React Native's warning bar ("Open debugger to view warnings") on the chat
   and other screens; the warning itself was not read (no log on the emulator). Release builds don't show the bar,
