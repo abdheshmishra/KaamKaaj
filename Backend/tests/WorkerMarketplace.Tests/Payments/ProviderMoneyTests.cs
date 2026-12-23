@@ -109,6 +109,45 @@ public sealed class ProviderMoneyTests : IDisposable
             .Single(r => r.GetProperty("bookingPublicId").GetString() == online).GetProperty("payoutStatus").GetString());
     }
 
+    /// <summary>
+    /// A job finished late in the Nepal evening belongs to that Nepal day, whatever time zone the server itself runs in
+    /// (found in step 9.8: day edges without a UTC mark were shifted by the machine's own offset).
+    /// </summary>
+    [DatabaseFact]
+    public async Task A_job_finished_late_in_the_evening_counts_for_that_day()
+    {
+        _world = await BookingTestWorld.CreateAsync(_factory);
+        await _world.SetCommissionAsync(10);
+        var customer = await _world.CustomerAsync();
+        var worker = await _world.WorkerAsync();
+        var online = await CompletedJobAsync(customer, worker, "Online", "10:00");
+        var day = Today();
+        var lateEvening = DateTime.SpecifyKind(day.ToDateTime(new TimeOnly(23, 30)), DateTimeKind.Utc).AddHours(-5).AddMinutes(-45);
+        var nextMorning = lateEvening.AddHours(1); // 00:30 the next Nepal day
+        await _factory.WithDbAsync(async db =>
+        {
+            var booking = await db.Set<Booking>().SingleAsync(b => b.PublicId == Guid.Parse(online));
+            booking.CompletedAt = lateEvening;
+            await db.SaveChangesAsync();
+        });
+
+        var sameDay = await Json(await _client.Get(worker.Account, $"{Earnings}?from={day:yyyy-MM-dd}&to={day:yyyy-MM-dd}"));
+        var nextDay = await Json(await _client.Get(worker.Account, $"{Earnings}?from={day.AddDays(1):yyyy-MM-dd}&to={day.AddDays(1):yyyy-MM-dd}"));
+        Assert.Equal(1, sameDay.GetProperty("totalCount").GetInt32());
+        Assert.Equal(0, nextDay.GetProperty("totalCount").GetInt32());
+
+        await _factory.WithDbAsync(async db =>
+        {
+            var booking = await db.Set<Booking>().SingleAsync(b => b.PublicId == Guid.Parse(online));
+            booking.CompletedAt = nextMorning;
+            await db.SaveChangesAsync();
+        });
+        var movedSameDay = await Json(await _client.Get(worker.Account, $"{Earnings}?from={day:yyyy-MM-dd}&to={day:yyyy-MM-dd}"));
+        var movedNextDay = await Json(await _client.Get(worker.Account, $"{Earnings}?from={day.AddDays(1):yyyy-MM-dd}&to={day.AddDays(1):yyyy-MM-dd}"));
+        Assert.Equal(0, movedSameDay.GetProperty("totalCount").GetInt32());
+        Assert.Equal(1, movedNextDay.GetProperty("totalCount").GetInt32());
+    }
+
     [DatabaseFact]
     public async Task A_payout_lists_its_bookings_and_is_visible_only_to_its_provider()
     {

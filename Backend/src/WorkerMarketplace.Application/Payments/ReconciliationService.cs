@@ -6,6 +6,7 @@ using WorkerMarketplace.Application.Common;
 using WorkerMarketplace.Application.Discovery;
 using WorkerMarketplace.Application.Operations;
 using WorkerMarketplace.Application.Payments.Contracts;
+using WorkerMarketplace.Application.Providers;
 using WorkerMarketplace.Core.Bookings;
 using WorkerMarketplace.Core.Operations;
 using WorkerMarketplace.Core.Payments;
@@ -28,7 +29,6 @@ public sealed class ReconciliationService(
     IClock clock)
 {
     public const string RunAction = "reconciliation.run";
-    private static readonly TimeSpan NepalOffset = new(5, 45, 0);
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private static readonly PaymentStatus[] PaidStatuses =
@@ -54,7 +54,7 @@ public sealed class ReconciliationService(
             return await SummaryAsync(day, ct).ConfigureAwait(false);
         }
 
-        var from = day.ToDateTime(TimeOnly.MinValue) - NepalOffset;
+        var from = NepalCalendar.StartOfDayUtc(day);
         var to = from.AddDays(1);
         var paid = await db.Set<Payment>().AsNoTracking()
             .Where(p => p.Method == PaymentMethod.Online && p.Gateway == gateway.Name && PaidStatuses.Contains(p.Status)
@@ -140,7 +140,7 @@ public sealed class ReconciliationService(
             .Select(a => new { a.EntityId, a.OccurredAt, a.AfterJson }).ToListAsync(ct).ConfigureAwait(false);
         return days.Where(day =>
         {
-            var dayEnd = day.ToDateTime(TimeOnly.MinValue).AddDays(1) - NepalOffset;
+            var dayEnd = NepalCalendar.StartOfDayUtc(day.AddDays(1));
             return !runs.Any(r => r.EntityId == Key(day) && r.OccurredAt >= dayEnd
                                   && Read(r.AfterJson)?.ReportReceived == true);
         }).ToList();

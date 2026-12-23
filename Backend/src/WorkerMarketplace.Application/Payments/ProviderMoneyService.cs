@@ -40,7 +40,6 @@ public sealed class ProviderMoneyService(
     private const string CommissionOwed = "CommissionOwed";
     private const string Settled = "Settled";
 
-    private static readonly TimeSpan NepalOffset = SlotGrid.ToNepal(DateTime.UnixEpoch) - DateTime.UnixEpoch;
 
     public async Task<EarningsPage> EarningsAsync(DateOnly? from, DateOnly? to, int page, int pageSize, string language,
         CancellationToken ct)
@@ -207,7 +206,7 @@ public sealed class ProviderMoneyService(
     }
 
     private static (DateTime FromUtc, DateTime ToUtc) Utc(DateOnly from, DateOnly to) =>
-        (from.ToDateTime(TimeOnly.MinValue) - NepalOffset, to.AddDays(1).ToDateTime(TimeOnly.MinValue) - NepalOffset);
+        (NepalCalendar.StartOfDayUtc(from), NepalCalendar.StartOfDayUtc(to.AddDays(1)));
 
     private static EarningsPage Paged(List<EarningRow> rows, IReadOnlyList<EarningDeduction> deductions, int page,
         int pageSize) =>

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Application.Discovery;
+using WorkerMarketplace.Application.Providers;
 using WorkerMarketplace.Core.Bookings;
 using WorkerMarketplace.Core.Payments;
 using WorkerMarketplace.Core.Providers;
@@ -18,7 +19,6 @@ public sealed class PayoutMath(IAppDbContext db, ILedgerAccounts accounts)
     private static readonly PaymentStatus[] PaidOnline =
         [PaymentStatus.Paid, PaymentStatus.PartiallyRefunded, PaymentStatus.Refunded];
 
-    private static readonly TimeSpan NepalOffset = SlotGrid.ToNepal(DateTime.UnixEpoch) - DateTime.UnixEpoch;
 
     public sealed record BookingDue(long BookingId, decimal Net, bool Disputed);
 
@@ -50,7 +50,7 @@ public sealed class PayoutMath(IAppDbContext db, ILedgerAccounts accounts)
     {
         var payable = await accounts.IdOfAsync(ProviderPayable, providerId, ct).ConfigureAwait(false);
         var commissionDue = await accounts.IdOfAsync(ProviderCashCommissionDue, providerId, ct).ConfigureAwait(false);
-        DateTime? cutoff = until is { } day ? day.AddDays(1).ToDateTime(TimeOnly.MinValue) - NepalOffset : null;
+        DateTime? cutoff = until is { } day ? NepalCalendar.StartOfDayUtc(day.AddDays(1)) : null;
 
         var unpaid = await db.Set<LedgerEntry>().AsNoTracking()
             .Where(e => e.AccountId == payable && e.BookingId != null && e.RefundId == null)
