@@ -168,20 +168,22 @@ it('cash: the customer confirms a different amount than the one recorded', async
   await waitFor(() => expect(sent('POST', '/bookings/b1/cash/confirm')[0]?.body).toEqual({ purpose: 'BookingPayment', amount: 600 }))
 })
 
-it('confirming the work also confirms the recorded cash amount', async () => {
+it('confirming the work also confirms the recorded cash amount, then shows this booking (also when opened from a link)', async () => {
   fakeApi({
     'GET /bookings/b1': { body: booking({ status: 'WorkSubmitted', paymentMethod: 'Cash', allowedActions: ['confirm-completion'], completedAtUtc: null }) },
     'GET /bookings/b1/payment': { body: payment([item({ method: 'Cash', cashRecordedAmount: 650, allowedActions: [] })], { bookingStatus: 'WorkSubmitted' }) },
     'GET /bookings/b1/otp/completion': { body: { purpose: 'completion', code: '123456', state: 'Active', expiresAtUtc: null, attemptsLeft: 5 } },
     'POST /bookings/b1/confirm-completion': { body: { publicId: 'b1', bookingNumber: 'WM-1001', status: 'Completed', allowedActions: [] } },
   })
-  await renderRouter(routes, { initialUrl: '/booking/b1/check', wrapper })
+  const r = await renderRouter(routes, { initialUrl: '/booking/b1/check', wrapper })
 
   expect(await screen.findByText('Yes, I paid Rs. 650')).toBeTruthy()
   await fireEvent.press(screen.getByTestId('confirm-work'))
   expect(screen.getByText('Confirm the work is complete and that you paid Rs. 650 in cash?')).toBeTruthy()
   await fireEvent.press(screen.getByTestId('confirm-yes'))
   await waitFor(() => expect(sent('POST', '/bookings/b1/confirm-completion')[0]?.body).toEqual({ cashAmountConfirmed: 650 }))
+  // Found on the emulator: opened from a link, going "back" showed whatever screen was open before.
+  await waitFor(() => expect(r.getPathname()).toBe('/booking/b1'))
 })
 
 it('the receipt says when it is not ready yet', async () => {
@@ -228,6 +230,24 @@ describe('provider app', () => {
     expect(await screen.findByText('You recorded Rs. 600 received.')).toBeTruthy()
     const [call] = sent('POST', '/bookings/b1/cash/record')
     expect(call.body).toEqual({ purpose: 'BookingPayment', amount: 600 })
+  })
+
+  it('recording cash from a link to the cash screen ends on that job', async () => {
+    let recorded = false
+    fakeApi({
+      'GET /auth/me': { body: me('IndividualWorker') },
+      'GET /provider/jobs/b1': () => ({ body: job([recorded ? cash({ cashRecordedAmount: 650, canRecordCash: false }) : cash()]) }),
+      'GET /bookings/b1/quotes': { body: { items: [], pendingCount: 0, currentTotal: null } },
+      'GET /bookings/b1/timeline': { body: { items: [], nextCursor: null } },
+      'POST /bookings/b1/cash/record': () => { recorded = true; return { body: { paymentPublicId: 'p1', status: 'Pending', cashRecordedAmount: 650, message: null } } },
+    })
+    const r = await renderRouter(routes, { initialUrl: '/work/job/b1/cash?purpose=BookingPayment', wrapper })
+    await fireEvent.changeText(await screen.findByTestId('cash-received'), '650')
+    await fireEvent.press(screen.getByTestId('record-cash-submit'))
+    await fireEvent.press(screen.getByTestId('confirm-yes'))
+
+    await waitFor(() => expect(r.getPathname()).toBe('/work/job/b1'))
+    expect(await screen.findByText('You recorded Rs. 650 received.')).toBeTruthy()
   })
 
   const summary = {

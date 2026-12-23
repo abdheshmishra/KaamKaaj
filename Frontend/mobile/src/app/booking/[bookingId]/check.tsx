@@ -63,7 +63,9 @@ function CheckWork() {
       void queryClient.invalidateQueries({ queryKey: ['bookings'] })
       void queryClient.invalidateQueries({ queryKey: ['payment', bookingId] })
       flash.set(bookingFlashKey(bookingId), { confirmed: true })
-      if (isCash) router.back()
+      // To this booking's screen: back to it when it is underneath, else in place of this one (opened from a link or
+      // a notification, "back" would land on whatever screen was open before).
+      if (isCash) router.dismissTo({ pathname: '/booking/[bookingId]', params: { bookingId } })
       else router.replace({ pathname: '/booking/[bookingId]/pay', params: { bookingId } })
     },
     onError: (error) => {

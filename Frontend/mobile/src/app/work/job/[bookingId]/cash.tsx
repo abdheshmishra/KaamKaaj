@@ -47,7 +47,8 @@ function RecordCash() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: jobKey(bookingId) })
       flash.set(jobFlashKey(bookingId), { note: 'cashRecorded' })
-      router.back()
+      // To this job's screen, also when this screen was opened from a link ("back" could land anywhere).
+      router.dismissTo({ pathname: '/work/job/[bookingId]', params: { bookingId } })
     },
     onSettled: () => setAsking(null),
   })
