@@ -14,8 +14,10 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
   receiving until they reconnect, at most one access-token lifetime; they still can't open anything); a rate limit
   on `JoinBooking`; `BookingFilesAdded`, `PaymentStatusChanged`, `NotificationsRead` and the chat events
   (`MessageCreated`, `MessagesRead`, `ChatStateChanged` — step 8.5).
-- Real phone pushes still need the owner's Expo / Firebase accounts (KI-034); until then notifications show in the
-  apps and website only once steps 8.3–8.4 add the screens.
+- Real phone pushes still need the owner's Expo / Firebase accounts (KI-034). The website shows notifications
+  since step 8.3; the apps get their screens in 8.4.
+- Website (D-098): no "offers and news" switch and no `/me/notification-settings` endpoints (no such messages exist
+  yet); add both before any marketing message is sent (FR-NOT-005).
 
 ### KI-034 | 2026-12-21 | Low — Mobile apps: what step 7.1 leaves for later (D-086)
 - ~~No Android SDK, Java or emulator on this PC yet.~~ Done in step 7.7 (D-093): Java 17, the Android SDK, an Android

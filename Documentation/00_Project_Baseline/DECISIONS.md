@@ -1519,3 +1519,27 @@ never the code), sent as `OtpIssued` to the customer only; it makes no notificat
 file / payment / chat events (chat in 8.5), `NotificationsRead`.
 
 Why: D-095 step 8.2; FR-NOT-003, NFR real-time updates.
+
+### D-098 | 2026-12-23 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 8.3: live updates and notifications on the website
+**Live connection.** While someone is signed in, the website keeps one connection to `/hubs/realtime` with
+Microsoft's `@microsoft/signalr` (9.0.19, MIT — approved in D-095). The access token is passed as SignalR asks and is
+refreshed first when it is about to run out. It reconnects by itself (after 0, 2, 5, 10, 30 s), then every 30 s; after
+a break everything on screen reloads, as events may have been missed. The pages' own refresh timers stay as the
+fallback. The library loads only after sign-in (its own 55 kB file; the shared library file stays at 412 kB), and
+Vite forwards `/hubs` with WebSockets in development.
+**What refreshes.** Each event marks the matching cached data stale (`src/realtime/events.ts`): booking and job pages,
+both sides' lists, provider inbox, quote requests and prices, the customer's arrival / completion code, cases,
+reviews received, and the bell. A booking's page (customer and provider) follows that booking (`JoinBooking`) while
+open.
+**Bell and list (C-27).** A bell with the unread count in the header (customer mode shows customer notifications,
+provider mode provider ones); `/notifications` and `/work/notifications` list them newest first, 20 at a time
+("Show older"), with "5 min ago" for the last day and the date (BS first in Nepali) after that. Opening one marks it
+read and goes to its page; "Mark all as read" stops at the newest one shown, so ones that arrive meanwhile stay unread.
+**Settings (C-13, and the provider twin).** `/account/notifications` and `/work/account/notifications`: the
+language — now saved on the profile from here, because notifications are written in it (the header switch still
+changes the screen only) — and the booking updates listed as always on (FR-NOT-005). Changed from the C-13 design:
+there is **no "offers and news" switch** — no such messages exist and the `/me/notification-settings` endpoints aren't
+built, so the page says there is nothing to turn off; the phone-alerts row is a note pointing to the app (the website
+sends no browser push).
+
+Why: D-095 step 8.3; FR-NOT-001, FR-NOT-004, FR-NOT-005.

@@ -225,7 +225,7 @@ Exit: Android+iOS builds complete core flows · push works in test envs · token
 
 ## Phase 8 — Real-time, maps and notifications  (1–3 weeks) — IN PROGRESS
 Status: IN PROGRESS (started 2026-12-23). Step plan: D-095. Live worker location is not in MVP (D-020); "location sharing" here = the optional address pin.
-- [x] 8.1 Notification engine (2026-12-23, D-096). - [x] 8.2 Live updates (hub) (2026-12-23, D-097). - [ ] 8.3 Website. - [ ] 8.4 Apps.
+- [x] 8.1 Notification engine (2026-12-23, D-096). - [x] 8.2 Live updates (hub) (2026-12-23, D-097). - [x] 8.3 Website (2026-12-23, D-098). - [ ] 8.4 Apps.
 - [ ] 8.5 Chat. - [ ] 8.6 Critical SMS. - [ ] 8.7 Map pin. - [ ] 8.8 Exit check.
 
 Original checklist:

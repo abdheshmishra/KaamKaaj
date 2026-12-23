@@ -4,6 +4,40 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (62)
+Phase / milestone: Phase 8 — step 8.3 website: live updates and notifications
+Status: DONE (step 8.3 — D-098)
+
+### Completed
+- `src/realtime`: SignalR wrapper (`hub.ts`, library loaded after sign-in), connection logic (`live.ts`: token
+  refreshed first, reconnects, reload after a break, follows open bookings), event → data map (`events.ts`),
+  `useLiveUpdates` in the page shell and `useWatchBooking` on the customer booking and provider job pages.
+- `src/notifications`: header bell with unread count, `NotificationsPage` (C-27, both modes), `NotificationSettingsPage`
+  (C-13, both modes; language saved on the profile; booking updates always on). Menu links in both account pages.
+- `src/api/notifications.ts`; English and Nepali texts; Vite forwards `/hubs` (WebSockets); `@microsoft/signalr` 9.0.19.
+- Tests: `src/test/fakeHub.ts` replaces the hub in every test.
+
+### Evidence
+- `npx tsc -b` → no errors; `npx oxlint` → no warnings.
+- `npx vitest run src/notifications src/realtime`: first 4 of 10 failed, all test mistakes (no "Sign in" link on the
+  signed-out home page, two sample rows with the same text, the radio is clicked through its label, the status label is
+  "Confirmed") → 10 passed. Full `npx vitest run` → **182 passed** (22 files).
+- `npm run build` → built. The shared library file went from 412.13 kB to 467.01 kB with SignalR in it → SignalR now
+  loads after sign-in: vendor 412.13 kB again, SignalR its own 54.61 kB file. Tests and lint rerun → 182 passed.
+- Browser (api + web preview servers): signed out → no bell. Script booked WM-12665 for customer +9779800000151 with
+  Sita; signed in as that customer in the browser (dev code) → `/hubs/realtime/negotiate` 200 through Vite, booking page
+  "Waiting for provider", bell 1. Sita accepted by script → within 8 s, no reload: page "Confirmed" with the call link,
+  bell 2. List: two "Booking accepted" rows ("Just now", "22 min ago", unread dots); opening the older one → WM-12664
+  page, bell 1; "Mark all as read" → no count. Settings at 1280 px: chose नेपाली → page in Nepali, "language saved",
+  database `PreferredLanguage` = `ne`; switched back to English. Console: only 502s from before the API had started.
+
+### Not done / notes
+- Provider mode was checked by tests, not in the browser this time.
+- Test data left: WM-12665 (Sita, accepted); the customer's notifications are read; language back to English.
+- Next: step 8.4, the apps (live updates, notification list and badge, push taps opening the right screen).
+
+---
+
 ## Session 2026-12-23 (61)
 Phase / milestone: Phase 8 — step 8.2 live updates
 Status: DONE (step 8.2 — D-097)
