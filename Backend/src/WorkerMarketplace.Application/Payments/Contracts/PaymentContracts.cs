@@ -85,3 +85,27 @@ public sealed record ReceiptPayment(
 
 public sealed record ReceiptRefund(decimal Amount, string Method, string Status, string? ManualTransferRef,
     DateTime? ProcessedAtUtc);
+
+/// <summary>POST /payments/initiate. The amount is never sent: the server takes it from the item.</summary>
+public sealed record InitiatePaymentInput(Guid? BookingId, string? Purpose, string? ReturnUrl);
+
+public sealed record OnlineCheckout(
+    Guid PaymentPublicId,
+    Guid AttemptId,
+    decimal Amount,
+    PaymentGateway OnlineProvider,
+    CheckoutLaunch Launch,
+    DateTime ExpiresAtUtc);
+
+public sealed record CheckoutLaunch(string HttpMethod, string Url, IReadOnlyDictionary<string, string> FormFields);
+
+/// <summary>POST /payments/{id}/verify. What the payment page sent back is used only to find the try.</summary>
+public sealed record VerifyPaymentInput(Guid? AttemptId, IReadOnlyDictionary<string, string>? ProviderReturn);
+
+/// <summary>The result of checking with the payment company: <c>Verification</c> is Verified, Failed or StillPending.</summary>
+public sealed record PaymentVerification(
+    Guid PaymentPublicId,
+    PaymentStatus Status,
+    string Verification,
+    DateTime? PaidAtUtc,
+    bool ReceiptAvailable);

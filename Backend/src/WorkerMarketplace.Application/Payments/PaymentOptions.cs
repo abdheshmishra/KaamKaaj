@@ -9,9 +9,21 @@ public sealed class PaymentOptions
 
     /// <summary>
     /// The online payment company. Only the test gateway exists until the owner chooses eSewa or Khalti (OD-03b,
-    /// D-104); it never takes real money.
+    /// D-104); it works only in Development and never takes real money.
     /// </summary>
     public PaymentGateway Gateway { get; set; } = PaymentGateway.TestGateway;
+
+    /// <summary>
+    /// Where the payment company may send the customer back to (the apps' links, the website). A return address must
+    /// start with one of these; none are set outside Development until the real addresses exist.
+    /// </summary>
+    public IList<string> ReturnUrlPrefixes { get; } = [];
+
+    /// <summary>How long a checkout stays open before the customer may start another one.</summary>
+    public int CheckoutMinutes { get; set; } = 15;
+
+    /// <summary>The address in front of the test gateway's page links (empty: the same host as the request).</summary>
+    public string TestGatewayBaseUrl { get; set; } = "";
 
     /// <summary>Run the daily check that every ledger journal balances.</summary>
     public bool LedgerCheckEnabled { get; set; } = true;

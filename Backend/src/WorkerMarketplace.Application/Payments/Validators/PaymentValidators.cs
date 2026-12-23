@@ -29,3 +29,23 @@ public sealed class PaymentMethodInputValidator : AbstractValidator<PaymentMetho
             .WithErrorCode("INVALID_VALUE").WithMessage("Choose Cash or Online.");
     }
 }
+
+public sealed class InitiatePaymentInputValidator : AbstractValidator<InitiatePaymentInput>
+{
+    public InitiatePaymentInputValidator()
+    {
+        RuleFor(x => x.BookingId).NotEmpty().WithErrorCode("REQUIRED");
+        RuleFor(x => x.Purpose).NotEmpty().WithErrorCode("REQUIRED")
+            .Must(purpose => purpose is null || Enum.TryParse<PaymentPurpose>(purpose, ignoreCase: false, out _))
+            .WithErrorCode("INVALID_VALUE").WithMessage("Choose BookingPayment, CancellationFee or InspectionFee.");
+        RuleFor(x => x.ReturnUrl).NotEmpty().WithErrorCode("REQUIRED").MaximumLength(500).WithErrorCode("TOO_LONG");
+    }
+}
+
+public sealed class VerifyPaymentInputValidator : AbstractValidator<VerifyPaymentInput>
+{
+    public VerifyPaymentInputValidator()
+    {
+        RuleFor(x => x.AttemptId).NotEmpty().WithErrorCode("REQUIRED");
+    }
+}

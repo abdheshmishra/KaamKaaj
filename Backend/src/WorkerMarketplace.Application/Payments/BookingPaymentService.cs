@@ -40,9 +40,7 @@ public sealed class BookingPaymentService(
     public async Task<BookingPaymentSummary> GetAsync(Guid bookingId, string language, CancellationToken ct)
     {
         var booking = await MyBookingAsync(bookingId, ct).ConfigureAwait(false);
-        var items = await db.Set<Payment>().AsNoTracking()
-            .Where(p => p.BookingId == booking.Id && BookingCharges.LiveStatuses.Contains(p.Status))
-            .OrderBy(p => p.Id).ToListAsync(ct).ConfigureAwait(false);
+        var items = await ShownItemsAsync(booking.Id, ct).ConfigureAwait(false);
         var itemIds = items.Select(i => i.Id).ToList();
         var transactions = await db.Set<PaymentTransaction>().AsNoTracking()
             .Where(t => itemIds.Contains(t.PaymentId)).OrderBy(t => t.Id)
@@ -60,7 +58,7 @@ public sealed class BookingPaymentService(
                 mine.Count(t => t.Kind == PaymentTransactionKind.Initiate),
                 last is null ? null : new PaymentAttempt(last.Status, last.ReceivedAt, last.GatewayReference),
                 item.PaidAt, Receipted.Contains(item.Status),
-                ActionsFor(booking, item, AwaitingCheck(mine)));
+                ActionsFor(booking, item, AwaitingCheck(mine, clock.UtcNow.UtcDateTime)));
         }).ToList();
         return new BookingPaymentSummary(booking.PublicId, booking.BookingNumber, booking.Status,
             booking.PaymentMethod, booking.HasOpenDispute, views);
@@ -85,6 +83,20 @@ public sealed class BookingPaymentService(
 
             var items = await charges.LiveItemsAsync(booking.Id, ct).ConfigureAwait(false);
             var unpaid = items.Where(i => i.Status == PaymentStatus.Pending).ToList();
+
+            // "Pay in cash instead" (or online) after a failed online try: a new item takes the failed one's place.
+            var failed = await FailedWithoutReplacementAsync(booking.Id, items, ct).ConfigureAwait(false);
+            if (failed.Count > 0)
+            {
+                booking.PaymentMethod = method;
+                foreach (var old in failed)
+                {
+                    unpaid.Add(await charges.NewItemAsync(booking, old.Purpose, old.Amount, ct).ConfigureAwait(false));
+                }
+
+                items = [.. items, .. unpaid.Where(u => u.Id == 0)];
+            }
+
             if (booking.Status is BookingStatus.Cancelled or BookingStatus.Refunded && unpaid.Count == 0)
             {
                 throw PaymentErrors.Nothing(booking.Status, "There is nothing left to pay on this booking.");
@@ -106,7 +118,7 @@ public sealed class BookingPaymentService(
 
                 var attempts = await db.Set<PaymentTransaction>().AsNoTracking().Where(t => t.PaymentId == item.Id)
                     .OrderBy(t => t.Id).ToListAsync(ct).ConfigureAwait(false);
-                if (AwaitingCheck(attempts))
+                if (AwaitingCheck(attempts, clock.UtcNow.UtcDateTime))
                 {
                     throw PaymentErrors.PendingCheck();
                 }
@@ -208,12 +220,41 @@ public sealed class BookingPaymentService(
             refunds, TaxNote: null);
     }
 
+    /// <summary>
+    /// The items shown to the customer: every live one, plus the latest Failed one of a purpose that has no live item
+    /// (so they can try again or pay in cash).
+    /// </summary>
+    private async Task<List<Payment>> ShownItemsAsync(long bookingId, CancellationToken ct)
+    {
+        var all = await db.Set<Payment>().AsNoTracking().Where(p => p.BookingId == bookingId)
+            .OrderBy(p => p.Id).ToListAsync(ct).ConfigureAwait(false);
+        var live = all.Where(p => BookingCharges.LiveStatuses.Contains(p.Status)).ToList();
+        var failed = all.Where(p => p.Status == PaymentStatus.Failed && live.All(l => l.Purpose != p.Purpose))
+            .GroupBy(p => p.Purpose).Select(g => g.Last());
+        return [.. live, .. failed];
+    }
+
+    private async Task<List<Payment>> FailedWithoutReplacementAsync(long bookingId, IReadOnlyList<Payment> live,
+        CancellationToken ct)
+    {
+        var failed = await db.Set<Payment>().AsNoTracking()
+            .Where(p => p.BookingId == bookingId && p.Status == PaymentStatus.Failed)
+            .OrderBy(p => p.Id).ToListAsync(ct).ConfigureAwait(false);
+        return failed.Where(f => live.All(l => l.Purpose != f.Purpose)).GroupBy(f => f.Purpose)
+            .Select(g => g.Last()).ToList();
+    }
+
     /// <summary>What the customer can do with an item now.</summary>
     internal static IReadOnlyList<string> ActionsFor(Booking booking, Payment item, bool awaitingCheck)
     {
         if (Receipted.Contains(item.Status))
         {
             return [ViewReceipt];
+        }
+
+        if (item.Status == PaymentStatus.Failed)
+        {
+            return booking.HasOpenDispute ? [] : [PayOnline, SwitchToCash];
         }
 
         if (booking.HasOpenDispute || item.Status != PaymentStatus.Pending)
@@ -246,9 +287,29 @@ public sealed class BookingPaymentService(
         return actions;
     }
 
-    /// <summary>An online try was started and not answered yet (so the customer can't pay twice).</summary>
-    internal static bool AwaitingCheck(IReadOnlyList<PaymentTransaction> attempts) =>
-        attempts.Count > 0 && attempts[^1].Kind is PaymentTransactionKind.Initiate or PaymentTransactionKind.Redirect;
+    /// <summary>
+    /// The latest online try is still open: started, not expired, and the payment company has not given a final
+    /// answer about it (so the customer can't pay twice).
+    /// </summary>
+    internal static bool AwaitingCheck(IReadOnlyList<PaymentTransaction> attempts, DateTime now)
+    {
+        var start = attempts.LastOrDefault(t => t.Kind == PaymentTransactionKind.Initiate);
+        if (start is null)
+        {
+            return false;
+        }
+
+        var answered = attempts.Any(t => t.Id > start.Id && t.Kind == PaymentTransactionKind.Verify
+                                         && t.Status is "Completed" or "Failed" or "Abandoned");
+        if (answered)
+        {
+            return false;
+        }
+
+        using var payload = System.Text.Json.JsonDocument.Parse(start.PayloadJson ?? "{}");
+        return payload.RootElement.TryGetProperty("expiresAtUtc", out var expires)
+               && expires.TryGetDateTime(out var at) && now < at.ToUniversalTime();
+    }
 
     private static string LineLabel(Booking booking, PaymentPurpose purpose, string service, string language) =>
         purpose switch

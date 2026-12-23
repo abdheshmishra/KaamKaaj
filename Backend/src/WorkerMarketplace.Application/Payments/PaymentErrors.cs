@@ -15,6 +15,22 @@ public static class PaymentErrors
     public const string CashNotRecorded = "CASH_NOT_RECORDED";
     public const string DisputeOpen = "DISPUTE_OPEN";
     public const string ReceiptNotIssued = "RECEIPT_NOT_ISSUED";
+    public const string NotDue = "PAYMENT_NOT_DUE";
+    public const string ProviderUnavailable = "PAYMENT_PROVIDER_UNAVAILABLE";
+    public const string SignatureInvalid = "WEBHOOK_SIGNATURE_INVALID";
+
+    public static AppException NothingDue() =>
+        new(ErrorKind.Conflict, NotDue, "Nothing is due yet. Online payment opens once the job is complete.");
+
+    public static AppException CashItem() =>
+        new(ErrorKind.Conflict, MethodIsCash, "You chose to pay this in cash. Switch to online first.");
+
+    public static AppException GatewayDown() =>
+        new(ErrorKind.ServiceUnavailable, ProviderUnavailable,
+            "The payment service isn't answering right now. Please try again in a few minutes, or pay in cash.");
+
+    public static AppException BadSignature() =>
+        new(ErrorKind.Unauthenticated, SignatureInvalid, "The callback signature is not valid.");
 
     public static AppException Paid() =>
         new(ErrorKind.Conflict, AlreadyPaid, "This has already been paid.");

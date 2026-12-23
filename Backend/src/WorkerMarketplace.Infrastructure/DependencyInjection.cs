@@ -58,6 +58,10 @@ public static class DependencyInjection
         services.AddScoped<ILedgerAccounts, LedgerAccounts>();
         services.AddScoped<IReceiptNumbers, ReceiptNumbers>();
 
+        // The only payment company until the owner chooses eSewa or Khalti (OD-03b); it works only in Development.
+        services.AddSingleton<Payments.TestPaymentGateway>();
+        services.AddSingleton<IPaymentGateway>(provider => provider.GetRequiredService<Payments.TestPaymentGateway>());
+
         services.AddOptions<SmsOptions>().Bind(configuration.GetSection(SmsOptions.Section));
         services.AddSingleton<ISmsSender>(provider =>
             provider.GetRequiredService<IOptions<SmsOptions>>().Value.Provider switch
