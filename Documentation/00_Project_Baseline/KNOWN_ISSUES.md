@@ -4,7 +4,7 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
-### KI-035 | 2026-12-23 | Low — Notifications and live updates: limits of steps 8.1–8.4 (D-096–D-099)
+### KI-035 | 2026-12-23 | Low — Notifications, live updates and chat: limits of steps 8.1–8.5 (D-096–D-100)
 - Who gets a notification or live update is worked out when the event is sent (normally within 5 seconds), not when
   it happened: someone who joins or leaves a booking in between can get, or miss, that one message.
 - Live updates run on one API server: who is connected and who watches which booking is kept in that server's
@@ -12,12 +12,15 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
   running more than one API server.
 - Not done yet from API §13: removing a suspended user's or deactivated member's open connections (they keep
   receiving until they reconnect, at most one access-token lifetime; they still can't open anything); a rate limit
-  on `JoinBooking`; `BookingFilesAdded`, `PaymentStatusChanged`, `NotificationsRead` and the chat events
-  (`MessageCreated`, `MessagesRead`, `ChatStateChanged` — step 8.5).
+  on `JoinBooking`; `BookingFilesAdded` and `PaymentStatusChanged`. (`NotificationsRead` and the chat events were added in step 8.5.)
 - Real phone pushes still need the owner's Expo / Firebase accounts (KI-034). The website (8.3) and the apps (8.4)
   show notifications and live updates; the apps only while on screen (no connection in the background, D-099).
 - Website (D-098): no "offers and news" switch and no `/me/notification-settings` endpoints (no such messages exist
   yet); add both before any marketing message is sent (FR-NOT-005).
+- Chat (D-100): no live `ChatStateChanged` when the 7 days after completion run out (an open chat page finds out
+  when it next sends or reloads); how long chats are kept is still open (OD-09) — nothing is deleted; reported
+  messages wait for the support tools (Phase 10). The chat events are sent from the request, so a server restart in
+  that moment can miss one live update (the message itself is saved and the push still goes through the outbox).
 
 ### KI-034 | 2026-12-21 | Low — Mobile apps: what step 7.1 leaves for later (D-086)
 - ~~No Android SDK, Java or emulator on this PC yet.~~ Done in step 7.7 (D-093): Java 17, the Android SDK, an Android

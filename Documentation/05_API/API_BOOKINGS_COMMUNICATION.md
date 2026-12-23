@@ -1156,12 +1156,17 @@ exact address or phone numbers (§0.5).
   FR-COM-015, FR-COMM-004 — hidden in `Disputed`, where contact goes through the case; chat itself stays open).
   Support/admin read chat only through an assigned dispute or complaint case (D-018, FR-ADM-011) — other file.
 - Messages are never edited or deleted by users; reported messages are kept as evidence (FR-COMM-003). Retention: OD-09.
+- **As built (step 8.5, D-100):** membership is checked against the booking's parties on every call (no stored member
+  list; `ConversationMembers` only keeps read pointers); the conversation row is made with the first message; chat
+  state is worked out from the booking. Staff tokens get 403 (`Marketplace` rule). `MessageCreated` / `MessagesRead`
+  are sent straight from the request; `ChatStateChanged` with the booking's accepted / cancelled / completed events.
+  New: `GET /messages/report-reasons` → `[{ code, label, requiresText }]` (the `message-report` list).
 
 ### GET /messages/threads — my conversations
 - Screens: C-29, P-13 (provider message list) · Requirements: FR-COMM-001, FR-COMM-002, NFR-SEC-003
 - Policy: `Authenticated` (Customer, ProviderWorker, CompanyAdmin) · Resource check: conversation member
 - Idempotency: not needed · Concurrency: n/a · Audit: no
-- Request: `?cursor=&limit=20` (newest activity first).
+- Request: `?cursor=&limit=20` (newest activity first); as built also `side=customer|provider` (default: the active role's side, D-100).
 - Response 200:
 ```json
 { "items": [ { "bookingId": "0193a5c2-7f1e-7b3a-9c41-2d8e5f6a7b10", "bookingNumber": "WM-10001",
@@ -1190,6 +1195,8 @@ exact address or phone numbers (§0.5).
   "nextCursor": "eyJpZCI6MTIzNH0", "chatState": "Open", "lastReadMessageId": "0193a69f-1313-7aaa-8bbb-000000000013" }
 ```
   - `photo` = `{ fileId }` (view link via `/files/{id}/view-link`). `messageId` = `com.Messages.PublicId` (v1.1, T-01).
+  - As built (D-100): `photo` = `{ fileId, url, expiresAtUtc }` (signed view link, as on cases); the page also has
+    `readByOthersUpTo` (newest message the other side has seen), `readOnlyFromUtc`, `bookingNumber`, `counterpart`.
 - Errors: E-STD.
 - Side effects: none.
 - Tables: com.Messages, com.ConversationMembers, fil.Files

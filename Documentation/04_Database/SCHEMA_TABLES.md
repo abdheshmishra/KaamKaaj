@@ -473,18 +473,19 @@ is a person who does jobs (an individual worker, a company member, or a company 
 
 ### com.Conversations
 - `Id` bigint IDENTITY PK; `BookingId` bigint UNIQUE FK→Bookings
-- `ReadOnlyFrom` NULL — cancellation (immediately) or completion + 7 days (D-026, UX-35)
+- Created with the first message. ~~`ReadOnlyFrom`~~ dropped (D-100): open / read-only is worked out from the booking (cancellation → at once; completion + 7 days, D-026, UX-35)
 
 ### com.ConversationMembers
-- `ConversationId` FK; `UserId` FK; PK (`ConversationId`, `UserId`); `MemberRole` varchar(30) `{Customer, Provider, CompanyAdmin, Member}`; `LastReadMessageId` bigint NULL
+- `ConversationId` FK; `UserId` FK; PK (`ConversationId`, `UserId`); `MemberRole` varchar(30) `{Customer, Provider, CompanyAdmin, Member}`; `LastReadMessageId` bigint NULL — rows only keep read pointers; who may read or write is checked against the booking's parties each time (D-100)
 
 ### com.Messages
 - `Id` bigint IDENTITY PK; `ConversationId` FK; `SenderUserId` FK→Users
 - `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `Body` nvarchar(2000) NULL; `FileId` NULL FK→Files (1 photo per message, UX-36); CHECK body or file present
 - `ClientMessageId` uniqueidentifier — UNIQUE (`SenderUserId`, `ClientMessageId`) so retries don't duplicate
-- `SentAt`; `ReportedAt` NULL; `ReportedByUserId` NULL — reported messages are kept as evidence (FR-COMM-003)
-- Index (`ConversationId`, `Id`)
+- `CreatedAt` (was `SentAt`, D-100); `ReportedAt` NULL; `ReportedByUserId` NULL; `ReportReasonCodeId` NULL FK→ReasonCodes (`message-report` list); `ReportNote` nvarchar(500) NULL — all report columns set together (CHECK); reported messages are kept as evidence (FR-COMM-003)
+- [APPEND-ONLY] trigger: only the report columns can change, nothing can be deleted (D-100)
+- Index (`ConversationId`, `Id`); filtered UNIQUE `FileId` (each photo used once)
 
 ### com.Notifications
 - `Id` bigint IDENTITY PK; `UserId` FK; `Side` varchar(30) `{Customer, Provider}` — which app shows it and gets its push (D-096); `Type` varchar(50) (e.g. `booking.accepted`)

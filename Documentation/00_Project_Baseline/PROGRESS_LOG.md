@@ -4,6 +4,62 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (64)
+Phase / milestone: Phase 8 — step 8.5 booking chat
+Status: DONE (step 8.5 — D-100)
+
+### Completed
+- Backend: `Core/Communication` (Conversation, ConversationMember, ChatMessage, ChatMemberRole); EF configuration;
+  migration **020** `Chat` with the append-only trigger (report columns may change) and 5 `message-report` reasons;
+  `Database/Scripts/020_Chat.sql` applied to dev. `Application/Chat`: ChatRules (open / not open / read-only),
+  ChatService (threads, messages, send, mark read, report, reasons), ChatNotifications (one grouped "new messages"
+  entry), validators. `API/Chat/ChatController` (6 endpoints) behind the new `Marketplace` access rule. Outbox:
+  `message.created` → `message.new` push and list entry (English / Nepali; links to the chat on each side);
+  `ChatStateChanged` with accepted / cancelled / completed. `tests/Chat/ChatTests.cs` (6 tests).
+- Website: `src/api/chat.ts`; `src/chat/ChatPage.tsx` (C-26 / P-13: bubbles, day labels, "Seen", older messages,
+  send with retry, one photo, report form, closed / not-open notices, marks read) and `MessagesPage.tsx` (C-29 list,
+  unread counts); routes, "Messages" menu item in both modes, "Message" button on booking and job pages; chat events
+  in `realtime/hub.ts` + `events.ts`; texts; `src/chat/chat.test.tsx` (8 tests).
+- Apps: `src/api/chat.ts`, `src/chat/ChatView.tsx` and `MessagesList.tsx`; screens `booking/[id]/chat`,
+  `work/job/[id]/chat`, Messages tab in both apps; "Message" button on booking / job screens; chat links in
+  `lib/links.ts`; chat events; `Screen` can start at the bottom (`stickToBottom`), `TextField` has a compact box;
+  texts; `src/test/chat.test.tsx` (8 tests).
+- Photo picker says "One photo, up to 8 MB…" when only one is allowed (website and apps).
+
+### Evidence
+- `dotnet build -v q` → 0 warnings, 0 errors. With `WM_TEST_DB` set: `dotnet test --filter Chat` → 6 passed (send /
+  retry / threads / read pointer; outsider 404, staff 403, `CHAT_NOT_OPEN`; read-only after cancel and on day 8 after
+  completion but not day 6; empty / 2001 characters / wrong upload / same photo twice refused, photo with signed link,
+  61st message in a minute → 429, fine again after 61 s; report rules and the database refusing an edit; 3 messages →
+  3 pushes and one "3 new messages" entry, read → cleared). Full `dotnet test` → **396 passed**.
+- `Frontend/web`: `npx tsc -b` clean, `npx oxlint src` clean, `npx vitest run` → **190 passed** (23 files),
+  `npm run build` → built.
+- `Frontend/mobile`: `npx tsc --noEmit` clean, `npm run lint` clean, `npx jest` → **121 passed** (16 suites).
+- Real API, website (browser pane, signed in as customer +9779800000151; Sita driven by script `live85.mjs`):
+  booked **WM-12768** → chat page said "You can chat once Sita S. (sample) accepts the booking."; Sita accepted → the
+  message box appeared by itself. Customer sent a message; Sita read it and replied twice. **Found and fixed:** the
+  replies and "Seen" did not arrive live — both live layers only listen to a fixed list of event names, and the chat
+  events were missing (the tests use a fake hub, so they didn't see it); added them, plus a test that the list has
+  them. After the fix a new message from Sita appeared without reload; "Seen" shown; bell went from 2 to 1 when the
+  chat was read; on the Messages list a new message showed "1 unread message" live. Reported "You can pay me cash
+  directly…" as "Asks to pay outside the app" → "Reported" shown; database: `ReportedAt` set, reason
+  `off-platform-payment`, message unchanged; customer's list entry "2 new messages … read".
+- Emulator (`wm_pixel`, customer development build, code server from `C:\wm` on 8082 with `adb reverse tcp:8081
+  tcp:8082`): link `workermarketplace://booking/<id>/chat` opened the chat at the newest message; Sita's next message
+  appeared after 3 s with no touch; typed and sent a message on the phone → saved (database). Made the message box
+  compact after the first look (it took over a third of the screen) and kept the newest message in view when the
+  keyboard closes; Messages tab lists the chat.
+
+### Not done / notes
+- Not tried by hand: the provider-side chat screens (website and app; same code as the customer side, covered by
+  tests and by the server tests) and sending a photo on the phone (photo picker unchanged; server test covers chat
+  photos).
+- Limits in KI-035 (no live event when the 7 days after completion end; retention OD-09; reports wait for Phase 10).
+- Test data left: WM-12768 (Sita, accepted) with 7 chat messages, one reported.
+- Next: step 8.6, critical SMS.
+
+---
+
 ## Session 2026-12-23 (63)
 Phase / milestone: Phase 8 — step 8.4 apps: live updates and notifications
 Status: DONE (step 8.4 — D-099)

@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-23 (Phase 8 — real-time, maps and notifications IN PROGRESS, plan D-095; steps 8.1–8.4 DONE; 8.5 next)
+Last updated: 2026-12-23 (Phase 8 — real-time, maps and notifications IN PROGRESS, plan D-095; steps 8.1–8.5 DONE; 8.6 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -167,6 +167,12 @@ Full truth: `PROJECT_CONTEXT.md`.
     reconnect + reload when back); booking / job screens follow their booking; bell on both home screens, notification
     list (`/notifications`, opens the right screen), link in Account; the language switch saves the profile language.
     113 app tests (session 63).
+  - Step 8.5 DONE (D-100): booking chat — migration 020 (`com.Conversations`, `com.ConversationMembers`,
+    `com.Messages`, append-only), 6 endpoints (threads, messages, send with `clientMessageId`, mark read, report,
+    report reasons), open from acceptance, read-only after cancellation / 7 days after completion, text ≤ 2000 or one
+    photo, 60 a minute, one grouped "new messages" notification, live `MessageCreated` / `MessagesRead` /
+    `ChatStateChanged`; website chat + Messages list; apps chat screens + Messages tab. 396 backend, 190 web, 121 app
+    tests; checked against the real API in the browser and on the emulator (session 64).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -210,14 +216,12 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 8.5 (D-095): chat — migration 020 (`com.Conversations`, `com.ConversationMembers`, `com.Messages`),
-   chat endpoints (API §9) with their rules (one chat per booking from acceptance; members: customer, worker or
-   assigned member, company admins; read-only after cancellation and 7 days after completion; text up to 2000
-   characters or one photo; `ClientMessageId` so a retry can't duplicate; report a message; per-minute limit; grouped
-   "new messages" notification), the chat events on the hub (`MessageCreated`, `MessagesRead`, `ChatStateChanged`),
-   and chat screens on the website (C-26) and in both apps (P-13). Live updates: `src/realtime` in `Frontend/web`
-   and `Frontend/mobile` (add the chat events to `events.ts` in both). The emulator now has the customer
-   development build (`C:\wm`, code server on 8082). To run the emulator checks: start the API (`api` preview server), the emulator
+1. Step 8.6 (D-095): critical SMS — through the same outbox, SMS for a short list of critical events (proposed:
+   booking accepted, cancelled by the other side, worker on the way, dispute opened) with the existing `ISmsSender`
+   (development: the dev SMS file); the real gateway is still the owner's decision (OD-15). Live layers: when adding
+   a hub event, add it to `eventNames` in `src/realtime/hub.ts` (web and mobile) as well as `events.ts` — the fake
+   hub in tests does not check this list. The emulator has the customer development build (`C:\wm`); the installed
+   build looks for the code server on 8081, so run `adb reverse tcp:8081 tcp:8082` after starting it on 8082. To run the emulator checks: start the API (`api` preview server), the emulator
    (`~/tools/android-sdk/emulator/emulator.exe -avd wm_pixel -no-snapshot-save -no-boot-anim -memory 4096 -cores 4 -gpu host`),
    and each app's code server from `C:\wm` (`APP_VARIANT=customer npx expo start --port 8082`, provider on 8083;
    copy changed files from the repo with robocopy first, see the README). Set `JAVA_HOME` to
@@ -233,10 +237,10 @@ Full truth: `PROJECT_CONTEXT.md`.
    +9779800000151; workers Sita +9779800000101, Hari +9779800000102, Maya +9779800000103; company "Sample Cleaners
    (sample)": admin Ramesh +9779800000111, members Bikash …112, Sunita …113, Gita …114; applicants …171, …172, …173.
    Dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour).
-2. Owner: look over D-067…D-099 (approved on your behalf); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7/8 now: the SMS gateway (OD-15), a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
+2. Owner: look over D-067…D-100 (approved on your behalf); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7/8 now: the SMS gateway (OD-15), a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 8 with step 8.5 (chat)."
+then continue Phase 8 with step 8.6 (critical SMS)."

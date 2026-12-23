@@ -1563,3 +1563,40 @@ the choice. Changed from the website (D-098): the apps have no separate notifica
 updates are always on and phone alerts are the phone's own setting (already shown in Account, step 7.6).
 
 Why: D-095 step 8.4; FR-NOT-001, FR-NOT-003, FR-NOT-004.
+
+### D-100 | 2026-12-23 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 8.5: booking chat
+**Who is in a chat.** Membership is not stored: every request checks the booking's parties (customer; individual
+worker or the company's active admins; the assigned member until the job is moved), so a reassigned member or a new
+admin is in or out at once. `com.ConversationMembers` rows are written only to keep each person's read pointer. The
+conversation row is made with the first message.
+**When it is open.** Worked out from the booking each time, not stored: `NotOpen` while `Requested` (never
+accepted), read-only straight after cancellation and from completion + 7 days, otherwise open. So
+`com.Conversations.ReadOnlyFrom` from the schema was dropped. Read-only chats stay readable.
+**Messages.** Text up to 2000 characters and/or one photo (`ChatPhoto` upload, each file used once); a retry with
+the same `clientMessageId` returns the first message (200) instead of a second one; 60 messages a minute per person
+(429 `RATE_LIMITED`); never edited or deleted (database trigger, `com.Messages` append-only except the report
+columns). Messages use `CreatedAt` (house rule) instead of `SentAt`. The photo is returned with a signed view link
+(as on cases) instead of only a file id.
+**Reporting.** Someone else's message, once, with a reason from the new `message-report` list (asks to pay outside
+the app, abusive or rude, harassment or threats, spam or scam, other — note required); reason and note are kept on
+the message (`ReportReasonCodeId`, `ReportNote`, new columns). An outbox event `message.reported` is written for
+the support tools (Phase 10); nobody is notified now. The reporter's name is never shown to the other side.
+**Notifications.** Every message pushes the other side's apps (no message text, lock-screen safe); the notification
+list keeps one unread "new messages" entry per booking and person ("3 new messages"); reading the chat marks it read;
+someone who has already read everything (chat open on screen) gets no push.
+**Live.** `MessageCreated` and `MessagesRead` are sent straight from the request (instant), not through the outbox;
+`ChatStateChanged` goes with the booking's accepted / cancelled / completed events; `NotificationsRead` goes to the
+reader's other screens. No event is sent when the 7 days after completion run out (the chat simply refuses new
+messages; KI-035).
+**API additions to §9.** `GET /messages/report-reasons`; `GET /messages/threads?side=customer|provider` (someone
+with both roles sees one side at a time, as notifications); the messages page also returns `readByOthersUpTo` (for
+"Seen"), `readOnlyFromUtc`, `bookingNumber` and `counterpart`. Staff accounts get 403 on all chat endpoints (new
+`Marketplace` access rule); support reads chats only through cases (Phase 10).
+**Screens.** Website: chat at `/bookings/{id}/chat` and `/work/jobs/{id}/chat` (C-26 / P-13), "Messages" menu
+item with the list at `/messages` and `/work/messages` (C-29), "Message" button on the booking and job pages from
+acceptance. Apps: chat screens `/booking/{id}/chat` and `/work/job/{id}/chat` (opening at the newest message, a
+compact message box), a new "Messages" tab in both apps, "Message" on the booking / job screens; notification and
+outside links open the chat. A message being sent shows at once; one that fails shows "Not sent · Retry" with the same
+message id.
+
+Why: D-095 step 8.5; FR-COMM-001…004, FR-NOT-006, UX-35, UX-36.
