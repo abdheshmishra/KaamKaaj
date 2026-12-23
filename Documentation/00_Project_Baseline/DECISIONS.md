@@ -1543,3 +1543,23 @@ built, so the page says there is nothing to turn off; the phone-alerts row is a 
 sends no browser push).
 
 Why: D-095 step 8.3; FR-NOT-001, FR-NOT-004, FR-NOT-005.
+
+### D-099 | 2026-12-23 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 8.4: live updates and notifications in the apps
+**Live connection.** Both apps keep one connection to `/hubs/realtime` while someone is signed in **and the app is on
+screen**, with the same library as the website (`@microsoft/signalr` 9.0.19, approved in D-095; WebSockets only,
+loaded after sign-in). When the app goes to the background the connection is closed (Android and iOS would cut it
+anyway, and it saves battery); when it comes back it reconnects and everything on screen reloads, since events may
+have been missed. Token, reconnect timing and the event → data map are the website's (D-098; `src/realtime`). The
+booking screen (customer) and the job screen (provider) follow their booking while open. The screens' own refresh
+timers stay as the fallback.
+**Bell and list.** A bell with the unread count sits at the top right of both home screens; `/notifications` lists
+the side's notifications newest first, 20 at a time, "5 min ago" for the last day; tapping one marks it read and
+opens its screen (the website path in the notification is turned into the app screen, e.g. `/work/jobs/X` →
+`/work/job/X`; unknown paths open nothing); "Mark all as read" stops at the newest one shown. A link in Account opens
+the list. A push tap already opened the right screen since step 7.6 (D-091); unchanged.
+**Language.** The app's English / नेपाली switch now also saves the language on the profile when signed in, because
+notifications and texts are written in the profile's language (FR-NOT-004). Best effort: offline, the phone keeps
+the choice. Changed from the website (D-098): the apps have no separate notification-settings screen — booking
+updates are always on and phone alerts are the phone's own setting (already shown in Account, step 7.6).
+
+Why: D-095 step 8.4; FR-NOT-001, FR-NOT-003, FR-NOT-004.

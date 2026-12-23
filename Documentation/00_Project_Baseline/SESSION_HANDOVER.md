@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-23 (Phase 8 — real-time, maps and notifications IN PROGRESS, plan D-095; steps 8.1–8.3 DONE; 8.4 next)
+Last updated: 2026-12-23 (Phase 8 — real-time, maps and notifications IN PROGRESS, plan D-095; steps 8.1–8.4 DONE; 8.5 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -163,6 +163,10 @@ Full truth: `PROJECT_CONTEXT.md`.
   - Step 8.3 DONE (D-098): the website keeps a live connection while signed in (pages refresh by themselves), header
     bell with unread count, notification list (C-27) and settings (C-13, language saved on the profile; no "offers"
     switch yet). 182 web tests (session 62).
+  - Step 8.4 DONE (D-099): both apps keep a live connection while signed in and on screen (closed in the background,
+    reconnect + reload when back); booking / job screens follow their booking; bell on both home screens, notification
+    list (`/notifications`, opens the right screen), link in Account; the language switch saves the profile language.
+    113 app tests (session 63).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -206,12 +210,14 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 8.4 (D-095): the apps — same as the website (D-098, `Frontend/web/src/realtime` and `src/notifications` as
-   the model): `@microsoft/signalr` live connection while the app is open, events → TanStack Query refreshes, booking
-   screens follow their booking, notification list and badge, and a push tap opens the right screen (the push data
-   carries `url`, an app link: `workermarketplace://…` / `workermarketplace-provider://…`, D-096). Real pushes still
-   need the owner's Expo / Firebase accounts (KI-034), so test the tap with a local notification on the emulator. The emulator currently has the standalone customer app (D-094); reinstall the
-   development build for app work (`Frontend/mobile/maestro/README.md`). To run the emulator checks: start the API (`api` preview server), the emulator
+1. Step 8.5 (D-095): chat — migration 020 (`com.Conversations`, `com.ConversationMembers`, `com.Messages`),
+   chat endpoints (API §9) with their rules (one chat per booking from acceptance; members: customer, worker or
+   assigned member, company admins; read-only after cancellation and 7 days after completion; text up to 2000
+   characters or one photo; `ClientMessageId` so a retry can't duplicate; report a message; per-minute limit; grouped
+   "new messages" notification), the chat events on the hub (`MessageCreated`, `MessagesRead`, `ChatStateChanged`),
+   and chat screens on the website (C-26) and in both apps (P-13). Live updates: `src/realtime` in `Frontend/web`
+   and `Frontend/mobile` (add the chat events to `events.ts` in both). The emulator now has the customer
+   development build (`C:\wm`, code server on 8082). To run the emulator checks: start the API (`api` preview server), the emulator
    (`~/tools/android-sdk/emulator/emulator.exe -avd wm_pixel -no-snapshot-save -no-boot-anim -memory 4096 -cores 4 -gpu host`),
    and each app's code server from `C:\wm` (`APP_VARIANT=customer npx expo start --port 8082`, provider on 8083;
    copy changed files from the repo with robocopy first, see the README). Set `JAVA_HOME` to
@@ -222,14 +228,15 @@ Full truth: `PROJECT_CONTEXT.md`.
    WM_TEST_DB='Server=localhost\SQLEXPRESS;Database=WorkerMarketplace_Dev;Trusted_Connection=True;TrustServerCertificate=True'`
    (each test rolls back), `dotnet test`. Screen tests: RNTL 14's `render` / `fireEvent` are async (always
    `await`); fake the API by replacing `globalThis.fetch`; `queryClient.clear()` after each test; variables in
-   `jest.mock` factories start with `mock`; never `{text && …}` where text can be ''. Dev accounts: customer
+   `jest.mock` factories start with `mock`; never `{text && …}` where text can be ''; don't mix plain `render` and
+   `renderRouter` in one test file (the later screens stay empty); `act(…)` around a plain call broke later tests too. Dev accounts: customer
    +9779800000151; workers Sita +9779800000101, Hari +9779800000102, Maya +9779800000103; company "Sample Cleaners
    (sample)": admin Ramesh +9779800000111, members Bikash …112, Sunita …113, Gita …114; applicants …171, …172, …173.
    Dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour).
-2. Owner: look over D-067…D-098 (approved on your behalf); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7/8 now: the SMS gateway (OD-15), a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
+2. Owner: look over D-067…D-099 (approved on your behalf); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7/8 now: the SMS gateway (OD-15), a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 8 with step 8.4 (apps: live updates and notifications)."
+then continue Phase 8 with step 8.5 (chat)."

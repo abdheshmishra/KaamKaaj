@@ -4,6 +4,49 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (63)
+Phase / milestone: Phase 8 — step 8.4 apps: live updates and notifications
+Status: DONE (step 8.4 — D-099)
+
+### Completed
+- `Frontend/mobile/src/realtime`: SignalR wrapper (`hub.ts`, WebSockets, library loaded after sign-in), connection
+  logic (`live.ts`: connected only while signed in and on screen, closed in the background, reconnects and reloads
+  when back), the website's event → data map (`events.ts`), `useWatchBooking` on the customer booking and provider
+  job screens; started from the app root (`_layout.tsx`).
+- `src/notifications/Bell.tsx` on both home screens; `app/notifications.tsx` (list, mark read, mark all, open the
+  screen); `hrefFromWebPath` in `lib/links.ts` (website paths → app screens); "Notifications" link in Account;
+  `src/api/notifications.ts`; English and Nepali texts.
+- `LanguageSwitch` saves the language on the profile when signed in (notifications use it).
+- `@microsoft/signalr` 9.0.19 added to the app. Tests: `src/test/fakeHub.ts` replaces the hub in every test;
+  `notifications.test.tsx` (links, live connection, bell, language) and `notificationsList.test.tsx`.
+
+### Evidence
+- In `Frontend/mobile`: `npx tsc --noEmit` → no errors (after the Expo code server rebuilt the typed route list
+  for the new `/notifications` screen); `npm run lint` (oxlint) → no warnings.
+- `npx jest src/test/notifications.test.tsx src/realtime` first: 4 of 19 failed, all test mistakes (queries need
+  `networkMode: 'always'` in tests; `act(…)` around plain calls and a mix of plain `render` and `renderRouter` in
+  one file left later screens empty; two sample rows with the same time) → list test moved to its own file, every
+  `fireEvent` awaited → 17 passed. Full `npm test` → **113 passed** (15 files).
+- Emulator (`wm_pixel`, customer development build from `C:\wm`, real API on 5080; script
+  `e2e84.sh` in the scratchpad): signed in as +9779800000151 with the dev code → home bell "Notifications" (none
+  unread). Script booked **WM-12666** with Sita; opened it on the phone by app link → "Waiting for provider" after
+  8 s (first load). Sita accepted by script, nobody touching the phone → the screen showed "Confirmed" after 9 s.
+  Back on home: bell "Notifications, 1 unread" with badge 1. Tapped the bell → list with "Booking accepted … Just
+  now" (unread dot) and the two older ones read. Tapped the unread one → WM-12666 opened in 1 s; back in the list
+  nothing is unread.
+
+### Not done / notes
+- Real phone pushes still wait for the owner's Expo / Firebase accounts (KI-034); the tap → screen path is the one
+  from step 7.6, covered by `push.test.tsx`.
+- `npm audit`: 36 findings (22 moderate, 14 high), all in Expo's build tools and Jest (development only); none in
+  `@microsoft/signalr`. Not changed (`npm audit fix --force` would make breaking changes to Expo).
+- Not checked on the emulator: the provider app (same code, covered by tests) and the background → front reconnect
+  (covered by `notifications.test.tsx`). Test data left: WM-12666 (Sita, accepted). The emulator now has the
+  customer development build.
+- Next: step 8.5, chat.
+
+---
+
 ## Session 2026-12-23 (62)
 Phase / milestone: Phase 8 — step 8.3 website: live updates and notifications
 Status: DONE (step 8.3 — D-098)
