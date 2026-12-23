@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { useWatchBooking } from '../../../../realtime/useLive'
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Linking, StyleSheet, View } from 'react-native'
@@ -49,6 +50,7 @@ function JobDetail() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const { bookingId } = useLocalSearchParams<{ bookingId: string }>()
+  useWatchBooking(bookingId) // live changes (step 8.4)
   const me = useMe()
   const online = useOnline()
   const now = useNow()

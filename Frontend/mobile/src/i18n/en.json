@@ -1799,5 +1799,20 @@
       "none": "No days off planned.",
       "removeNamed": "Remove day off {{day}}"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bellUnread_one": "Notifications, {{count}} unread",
+    "bellUnread_other": "Notifications, {{count}} unread",
+    "markAll": "Mark all as read",
+    "empty": "No notifications yet.",
+    "more": "Show older",
+    "unread": "Unread",
+    "justNow": "Just now",
+    "minutesAgo_one": "{{count}} min ago",
+    "minutesAgo_other": "{{count}} min ago",
+    "hoursAgo_one": "{{count}} hour ago",
+    "hoursAgo_other": "{{count}} hours ago",
+    "appNote": "Booking updates are always on — they are needed for your bookings. They come in the language chosen in Account."
   }
 }

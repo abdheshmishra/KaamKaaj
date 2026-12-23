@@ -15,3 +15,16 @@ export const secureVault = mockVault
 // Stack screens from react-native-screens report themselves hidden while they mount in tests; query them anyway.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 require('@testing-library/react-native').configure({ defaultIncludeHiddenElements: true })
+
+// No real live-update connection in tests: a fake the tests can drive (fakeHub.emit, step 8.4).
+jest.mock('../realtime/hub', () => ({
+  ...jest.requireActual('../realtime/hub'),
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  createHub: require('./fakeHub').createFakeHub,
+}))
+afterEach(() => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('../realtime/live').resetLive()
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('./fakeHub').fakeHub.reset()
+})

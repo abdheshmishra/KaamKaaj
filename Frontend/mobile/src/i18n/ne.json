@@ -1799,5 +1799,20 @@
       "none": "कुनै बिदा राखिएको छैन।",
       "removeNamed": "{{day}} को बिदा हटाउनुहोस्"
     }
+  },
+  "notifications": {
+    "title": "सूचनाहरू",
+    "bellUnread_one": "सूचनाहरू, {{count}} नपढिएको",
+    "bellUnread_other": "सूचनाहरू, {{count}} नपढिएका",
+    "markAll": "सबै पढिएको बनाउनुहोस्",
+    "empty": "अहिलेसम्म कुनै सूचना छैन।",
+    "more": "पुराना हेर्नुहोस्",
+    "unread": "नपढिएको",
+    "justNow": "भर्खरै",
+    "minutesAgo_one": "{{count}} मिनेट अघि",
+    "minutesAgo_other": "{{count}} मिनेट अघि",
+    "hoursAgo_one": "{{count}} घण्टा अघि",
+    "hoursAgo_other": "{{count}} घण्टा अघि",
+    "appNote": "बुकिङ अपडेट सधैं खुला हुन्छन् — तपाईंको बुकिङका लागि आवश्यक। यी खातामा छानिएको भाषामा आउँछन्।"
   }
 }

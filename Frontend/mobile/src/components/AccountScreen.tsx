@@ -36,6 +36,7 @@ export function AccountScreen() {
             <AppText variant="h2">{me.data.fullName}</AppText>
             <AppText tone="muted">{t(`roles.name.${me.data.activeRole}`)} · {formatPhone(me.data.phone)}</AppText>
             <Button variant="link" label={t('account.editProfile')} onPress={() => router.push('/account/profile')} testID="edit-profile" />
+            <Button variant="link" label={t('notifications.title')} onPress={() => router.push('/notifications')} testID="notifications-link" />
             {variant === 'customer' && (
               <>
                 <Button variant="link" label={t('account.menu.addresses')} onPress={() => router.push('/account/addresses')} testID="addresses" />

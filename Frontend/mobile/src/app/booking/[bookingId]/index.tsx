@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { useWatchBooking } from '../../../realtime/useLive'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Linking, StyleSheet, View } from 'react-native'
@@ -36,6 +37,7 @@ function BookingDetail() {
   const lang = i18n.language
   const online = useOnline()
   const { bookingId } = useLocalSearchParams<{ bookingId: string }>()
+  useWatchBooking(bookingId) // live changes (step 8.4)
   const [message, setMessage] = useState<BookingFlash | undefined>()
   useFocusEffect(useCallback(() => {
     const next = flash.take<BookingFlash>(bookingFlashKey(bookingId))

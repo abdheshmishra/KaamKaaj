@@ -21,3 +21,26 @@ export function hrefFromLink(url: string): string | null {
   const path = url.trim().slice(match[0].length).split(/[?#]/)[0].replace(/\/$/, '')
   return screens.some((screen) => screen.test(path)) ? `/${path}` : null
 }
+
+/**
+ * The app screen for a notification's website page (`deepLink`, D-096): the list shows website paths, the push carries
+ * the app link. Null when the app has no such screen (the notification still shows; tapping only marks it read).
+ */
+export function hrefFromWebPath(path: string): string | null {
+  const p = path.split(/[?#]/)[0].replace(/\/$/, '')
+  const rules: [RegExp, (id: string, sub?: string) => string][] = [
+    [/^\/bookings\/([\w-]+)$/, (id) => `/booking/${id}`],
+    [/^\/bookings\/([\w-]+)\/(check|review)$/, (id, sub) => `/booking/${id}/${sub}`],
+    [/^\/bookings\/([\w-]+)\/quotes$/, (id) => `/booking/${id}/prices`],
+    [/^\/quotes\/([\w-]+)$/, (id) => `/quotes/${id}`],
+    [/^\/cases\/([\w-]+)$/, (id) => `/cases/${id}`],
+    [/^\/work\/jobs\/([\w-]+)$/, (id) => `/work/job/${id}`],
+    [/^\/work\/requests\/([\w-]+)$/, (id) => `/work/request/${id}`],
+    [/^\/work\/reviews$/, () => '/work/reviews'],
+  ]
+  for (const [pattern, to] of rules) {
+    const m = pattern.exec(p)
+    if (m) return to(m[1], m[2])
+  }
+  return null
+}

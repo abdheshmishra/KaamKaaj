@@ -11,6 +11,7 @@ import { useMe } from '../../auth/useMe'
 import { AppText } from '../../components/AppText'
 import { Banner } from '../../components/Banner'
 import { BrandBand } from '../../components/BrandBand'
+import { Bell } from '../../notifications/Bell'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Screen } from '../../components/Screen'
@@ -87,8 +88,9 @@ function WorkHome() {
   return (
     <Screen onRefresh={refresh} refreshing={today.isRefetching}>
       <BrandBand>
+        <View style={styles.bell}><Bell /></View>
         <AppText variant="caption" tone="onPrimary">{t('work.kicker').toUpperCase()}</AppText>
-        <AppText variant="display" tone="onPrimary">{firstName ? t('home.greeting', { name: firstName }) : t('work.title')}</AppText>
+        <AppText variant="display" tone="onPrimary" style={styles.besideBell}>{firstName ? t('home.greeting', { name: firstName }) : t('work.title')}</AppText>
         {hasDuty ? <DutySwitch /> : <AppText tone="onPrimary">{t('work.adminIntro')}</AppText>}
         {company && (
           <Pressable accessibilityRole="button" onPress={() => router.push('/work/team')} style={styles.onBand} testID="team">
@@ -150,6 +152,8 @@ function DutySwitch() {
 }
 
 const styles = StyleSheet.create({
+  bell: { position: 'absolute', top: space[4], right: space[4], zIndex: 1 },
+  besideBell: { paddingRight: 52 },
   tiles: { flexDirection: 'row', gap: space[3] },
   tile: { flex: 1, backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.border,
     padding: space[3], gap: space[1], minHeight: 84 },

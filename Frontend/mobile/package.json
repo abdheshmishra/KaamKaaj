@@ -6,6 +6,7 @@
     "@expo-google-fonts/noto-sans": "^0.4.2",
     "@expo-google-fonts/noto-sans-devanagari": "^0.4.2",
     "@expo/metro-runtime": "~58.0.19",
+    "@microsoft/signalr": "^9.0.19",
     "@react-native-community/netinfo": "12.0.1",
     "@tanstack/react-query": "^5.108.9",
     "expo": "~58.1.4",

@@ -9,6 +9,7 @@ import { useMe } from '../../auth/useMe'
 import { priceLine } from '../../catalog/price'
 import { AppText } from '../../components/AppText'
 import { BrandBand } from '../../components/BrandBand'
+import { Bell } from '../../notifications/Bell'
 import { Card } from '../../components/Card'
 import { Screen } from '../../components/Screen'
 import { EmptyState, ErrorState, LoadingState } from '../../components/States'
@@ -31,7 +32,8 @@ export default function CustomerHome() {
   return (
     <Screen onRefresh={() => void categories.refetch()} refreshing={categories.isRefetching}>
       <BrandBand>
-        <AppText variant="display" tone="onPrimary">{firstName ? t('home.greeting', { name: firstName }) : t('home.title')}</AppText>
+        <View style={styles.bell}><Bell /></View>
+        <AppText variant="display" tone="onPrimary" style={styles.besideBell}>{firstName ? t('home.greeting', { name: firstName }) : t('home.title')}</AppText>
         <AppText tone="onPrimary">{t('home.intro')}</AppText>
       </BrandBand>
 
@@ -117,6 +119,8 @@ function useDebounced(value: string, ms: number): string {
 }
 
 const styles = StyleSheet.create({
+  bell: { position: 'absolute', top: space[4], right: space[4], zIndex: 1 },
+  besideBell: { paddingRight: 52 },
   search: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: touchTarget + 4, paddingHorizontal: space[3],
     borderRadius: radius.md, borderWidth: 1, borderColor: color.borderStrong, backgroundColor: color.surface },
   searchInput: { flex: 1, minWidth: 0, fontSize: 16, color: color.text, paddingVertical: space[2] },

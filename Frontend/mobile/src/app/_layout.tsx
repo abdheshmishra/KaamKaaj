@@ -13,6 +13,7 @@ import { ApiError, refreshIfStale, restoreSession } from '../api/client'
 import { BusyDialog } from '../components/BusyDialog'
 import { loadSavedLanguage } from '../i18n'
 import { usePush } from '../lib/push'
+import { openLive } from '../realtime/live'
 import { color } from '../theme'
 
 void SplashScreen.preventAutoHideAsync()
@@ -34,6 +35,7 @@ onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((s) => se
  * The app's root: fonts, language, data cache, and the sign-in. On start the session comes back from the refresh
  * token in secure storage; when the app returns to the front the token is renewed if it is about to run out.
  * Push: registers this phone after sign-in and opens the right screen when a notification is tapped (step 7.6).
+ * Live updates: screens refresh by themselves while the app is open (step 8.4).
  */
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -51,7 +53,8 @@ export default function RootLayout() {
       focusManager.setFocused(active)
       if (active) void refreshIfStale()
     })
-    return () => subscription.remove()
+    const stopLive = openLive(queryClient) // live updates while signed in and in front (step 8.4)
+    return () => { subscription.remove(); stopLive() }
   }, [])
 
   const ready = (fontsLoaded || !!fontError) && languageReady
