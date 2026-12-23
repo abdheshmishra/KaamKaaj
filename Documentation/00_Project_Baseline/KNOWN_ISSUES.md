@@ -4,6 +4,12 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-036 | 2026-12-23 | Medium — Map tiles: OpenStreetMap's public tiles are for development only (D-102)
+- The website map loads tiles from tile.openstreetmap.org, whose usage policy does not allow a production app's
+  traffic. Before launch: choose a tile provider (or the owner's key) and change the one address in
+  `Frontend/web/src/maps/PinMap.tsx` (D-095). The apps have no map (pin from the phone's location, "Open in maps").
+- No search by place name (no geocoding, D-095); the pin is placed by hand or from the current location.
+
 ### KI-035 | 2026-12-23 | Low — Notifications, live updates and chat: limits of steps 8.1–8.6 (D-096–D-101)
 - Who gets a notification or live update is worked out when the event is sent (normally within 5 seconds), not when
   it happened: someone who joins or leaves a booking in between can get, or miss, that one message.
@@ -202,7 +208,7 @@ Action (Phase 11 QA): add a load-style test with separate connections against a 
   the booking test passes through confirm, check and review. Action: add them when the provider web can set up
   those states (Phase 6).
 - Step 5.2 left out: profile photo (C-12; with the uploads work in 5.4, which first needs photo upload), map pin on
-  addresses (waits for the map provider, D-009; addresses work without it, D-020), Contact support / My cases / Pay
+  addresses (~~waits for the map provider~~ done in step 8.7, D-102), Contact support / My cases / Pay
   buttons on the account notice (5.7 and Phase 9), Notifications & language screen (C-13, Phase 8). ~~Provider roles
   can't be chosen on the role screen.~~ Closed 2026-12-17: provider mode opens from A-04 (D-078).
 - Terms of service and Privacy policy pages say the text is being prepared (KI-013).

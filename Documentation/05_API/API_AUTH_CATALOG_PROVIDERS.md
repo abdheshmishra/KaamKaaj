@@ -408,6 +408,7 @@ User-level data every role shares (profile, language, notifications, push device
   ```
   - `label` 1–50; `wardId` required, existing and `IsEnabled` (`AREA_NOT_ENABLED` / `AREA_UNKNOWN`); `streetLandmark` 1–300.
   - Pin optional: `latitude` −90…90, `longitude` −180…180, ≤ 6 decimals, both or neither (`PIN_INCOMPLETE`). The pin is never used for matching (D-020).
+  - As built (step 8.7, D-102): the pin must be in Nepal (latitude 26.3–30.5, longitude 80.0–88.3) → `PIN_OUTSIDE_NEPAL`.
   - `isDefault` optional (default false); true clears the previous default in the same transaction.
 - Response 201 (`Location: /api/v1/me/addresses/{addressId}`, `ETag`): address object.
 - Errors: 422 `VALIDATION_FAILED`.

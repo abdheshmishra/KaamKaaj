@@ -63,7 +63,7 @@ A visible record where the caller may not act (e.g. CA not assigned calls `start
 ### 0.5 Visibility rules (server-enforced in every booking read)
 | Data | Customer sees | Provider side sees |
 |---|---|---|
-| Exact address (street/landmark, pin) | Always (own) | From company accept/`Assigned` or `Accepted` onward; before that municipality + ward only (D-026, P-11) |
+| Exact address (street/landmark, pin) | Always (own) | From company accept/`Assigned` or `Accepted` onward; before that municipality + ward only (D-026, P-11). As built (D-102): the **pin** only in the phone statuses below (gone after completion, cancellation or dispute) |
 | Customer name | — | First name only, always |
 | Phones (D-017, UX-18 / FR-COM-015, FR-COMM-004) | Statuses `Assigned, Accepted, WorkerEnRoute, Arrived, Inspection, QuotationPending, QuotationApproved, InProgress, WorkSubmitted`: individual → provider phone; company → company `ContactPhone` + assigned member phone (or `null` "Not assigned yet") | Same statuses: IW, assigned member and company admins see customer phone |
 | Phones in `Requested`, `Completed`, `Cancelled`, `Refunded`, `Disputed` | Hidden (`null`); in `Disputed` contact goes through the case (FR-COMM-004) | Hidden |

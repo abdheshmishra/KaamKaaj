@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-23 (Phase 8 — real-time, maps and notifications IN PROGRESS, plan D-095; steps 8.1–8.6 DONE; 8.7 next)
+Last updated: 2026-12-23 (Phase 8 — real-time, maps and notifications IN PROGRESS, plan D-095; steps 8.1–8.7 DONE; 8.8 exit check next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -178,6 +178,10 @@ Full truth: `PROJECT_CONTEXT.md`.
     (`Channel = Sms`) sent in the same worker round and retried on its own; nothing queued without a gateway
     (all environments but Development, OD-15). No database change. 401 backend tests; checked against the real API
     with the dev SMS file (session 65).
+  - Step 8.7 DONE (D-102): optional map pin — website address form with a Leaflet map (tap / drag / current
+    location), apps "Use my current location" (`expo-location`, asked on tap only); the provider side sees the pin
+    (small map + "Open in maps") only inside the contact window; pins outside Nepal refused. 402 backend, 193 web,
+    126 app tests; checked in the browser and on the emulator (session 66). Production map tiles: KI-036.
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -221,10 +225,11 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 8.7 (D-095): map pin — address form on the website: optional pin on a Leaflet map (drag or "Use my
-   current location"); apps: "Use my current location" (permission asked on tap, explained first). The provider side
-   sees the pin with "Open in maps" only inside the contact window; never in search or before acceptance. Leaflet
-   is approved by name in D-095 (record its version and map tile source in a new D-NNN when adding it).
+1. Step 8.8 (D-095): Phase 8 exit check — backend tests; Playwright with two browsers (customer and worker see
+   each other's changes live, chat both ways, a stranger refused); Maestro on the emulator (notification list, chat,
+   pin, location refused); an offline person signs in later and finds the notifications; a delivery made to fail is
+   retried without a second notification or business action. The emulator's customer build now includes
+   `expo-location` (rebuilt in session 66); rebuild the provider build the same way before its Maestro flows.
    SMS alerts (8.6) land in `%TEMP%\WorkerMarketplace\dev-sms.txt` next to the codes. Live layers: when adding
    a hub event, add it to `eventNames` in `src/realtime/hub.ts` (web and mobile) as well as `events.ts` — the fake
    hub in tests does not check this list. The emulator has the customer development build (`C:\wm`); the installed
@@ -250,4 +255,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 8 with step 8.7 (map pin)."
+then continue Phase 8 with step 8.8 (exit check)."

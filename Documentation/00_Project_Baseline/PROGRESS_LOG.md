@@ -4,6 +4,48 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (66)
+Phase / milestone: Phase 8 — step 8.7 map pin
+Status: DONE (step 8.7 — D-102)
+
+### Completed
+- Backend: the job view shows the pin only inside the contact window (`ProviderJobQueries`, same statuses as
+  phones); address pin must be in Nepal (`PIN_OUTSIDE_NEPAL`). Tests: pin saved and returned, abroad refused
+  (`AddressTests`); pin shown to the worker after acceptance, gone after cancellation, street kept, customer still sees
+  theirs (`BookingResponseTests`).
+- Website: `src/maps/` — `PinMap` (Leaflet, lazy), `PinPicker` (address form), `JobPin` (job page: small map +
+  "Open in maps"), `mapsLink`; Leaflet kept out of the shared library file (`vite.config.ts`); texts (en/ne); 3 new
+  tests and 2 changed.
+- Apps: `expo-location` (foreground only, iPhone text in `app.config.ts`); `components/LocationPin` (address
+  screen), `lib/maps` (Nepal box, rounding, phone's maps app); "Open in maps" on the job screen; texts;
+  `src/test/locationPin.test.tsx` (5 tests) and the job test.
+
+### Evidence
+- `dotnet build -v q` → 0 warnings, 0 errors. With `WM_TEST_DB` set: `dotnet test --filter
+  "AddressTests|BookingResponseTests"` → 18 passed; full `dotnet test` → **402 passed**.
+- `Frontend/web`: `npx tsc -b` clean, `npx oxlint src` clean, `npx vitest run` → **193 passed** (23 files),
+  `npm run build` → built; Leaflet only in the lazy `PinMap` file (150 kB), not in `vendor`.
+- `Frontend/mobile`: `npx tsc --noEmit` clean, `npm run lint` clean, `npx jest` → **126 passed** (17 suites).
+- Real API + website (browser pane): customer +9779800000151 edited "Home" → "Map pin (optional) · No pin yet";
+  "Add a pin on the map" opened the Kathmandu map (OpenStreetMap tiles), a tap placed the pin ("Pin added"), dragged
+  it, saved → database `cus.Addresses` 27.713413, 85.326305. Script `live87.mjs`: booked **WM-13302** from that address
+  → Sita's job view before accepting: no street, no pin; after accepting: street and pin. Signed in as Sita: job page
+  shows the small map with the pin and "Open in maps" (Google Maps link with only the two numbers). Customer
+  cancelled → Sita's job view: street kept, pin gone (page reloaded: no map, no link); the customer still sees it.
+- Emulator (customer development build rebuilt with `expo-location`; location permission reset first): the address
+  screen showed the website's pin ("Pin added"); no location request until "Use my current location" was tapped;
+  Android's prompt offered only "While using the app / Only this time / Don't allow". Don't allow → "Location was not
+  allowed…", pin kept. Allowed → **found and fixed:** Android then showed Google's extra "Location Accuracy" prompt,
+  and declining it made the app say it couldn't find the location although GPS worked; the app now asks for the
+  position without that prompt (`mayShowUserSettingsDialog: false`). After the fix: emulator GPS 27.7008, 85.3188 →
+  saved → database 27.700800, 85.318798.
+
+### Not done / follow-ups
+- Production map tiles (KI-036). The emulator check covered the customer app; the provider app's "Open in maps" is
+  covered by its screen test (same code path as the website check).
+
+---
+
 ## Session 2026-12-23 (65)
 Phase / milestone: Phase 8 — step 8.6 critical SMS
 Status: DONE (step 8.6 — D-101)

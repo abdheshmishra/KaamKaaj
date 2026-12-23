@@ -1625,3 +1625,27 @@ false turns the feature off too. No database change.
 SMS (accepted or cancelled, worker on the way, problem reported) instead of the vaguer "may also come by SMS".
 
 Why: D-095 step 8.6; FR-NOT-002, FR-NOT-003, API §10.0.
+
+### D-102 | 2026-12-23 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 8.7: map pin on addresses
+**Where it is set.** Only by the customer, on the address form, and always optional (D-020). Website: a "Map pin
+(optional)" box; "Add a pin on the map" opens a Leaflet map of Kathmandu (tap to place, drag to move), "Use my current
+location" asks the browser, "Remove pin". Apps: no map (D-095) — "Use my current location" (permission asked on tap,
+the text above says why first; only while the app is open, never in the background), "Check it in maps" and "Remove
+pin". The pin is saved with the address (existing `Latitude`/`Longitude` columns, 6 decimals) and copied onto each
+booking made from it, as before. Never used for search or matching.
+**Who sees it, and when.** The customer always sees their own. The provider side sees it only inside the contact window,
+the same statuses as phone numbers (§0.5: from acceptance until completed, cancelled, refunded or disputed). This
+narrows the as-built rule (shown from acceptance, forever) to what D-095 asked for: "location scoped / time-limited".
+The street and landmark keep the §0.5 rule (from acceptance onward). Job page: small map with the pin and "Open in
+maps" (website: a maps link; apps: the phone's own maps app — Android `geo:` link, Apple Maps on iPhone).
+**New check.** A pin must be inside a box around Nepal (latitude 26.3–30.5, longitude 80.0–88.3):
+422 `PIN_OUTSIDE_NEPAL` on `latitude` / `longitude`. Both apps check the same box first, so a phone that is abroad
+says so instead of saving a wrong pin.
+**Tools.** Leaflet 1.9 on the website (D-095), loaded only with a map (its own file, 150 kB, not in the shared library
+file); OpenStreetMap tiles in development, a production tile provider before launch (D-095, KI-036). `expo-location`
+in the apps (D-095) — a native module, so the development builds were rebuilt. The app asks for the position without
+Google's extra "Location Accuracy" prompt (`mayShowUserSettingsDialog: false`): declining that prompt made the request
+fail even with GPS working. The "Open in maps" link on the website
+goes to Google Maps search with only the two numbers (no key, nothing about the customer).
+
+Why: D-095 step 8.7; FR-CUS-002, D-020, D-026.
