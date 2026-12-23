@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-23 (Phase 8 — real-time, maps and notifications IN PROGRESS, plan D-095; step 8.1 DONE; 8.2 next)
+Last updated: 2026-12-23 (Phase 8 — real-time, maps and notifications IN PROGRESS, plan D-095; steps 8.1–8.2 DONE; 8.3 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -157,6 +157,9 @@ Full truth: `PROJECT_CONTEXT.md`.
     (English / Nepali, lock-screen safe, never to the person who did it) and pushes them to that side's app, retrying
     with growing waits (Dead after 8); `GET /notifications`, read, read-all. Fixed a crash on a second job move.
     385 backend tests (PROGRESS_LOG session 60).
+  - Step 8.2 DONE (D-097): hub `/hubs/realtime` (token in the `access_token` query), `JoinBooking` / `LeaveBooking`
+    for booking parties only (others `NOT_FOUND`); the outbox worker sends the §13.2 events (ids and status only) and
+    `OtpIssued` (customer only). One API server for now (KI-035). 390 backend tests (session 61).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -200,12 +203,12 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 8.2 (D-095): live updates — SignalR hub `/hubs/realtime` (access token from the query string for WebSockets),
-   `user:{id}` group on connect, `JoinBooking` / `LeaveBooking` with the booking-party check (`NOT_FOUND` otherwise),
-   removal on reassign; the outbox processor (`Application/Notifications/OutboxProcessor.cs`) also sends the §13.2
-   events (ids and status only) and `NotificationCreated`. Design: `API_BOOKINGS_COMMUNICATION.md` §13. Tests with
-   the SignalR client (Microsoft.AspNetCore.SignalR.Client in the test project). Notification engine notes: D-096;
-   tests in `tests/.../Notifications`; script 019 needs `sqlcmd -I`. The emulator currently has the standalone customer app (D-094); reinstall the
+1. Step 8.3 (D-095): the website — connect to `/hubs/realtime` when signed in (Microsoft's `@microsoft/signalr`
+   browser client, approved in D-095; token from the auth store as `accessTokenFactory`; reconnect by itself;
+   the current refresh timers stay as the fallback), turn events into TanStack Query refreshes (booking, job, inbox,
+   quotes, cases), bell with unread count and the notifications list (C-27, `GET /notifications`), notification
+   settings page (C-13). Vite proxy needs `/hubs` with `ws: true`. Join a booking's group on its detail page. Event
+   list and payloads: API §13; hub code `Backend/src/WorkerMarketplace.API/Realtime`; limits KI-035. The emulator currently has the standalone customer app (D-094); reinstall the
    development build for app work (`Frontend/mobile/maestro/README.md`). To run the emulator checks: start the API (`api` preview server), the emulator
    (`~/tools/android-sdk/emulator/emulator.exe -avd wm_pixel -no-snapshot-save -no-boot-anim -memory 4096 -cores 4 -gpu host`),
    and each app's code server from `C:\wm` (`APP_VARIANT=customer npx expo start --port 8082`, provider on 8083;
@@ -221,10 +224,10 @@ Full truth: `PROJECT_CONTEXT.md`.
    +9779800000151; workers Sita +9779800000101, Hari +9779800000102, Maya +9779800000103; company "Sample Cleaners
    (sample)": admin Ramesh +9779800000111, members Bikash …112, Sunita …113, Gita …114; applicants …171, …172, …173.
    Dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour).
-2. Owner: look over D-067…D-096 (approved on your behalf); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7/8 now: the SMS gateway (OD-15), a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
+2. Owner: look over D-067…D-097 (approved on your behalf); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7/8 now: the SMS gateway (OD-15), a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 8 with step 8.2 (live updates)."
+then continue Phase 8 with step 8.3 (website: live updates and notifications)."

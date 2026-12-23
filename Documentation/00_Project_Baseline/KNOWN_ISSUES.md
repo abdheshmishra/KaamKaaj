@@ -4,6 +4,19 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-035 | 2026-12-23 | Low — Notifications and live updates: limits of steps 8.1–8.2 (D-096, D-097)
+- Who gets a notification or live update is worked out when the event is sent (normally within 5 seconds), not when
+  it happened: someone who joins or leaves a booking in between can get, or miss, that one message.
+- Live updates run on one API server: who is connected and who watches which booking is kept in that server's
+  memory. A second server needs a shared store (SignalR backplane, e.g. Redis) — not approved yet; decide before
+  running more than one API server.
+- Not done yet from API §13: removing a suspended user's or deactivated member's open connections (they keep
+  receiving until they reconnect, at most one access-token lifetime; they still can't open anything); a rate limit
+  on `JoinBooking`; `BookingFilesAdded`, `PaymentStatusChanged`, `NotificationsRead` and the chat events
+  (`MessageCreated`, `MessagesRead`, `ChatStateChanged` — step 8.5).
+- Real phone pushes still need the owner's Expo / Firebase accounts (KI-034); until then notifications show in the
+  apps and website only once steps 8.3–8.4 add the screens.
+
 ### KI-034 | 2026-12-21 | Low — Mobile apps: what step 7.1 leaves for later (D-086)
 - ~~No Android SDK, Java or emulator on this PC yet.~~ Done in step 7.7 (D-093): Java 17, the Android SDK, an Android
   16 emulator and Maestro are installed; both apps run on the emulator and the Maestro checks pass. Still open: the apps

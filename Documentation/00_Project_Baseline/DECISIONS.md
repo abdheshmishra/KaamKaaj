@@ -1492,3 +1492,30 @@ to phones of that side's app.
 notifications in 8.5. Marketing notifications don't exist yet, so there is nothing to turn off (FR-NOT-005).
 
 Why: D-095 step 8.1; FR-NOT-001…004.
+
+### D-097 | 2026-12-23 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 8.2: live updates (SignalR hub)
+**Hub.** `/hubs/realtime` (API §13), signed-in people only, with the normal access token — sent as the
+`access_token` query value, accepted on the hub path only (browsers can't put headers on WebSockets). SignalR is part
+of ASP.NET Core, so the server needs no new package; the test project adds Microsoft's SignalR client
+(`Microsoft.AspNetCore.SignalR.Client` 9.0.15) to connect like an app would.
+**Who may follow a booking.** `JoinBooking` uses the booking-party rule (API §0.3): the customer, the individual
+worker, the company's active admins and the member on the active assignment — never staff. Anyone else gets
+`NOT_FOUND`, the same answer as for a booking that doesn't exist. After a booking ends (cancelled / completed) the
+member who had it still counts (they can still open it); a member the job was moved away from doesn't, and their open
+screens are taken off the booking at once.
+**Groups kept by the server.** Who is connected and which bookings each connection follows are kept in the API's
+memory rather than in SignalR groups, so an event for "the booking's watchers and these people" reaches each screen
+once (a customer watching their booking used to get it twice) and a moved-away member can be removed. Right for one
+server; more servers need a shared store (KI-035).
+**Sending.** The outbox worker (D-096) sends the §13.2 events right after an event's notifications: booking status
+and assignment changes, provider inbox in / out, request and quote changes, inspection offers, extra-work notes,
+reviews, cases, `NotificationCreated`, and `OtpIssued`. Payloads hold ids, status words and times only (a test fails
+on any other field). Unlike notifications, the person who made a change gets the update too, so their other open
+screens refresh. Repeating an update after a retry is harmless (screens just reload).
+**New saved event.** Issuing an arrival or completion code now saves `booking.code-issued` (booking, purpose, expiry —
+never the code), sent as `OtpIssued` to the customer only; it makes no notification.
+**Booking events** now also save the previous status (`previousStatus`), as §13.2 asks.
+**Not in this step** (KI-035): cutting off a suspended user's open connections, a rate limit on `JoinBooking`, the
+file / payment / chat events (chat in 8.5), `NotificationsRead`.
+
+Why: D-095 step 8.2; FR-NOT-003, NFR real-time updates.

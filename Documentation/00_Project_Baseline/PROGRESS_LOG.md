@@ -4,6 +4,47 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (61)
+Phase / milestone: Phase 8 — step 8.2 live updates
+Status: DONE (step 8.2 — D-097)
+
+### Completed
+- `API/Realtime`: hub `/hubs/realtime` (signed in; token in the query on the hub path only), `JoinBooking` /
+  `LeaveBooking` with the booking-party check, connection list (each screen gets an event once; moved-away members
+  taken off at once), publisher.
+- `Application/Realtime`: booking parties (`BookingParties`), the event mapping (`LiveEvents`) called by the outbox
+  worker after notifications — status, assignment, inbox, request, quote, offer, extra work, review, case,
+  `NotificationCreated`, `OtpIssued`.
+- Codes: issuing an arrival / completion code saves `booking.code-issued` (no code inside). Booking events carry
+  `previousStatus`.
+- Tests use Microsoft's SignalR client (test project only).
+- Docs: API §13 (sign-in, errors, delivery), D-097, KI-035 (limits of 8.1–8.2).
+
+### Evidence
+- `dotnet build` → 0 warnings, 0 errors.
+- Hub tests: first run 2 of 4 timed out — the class used async clean-up, which xunit here never calls, so the first
+  test's transaction stayed open (seen as a blocking session in `sys.dm_exec_requests`); fixed with `Dispose`. Then a
+  real problem: after the customer cancelled, the member who had the job got no update (the cancel ends the
+  assignment, and people are worked out at sending time) → the member of an ended booking still counts, a moved-away
+  member doesn't. Added the `OtpIssued` test, which first failed only on the status word (`WorkerEnRoute`).
+- `dotnet test --filter "Realtime|Notification|BookingWork"` → 29 passed; full `dotnet test` → **390 passed, 0 failed**
+  (5 new: both sides see an accept live with ids and status only; a stranger and a made-up booking get the same
+  `NOT_FOUND` and nothing arrives; signed out or a bad token → 401; a moved-away member stops getting updates and
+  can't rejoin; only the customer gets `OtpIssued`, without the code, and each screen gets a change once).
+- Real API (`api` preview server), Node's own WebSocket with SignalR's JSON protocol (`live82.mjs` in the
+  scratchpad): negotiate without sign-in → 401. Customer +9779800000151 booked Sita (+9779800000101), WM-12664 →
+  within 8 s Sita got `BookingStatusChanged` (Requested), `InboxItemAdded`, `NotificationCreated` (booking.requested);
+  the customer's other screen got `BookingStatusChanged`. Customer `JoinBooking` → ok; Hari (+9779800000102)
+  `JoinBooking` on it and on a made-up id → both `HubException: NOT_FOUND`. Sita accepted → Sita: status Accepted and
+  `InboxItemRemoved` (Taken); customer: status Accepted (once) and `NotificationCreated` (booking.accepted); Hari: 0
+  events. No personal fields in any payload.
+
+### Not done / notes
+- Test data left: WM-12664 (Sita, accepted).
+- Not in this step: see KI-035. Next: step 8.3, the website (live updates, bell and notification list).
+
+---
+
 ## Session 2026-12-23 (60)
 Phase / milestone: Phase 8 — step 8.1 notification engine
 Status: DONE (step 8.1 — D-096)
