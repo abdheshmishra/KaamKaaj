@@ -1,0 +1,21 @@
+# Phase 8 (step 8.8): back in the customer app, the notification list has the booking's updates and the worker's
+# reply, and the chat shows the reply.
+# Starts signed in as the sample customer. Needs: APP_ID (customer app), BOOKING_ID.
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: false
+- openLink: workermarketplace://notifications
+# Newest first: the worker's reply, then the job updates.
+- extendedWaitUntil:
+    visible: "New message"
+    timeout: 60000
+- assertVisible: "From .* about the Tap repair \\(sample\\) booking."
+- assertVisible: "Please check the work"
+- assertVisible: "Work started"
+- takeScreenshot: out/notification-list
+- openLink: workermarketplace://booking/${BOOKING_ID}/chat
+- extendedWaitUntil:
+    visible: "Reply from the provider app \\(Maestro\\)"
+    timeout: 30000
+- takeScreenshot: out/chat-customer-reply

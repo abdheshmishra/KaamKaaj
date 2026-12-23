@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the app checks on the Android emulator (step 7.7, D-086, D-092) with Maestro. See README.md in this folder.
+# Runs the app checks on the Android emulator (step 7.7, D-086, D-092; Phase 8 flows: step 8.8) with Maestro. See README.md in this folder.
 #
 # Before: the API runs in Development on port 5080 (it writes sign-in codes to the dev SMS file), the emulator is
 # started, both apps are installed, and each app's code server runs (customer on 8082, provider on 8083).
@@ -97,6 +97,24 @@ flow -e APP_ID="$PROVIDER_APP" -e ARRIVAL_CODE="$arrival" provider-job-finish.ya
 "$ADB" shell pm clear-permission-flags "$CUSTOMER_APP" android.permission.CAMERA user-set user-fixed
 flow -e APP_ID="$CUSTOMER_APP" photo-permissions.yaml
 flow -e APP_ID="$CUSTOMER_APP" -e BOOKING_ID="$booking" lifecycle.yaml
+
+# Phase 8 (step 8.8): chat both ways, the notification list, and the address pin with location refused / allowed.
+flow -e APP_ID="$CUSTOMER_APP" -e BOOKING_ID="$booking" chat-customer.yaml
+flow -e APP_ID="$PROVIDER_APP" -e BOOKING_ID="$booking" chat-provider.yaml
+flow -e APP_ID="$CUSTOMER_APP" -e BOOKING_ID="$booking" notifications-chat-reply.yaml
+chat=$(get "/bookings/$booking/messages" | json 'j.items.map((m) => m.body).join("|")')
+[[ "$chat" == *"Hello from the customer app (Maestro)"* && "$chat" == *"Reply from the provider app (Maestro)"* ]] \
+  || { echo "The chat messages were not both stored (got: $chat)." >&2; exit 1; }
+address=$(get "/me/addresses" | json "j.items[0].addressId")   # the first address, the one the flow edits
+"$ADB" shell pm revoke "$CUSTOMER_APP" android.permission.ACCESS_FINE_LOCATION || true
+"$ADB" shell pm revoke "$CUSTOMER_APP" android.permission.ACCESS_COARSE_LOCATION || true
+"$ADB" shell pm clear-permission-flags "$CUSTOMER_APP" android.permission.ACCESS_FINE_LOCATION user-set user-fixed
+"$ADB" shell pm clear-permission-flags "$CUSTOMER_APP" android.permission.ACCESS_COARSE_LOCATION user-set user-fixed
+"$ADB" emu geo fix 85.3188 27.7008 > /dev/null   # a spot in Kathmandu (longitude first)
+flow -e APP_ID="$CUSTOMER_APP" location-pin.yaml
+pin=$(get "/me/addresses/$address" | json "[j.latitude, j.longitude].join(',')")
+[[ "$pin" == 27.70* ]] || { echo "The pin was not saved from the phone location (got $pin)." >&2; exit 1; }
+echo "Pin saved from the phone: $pin"
 
 # A link to a screen the app doesn't have gets the app's own "not found" screen, not the developer page.
 "$ADB" shell am start -a android.intent.action.VIEW -d "workermarketplace://no-such-screen" "$CUSTOMER_APP" > /dev/null

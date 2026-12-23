@@ -15,11 +15,20 @@ appId: ${APP_ID}
 - tapOn: "Tap repair \\(sample\\)"
 - tapOn:
     id: "book-now"
+# The day's times load a moment later and make the page longer: wait for them (or for "no times") first. On a long
+# page the photo choices open below the screen's edge, so scroll to them before tapping.
+- extendedWaitUntil:
+    visible:
+      text: ".*(AM|PM)|No times left on this day.*"
+    timeout: 20000
 - scrollUntilVisible:
     element:
       id: "add-photos"
 - tapOn:
     id: "add-photos"
+- scrollUntilVisible:
+    element:
+      id: "photo-camera"
 
 # Refused: the app says how to turn it on and offers the gallery instead.
 - tapOn:
@@ -43,11 +52,18 @@ appId: ${APP_ID}
 - tapOn: "Tap repair \\(sample\\)"
 - tapOn:
     id: "book-now"
+- extendedWaitUntil:
+    visible:
+      text: ".*(AM|PM)|No times left on this day.*"
+    timeout: 20000
 - scrollUntilVisible:
     element:
       id: "add-photos"
 - tapOn:
     id: "add-photos"
+- scrollUntilVisible:
+    element:
+      id: "photo-camera"
 - tapOn:
     id: "photo-camera"
 - extendedWaitUntil:

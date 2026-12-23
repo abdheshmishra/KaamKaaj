@@ -1,8 +1,19 @@
-# App checks on an Android emulator (step 7.7)
+# App checks on an Android emulator (steps 7.7 and 8.8)
 
 Maestro taps through the real apps on an Android emulator: sign-in, a booking, the worker's job from the link to
 hand-in, the camera refused and allowed, a photo from the gallery, the app sent to the background / closed /
-reopened, no internet, and links into screens. `run.sh` does it all in one go.
+reopened, no internet, and links into screens. Phase 8 (step 8.8) adds: chat both ways between the customer and the
+worker app (checked as stored on the server too), the customer's notification list, and the address pin from the
+phone's location — refused first, then allowed once (the emulator's GPS is set to Kathmandu). `run.sh` does it all
+in one go.
+
+Things that tripped the flows up (kept in mind in them):
+- Maestro's `launchApp` allows every permission unless told otherwise: flows that check Android's own permission
+  dialog launch with that permission `unset`.
+- Development builds can show React Native's warning bar ("Open debugger to view warnings") over the bottom of the
+  screen; `dismiss-dev-warning.yaml` closes it before a bottom button is tapped.
+- A text that was typed also matches the input box itself: the chat flows check that the box empties after Send.
+- A link sent while a development build is still loading its code is lost: wait for a screen first.
 
 ## One-time setup on this PC (D-093)
 

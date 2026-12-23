@@ -1,0 +1,10 @@
+# Development builds only: React Native's warning bar ("Open debugger to view warnings") sits over the bottom of the
+# screen, where the Send and Save buttons are. Close it (its × is at the right end) if it is showing.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      visible: "Open debugger to view warnings.*"
+    commands:
+      - tapOn:
+          point: "92%,92%"

@@ -1,0 +1,31 @@
+# Phase 8 (step 8.8): the worker sees the customer's message in the provider app and replies.
+# Starts signed in as the worker the booking went to. Needs: APP_ID (provider app), BOOKING_ID.
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: false
+# A development build may first load its code from the code server; a link sent before that is lost.
+- extendedWaitUntil:
+    visible: "PROVIDER MODE|Back"
+    timeout: 180000
+- openLink: workermarketplace-provider://work/job/${BOOKING_ID}/chat
+- extendedWaitUntil:
+    visible: "Hello from the customer app \\(Maestro\\)"
+    timeout: 30000
+- tapOn:
+    id: "chat-input"
+- inputText: "Reply from the provider app (Maestro)"
+- hideKeyboard
+- runFlow: dismiss-dev-warning.yaml
+- tapOn:
+    id: "chat-send"
+# Sent: the box empties (the text alone would also match the box itself).
+- extendedWaitUntil:
+    notVisible:
+      id: "chat-input"
+      text: "Reply from the provider app.*"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "Reply from the provider app \\(Maestro\\)"
+    timeout: 20000
+- takeScreenshot: out/chat-provider-replied

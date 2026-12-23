@@ -1,0 +1,30 @@
+# Phase 8 (step 8.8, D-095): the customer writes to the worker from the booking's chat.
+# Starts signed in as the sample customer. Needs: APP_ID (customer app), BOOKING_ID.
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: false
+- openLink: workermarketplace://booking/${BOOKING_ID}/chat
+# A development build may first load its code from the code server.
+- extendedWaitUntil:
+    visible:
+      id: "chat-input"
+    timeout: 180000
+- tapOn:
+    id: "chat-input"
+- inputText: "Hello from the customer app (Maestro)"
+- hideKeyboard
+- runFlow: dismiss-dev-warning.yaml
+- tapOn:
+    id: "chat-send"
+# Sent: the box empties (the text alone would also match the box itself).
+- extendedWaitUntil:
+    notVisible:
+      id: "chat-input"
+      text: "Hello from the customer app.*"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "Hello from the customer app \\(Maestro\\)"
+    timeout: 20000
+- assertNotVisible: "Not sent"
+- takeScreenshot: out/chat-customer-sent

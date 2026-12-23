@@ -1,0 +1,71 @@
+# Phase 8 (step 8.8, D-102): the address pin from the phone's location. Refused first (the address still saves
+# without a pin), then allowed once. run.sh resets the location permission and sets the emulator's GPS first.
+# Starts signed in as the sample customer, whose first address is edited. Needs: APP_ID (customer app).
+appId: ${APP_ID}
+---
+# Addresses have no link of their own (the app opens only booking, chat and notification links): go there by hand.
+# Location not decided yet, so Android asks (Maestro would otherwise allow every permission at launch).
+- launchApp:
+    permissions:
+      location: unset
+- extendedWaitUntil:
+    visible: "Plumbing \\(sample\\)"
+    timeout: 180000
+- tapOn: "Account"
+- extendedWaitUntil:
+    visible:
+      id: "addresses"
+    timeout: 30000
+- tapOn:
+    id: "addresses"
+- extendedWaitUntil:
+    visible: "Edit"
+    timeout: 30000
+- tapOn: "Edit"
+- extendedWaitUntil:
+    visible: "Edit address"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "use-location"
+    direction: DOWN
+# Start with no pin, so the result of each step is clear.
+- runFlow:
+    when:
+      visible:
+        id: "remove-pin"
+    commands:
+      - tapOn:
+          id: "remove-pin"
+- assertVisible: "No pin yet"
+
+# Refused: the app says so and nothing changes.
+- tapOn:
+    id: "use-location"
+- extendedWaitUntil:
+    visible: "Don.t allow"
+    timeout: 15000
+- tapOn: "Don.t allow"
+- extendedWaitUntil:
+    visible: "Location was not allowed. You can save the address without a pin."
+    timeout: 15000
+- assertVisible: "No pin yet"
+- takeScreenshot: out/location-refused
+
+# Allowed once: the phone's position becomes the pin; saved with the address.
+- tapOn:
+    id: "use-location"
+- extendedWaitUntil:
+    visible: "Only this time"
+    timeout: 15000
+- tapOn: "Only this time"
+- extendedWaitUntil:
+    visible: "Pin added"
+    timeout: 30000
+- takeScreenshot: out/location-pin-added
+- runFlow: dismiss-dev-warning.yaml
+- tapOn:
+    id: "save-address"
+- extendedWaitUntil:
+    notVisible: "Map pin \\(optional\\)"
+    timeout: 20000
