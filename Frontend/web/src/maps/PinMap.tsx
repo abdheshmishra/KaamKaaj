@@ -76,7 +76,8 @@ export default function PinMap({ value, onChange, label, compact = false }: {
         const moved = marker.current?.getLatLng()
         if (moved) changed.current?.({ latitude: round(moved.lat), longitude: round(moved.lng) })
       })
-      current.setView(at, Math.max(current.getZoom(), 16))
+      // No zoom animation: leaving the page mid-animation made Leaflet fail on the removed map (_leaflet_pos).
+      current.setView(at, Math.max(current.getZoom(), 16), { animate: false })
     } else {
       marker.current.setLatLng(at)
       if (!current.getBounds().contains(at)) current.panTo(at)
