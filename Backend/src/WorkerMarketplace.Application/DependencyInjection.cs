@@ -38,6 +38,8 @@ public static class DependencyInjection
         services.AddValidatorsFromAssemblyContaining<SendOtpRequestValidator>(ServiceLifetime.Singleton);
 
         services.AddSingleton<Secrets>();
+        services.AddScoped<Realtime.BookingParties>();
+        services.AddScoped<Realtime.LiveEvents>();
         services.AddScoped<Notifications.NotificationPlanner>();
         services.AddScoped<Notifications.OutboxProcessor>();
         services.AddScoped<Notifications.NotificationService>();

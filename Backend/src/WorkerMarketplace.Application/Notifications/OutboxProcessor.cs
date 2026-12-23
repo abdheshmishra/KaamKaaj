@@ -11,6 +11,7 @@ namespace WorkerMarketplace.Application.Notifications;
 /// <summary>
 /// Works through com.OutboxMessages (FR-NOT-003, D-096). For each due event: claim it, write its notifications (once —
 /// a retry finds them already there), send the push for each one not yet delivered, then mark the event sent. A
+/// live updates for open screens go out last (D-097). A
 /// failure leaves the event to be tried again later, with growing waits; after the last try it is marked Dead.
 /// The business change itself was saved long before, so a retry never repeats it.
 /// </summary>
@@ -18,6 +19,7 @@ public sealed partial class OutboxProcessor(
     IAppDbContext db,
     IClock clock,
     NotificationPlanner planner,
+    Realtime.LiveEvents liveEvents,
     DeviceTokenService devices,
     IOptions<NotificationOptions> options,
     ILogger<OutboxProcessor> logger)
@@ -79,6 +81,11 @@ public sealed partial class OutboxProcessor(
                 notification.DeliveredAt = clock.UtcNow.UtcDateTime;
                 await db.SaveChangesAsync(ct).ConfigureAwait(false);
             }
+
+            // Live updates for open screens (D-097); repeating them after a retry is harmless.
+            var all = await db.Set<Notification>().AsNoTracking().Where(n => n.OutboxMessageId == messageId)
+                .ToListAsync(ct).ConfigureAwait(false);
+            await liveEvents.PublishAsync(message, all, ct).ConfigureAwait(false);
 
             message.Status = OutboxStatus.Sent;
             message.ProcessedAt = clock.UtcNow.UtcDateTime;

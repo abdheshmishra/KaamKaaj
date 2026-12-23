@@ -16,27 +16,35 @@ namespace WorkerMarketplace.Application.Bookings;
 /// again, and as an HMAC, to check what the worker types. Both keys come from the server's code secret
 /// (<c>Otp:HashKey</c>). Codes are never logged and never shown to the provider side.
 /// </summary>
-public sealed class BookingCodes(IAppDbContext db, IOptions<OtpOptions> options)
+public sealed class BookingCodes(IAppDbContext db, IOptions<OtpOptions> options, Communication.OutboxWriter outbox)
 {
     private const int NonceSize = 12;
     private const int TagSize = 16;
 
     /// <summary>
     /// Replaces any live code for this purpose with a new one. Call inside the booking's transaction; the new row is
-    /// saved with the booking.
+    /// saved with the booking, with a `booking.code-issued` event so the customer's open screen can show it at once
+    /// (`OtpIssued`, customer only; the event never holds the code — D-097).
     /// </summary>
     public async Task IssueAsync(Booking booking, BookingCodePurpose purpose, DateTime now, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(booking);
         await InvalidateAsync(booking.Id, purpose, now, ct).ConfigureAwait(false);
         var code = Secrets.NewOtpCode();
+        var expiresAt = now.AddSeconds(options.Value.ExpirySeconds);
+        outbox.Add("booking.code-issued", new
+        {
+            bookingId = booking.PublicId,
+            purpose = purpose.ToString(),
+            expiresAtUtc = DateTime.SpecifyKind(expiresAt, DateTimeKind.Utc),
+        }, $"booking.code-issued:{booking.PublicId:N}:{purpose}:{Guid.CreateVersion7():N}");
         db.Set<BookingOtp>().Add(new BookingOtp
         {
             BookingId = booking.Id,
             Purpose = purpose,
             CodeEncrypted = Encrypt(code),
             CodeHash = Hash(booking.Id, purpose, code),
-            ExpiresAt = now.AddSeconds(options.Value.ExpirySeconds),
+            ExpiresAt = expiresAt,
             MaxAttempts = (byte)options.Value.MaxAttempts,
         });
     }

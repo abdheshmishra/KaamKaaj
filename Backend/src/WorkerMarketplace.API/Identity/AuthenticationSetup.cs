@@ -57,9 +57,26 @@ internal static class AuthenticationSetup
         };
         jwt.Events = new JwtBearerEvents
         {
+            OnMessageReceived = ReadHubTokenFromQuery,
             OnTokenValidated = AttachUserAsync,
             OnChallenge = WriteUnauthenticatedAsync,
         };
+    }
+
+    /// <summary>
+    /// The live-update hub gets the token in the query string (browsers can't send headers with WebSockets). Only for
+    /// the hub path; everywhere else the token must be in the Authorization header.
+    /// </summary>
+    private static Task ReadHubTokenFromQuery(MessageReceivedContext context)
+    {
+        var token = context.Request.Query["access_token"];
+        if (!string.IsNullOrEmpty(token)
+            && context.HttpContext.Request.Path.StartsWithSegments(Realtime.RealtimeSetup.HubPath, StringComparison.Ordinal))
+        {
+            context.Token = token;
+        }
+
+        return Task.CompletedTask;
     }
 
     /// <summary>

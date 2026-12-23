@@ -1524,7 +1524,8 @@ Photo limits (FR-DSP-016): up to 5 photos per message (the initial report counts
 
 ## 13. Real-time (SignalR)
 
-Hub `/hubs/realtime` (API_CONTRACT §12). Events carry **IDs and status only** — never names, phones, addresses, amounts,
+Hub `/hubs/realtime` (API_CONTRACT §12; built in step 8.2, D-097). Sign-in: the normal access token, sent as the
+`access_token` query value (browsers can't set headers on WebSockets; accepted on the hub path only). Events carry **IDs and status only** — never names, phones, addresses, amounts,
 codes or message text. On every event the app calls the REST endpoint listed; offline users catch up from notifications
 and normal reads (every event also has an outbox row, FR-NOT-003).
 
@@ -1533,6 +1534,7 @@ and normal reads (every event also has an outbox row, FR-NOT-003).
 |---|---|
 | `JoinBooking(bookingId)` | Allowed only for the booking's customer, the IW of the provider, the member on the **active** assignment, and admins of the booking's company (Booking party, §0.3). Otherwise `HubException` with code `NOT_FOUND` (no existence leak). Rate-limited with the user's general limit. Staff never join booking groups |
 | `LeaveBooking(bookingId)` | Always allowed |
+| Errors | A refused call fails with a hub error whose message contains the code, e.g. `… HubException: NOT_FOUND`; clients look for the code |
 | Server-side removal | On `reassign`, member deactivation or a user's suspension the server removes that user's connections from `booking:{id}` (and the conversation) immediately |
 | `user:{userPublicId}` | Joined automatically on connect; used for inbox, notifications and anything that must reach a user who hasn't opened the booking |
 
@@ -1548,7 +1550,7 @@ and normal reads (every event also has an outbox row, FR-NOT-003).
 | `QuoteVersionStatusChanged` | `booking:{id}` or `user:` provider side (request stage) | `quoteId, versionNo, status, bookingId \| null` | `GET /bookings/{id}/quotes` / `GET /provider/job-requests/{id}` |
 | `InspectionOfferSubmitted` | `user:` customer | `jobRequestId, offerId` | `GET /job-requests/{id}` |
 | `ExtraWorkFlagged` | `user:` each company admin | `bookingId, flagId` | `GET /company/jobs?view=needs-action` |
-| `OtpIssued` | `user:` customer only | `bookingId, purpose: arrival\|completion, expiresAtUtc` | `GET /bookings/{id}/otp/{purpose}` |
+| `OtpIssued` | `user:` customer only (from the `booking.code-issued` outbox event, which never holds the code) | `bookingId, purpose: arrival\|completion, expiresAtUtc` | `GET /bookings/{id}/otp/{purpose}` |
 | `BookingFilesAdded` | `booking:{id}` | `bookingId, kind` | `GET /bookings/{id}/files` |
 | `MessageCreated` | `booking:{id}`, `user:` other conversation members | `bookingId, messageId` | `GET /bookings/{id}/messages?afterMessageId=`; `GET /messages/threads` |
 | `MessagesRead` | `booking:{id}` | `bookingId, readerRole, lastReadMessageId` | none (update ticks) |
@@ -1559,6 +1561,10 @@ and normal reads (every event also has an outbox row, FR-NOT-003).
 | `CaseUpdated` | `user:` raiser, other party, company admins of a company booking (FR-DSP-014) | `caseId, status` | `GET /cases/{id}` |
 | `CaseMessageCreated` | same as `CaseUpdated`, except the author (`Parties` messages only) | `caseId, messageId` | `GET /cases/{id}` |
 | `PaymentStatusChanged` | `booking:{id}`, `user:` customer | `bookingId, paymentId, purpose, status` | `GET /bookings/{id}/payment` (payments file) |
+
+Delivery (D-097): the outbox worker sends these right after an event's notifications, so they arrive within seconds; a
+connection in both a booking group and a user group gets each event once. After a booking ends (cancelled / completed)
+the member who had it still counts as a party; a member it was moved away from does not.
 
 Tests: customer of booking A calling `JoinBooking(B)` → `NOT_FOUND`; reassigned-away member stops receiving events;
 company B admin can't join; payloads contain no personal fields (schema check in CI); `OtpIssued` never sent to the

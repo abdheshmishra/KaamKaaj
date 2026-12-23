@@ -45,12 +45,13 @@ public sealed class BookingHistory(IAppDbContext db, OutboxWriter outbox, IReque
 
         // booking.requested, booking.accepted, booking.rejected, booking.expired, ...
         var messageType = "booking." + EventNameFor(action);
+        var previousStatus = fromStatus?.ToString();
         object payload = memberUserId is null
-            ? new { bookingId = booking.PublicId, booking.BookingNumber, status = booking.Status.ToString(), action }
+            ? new { bookingId = booking.PublicId, booking.BookingNumber, status = booking.Status.ToString(), previousStatus, action }
             : new
             {
-                bookingId = booking.PublicId, booking.BookingNumber, status = booking.Status.ToString(), action,
-                memberUserId, previousMemberUserId,
+                bookingId = booking.PublicId, booking.BookingNumber, status = booking.Status.ToString(), previousStatus,
+                action, memberUserId, previousMemberUserId,
             };
         outbox.Add(messageType, payload,
             messageType + ":" + booking.PublicId + (repeatKey is null ? "" : ":" + repeatKey));

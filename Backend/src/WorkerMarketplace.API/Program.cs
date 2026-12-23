@@ -2,6 +2,7 @@ using System.Globalization;
 using Serilog;
 using Serilog.Formatting.Compact;
 using WorkerMarketplace.API.Bookings;
+using WorkerMarketplace.API.Realtime;
 using WorkerMarketplace.API.Foundation;
 using WorkerMarketplace.API.Identity;
 using WorkerMarketplace.Application;
@@ -37,6 +38,7 @@ builder.Services.AddApiFoundation(builder.Environment);
 builder.Services.AddApplication(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApiAuthentication();
+builder.Services.AddRealtime();
 builder.Services.AddHostedService<BookingTimerWorker>();
 builder.Services.AddHostedService<WorkerMarketplace.API.Notifications.OutboxWorker>();
 
@@ -59,6 +61,7 @@ if (args.Length > 0 && args[0] == DevDataCommand.Name)
 }
 
 app.UseApiFoundation();
+app.MapRealtime();
 
 await app.RunAsync().ConfigureAwait(false);
 return 0;
