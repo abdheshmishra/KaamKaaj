@@ -4,6 +4,33 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (59)
+Phase / milestone: Phase 8 — start: step plan
+Status: DONE (plan D-095); step 8.1 next
+
+### Completed
+- Phase 8 started. Read the Phase 8 roadmap, SRS (FR-NOT-001…006, FR-COMM-001…004, FR-TRS-005, D-020), API design
+  (`API_BOOKINGS_COMMUNICATION.md` §9 chat, §10 notifications, §13 SignalR) and schema (§8 `com`), and checked the code
+  and dev database.
+- Step plan D-095: 8.1 notification engine, 8.2 live-update hub, 8.3 website, 8.4 apps, 8.5 chat, 8.6 critical SMS,
+  8.7 map pin, 8.8 exit check. Live worker location is left out (D-020, "No live location in MVP"); location in this
+  phase is the optional address pin. New tools named: SignalR (server, part of ASP.NET Core), `@microsoft/signalr`,
+  Leaflet with OpenStreetMap tiles (website pin), `expo-location`.
+
+### Evidence
+- Dev database: `SELECT COUNT(*), COUNT(DISTINCT MessageType) FROM com.OutboxMessages` → 311 rows, 32 kinds, all
+  `Pending`; tables in schema `com` → only `OutboxMessages` (notifications and chat tables not created yet).
+- Code: `OutboxWriter` writes rows ("Nothing sends them yet"); no SignalR in the backend, website or apps; `ISmsSender`
+  exists (development file sender); `idn.Users.PreferredLanguage` exists for notification language.
+
+### Not done / notes
+- Some event names in the outbox don't match the API list (e.g. `booking.assign`, `booking.approve-quote`); 8.1
+  renames them.
+- Owner: SMS gateway (OD-15), Expo / Firebase for real push (KI-034), a production map tile provider before launch.
+- Next: step 8.1 notification engine.
+
+---
+
 ## Session 2026-12-22 (58)
 Phase / milestone: Phase 7 — step 7.8 exit check
 Status: DONE for Android (D-094); iPhone build and a real push message wait for the owner's accounts (KI-034)

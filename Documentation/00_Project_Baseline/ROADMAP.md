@@ -223,9 +223,14 @@ Original checklist:
 Exit: Android+iOS builds complete core flows · push works in test envs · tokens in secure storage · permissions requested only when needed.
 - [x] Exit met for Android — 2026-12-22, D-094 (standalone build on the emulator; tokens encrypted; no permission asked at start). - [ ] iOS build and a real push message (owner's Apple, Expo, Firebase accounts; KI-034).
 
-## Phase 8 — Real-time, maps and notifications  (1–3 weeks)
+## Phase 8 — Real-time, maps and notifications  (1–3 weeks) — IN PROGRESS
+Status: IN PROGRESS (started 2026-12-23). Step plan: D-095. Live worker location is not in MVP (D-020); "location sharing" here = the optional address pin.
+- [ ] 8.1 Notification engine. - [ ] 8.2 Live updates (hub). - [ ] 8.3 Website. - [ ] 8.4 Apps.
+- [ ] 8.5 Chat. - [ ] 8.6 Critical SMS. - [ ] 8.7 Map pin. - [ ] 8.8 Exit check.
+
+Original checklist:
 - [ ] Authenticated SignalR + group authorization. - [ ] Transactional outbox + retrying delivery.
-- [ ] Push + SMS provider. - [ ] Maps/geocoding, service-area search. - [ ] Booking-scoped location sharing, chat protections.
+- [ ] Push + SMS provider. - [ ] Maps/geocoding (pin only, D-095), service-area search (done in Phase 3, D-053). - [ ] Booking-scoped location sharing, chat protections.
 
 Exit: authorized real-time events · offline users see durable notifications · retries without duplicate actions · location scoped/consented/time-limited.
 

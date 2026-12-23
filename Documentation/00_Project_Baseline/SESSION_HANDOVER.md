@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-22 (Phase 7 — mobile apps DONE for Android, exit D-094; Phase 8 next)
+Last updated: 2026-12-23 (Phase 8 — real-time, maps and notifications IN PROGRESS, plan D-095; step 8.1 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -150,6 +150,9 @@ Full truth: `PROJECT_CONTEXT.md`.
     nothing at start and passed sign-in, booking WM-12333, camera / gallery, link, background / reopen, offline; refresh
     token stored only encrypted, left out of backups; unused microphone, fingerprint and overlay permissions removed;
     iPhone permission texts added (PROGRESS_LOG session 58).
+- Phase 8 — Real-time, maps and notifications: **IN PROGRESS** (started 2026-12-23; step plan D-095, steps 8.1–8.8:
+  notification engine, live-update hub, website, apps, chat, critical SMS, map pin, exit check). Live worker location
+  is not in MVP (D-020).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -193,10 +196,11 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Phase 8 — real-time, maps and notifications (ROADMAP): first write its step plan as a new D-NNN (as D-086 did for
-   Phase 7), covering authenticated SignalR with group checks, a transactional outbox with retries, push + SMS
-   provider, maps / service-area search and booking-scoped location sharing; real push messages need the owner's
-   Expo account and Firebase project. The emulator currently has the standalone customer app (D-094); reinstall the
+1. Step 8.1 (D-095): notification engine — migration 019 `com.Notifications` (UNIQUE OutboxMessageId + UserId), an
+   outbox worker beside `BookingTimerWorker` (claim due `com.OutboxMessages` rows, recipients, English / Nepali texts,
+   push through `ExpoPushSender`, retries, `Dead` after 8), rename event types to the API §10 list (outbox writers in
+   `Application/Bookings`, `Quotes`, cases), endpoints `GET /notifications`, read, read-all. Design: API
+   `API_BOOKINGS_COMMUNICATION.md` §10 and §13, schema `SCHEMA_TABLES.md` §8. The emulator currently has the standalone customer app (D-094); reinstall the
    development build for app work (`Frontend/mobile/maestro/README.md`). To run the emulator checks: start the API (`api` preview server), the emulator
    (`~/tools/android-sdk/emulator/emulator.exe -avd wm_pixel -no-snapshot-save -no-boot-anim -memory 4096 -cores 4 -gpu host`),
    and each app's code server from `C:\wm` (`APP_VARIANT=customer npx expo start --port 8082`, provider on 8083;
@@ -212,10 +216,10 @@ Full truth: `PROJECT_CONTEXT.md`.
    +9779800000151; workers Sita +9779800000101, Hari +9779800000102, Maya +9779800000103; company "Sample Cleaners
    (sample)": admin Ramesh +9779800000111, members Bikash …112, Sunita …113, Gita …114; applicants …171, …172, …173.
    Dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour).
-2. Owner: look over D-067…D-094 (approved on your behalf); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7 now: a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
+2. Owner: look over D-067…D-095 (approved on your behalf); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7/8 now: the SMS gateway (OD-15), a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
 3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then start Phase 8 with its step plan."
+then continue Phase 8 with step 8.1 (notification engine)."

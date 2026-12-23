@@ -1391,3 +1391,67 @@ brings the real notification events). The next phase is Phase 8 (real-time, maps
 development API, put only into the generated `android` folder (not in Git; `Frontend/mobile/maestro/README.md`).
 
 Why: D-086 step 7.8.
+
+### D-095 | 2026-12-23 | ACCEPTED (owner handed approval to Claude, as D-068) — Phase 8 step plan: notifications, live updates, chat and the map pin
+**Starting point (checked 2026-12-23).** Every booking, quote and case change already writes a row to
+`com.OutboxMessages` in the same transaction (311 rows, 32 kinds in the dev database), but nothing reads them yet.
+`com.Notifications`, `com.Conversations`, `com.ConversationMembers` and `com.Messages` are designed (SCHEMA_TABLES §8)
+but not created. The API design is ready: notifications §10, chat §9, SignalR hub and event catalog §13 of
+`API_BOOKINGS_COMMUNICATION.md`. Push to phones exists (D-091). Matching by service area exists (D-053), so the
+roadmap's "service-area search" is already done.
+
+**Scope settled against earlier decisions.** Live worker location (FR-TRS-005, priority L) is **not** built: D-020
+says "No live location in MVP". The roadmap's "booking-scoped location sharing" therefore means, for this phase, the
+optional address map pin (D-020, FR-CUS-002): set only by the customer, shown to the provider side only inside the
+booking's contact window (§0.5), and the phone's location asked only when the person taps "Use my current location".
+The exit's "location scoped / consented / time-limited" is checked on that pin.
+
+**New tools.** Server: ASP.NET Core SignalR (part of ASP.NET Core; named in the baseline stack). Website and apps:
+`@microsoft/signalr` (Microsoft's official client, MIT). Website map: Leaflet (BSD-2) with OpenStreetMap tiles for
+development; a production tile provider (or the owner's key) is chosen before launch (this answers D-009 for the
+MVP: no paid geocoding, pin only). Apps: `expo-location` (Expo module) for "Use my current location", and "Open in
+maps" hands the pin to the phone's own maps app through a link — no map library or key in the apps.
+
+**Steps.**
+- **8.1 Notification engine (server).** Migration 019: `com.Notifications` (+ UNIQUE (`OutboxMessageId`, `UserId`) so
+  a retry can't make a second row). One outbox worker (like the booking timer worker) claims due rows, works out who
+  must hear about the event (customer, worker / company admins / assigned member, case parties), writes their
+  notifications with title and body in each person's language (English / Nepali texts in one catalogue, lock-screen
+  safe: first name and service only, never phones, addresses, codes, chat text or amounts), then delivers push
+  (existing Expo sender). Retries with growing waits; after 8 tries a row is `Dead` and logged. Event names are made
+  to match the §10 list (e.g. `booking.assign` → `booking.member-assigned`). Endpoints: `GET /notifications` (+ unread
+  count), `POST /notifications/{id}/read`, `POST /notifications/read-all`. Tests: who gets what, language, no
+  personal data in push, a crash between "notification written" and "row marked sent" doesn't duplicate anything.
+- **8.2 Live updates (server).** Hub `/hubs/realtime` with the normal access token; `user:{id}` group on connect;
+  `JoinBooking` / `LeaveBooking` with the booking-party check (others get `NOT_FOUND`); removal on reassign; the
+  outbox worker also sends the §13.2 events (ids and status only). Tests with the SignalR test client: a stranger
+  can't join, a reassigned member stops receiving, payloads have no personal fields, `OtpIssued` never reaches the
+  provider side.
+- **8.3 Website.** Connects to the hub when signed in (reconnects by itself; falls back to the current refresh
+  timers when offline); events refresh the matching pages (booking, job, inbox, quotes, cases) through TanStack Query;
+  bell with unread count and the notifications list (C-27); notification settings page (C-13: transactional ones
+  can't be turned off; there are no marketing messages yet).
+- **8.4 Apps.** The same in both apps: live updates while the app is open, the notifications list and badge, real
+  push for every event (once the owner's Expo / Firebase accounts exist, KI-034); the tapped push opens its screen
+  (D-091 links).
+- **8.5 Chat.** Migration 020: `com.Conversations`, `com.ConversationMembers`, `com.Messages`. Chat endpoints §9 with
+  its rules: one chat per booking from acceptance; members customer, worker or assigned member, company admins;
+  read-only right after cancellation and 7 days after completion; text up to 2000 characters or one photo; a retried
+  send can't duplicate (`ClientMessageId`); report a message (kept as evidence); sending limited per minute; grouped
+  "new messages" notification. Chat screens on the website (C-26) and in both apps (P-13 chat).
+- **8.6 Critical SMS.** Through the same outbox, SMS for a short list of critical events (proposed: booking accepted,
+  cancelled by the other side, worker on the way, dispute opened), using the existing `ISmsSender` (development:
+  the dev SMS file). The real Nepal SMS gateway is still the owner's decision (OD-15); until then other
+  environments keep answering 503 as today.
+- **8.7 Map pin.** Address form on the website: optional pin on a Leaflet map (drag or "Use my current location");
+  apps: "Use my current location" (permission asked on tap, explained first). The provider side sees the pin with
+  "Open in maps" only inside the contact window; never in search or before acceptance.
+- **8.8 Exit check.** Backend tests; Playwright with two browsers (customer and worker see each other's changes live,
+  chat both ways, a stranger refused); Maestro on the emulator (notification list, chat, pin, location refused); an
+  offline person signs in later and finds the notifications; a delivery made to fail is retried without a second
+  notification or business action.
+
+**Needs the owner (not blocking the build):** OD-15 SMS gateway; the Expo account and Firebase project for real push
+(KI-034); a production map tile provider before launch.
+
+Why: ROADMAP Phase 8; FR-NOT-001…006, FR-COMM-001…004, FR-CUS-002, D-020.
