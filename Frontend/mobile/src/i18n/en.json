@@ -1815,7 +1815,8 @@
     "minutesAgo_other": "{{count}} min ago",
     "hoursAgo_one": "{{count}} hour ago",
     "hoursAgo_other": "{{count}} hours ago",
-    "appNote": "Booking updates are always on — they are needed for your bookings. They come in the language chosen in Account."
+    "appNote": "Booking updates are always on — they are needed for your bookings. They come in the language chosen in Account.",
+    "smsNote": "We also send an SMS when a booking is accepted or cancelled, when the worker is on the way, and when a problem is reported."
   },
   "chat": {
     "title": "Chat",

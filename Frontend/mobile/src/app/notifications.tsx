@@ -62,6 +62,7 @@ function Notifications() {
             : items.map((item) => <Row key={item.notificationId} item={item} onPress={() => open(item)} />)}
       <LoadMore list={list} label={t('notifications.more')} />
       <AppText variant="small" tone="muted">{t('notifications.appNote')}</AppText>
+      <AppText variant="small" tone="muted">{t('notifications.smsNote')}</AppText>
     </Screen>
   )
 }
