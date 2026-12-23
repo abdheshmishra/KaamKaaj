@@ -49,6 +49,7 @@ export function WorkAccountPage() {
         )}
         {me.data.activeRole === 'CompanyAdmin' && <li><Link to="/work/team">{t('company.team.title')}</Link></li>}
         <li><Link to="/account/cases">{t('jobs.myCases')}</Link></li>
+        <li><Link to="/work/account/notifications">{t('account.menu.notifications')}</Link></li>
         <li><Link to="/work/apply">{t('apply.home.seeApplication')}</Link></li>
         <li><Link to="/help">{t('legal.title')}</Link></li>
         <li>

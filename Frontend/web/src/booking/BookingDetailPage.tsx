@@ -14,6 +14,7 @@ import { formatMoney, formatNumber, nepalDateOf } from '../format/format'
 import { BookingPhotos, NextStep, Timeline } from './BookingParts'
 import styles from './BookingDetail.module.css'
 import { StatusChip } from './StatusChip'
+import { useWatchBooking } from '../realtime/useLive'
 
 const finished: BookingStatus[] = ['Completed', 'Cancelled', 'Refunded']
 const working: BookingStatus[] = ['InProgress', 'WorkSubmitted']
@@ -30,6 +31,7 @@ export function BookingDetailPage() {
   const online = useOnline()
   const location = useLocation()
   const { bookingId = '' } = useParams()
+  useWatchBooking(bookingId) // live changes (step 8.3)
   const navigate = useNavigate()
   // A message from the step before (sent, cancelled, …) shows once: a reload or a later visit should not repeat it.
   const [state] = useState(() => location.state as Flash | null)

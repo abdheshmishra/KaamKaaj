@@ -77,6 +77,7 @@ function SignedInAccount() {
         <li><Link to="/account/reviews">{t('account.menu.reviews')}</Link></li>
         <li><Link to="/account/cases">{t('account.menu.cases')}</Link></li>
         <li><Link to="/account/addresses">{t('account.menu.addresses')}</Link></li>
+        <li><Link to="/account/notifications">{t('account.menu.notifications')}</Link></li>
         {isProvider && multiRole && <li><Link to="/account/roles">{t('account.menu.switchRole')}</Link></li>}
         {!isProvider && <li><Link to="/work-with-us">{t('account.menu.workWithUs')}</Link></li>}
         <li><Link to="/help">{t('legal.title')}</Link></li>

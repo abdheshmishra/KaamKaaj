@@ -13,15 +13,17 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         // Libraries change rarely, so they get their own file that browsers keep cached between app releases.
-        // The Nepali date converter stays out: it loads with the booking pages only.
-        codeSplitting: { groups: [{ name: 'vendor', test: /node_modules[\\/](?!nepali-date-converter)/ }] },
+        // The Nepali date converter stays out: it loads with the booking pages only. So does the live-update client
+        // (@microsoft/signalr), which loads once someone is signed in.
+        codeSplitting: { groups: [{ name: 'vendor', test: /node_modules[\\/](?!nepali-date-converter|@microsoft[\\/]signalr)/ }] },
       },
     },
   },
   server: {
     port: 5173,
     strictPort: true,
-    proxy: { '/api': { target: apiTarget, changeOrigin: false } },
+    // /hubs carries the live-update connection (WebSockets, step 8.3).
+    proxy: { '/api': { target: apiTarget, changeOrigin: false }, '/hubs': { target: apiTarget, changeOrigin: false, ws: true } },
   },
   test: {
     environment: 'jsdom',

@@ -3,6 +3,8 @@ import { Link, NavLink, Outlet } from 'react-router'
 import { LanguageSelect } from '../components/LanguageSelect'
 import { OfflineBanner } from '../components/States'
 import { RestrictedBanner } from '../account/RestrictedBanner'
+import { Bell } from '../notifications/Bell'
+import { useLiveUpdates } from '../realtime/useLive'
 import styles from './AppShell.module.css'
 
 type Mode = 'customer' | 'provider'
@@ -31,6 +33,7 @@ function NavLinks({ mode }: { mode: Mode }) {
 
 export function AppShell({ mode = 'customer' }: { mode?: Mode }) {
   const { t } = useTranslation()
+  useLiveUpdates() // live changes while signed in (step 8.3)
 
   return (
     <div className={styles.shell}>
@@ -42,6 +45,7 @@ export function AppShell({ mode = 'customer' }: { mode?: Mode }) {
             {mode === 'provider' && <span className={styles.modeBadge}>{t('nav.providerBadge')}</span>}
           </Link>
           <nav className={styles.topNav} aria-label={t('nav.label')}><NavLinks mode={mode} /></nav>
+          <Bell side={mode} />
           <LanguageSelect />
         </div>
       </header>

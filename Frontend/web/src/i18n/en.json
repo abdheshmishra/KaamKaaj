@@ -53,7 +53,8 @@
       "switchRole": "Switch to provider mode",
       "workWithUs": "Work with us",
       "reviews": "My reviews",
-      "cases": "My cases"
+      "cases": "My cases",
+      "notifications": "Notifications & language"
     }
   },
   "state": {
@@ -1749,6 +1750,44 @@
       "notFound": "This invitation link isn’t valid. Ask the company to send a new one.",
       "expired": "This invitation has expired or was cancelled. Ask the company to send a new one.",
       "used": "This invitation has already been used."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bellUnread_one": "Notifications, {{count}} unread",
+    "bellUnread_other": "Notifications, {{count}} unread",
+    "markAll": "Mark all as read",
+    "settingsLink": "Notification settings",
+    "empty": "No notifications yet.",
+    "more": "Show older",
+    "unread": "Unread",
+    "justNow": "Just now",
+    "minutesAgo_one": "{{count}} min ago",
+    "minutesAgo_other": "{{count}} min ago",
+    "hoursAgo_one": "{{count}} hour ago",
+    "hoursAgo_other": "{{count}} hours ago",
+    "settings": {
+      "title": "Notifications & language",
+      "language": "Language",
+      "languageLegend": "Language for screens and notifications",
+      "languageSaved": "Language saved. New notifications will use it.",
+      "languageHelp": "New notifications, texts and messages come in this language. In Nepali, dates are shown in Bikram Sambat with the AD date alongside.",
+      "offline": "You are offline. Connect to change the language.",
+      "alwaysTitle": "Booking updates",
+      "always": {
+        "bookings": "Booking status changes",
+        "quotes": "Quotes and price changes",
+        "codes": "Arrival and completion codes",
+        "reviews": "Review requests",
+        "cases": "Problem reports and complaints",
+        "newJobs": "New job requests",
+        "jobChanges": "Job changes and cancellations"
+      },
+      "alwaysHelp": "Always on — needed for your bookings.",
+      "otherTitle": "Other messages",
+      "noOffers": "We don't send offers or news, so there is nothing to turn off.",
+      "phone": "Alerts on your phone come from the app: allow notifications there.",
+      "sms": "Important booking updates may also come by SMS."
     }
   }
 }

@@ -28,6 +28,7 @@ import { ReasonPicker } from './ReasonPicker'
 import { noReason, reasonProblems, type ReasonValue } from './reasons'
 import styles from './Jobs.module.css'
 import { useWorkJob } from './useWorkJob'
+import { useWatchBooking } from '../../realtime/useLive'
 
 /** Which price the next "Send a price" makes, by the booking's step. */
 const priceLabel: Partial<Record<string, string>> = { Inspection: 'AfterInspection', Arrived: 'Initial', InProgress: 'ExtraWork' }
@@ -41,6 +42,7 @@ const priceLabel: Partial<Record<string, string>> = { Inspection: 'AfterInspecti
 export function JobDetailPage() {
   // Messages and open panels belong to one job: start fresh when another job opens in the same page.
   const { bookingId = '' } = useParams()
+  useWatchBooking(bookingId) // live changes (step 8.3)
   return <JobDetail key={bookingId} bookingId={bookingId} />
 }
 
