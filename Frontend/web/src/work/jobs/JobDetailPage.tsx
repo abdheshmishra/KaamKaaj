@@ -29,6 +29,7 @@ import { noReason, reasonProblems, type ReasonValue } from './reasons'
 import styles from './Jobs.module.css'
 import { useWorkJob } from './useWorkJob'
 import { useWatchBooking } from '../../realtime/useLive'
+import { JobPin } from '../../maps/JobPin'
 
 /** Which price the next "Send a price" makes, by the booking's step. */
 const priceLabel: Partial<Record<string, string>> = { Inspection: 'AfterInspection', Arrived: 'Initial', InProgress: 'ExtraWork' }
@@ -167,6 +168,9 @@ function JobDetail({ bookingId }: { bookingId: string }) {
           <dd>
             {b.address.text ?? t('work.area', { municipality: b.address.municipality, ward: b.address.wardNo })}
             {!b.address.text && b.status === 'Requested' && <><br /><span className={styles.muted}>{t('jobs.addressLater')}</span></>}
+            {b.address.latitude != null && b.address.longitude != null && (
+              <JobPin latitude={b.address.latitude} longitude={b.address.longitude} />
+            )}
           </dd>
           {b.customer.firstName && (
             <>

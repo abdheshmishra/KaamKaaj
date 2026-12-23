@@ -14,8 +14,8 @@ export default defineConfig({
       output: {
         // Libraries change rarely, so they get their own file that browsers keep cached between app releases.
         // The Nepali date converter stays out: it loads with the booking pages only. So does the live-update client
-        // (@microsoft/signalr), which loads once someone is signed in.
-        codeSplitting: { groups: [{ name: 'vendor', test: /node_modules[\\/](?!nepali-date-converter|@microsoft[\\/]signalr)/ }] },
+        // (@microsoft/signalr), which loads once someone is signed in, and the map (Leaflet), which loads with a map.
+        codeSplitting: { groups: [{ name: 'vendor', test: /node_modules[\\/](?!nepali-date-converter|@microsoft[\\/]signalr|leaflet[\\/])/ }] },
       },
     },
   },

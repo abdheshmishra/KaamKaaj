@@ -10,12 +10,14 @@ import { formStyles } from '../components/formStyles'
 import { errorText, fieldErrorText } from '../components/errorText'
 import { ErrorState, LoadingState } from '../components/States'
 import { useOnline } from '../components/useOnline'
+import { PinPicker } from '../maps/PinPicker'
+import type { Pin } from '../maps/PinMap'
 import { AreaPicker, type AreaPath } from './AreaPicker'
 import { addressesKey } from './queryKeys'
 
 const presetLabels = ['Home', 'Work'] as const
 
-/** C-11 add / edit. The map pin waits for the map provider decision (D-009); the address works without it (D-020). */
+/** C-11 add / edit, with an optional map pin (D-020, D-102); the address works without it. */
 export function AddressFormPage() {
   const { addressId } = useParams()
   const existing = useQuery({
@@ -49,6 +51,8 @@ function AddressForm({ address }: { address?: Address }) {
     wardId: address?.ward.wardId,
   })
   const [street, setStreet] = useState(address?.streetLandmark ?? '')
+  const [pin, setPin] = useState<Pin | null>(
+    address?.latitude != null && address.longitude != null ? { latitude: address.latitude, longitude: address.longitude } : null)
   const [isDefault, setIsDefault] = useState(address?.isDefault ?? firstAddress)
   const [checks, setChecks] = useState<Record<string, string | undefined>>({})
 
@@ -58,7 +62,10 @@ function AddressForm({ address }: { address?: Address }) {
 
   const save = useMutation({
     mutationFn: () => {
-      const input = { label, wardId: area.wardId!, streetLandmark: street.trim(), isDefault }
+      const input = {
+        label, wardId: area.wardId!, streetLandmark: street.trim(), isDefault,
+        latitude: pin?.latitude ?? null, longitude: pin?.longitude ?? null,
+      }
       return address
         ? accountApi.updateAddress(address.addressId, input, address.etag)
         : accountApi.addAddress(input, idempotencyKey.current)
@@ -88,7 +95,8 @@ function AddressForm({ address }: { address?: Address }) {
   const wardError = checks.ward ?? fieldErrorText(t, save.error, 'wardId') ?? (areaClosed ? t('addresses.areaClosed') : undefined)
   const streetError = checks.street ?? fieldErrorText(t, save.error, 'streetLandmark')
   const labelError = checks.label ?? fieldErrorText(t, save.error, 'label')
-  const anyFieldError = wardError || streetError || labelError
+  const pinError = fieldErrorText(t, save.error, 'latitude') ?? fieldErrorText(t, save.error, 'longitude')
+  const anyFieldError = wardError || streetError || labelError || pinError
 
   return (
     <>
@@ -105,7 +113,7 @@ function AddressForm({ address }: { address?: Address }) {
         <TextField label={t('addresses.street')} maxLength={300} value={street}
           onChange={(e) => setStreet(e.target.value)} error={streetError} helper={t('addresses.streetHelper')} />
         <Checkbox label={t('addresses.makeMain')} checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} />
-        <p className={formStyles.helper}>{t('addresses.pinLater')}</p>
+        <PinPicker value={pin} onChange={setPin} error={pinError} />
         <div className={formStyles.actions}>
           <Button type="submit" disabled={!online || save.isPending}>
             {save.isPending ? t('common.saving') : t('addresses.save')}

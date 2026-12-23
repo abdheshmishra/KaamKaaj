@@ -4,6 +4,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fakeApi, me } from '../../test/fakeApi'
 import { renderApp } from '../../test/renderApp'
 
+// Leaflet needs a real browser; the fake map has one button that places a pin in Kathmandu.
+vi.mock('../../maps/PinMap', () => ({
+  default: ({ value, onChange }: { value: { latitude: number } | null; onChange?: (pin: { latitude: number; longitude: number }) => void }) => (
+    <div data-testid="fake-map">
+      {value ? `pin at ${value.latitude}` : 'no pin'}
+      {onChange && <button type="button" onClick={() => onChange({ latitude: 27.701234, longitude: 85.312345 })}>Tap the map</button>}
+    </div>
+  ),
+}))
+
 afterEach(() => vi.unstubAllGlobals())
 
 const worker = (role = 'IndividualWorker') => me({ roles: [{ role: 'Customer' }, { role }], activeRole: role })
@@ -43,7 +53,7 @@ describe('booking request (P-11)', () => {
     const api = fakeApi({
       'GET /auth/me': { body: worker() }, ...approved, ...quoteList,
       'GET /provider/jobs/b1': () => ({ body: accepted
-        ? job({ status: 'Accepted', allowedActions: [], address: { text: 'Near the temple, Lalitpur Metro-3', municipality: 'Lalitpur Metro', wardNo: 3, latitude: null, longitude: null }, customer: { firstName: 'Ram', phone: '+9779800000151' } })
+        ? job({ status: 'Accepted', allowedActions: [], address: { text: 'Near the temple, Lalitpur Metro-3', municipality: 'Lalitpur Metro', wardNo: 3, latitude: 27.678912, longitude: 85.316789 }, customer: { firstName: 'Ram', phone: '+9779800000151' } })
         : job() }),
       'POST /bookings/b1/accept': () => { accepted = true; return { body: { publicId: 'b1', bookingNumber: 'WM-100', status: 'Accepted', allowedActions: [] } } },
     })
@@ -51,6 +61,7 @@ describe('booking request (P-11)', () => {
     const user = userEvent.setup()
 
     expect(await screen.findByText('The exact address shows after you accept.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Open in maps' })).not.toBeInTheDocument()
     expect(screen.getByText('Ram · phone verified')).toBeInTheDocument()
     expect(screen.getByText('Rs. 450')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Accept job' }))
@@ -61,6 +72,10 @@ describe('booking request (P-11)', () => {
     expect(await screen.findByText(/Job accepted/)).toBeInTheDocument()
     expect(await screen.findByText('Near the temple, Lalitpur Metro-3')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '+9779800000151' })).toHaveAttribute('href', 'tel:+9779800000151')
+    expect(await screen.findByRole('link', { name: 'Open in maps' })).toHaveAttribute('href',
+      'https://www.google.com/maps/search/?api=1&query=27.678912,85.316789')
+    expect(await screen.findByText('pin at 27.678912')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Tap the map' })).not.toBeInTheDocument() // the worker can't move it
     expect(api.find('POST', '/bookings/b1/accept')[0].headers['Idempotency-Key']).toBeTruthy()
   })
 

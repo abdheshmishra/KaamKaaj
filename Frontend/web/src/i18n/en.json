@@ -107,7 +107,9 @@
       "SERVICE_INACTIVE": "This service is not open for sign-up now.",
       "DATE_IN_PAST": "Choose today or a later date.",
       "END_BEFORE_START": "The end date must be on or after the start.",
-      "RANGE_TOO_LONG": "Up to 30 days at a time."
+      "RANGE_TOO_LONG": "Up to 30 days at a time.",
+      "PIN_OUTSIDE_NEPAL": "This place is outside Nepal. Move the pin to the address.",
+      "PIN_INCOMPLETE": "Place the pin again."
     }
   },
   "status": {
@@ -256,7 +258,6 @@
     "street": "Street, house or landmark",
     "streetHelper": "Helps the provider find you after they accept.",
     "makeMain": "Use as my main address",
-    "pinLater": "Adding a map pin will be possible later. It is not needed to book.",
     "save": "Save address",
     "skip": "Skip for now",
     "province": "Province",
@@ -1833,5 +1834,24 @@
     "rowLabel_zero": "{{name}}, {{service}}",
     "signIn": "Sign in to see chats with your providers.",
     "addPhoto": "Add a photo"
+  },
+  "maps": {
+    "title": "Map pin (optional)",
+    "noPin": "No pin yet",
+    "pinSet": "Pin added",
+    "why": "A pin helps the worker find you. They see it only from when they accept until the job is done. We ask your browser for your location only if you tap \"Use my current location\".",
+    "open": "Add a pin on the map",
+    "useLocation": "Use my current location",
+    "locating": "Finding your location…",
+    "remove": "Remove pin",
+    "loading": "Loading the map…",
+    "howTo": "Tap the map or drag the pin to the right place.",
+    "mapLabel": "Map: tap to place the pin",
+    "jobMapLabel": "Map with the customer's pin",
+    "pinTitle": "Your pin",
+    "denied": "Location is blocked in your browser. Place the pin on the map instead.",
+    "failed": "We couldn't find your location. Place the pin on the map instead.",
+    "abroad": "Your location seems to be outside Nepal. Place the pin on the map instead.",
+    "openInMaps": "Open in maps"
   }
 }

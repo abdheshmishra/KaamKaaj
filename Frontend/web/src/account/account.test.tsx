@@ -5,13 +5,23 @@ import { i18n } from '../i18n'
 import { fakeApi, me } from '../test/fakeApi'
 import { renderApp } from '../test/renderApp'
 
+// Leaflet needs a real browser; the fake map has one button that places a pin in Kathmandu.
+vi.mock('../maps/PinMap', () => ({
+  default: ({ value, onChange }: { value: { latitude: number } | null; onChange?: (pin: { latitude: number; longitude: number }) => void }) => (
+    <div data-testid="fake-map">
+      {value ? `pin at ${value.latitude}` : 'no pin'}
+      {onChange && <button type="button" onClick={() => onChange({ latitude: 27.701234, longitude: 85.312345 })}>Tap the map</button>}
+    </div>
+  ),
+}))
+
 afterEach(() => vi.unstubAllGlobals())
 
 const address = {
   addressId: 'a1', label: 'Home', streetLandmark: 'Near the temple',
   ward: { wardId: 11, wardNo: 4, municipality: { municipalityId: 80001, name: 'Sample Metro' },
     district: { districtId: 8001, name: 'Sample District' }, isEnabled: true },
-  hasPin: false, isDefault: true, etag: 'e1',
+  latitude: null, longitude: null, hasPin: false, isDefault: true, etag: 'e1',
 }
 
 const areas = {
@@ -46,7 +56,9 @@ describe('addresses (C-11)', () => {
     expect(await screen.findByText('Address saved.')).toBeInTheDocument()
     expect(await screen.findByText('Sample Metro-4, Sample District')).toBeInTheDocument()
     const post = api.find('POST', '/me/addresses')[0]
-    expect(post.body).toEqual({ label: 'Home', wardId: 11, streetLandmark: 'Near the temple', isDefault: false })
+    expect(post.body).toEqual({
+      label: 'Home', wardId: 11, streetLandmark: 'Near the temple', isDefault: false, latitude: null, longitude: null,
+    })
     expect(post.headers['Idempotency-Key']).toBeTruthy()
   })
 
@@ -55,6 +67,83 @@ describe('addresses (C-11)', () => {
     renderApp('/account/addresses', { signedIn: true })
     expect(await screen.findByText('No saved addresses yet.')).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'Add address' }).length).toBeGreaterThan(0)
+  })
+
+  it('the map pin is optional: placed on the map, or from the current location only when asked', async () => {
+    const getCurrentPosition = vi.fn()
+    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } })
+    const api = fakeApi({
+      'GET /auth/me': { body: me() },
+      ...areas,
+      'POST /me/addresses': { status: 201, body: address },
+      'GET /me/addresses': { body: { items: [address] } },
+    })
+    const user = userEvent.setup()
+    renderApp('/account/addresses/new', { signedIn: true })
+    await waitFor(() => expect(screen.getByLabelText('Municipality')).toHaveValue('80001'))
+
+    // Nothing asked for yet: no map, no location request.
+    expect(screen.getByText('No pin yet')).toBeInTheDocument()
+    expect(screen.queryByTestId('fake-map')).not.toBeInTheDocument()
+    expect(getCurrentPosition).not.toHaveBeenCalled()
+
+    // Location refused → says so, still no pin.
+    getCurrentPosition.mockImplementationOnce((_ok: unknown, fail: (e: object) => void) =>
+      fail({ code: 1, PERMISSION_DENIED: 1 }))
+    await user.click(screen.getByRole('button', { name: 'Use my current location' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Location is blocked in your browser.')
+    expect(screen.getByText('No pin yet')).toBeInTheDocument()
+
+    // A location abroad is not used.
+    getCurrentPosition.mockImplementationOnce((ok: (p: object) => void) => ok({ coords: { latitude: 51.5072, longitude: -0.1276 } }))
+    await user.click(screen.getByRole('button', { name: 'Use my current location' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('outside Nepal')
+
+    // A location in Nepal becomes the pin (rounded to 6 decimals).
+    getCurrentPosition.mockImplementationOnce((ok: (p: object) => void) =>
+      ok({ coords: { latitude: 27.678912345, longitude: 85.316789012 } }))
+    await user.click(screen.getByRole('button', { name: 'Use my current location' }))
+    expect(await screen.findByText('Pin added')).toBeInTheDocument()
+    expect(await screen.findByText('pin at 27.678912')).toBeInTheDocument()
+
+    // Moved on the map, then saved with the address.
+    await user.click(screen.getByRole('button', { name: 'Tap the map' }))
+    await user.selectOptions(screen.getByLabelText('Ward'), '11')
+    await user.type(screen.getByLabelText('Street, house or landmark'), 'Near the temple')
+    await user.click(screen.getByRole('button', { name: 'Save address' }))
+    await waitFor(() => expect(api.find('POST', '/me/addresses')).toHaveLength(1))
+    expect(api.find('POST', '/me/addresses')[0].body).toMatchObject({ latitude: 27.701234, longitude: 85.312345 })
+  })
+
+  it('editing keeps the saved pin, and "Remove pin" sends none', async () => {
+    const pinned = { ...address, latitude: 27.68, longitude: 85.31, hasPin: true }
+    const api = fakeApi({
+      'GET /auth/me': { body: me() },
+      ...areas,
+      'GET /me/addresses/a1': { body: pinned },
+      'PUT /me/addresses/a1': { body: pinned },
+      'GET /me/addresses': { body: { items: [pinned] } },
+    })
+    const user = userEvent.setup()
+    renderApp('/account/addresses/a1/edit', { signedIn: true })
+    expect(await screen.findByText('pin at 27.68')).toBeInTheDocument()
+    expect(screen.getByText('Pin added')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Save address' }))
+    await waitFor(() => expect(api.find('PUT', '/me/addresses/a1')).toHaveLength(1))
+    expect(api.find('PUT', '/me/addresses/a1')[0].body).toMatchObject({ latitude: 27.68, longitude: 85.31 })
+  })
+
+  it('a pin the server refuses (outside Nepal) is shown at the pin', async () => {
+    fakeApi({
+      'GET /auth/me': { body: me() },
+      ...areas,
+      'GET /me/addresses/a1': { body: { ...address, latitude: 27.68, longitude: 85.31, hasPin: true } },
+      'PUT /me/addresses/a1': { status: 422, body: { code: 'VALIDATION_FAILED', errors: { latitude: ['PIN_OUTSIDE_NEPAL'] } } },
+    })
+    renderApp('/account/addresses/a1/edit', { signedIn: true })
+    await screen.findByText('pin at 27.68')
+    await userEvent.click(screen.getByRole('button', { name: 'Save address' }))
+    expect(await screen.findByText('This place is outside Nepal. Move the pin to the address.')).toBeInTheDocument()
   })
 
   it('edits with the address version, so a change made elsewhere is not overwritten', async () => {

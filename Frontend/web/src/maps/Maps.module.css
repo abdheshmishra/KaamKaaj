@@ -1,0 +1,40 @@
+.picker {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.picker h2 { font: var(--font-body-strong); margin: 0; }
+.status { display: flex; align-items: center; gap: var(--space-2); font: var(--font-body-strong); margin: 0; }
+.status::before {
+  content: ''; width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--color-border-strong);
+}
+.status.set::before { background: var(--color-accent); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; }
+
+.map {
+  height: 280px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+  z-index: 0; /* keep Leaflet's layers under the page's own menus */
+}
+.small { height: 200px; }
+.mapLoading {
+  display: grid; place-items: center; height: 280px; border-radius: var(--radius-md);
+  background: var(--color-primary-subtle); color: var(--color-text-muted); font: var(--font-small);
+}
+
+/* The pin: a marigold drop with a white centre, drawn in CSS (no image files). */
+.pinIcon span {
+  display: block; position: relative; width: 28px; height: 28px; border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--color-accent); border: 3px solid var(--color-primary); box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+}
+.pinIcon span::after {
+  content: ''; position: absolute; inset: 7px; border-radius: 50%; background: #fff;
+}
+
+.jobPin { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
