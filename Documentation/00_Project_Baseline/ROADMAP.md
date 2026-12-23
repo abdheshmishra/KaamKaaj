@@ -237,7 +237,7 @@ Exit: authorized real-time events · offline users see durable notifications · 
 
 ## Phase 9 — Payments, ledger and reconciliation  (2–4 weeks) — IN PROGRESS
 Status: IN PROGRESS (started 2026-12-23). Step plan: D-104. Online payments use a test gateway until the owner chooses eSewa or Khalti (OD-03b); real money waits for the legal review (KI-038).
-- [ ] 9.1 Money tables and ledger. - [ ] 9.2 What is owed, and cash. - [ ] 9.3 Online payment flow. - [ ] 9.4 Provider and company money.
+- [x] 9.1 Money tables and ledger (D-105). - [ ] 9.2 What is owed, and cash. - [ ] 9.3 Online payment flow. - [ ] 9.4 Provider and company money.
 - [ ] 9.5 Refunds and mismatches (admin API). - [ ] 9.6 Weekly payouts. - [ ] 9.7 Reconciliation. - [ ] 9.8 Website and apps. - [ ] 9.9 Real payment company (OD-03b). - [ ] 9.10 Exit check.
 
 Original checklist:

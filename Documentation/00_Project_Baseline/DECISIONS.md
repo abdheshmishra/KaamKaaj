@@ -1759,3 +1759,32 @@ fault-based refunds (FR-PAY-017); weekly payouts Friday–Thursday, accounts rev
   earnings). The legal-review gate stays open for the owner.
 
 Why: ROADMAP Phase 9; FR-PAY-001…025, D-010, D-014; owner's hand-over of approvals (D-068).
+
+## D-105 — Money tables and the ledger (step 9.1 done)
+Date: 2026-12-23. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- Migration 021 (`Database/Scripts/021_Payments.sql`) adds the `pay` schema as designed in SCHEMA_TABLES §7 and
+  `prv.PayoutAccounts` (§4), with these small changes from the design:
+  - The payment company column is called `Gateway` (with `GatewayReference` for its reference) and also allows
+    `TestGateway`, the development stand-in of D-104; eSewa and Khalti stay the real choices (OD-03b).
+  - `pay.Payouts.PayoutAccountId` may be empty, but only on a Held line (a provider with no accepted account yet,
+    FR-PAY-020) — a check rule enforces it.
+  - Extra check rules: online items name their company and cash items never have a "verified" time; recorded and
+    confirmed cash come with who / when; a paid item has a receipt number and paid time; a payout's amount is gross
+    less deductions; a paid payout has its transfer reference; a payout run is exactly 7 days; a settlement taken
+    from a payout is linked to it; a ledger line can be reversed only once (filtered unique index).
+  - The six platform ledger accounts (PaymentClearing, CustomerReceivable, PlatformCommission, RefundsPayable,
+    PlatformBank, PlatformRefundExpense) are added by the migration; a provider's three accounts are made on first
+    use by one SQL statement (`ILedgerAccounts`).
+- `Ledger` (Application/Payments) writes journals: lines are added to the caller's pending changes and saved with
+  the business change in one save; a journal is refused unless debits equal credits, every line is positive with at
+  most 2 decimals, and provider accounts name a provider (platform ones don't). Corrections are `ReverseAsync`
+  (mirror lines pointing at the originals) followed by the right posting; a second reversal is refused.
+  `pay.LedgerEntries` and `pay.PaymentTransactions` are append-only (triggers).
+- `LedgerCheck` finds journals whose debits and credits differ and logs each as critical; `LedgerCheckWorker` runs
+  it every 24 hours (settings `Payments:LedgerCheckEnabled`, `Payments:LedgerCheckIntervalHours`).
+- The repo's Python trigger tool could not run on this PC (no Python installed); the same trigger SQL was added by a
+  one-off script and `DatabaseModelTests` confirm it matches `AppendOnlyTables.cs`.
+
+Why: D-104 step 9.1; FR-PAY-007 (double entry, no edits), API_PAYMENTS_ADMIN_SUPPORT §2.

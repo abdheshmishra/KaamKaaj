@@ -4,6 +4,36 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (68)
+Phase / milestone: Phase 9 — step 9.1 money tables and ledger
+Status: DONE (D-105)
+
+### Completed
+- Phase 9 step plan written (D-104, committed in session 67's push).
+- Migration 021: `pay` schema — Payments, PaymentTransactions (append-only), LedgerAccounts (6 platform accounts
+  seeded), LedgerEntries (append-only), Commissions, Refunds, PayoutRuns, Payouts, CashCommissionSettlements,
+  ReconciliationExceptions, sequence `pay.ReceiptNumberSeq` — and `prv.PayoutAccounts`. Entities in
+  `Core/Payments` and `Core/Providers/PayoutAccount.cs`; set-up in `Configurations/Payments`.
+- `Ledger` (balanced journals only, reversals), `ILedgerAccounts` (provider accounts on first use),
+  `LedgerCheck` + `LedgerCheckWorker` (daily check, critical log per unbalanced journal).
+- `Payments/LedgerTests` (8): every posting L-1…L-10 of API_PAYMENTS_ADMIN_SUPPORT §2 balances and leaves the
+  expected balances; the worked example (refund 800 → 720 + 80; reduction 800 → 1700 / 720 / 2250 / 170); bad journals
+  refused; reversal then correct posting, second reversal refused; lines can't be changed or deleted; the check finds
+  a journal written around the service; provider accounts made once and kept apart.
+
+### Evidence
+- `dotnet build -v q` (Backend) → 0 warnings, 0 errors.
+- With `WM_TEST_DB` set: `dotnet test --filter "FullyQualifiedName~LedgerTests"` → 8 passed;
+  `dotnet test` → **411 passed** (2 m 4 s), including `DatabaseModelTests` (triggers, checks, schemas).
+- `sqlcmd -S localhost\SQLEXPRESS -E -d WorkerMarketplace_Dev -C -b -I -i Database/Scripts/021_Payments.sql` → exit 0;
+  10 tables in `pay`, 6 platform accounts, latest migration `20261223090453_Payments`.
+
+### Not done / notes
+- Nothing takes money yet: what is owed and cash come in 9.2, the online flow in 9.3.
+- Python is not installed on this PC, so `Database/Tools/add_append_only_triggers.py` was not used (see D-105).
+
+---
+
 ## Session 2026-12-23 (67)
 Phase / milestone: Phase 8 — step 8.8 exit check
 Status: DONE (Phase 8 DONE — D-103)
