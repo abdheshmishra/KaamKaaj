@@ -2,7 +2,7 @@ import { router } from 'expo-router'
 import { ChevronLeft } from 'lucide-react-native'
 import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native'
+import { KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native'
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context'
 import { useOnline } from '../lib/useOnline'
 import { color, pagePadding, space, touchTarget } from '../theme'
@@ -32,7 +32,9 @@ const endThreshold = 600
 
 /**
  * The frame of every screen: safe areas, the offline notice, a scrolling column with the page padding and the
- * screen title as a heading.
+ * screen title as a heading. While the keyboard is open the screen ends above it, so the field being typed in and
+ * the footer (e.g. the chat's message box and Send) stay in sight: the apps are drawn edge to edge, so Android no
+ * longer shrinks the window for the keyboard by itself.
  */
 export function Screen({ title, children, onRefresh, refreshing = false, edges = ['top'], back, footer, onEndReached, stickToBottom }: ScreenProps) {
   const scroll = useRef<ScrollViewInstance>(null)
@@ -40,33 +42,36 @@ export function Screen({ title, children, onRefresh, refreshing = false, edges =
   const { t } = useTranslation()
   return (
     <SafeAreaView style={styles.safe} edges={edges}>
-      {!online && <OfflineBanner />}
-      <ScrollView ref={scroll} onContentSizeChange={stickToBottom ? () => scroll.current?.scrollToEnd({ animated: false }) : undefined}
-        onLayout={stickToBottom ? () => scroll.current?.scrollToEnd({ animated: false }) : undefined}
-        contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" testID="screen-scroll"
-        scrollEventThrottle={200}
-        onScroll={onEndReached ? ({ nativeEvent: e }) => {
-          if (e.layoutMeasurement.height + e.contentOffset.y >= e.contentSize.height - endThreshold) onEndReached()
-        } : undefined}
-        refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh}
-          colors={[color.primary]} tintColor={color.primary} /> : undefined}>
-        {back && (
-          <Pressable accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            style={styles.back} hitSlop={8} testID="back">
-            <ChevronLeft color={color.primary} size={22} />
-            <AppText variant="bodyStrong" tone="primary">{t('common.back')}</AppText>
-          </Pressable>
-        )}
-        {title && <AppText variant="h1">{title}</AppText>}
-        <View style={styles.body}>{children}</View>
-      </ScrollView>
-      {footer && <View style={styles.footer}>{footer}</View>}
+      <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+        {!online && <OfflineBanner />}
+        <ScrollView ref={scroll} onContentSizeChange={stickToBottom ? () => scroll.current?.scrollToEnd({ animated: false }) : undefined}
+          onLayout={stickToBottom ? () => scroll.current?.scrollToEnd({ animated: false }) : undefined}
+          contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" testID="screen-scroll"
+          scrollEventThrottle={200}
+          onScroll={onEndReached ? ({ nativeEvent: e }) => {
+            if (e.layoutMeasurement.height + e.contentOffset.y >= e.contentSize.height - endThreshold) onEndReached()
+          } : undefined}
+          refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh}
+            colors={[color.primary]} tintColor={color.primary} /> : undefined}>
+          {back && (
+            <Pressable accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+              style={styles.back} hitSlop={8} testID="back">
+              <ChevronLeft color={color.primary} size={22} />
+              <AppText variant="bodyStrong" tone="primary">{t('common.back')}</AppText>
+            </Pressable>
+          )}
+          {title && <AppText variant="h1">{title}</AppText>}
+          <View style={styles.body}>{children}</View>
+        </ScrollView>
+        {footer && <View style={styles.footer}>{footer}</View>}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: color.bg },
+  fill: { flex: 1 },
   content: { padding: pagePadding, gap: space[4], paddingBottom: space[10] },
   body: { gap: space[4] },
   back: { flexDirection: 'row', alignItems: 'center', minHeight: touchTarget, alignSelf: 'flex-start', marginLeft: -space[1] },
