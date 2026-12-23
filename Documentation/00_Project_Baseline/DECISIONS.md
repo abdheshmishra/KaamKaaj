@@ -1875,3 +1875,37 @@ Decision:
 - No database change.
 
 Why: D-104 step 9.4; FR-PAY-008/009/011/014/015/020, D-014, D-016, API_PAYMENTS_ADMIN_SUPPORT §3.
+
+## D-109 — Refunds and payment exceptions for staff (step 9.5 done)
+Date: 2026-12-23. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- Refund requests are made by `RefundService.RequestAsync` (paid item, amount ≤ what is left after earlier
+  requested / approved / processed / failed refunds, fault Provider or Platform). The dispute resolution screen
+  (Phase 10) will call it; until then nothing in the API creates a request. Online items → `ProviderReversal`, cash →
+  `ManualTransfer`. Nothing is posted while a refund is only requested.
+- `GET /admin/refunds` (status, faultParty filters), `GET /admin/refunds/{id}` (ETag, payment, refund transactions,
+  ledger lines, what is still to recover), `POST …/approve` (online only, else 409 `WRONG_REFUND_METHOD`),
+  `…/decline` (Requested only), `…/record-manual` (cash only; amount must equal the refund; date not in the future;
+  reference only, no account numbers). All with If-Match, idempotency keys and audit rows; open dispute → 409
+  `DISPUTE_OPEN`. Permissions: `payments.view` to read, `refunds.approve` to act.
+- Fault split: Cr = round(C × R / F, 2) where C is the item's commission. Provider fault L-6a (ProviderPayable R − Cr,
+  PlatformCommission Cr), platform fault L-6c (PlatformRefundExpense R − Cr, PlatformCommission Cr); then L-6b
+  (online, after the company confirms) or L-7 (manual, from PlatformBank). The item becomes PartiallyRefunded /
+  Refunded; the customer is told (`refund.processed`).
+- Online refunds use the refund's public id as the company's idempotency key. A refusal or an unreachable company
+  reverses the approval journal (L-11) and leaves the refund Failed (503 when unreachable); approving again sends the
+  same key, so the money goes back once.
+- The `pay.Commissions` row keeps what the booking earned; refunds show as ledger-based deductions in provider
+  earnings (D-108), so nothing is counted twice. (The design's "Commissions reduced" is met by the ledger's
+  commission reversal.) Booking status → Refunded is set by the dispute resolution (Phase 10), not here.
+- `GET /admin/payments` (status list, method, purpose), `POST /admin/payments/search` (booking number, receipt,
+  company reference, customer name / phone), `GET /admin/payments/{id}` (transactions, ledger, refunds).
+- `POST /admin/payments/reconciliation/{id}/resolve` (`payments.reconcile`): `MatchedNoChange` (no ledger) or
+  `AcceptCashAmount` (cash mismatch only): different from what was due → L-11 reverses the item's due journal, L-1
+  (or L-1v) is posted on the accepted amount with commission on it, the item and the commission row are re-based; then
+  L-3 and a receipt. Resolved twice → 409 `ALREADY_IN_STATE`. `CorrectWithReversal` → 422 until step 9.7. No If-Match
+  here yet (the exception table has no row version; the provider lock and the Open check stop double resolving).
+- No database change.
+
+Why: D-104 step 9.5; FR-PAY-010/014/017/019/023, API_PAYMENTS_ADMIN_SUPPORT §2, §9, §11.

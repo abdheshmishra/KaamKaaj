@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-23 (Phase 8 DONE, exit D-103; Phase 9 — payments, ledger and reconciliation — IN PROGRESS, plan D-104; steps 9.1–9.4 DONE (D-105…D-108), step 9.5 next)
+Last updated: 2026-12-23 (Phase 8 DONE, exit D-103; Phase 9 — payments, ledger and reconciliation — IN PROGRESS, plan D-104; steps 9.1–9.5 DONE (D-105…D-109), step 9.6 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -200,6 +200,8 @@ Full truth: `PROJECT_CONTEXT.md`.
     callbacks); Paid only after the company's check (L-2), repeats write nothing; 425 server tests pass (session 70).
   - Step 9.4 DONE (D-108): provider / company earnings, summary, payouts, payout account (AES-GCM, key in
     user-secrets `Payments:AccountKey`, set on this PC), company reports; 430 server tests pass (session 71).
+  - Step 9.5 DONE (D-109): staff refunds (fault split, online through the gateway with retry, manual transfers,
+    declines), payment list / search / detail, cash mismatch accepted at an agreed amount; 434 tests (session 72).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -243,10 +245,11 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 9.5 (D-104): refunds and mismatches (admin API) — refund list / detail / approve / decline / record a
-   manual transfer, fault rules L-6a / L-6c / L-6b / L-7 (provider-caused refunds debit ProviderPayable with
-   `RefundId` so the 9.4 deductions show them), online refunds through the gateway, cash mismatch resolution (L-11),
-   payment list / search / detail; permission-checked and audited. Builds on D-105…D-108.
+1. Step 9.6 (D-104): weekly payouts and settlements (admin API) — prepare a Friday–Thursday run (Draft), approve,
+   record each transfer (L-9 **per booking with BookingId + PayoutId**, D-108), cash commission deducted (L-8),
+   refund recovery deducted, mark failed (L-11), close; disputed bookings and accounts under review held; cash
+   commission settlements (L-10); payout-account review (accept / reject, the account-changed notice, KI-040).
+   Builds on D-105…D-109.
    Python is not installed here. Both emulator builds now include `expo-location`; `bash maestro/run.sh`
    runs all app flows (7.7 + 8.8, about 25 minutes, run it alone). SMS alerts (8.6) land in `%TEMP%\WorkerMarketplace\dev-sms.txt` next to the codes. Live layers: when adding
    a hub event, add it to `eventNames` in `src/realtime/hub.ts` (web and mobile) as well as `events.ts` — the fake
@@ -273,4 +276,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 9 with step 9.5 (refunds and mismatches, admin API; D-104)."
+then continue Phase 9 with step 9.6 (weekly payouts and settlements, admin API; D-104)."

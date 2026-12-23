@@ -4,6 +4,12 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-041 | 2026-12-23 | Low — Refunds and exceptions: what step 9.5 leaves for later (D-109)
+- Refund requests are created only by code until the dispute resolution screen (Phase 10) calls `RequestAsync`.
+- Refund recovery shows as "PendingRecovery" until payouts (step 9.6) deduct it; `recoveredSoFar` is 0 until then.
+- The reconciliation list, `CorrectWithReversal` and If-Match on resolving come with step 9.7.
+- Refund list filters for route / recovery / dates and `GET /admin/ledger` are not built yet (Phase 10 screens).
+
 ### KI-040 | 2026-12-23 | Low — Provider money: what step 9.4 leaves for later (D-108)
 - Account numbers are checked as 6–20 digits; a per-bank length list does not exist yet. Wallet payouts wait for
   OD-03b.

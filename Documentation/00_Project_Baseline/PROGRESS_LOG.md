@@ -4,6 +4,32 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (72)
+Phase / milestone: Phase 9 — step 9.5 refunds and mismatches (admin API)
+Status: DONE (D-109)
+
+### Completed
+- `IPaymentGateway.RefundAsync` (test gateway: one refund per key, can refuse, can be down).
+- `RefundService`: request (for Phase 10), list, detail, approve (online, L-6a / L-6c then L-6b; failure → L-11,
+  retry with the same key), decline, record manual transfer (L-6a / L-6c then L-7); notification `refund.processed`.
+- `AdminPaymentService`: payment list / search / detail; resolving exceptions (MatchedNoChange, AcceptCashAmount with
+  L-11 + L-1 + L-3 re-basing). `AdminRefundsController`, `AdminPaymentsController`.
+- `Payments/RefundTests` (4): provider-fault online refund 200 on 600 at 10 % → provider 180, commission 20,
+  shown as a −180 deduction in earnings, 403 / 428 / 409 rules; refused then unreachable then retried → refunded
+  once, platform bears 540, provider unchanged; cash refund recorded manually (wrong method, future date, wrong
+  amount, open dispute refused) and a decline that posts nothing; cash mismatch accepted at 500 → commission 50,
+  three journals, receipt, second resolve 409, payment list / search / detail and permissions.
+
+### Evidence
+- `dotnet build -v q` (Backend) → 0 warnings, 0 errors.
+- With `WM_TEST_DB` set: `dotnet test --filter "FullyQualifiedName~RefundTests"` → 4 passed;
+  `dotnet test` → **434 passed** (1 m 43 s).
+
+### Not done / notes
+- KI-041. Every journal of each tested booking was checked to balance.
+
+---
+
 ## Session 2026-12-23 (71)
 Phase / milestone: Phase 9 — step 9.4 provider and company money
 Status: DONE (D-108)
