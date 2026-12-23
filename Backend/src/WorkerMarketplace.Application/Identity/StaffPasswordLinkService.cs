@@ -44,7 +44,7 @@ public sealed class StaffPasswordLinkService(
             user.MustChangePassword = false;
             user.FailedLoginCount = 0;
             user.LockedUntil = null;
-            var sessionsEnded = await EndAllSessionsAsync(user.Id, now, ct).ConfigureAwait(false);
+            var sessionsEnded = await StaffSessions.EndAllAsync(db, user.Id, now, "PasswordReset", ct).ConfigureAwait(false);
 
             // The password itself is never written to the audit entry.
             audit.Add("staff.password-set", "User", user.PublicId.ToString(), user.Id, "Staff",
@@ -114,29 +114,5 @@ public sealed class StaffPasswordLinkService(
             .Where(l => l.UserId == userId && l.UsedAt == null)
             .ExecuteUpdateAsync(setters => setters.SetProperty(l => l.UsedAt, now), ct)
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Ends every open session of the user and their refresh tokens. Returns how many sessions ended.
-    /// </summary>
-    private async Task<int> EndAllSessionsAsync(long userId, DateTime now, CancellationToken ct)
-    {
-        var sessions = db.Set<UserSession>();
-        var sessionIds = await sessions
-            .Where(s => s.UserId == userId && s.RevokedAt == null)
-            .Select(s => s.Id)
-            .ToListAsync(ct)
-            .ConfigureAwait(false);
-        await sessions
-            .Where(s => sessionIds.Contains(s.Id))
-            .ExecuteUpdateAsync(setters => setters
-                .SetProperty(s => s.RevokedAt, now)
-                .SetProperty(s => s.RevokedReason, "PasswordReset"), ct)
-            .ConfigureAwait(false);
-        await db.Set<RefreshToken>()
-            .Where(t => sessionIds.Contains(t.SessionId) && t.RevokedAt == null)
-            .ExecuteUpdateAsync(setters => setters.SetProperty(t => t.RevokedAt, now), ct)
-            .ConfigureAwait(false);
-        return sessionIds.Count;
     }
 }
