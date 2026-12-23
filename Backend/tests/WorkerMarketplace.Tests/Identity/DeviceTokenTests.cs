@@ -172,7 +172,7 @@ public sealed class DeviceTokenTests : IDisposable
         using var scope = _factory.Services.CreateScope();
         var data = url is null ? new Dictionary<string, string>() : new Dictionary<string, string> { ["url"] = url };
         return await scope.ServiceProvider.GetRequiredService<DeviceTokenService>()
-            .SendToUserAsync(userId, "Test", "Body", data, CancellationToken.None);
+            .SendToUserAsync(userId, "Test", "Body", data, null, CancellationToken.None);
     }
 
     private static string NewToken() => $"ExponentPushToken[{Guid.NewGuid():N}]";

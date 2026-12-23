@@ -10,10 +10,19 @@ public sealed class CapturingPush : IPushSender
 
     public HashSet<string> Gone { get; } = [];
 
+    /// <summary>How many next calls fail as if Expo could not be reached.</summary>
+    public int FailNext { get; set; }
+
     public Task<PushResult> SendAsync(IReadOnlyList<string> tokens, string title, string body,
         IReadOnlyDictionary<string, string> data, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(tokens);
+        if (FailNext > 0)
+        {
+            FailNext--;
+            throw new HttpRequestException("Expo could not be reached (test).");
+        }
+
         var gone = tokens.Where(Gone.Contains).ToList();
         foreach (var token in tokens.Except(gone))
         {

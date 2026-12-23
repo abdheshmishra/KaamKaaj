@@ -61,7 +61,7 @@ public sealed class BookingAssignmentService(
             }
 
             history.Record(booking, fromStatus, BookingActions.Assign, currentUser.RequireUserId(),
-                ActorRoles.CompanyAdmin, now);
+                ActorRoles.CompanyAdmin, now, repeatKey: RepeatKey(), memberUserId: member.UserId);
         }, ct).ConfigureAwait(false);
     }
 
@@ -102,8 +102,10 @@ public sealed class BookingAssignmentService(
             // Save the ended row first: the database allows only one current assignment per booking.
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
             AddAssignment(booking, company, member.UserId, now);
+            // Each assignment is its own event: a job can be moved more than once.
             history.Record(booking, booking.Status, BookingActions.Reassign, currentUser.RequireUserId(),
-                ActorRoles.CompanyAdmin, now, note: note);
+                ActorRoles.CompanyAdmin, now, note: note, repeatKey: RepeatKey(), memberUserId: member.UserId,
+                previousMemberUserId: current.MemberUserId);
         }, ct).ConfigureAwait(false);
     }
 
@@ -210,4 +212,7 @@ public sealed class BookingAssignmentService(
             MemberUserId = memberUserId, SlotStart = booking.SlotStart, SlotEnd = booking.SlotEnd,
             AssignedByUserId = currentUser.RequireUserId(), AssignedAt = now,
         });
+
+    /// <summary>Makes each assignment its own event, even two in the same instant.</summary>
+    private static string RepeatKey() => Guid.CreateVersion7().ToString("N");
 }

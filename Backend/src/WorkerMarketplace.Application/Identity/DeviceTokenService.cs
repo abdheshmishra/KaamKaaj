@@ -59,13 +59,19 @@ public sealed class DeviceTokenService(IAppDbContext db, IClock clock, IPushSend
 
     /// <summary>
     /// Sends one message to every phone of this person that still has push on; addresses the push service no longer
-    /// knows are turned off. Used by the development test command now, and by notifications in Phase 8.
+    /// knows are turned off. Used by the development test command and by notifications (D-096).
     /// </summary>
+    /// <param name="userId">The person.</param>
+    /// <param name="title">Notification title.</param>
+    /// <param name="body">Notification text.</param>
+    /// <param name="data">Sent with the message (for example the link to open).</param>
+    /// <param name="app">Only phones of this app (a customer notification goes to the customer app); null for all.</param>
+    /// <param name="ct">Cancellation.</param>
     public async Task<PushResult> SendToUserAsync(long userId, string title, string body,
-        IReadOnlyDictionary<string, string> data, CancellationToken ct)
+        IReadOnlyDictionary<string, string> data, ClientApp? app, CancellationToken ct)
     {
         var tokens = await db.Set<DeviceToken>().AsNoTracking()
-            .Where(d => d.UserId == userId && d.DisabledAt == null)
+            .Where(d => d.UserId == userId && d.DisabledAt == null && (app == null || d.App == app))
             .Select(d => d.Token)
             .ToListAsync(ct).ConfigureAwait(false);
         if (tokens.Count == 0)

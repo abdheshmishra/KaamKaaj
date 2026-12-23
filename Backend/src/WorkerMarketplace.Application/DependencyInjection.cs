@@ -29,6 +29,8 @@ public static class DependencyInjection
         services.AddOptions<Bookings.BookingOptions>().Bind(configuration.GetSection(Bookings.BookingOptions.Section));
         services.AddOptions<Quotes.QuoteOptions>()
             .Bind(configuration.GetSection(Quotes.QuoteOptions.Section));
+        services.AddOptions<Notifications.NotificationOptions>()
+            .Bind(configuration.GetSection(Notifications.NotificationOptions.Section));
         services.AddOptions<Companies.CompanyOptions>().Bind(configuration.GetSection(Companies.CompanyOptions.Section));
         services.AddOptions<StaffOptions>().Bind(configuration.GetSection(StaffOptions.Section))
             .ValidateDataAnnotations().ValidateOnStart();
@@ -36,6 +38,9 @@ public static class DependencyInjection
         services.AddValidatorsFromAssemblyContaining<SendOtpRequestValidator>(ServiceLifetime.Singleton);
 
         services.AddSingleton<Secrets>();
+        services.AddScoped<Notifications.NotificationPlanner>();
+        services.AddScoped<Notifications.OutboxProcessor>();
+        services.AddScoped<Notifications.NotificationService>();
         services.AddScoped<OtpSender>();
         services.AddScoped<OtpVerifier>();
         services.AddScoped<SessionTokenFactory>();

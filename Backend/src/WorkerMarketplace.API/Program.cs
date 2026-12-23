@@ -38,6 +38,7 @@ builder.Services.AddApplication(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApiAuthentication();
 builder.Services.AddHostedService<BookingTimerWorker>();
+builder.Services.AddHostedService<WorkerMarketplace.API.Notifications.OutboxWorker>();
 
 var app = builder.Build();
 

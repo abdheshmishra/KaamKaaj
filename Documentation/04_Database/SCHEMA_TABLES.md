@@ -487,11 +487,13 @@ is a person who does jobs (an individual worker, a company member, or a company 
 - Index (`ConversationId`, `Id`)
 
 ### com.Notifications
-- `Id` bigint IDENTITY PK; `UserId` FK; `Type` varchar(50) (e.g. `booking.accepted`)
+- `Id` bigint IDENTITY PK; `UserId` FK; `Side` varchar(30) `{Customer, Provider}` — which app shows it and gets its push (D-096); `Type` varchar(50) (e.g. `booking.accepted`)
 - `PublicId` uniqueidentifier UNIQUE — exposed in APIs (v1.1, T-01)
 - `Title` nvarchar(150); `Body` nvarchar(500) — rendered in the user's language at creation (FR-NOT-004)
 - `DeepLink` varchar(300) NULL; `BookingId` NULL; `CaseId` NULL
 - `ReadAt` NULL
+- `OutboxMessageId` NULL FK→OutboxMessages — UNIQUE (`OutboxMessageId`, `UserId`) where set, so a retried event adds no second entry (D-096)
+- `DeliveredAt` NULL — push step done; filtered index on the rows still to deliver (D-096)
 - Index (`UserId`, `ReadAt`, `Id` DESC)
 
 ### com.OutboxMessages — transactional outbox (domain events + deliveries)

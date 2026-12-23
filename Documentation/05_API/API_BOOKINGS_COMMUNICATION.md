@@ -1271,7 +1271,7 @@ exact address or phone numbers (§0.5).
 - Screens: C-27, P-10 (bell) · Requirements: FR-NOT-001…004
 - Policy: `Authenticated` · Resource check: Own
 - Idempotency: not needed · Concurrency: n/a · Audit: no
-- Request: `?cursor=&limit=20&unreadOnly=false`.
+- Request: `?cursor=&limit=20&unreadOnly=false&side=` — `side` (`customer` | `provider`, D-096) defaults to the session's app: customer app → customer entries, provider app → provider entries; the website sees both unless it asks. Each item also has `side`. `deepLink` is the website path (`/bookings/{id}` for customers, `/work/jobs/{id}` and `/work/requests/{id}` for providers); the push carries the app link.
 - Response 200:
 ```json
 { "items": [ { "notificationId": "0193a6b0-1515-7aaa-8bbb-000000000015", "type": "booking.accepted",

@@ -48,7 +48,7 @@ internal static class TestPushCommand
 
         var result = await scope.ServiceProvider.GetRequiredService<DeviceTokenService>()
             .SendToUserAsync(userId.Value, "Test notification",
-                "Push works on this phone. Tap to open the app.", data, CancellationToken.None)
+                "Push works on this phone. Tap to open the app.", data, null, CancellationToken.None)
             .ConfigureAwait(false);
         Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"Accepted by Expo: {result.Accepted}; phones no longer registered (turned off): {result.Gone.Count}; "

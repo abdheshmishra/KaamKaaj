@@ -15,6 +15,9 @@ public interface IAppDbContext
 
     DatabaseFacade Database { get; }
 
+    /// <summary>To forget unsaved changes after a failure (the outbox worker goes on with the next event).</summary>
+    Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker ChangeTracker { get; }
+
     Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry<TEntity> Entry<TEntity>(TEntity entity)
         where TEntity : class;
 
