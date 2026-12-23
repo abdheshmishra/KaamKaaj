@@ -24,7 +24,7 @@ let counter = 0
 export function PhotoPicker({ photos, onChange, purpose, max = 5, label }: {
   photos: PickedPhoto[]
   onChange: (photos: PickedPhoto[]) => void
-  purpose: 'BookingPhoto' | 'CaseEvidence' | 'WorkEvidence'
+  purpose: 'BookingPhoto' | 'CaseEvidence' | 'WorkEvidence' | 'ChatPhoto'
   max?: number
   label: string
 }) {
@@ -95,7 +95,9 @@ export function PhotoPicker({ photos, onChange, purpose, max = 5, label }: {
   return (
     <View style={styles.wrap}>
       <AppText variant="bodyStrong">{label}</AppText>
-      <AppText variant="small" tone="muted">{t('photos.helper', { max: localDigits(max, lang), mb: localDigits(8, lang) })}</AppText>
+      <AppText variant="small" tone="muted">{max === 1
+        ? t('photos.helperOne', { mb: localDigits(8, lang) })
+        : t('photos.helper', { max: localDigits(max, lang), mb: localDigits(8, lang) })}</AppText>
       {problem && <Banner tone="danger">{problem}</Banner>}
       {photos.length > 0 && (
         <View style={styles.grid}>

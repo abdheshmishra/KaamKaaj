@@ -5,10 +5,10 @@
  */
 const schemes = /^(?:workermarketplace(?:-provider)?:\/\/\/?|\/)/
 const screens = [
-  /^booking\/[\w-]+(?:\/(?:review|prices|check))?$/, // a customer's booking
+  /^booking\/[\w-]+(?:\/(?:review|prices|check|chat))?$/, // a customer's booking
   /^quotes\/[\w-]+(?:\/compare)?$/, // a customer's quote request
   /^cases\/[\w-]+$/, // a help case
-  /^work\/job\/[\w-]+$/, // a provider's job
+  /^work\/job\/[\w-]+(?:\/chat)?$/, // a provider's job (or its chat)
   /^work\/request\/[\w-]+$/, // a quote request sent to a provider
   /^not-provider$/, // invitations to join a company
   /^work\/team$/, // a company admin's team
@@ -30,11 +30,12 @@ export function hrefFromWebPath(path: string): string | null {
   const p = path.split(/[?#]/)[0].replace(/\/$/, '')
   const rules: [RegExp, (id: string, sub?: string) => string][] = [
     [/^\/bookings\/([\w-]+)$/, (id) => `/booking/${id}`],
-    [/^\/bookings\/([\w-]+)\/(check|review)$/, (id, sub) => `/booking/${id}/${sub}`],
+    [/^\/bookings\/([\w-]+)\/(check|review|chat)$/, (id, sub) => `/booking/${id}/${sub}`],
     [/^\/bookings\/([\w-]+)\/quotes$/, (id) => `/booking/${id}/prices`],
     [/^\/quotes\/([\w-]+)$/, (id) => `/quotes/${id}`],
     [/^\/cases\/([\w-]+)$/, (id) => `/cases/${id}`],
     [/^\/work\/jobs\/([\w-]+)$/, (id) => `/work/job/${id}`],
+    [/^\/work\/jobs\/([\w-]+)\/chat$/, (id) => `/work/job/${id}/chat`],
     [/^\/work\/requests\/([\w-]+)$/, (id) => `/work/request/${id}`],
     [/^\/work\/reviews$/, () => '/work/reviews'],
   ]

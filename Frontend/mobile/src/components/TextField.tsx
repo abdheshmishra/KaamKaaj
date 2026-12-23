@@ -8,10 +8,12 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   error?: string
   helper?: string
   prefix?: string
+  /** A shorter multi-line box (about two lines), for message boxes kept on screen. */
+  compact?: boolean
 }
 
 /** A labelled text input with helper or error text (design system §3, §5.1). The error is read out with the field. */
-export function TextField({ label, error, helper, prefix, ...input }: TextFieldProps) {
+export function TextField({ label, error, helper, prefix, compact, ...input }: TextFieldProps) {
   const { i18n } = useTranslation()
   return (
     <View style={styles.field}>
@@ -20,7 +22,7 @@ export function TextField({ label, error, helper, prefix, ...input }: TextFieldP
         {prefix && <AppText tone="muted" style={styles.prefix}>{prefix}</AppText>}
         <TextInput accessibilityLabel={label} accessibilityHint={error ?? helper} placeholderTextColor={color.textMuted}
           maxFontSizeMultiplier={1.3}
-          style={[styles.input, input.multiline && styles.multiline, { fontFamily: i18n.language === 'ne' ? fontFamily.neRegular : fontFamily.regular }]}
+          style={[styles.input, input.multiline && (compact ? styles.multilineCompact : styles.multiline), { fontFamily: i18n.language === 'ne' ? fontFamily.neRegular : fontFamily.regular }]}
           {...input} />
       </View>
       {error ? <AppText variant="small" tone="danger" accessibilityLiveRegion="polite">{error}</AppText>
@@ -37,5 +39,6 @@ const styles = StyleSheet.create({
   boxError: { borderColor: color.danger, borderWidth: 2 },
   prefix: { marginRight: space[2] },
   multiline: { minHeight: 110, textAlignVertical: 'top' },
+  multilineCompact: { minHeight: 56, maxHeight: 120, textAlignVertical: 'top' },
   input: { flex: 1, minWidth: 0, fontSize: 16, color: color.text, paddingVertical: space[2] },
 })

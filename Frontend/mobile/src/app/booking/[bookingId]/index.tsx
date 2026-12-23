@@ -160,6 +160,9 @@ function BookingDetail() {
       </Section>
 
       <View style={styles.footer}>
+        {b.status !== 'Requested' && (
+          <Button variant="secondary" label={t('chat.open')} onPress={() => go('chat')} testID="open-chat" />
+        )}
         {b.allowedActions.includes('cancel') && (online
           ? <Button variant="secondary" label={t('detail.cancel')} onPress={() => go('cancel')} testID="cancel-booking" />
           : <AppText variant="small" tone="muted">{t('service.offline')}</AppText>)}

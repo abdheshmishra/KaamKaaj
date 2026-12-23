@@ -117,7 +117,7 @@ export interface BookingCode {
 export interface LocalPhoto { uri: string; name: string; type: string }
 
 export interface Upload { uploadId: string; contentType: string; sizeBytes: number }
-export type UploadPurpose = 'BookingPhoto' | 'CaseEvidence' | 'WorkEvidence' | 'KycDocument' | 'ProfilePhoto'
+export type UploadPurpose = 'BookingPhoto' | 'CaseEvidence' | 'WorkEvidence' | 'KycDocument' | 'ProfilePhoto' | 'ChatPhoto'
 
 export const bookingsApi = {
   preview: (input: PreviewInput) => api<PricePreview>('/bookings/price-preview', { method: 'POST', body: input }),

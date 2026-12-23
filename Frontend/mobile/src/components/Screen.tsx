@@ -1,8 +1,8 @@
 import { router } from 'expo-router'
 import { ChevronLeft } from 'lucide-react-native'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native'
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context'
 import { useOnline } from '../lib/useOnline'
 import { color, pagePadding, space, touchTarget } from '../theme'
@@ -23,6 +23,8 @@ export interface ScreenProps {
   footer?: ReactNode
   /** Long lists: called when the person scrolls near the bottom, to load the next page (lazy loading). */
   onEndReached?: () => void
+  /** Chats: start at the bottom and follow new content there (newest last). */
+  stickToBottom?: boolean
 }
 
 /** How close to the bottom (in points) the next page starts loading. */
@@ -32,13 +34,16 @@ const endThreshold = 600
  * The frame of every screen: safe areas, the offline notice, a scrolling column with the page padding and the
  * screen title as a heading.
  */
-export function Screen({ title, children, onRefresh, refreshing = false, edges = ['top'], back, footer, onEndReached }: ScreenProps) {
+export function Screen({ title, children, onRefresh, refreshing = false, edges = ['top'], back, footer, onEndReached, stickToBottom }: ScreenProps) {
+  const scroll = useRef<ScrollViewInstance>(null)
   const online = useOnline()
   const { t } = useTranslation()
   return (
     <SafeAreaView style={styles.safe} edges={edges}>
       {!online && <OfflineBanner />}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" testID="screen-scroll"
+      <ScrollView ref={scroll} onContentSizeChange={stickToBottom ? () => scroll.current?.scrollToEnd({ animated: false }) : undefined}
+        onLayout={stickToBottom ? () => scroll.current?.scrollToEnd({ animated: false }) : undefined}
+        contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" testID="screen-scroll"
         scrollEventThrottle={200}
         onScroll={onEndReached ? ({ nativeEvent: e }) => {
           if (e.layoutMeasurement.height + e.contentOffset.y >= e.contentSize.height - endThreshold) onEndReached()

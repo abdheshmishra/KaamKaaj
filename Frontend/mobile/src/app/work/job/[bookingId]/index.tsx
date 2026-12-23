@@ -238,6 +238,10 @@ function JobDetail() {
         </Section>
       )}
 
+      {b.status !== 'Requested' && (
+        <Button variant="secondary" label={t('chat.open')} onPress={() => router.push(`/work/job/${bookingId}/chat`)} testID="open-chat" />
+      )}
+
       <View style={{ gap: space[1] }}>
         {can('cancel') && <Button variant="link" label={t('jobs.cancel.link')} onPress={() => router.push(`/work/job/${bookingId}/cancel`)} testID="cancel-job" />}
         {can('report-problem') && <Button variant="link" label={t('jobs.report.link')} onPress={() => router.push(`/work/job/${bookingId}/report`)} testID="report-problem" />}
