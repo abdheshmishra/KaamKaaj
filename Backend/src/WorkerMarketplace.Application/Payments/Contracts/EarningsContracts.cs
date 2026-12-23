@@ -110,7 +110,8 @@ public sealed record MaskedPayoutAccount(
     string? BranchName,
     string AccountNumberMasked,
     string Status,
-    bool HolderNameMismatch);
+    bool HolderNameMismatch,
+    string? RejectionReason = null);
 
 public sealed record PayoutAccountView(
     MaskedPayoutAccount? Active,

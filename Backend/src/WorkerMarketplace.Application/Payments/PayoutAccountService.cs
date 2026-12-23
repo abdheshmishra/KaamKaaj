@@ -5,6 +5,7 @@ using WorkerMarketplace.Application.Operations;
 using WorkerMarketplace.Application.Payments.Contracts;
 using WorkerMarketplace.Application.Providers;
 using WorkerMarketplace.Core.Common;
+using WorkerMarketplace.Core.Operations;
 using WorkerMarketplace.Core.Providers;
 
 namespace WorkerMarketplace.Application.Payments;
@@ -118,8 +119,18 @@ public sealed class PayoutAccountService(
         var latest = rows.FirstOrDefault(a => a.Status != PayoutAccountStatus.Replaced);
         var rejected = latest?.Status == PayoutAccountStatus.Rejected ? latest : null;
         var current = rows.Where(a => a.Status is PayoutAccountStatus.Active or PayoutAccountStatus.PendingReview).ToList();
+        string? reason = null;
+        if (rejected is not null)
+        {
+            // The reviewer's reason is kept on the audit row (step 9.6) and shown to the provider.
+            var key = rejected.PublicId.ToString();
+            reason = await db.Set<AuditLog>().AsNoTracking()
+                .Where(a => a.Action == "payout-account.reject" && a.EntityId == key)
+                .OrderByDescending(a => a.Id).Select(a => a.Note).FirstOrDefaultAsync(ct).ConfigureAwait(false);
+        }
+
         return new PayoutAccountView(active is null ? null : Masked(active), pending is null ? null : Masked(pending),
-            rejected is null ? null : Masked(rejected))
+            rejected is null ? null : Masked(rejected) with { RejectionReason = reason })
         {
             Etag = current.Count == 0 ? null : ETagOf(current),
         };

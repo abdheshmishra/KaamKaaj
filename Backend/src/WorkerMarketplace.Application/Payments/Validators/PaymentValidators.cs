@@ -122,3 +122,56 @@ public sealed class PaymentSearchInputValidator : AbstractValidator<PaymentSearc
         RuleFor(x => x.PageSize).InclusiveBetween(1, 100).WithErrorCode("OUT_OF_RANGE").When(x => x.PageSize is not null);
     }
 }
+
+public sealed class PayoutRunInputValidator : AbstractValidator<PayoutRunInput>
+{
+    public PayoutRunInputValidator()
+    {
+        RuleFor(x => x.PeriodStart).NotNull().WithErrorCode("REQUIRED");
+        RuleFor(x => x.PeriodEnd).NotNull().WithErrorCode("REQUIRED");
+    }
+}
+
+public sealed class ApproveRunInputValidator : AbstractValidator<ApproveRunInput>
+{
+    public ApproveRunInputValidator()
+    {
+        RuleFor(x => x.ConfirmTotal).NotNull().WithErrorCode("REQUIRED")
+            .Must(a => a >= 0 && CatalogInputRules.IsMoney(a)).WithErrorCode("OUT_OF_RANGE");
+        CatalogInputRules.RequireReason(this, x => x.Reason);
+    }
+}
+
+public sealed class RecordTransferInputValidator : AbstractValidator<RecordTransferInput>
+{
+    public RecordTransferInputValidator()
+    {
+        RuleFor(x => x.TransferReference).NotEmpty().WithErrorCode("REQUIRED").MaximumLength(100).WithErrorCode("TOO_LONG");
+        RuleFor(x => x.TransferDate).NotNull().WithErrorCode("REQUIRED");
+    }
+}
+
+public sealed class LineFailedInputValidator : AbstractValidator<LineFailedInput>
+{
+    public LineFailedInputValidator() => CatalogInputRules.RequireReason(this, x => x.Reason);
+}
+
+public sealed class AccountDecisionInputValidator : AbstractValidator<AccountDecisionInput>
+{
+    public AccountDecisionInputValidator() => CatalogInputRules.RequireReason(this, x => x.Reason);
+}
+
+/// <summary>Cash commission received outside a payout: bank, wallet (waits for OD-03b in practice) or cash at office.</summary>
+public sealed class SettlementInputValidator : AbstractValidator<SettlementInput>
+{
+    public SettlementInputValidator()
+    {
+        RuleFor(x => x.ProviderId).NotNull().WithErrorCode("REQUIRED");
+        RuleFor(x => x.Amount).NotNull().WithErrorCode("REQUIRED")
+            .Must(a => a > 0 && CatalogInputRules.IsMoney(a)).WithErrorCode("OUT_OF_RANGE");
+        RuleFor(x => x.Method).NotEmpty().WithErrorCode("REQUIRED")
+            .Must(m => m is "BankTransfer" or "Wallet" or "CashAtOffice").WithErrorCode("INVALID_VALUE");
+        RuleFor(x => x.Reference).NotEmpty().WithErrorCode("REQUIRED").MaximumLength(100).WithErrorCode("TOO_LONG");
+        RuleFor(x => x.ReceivedOn).NotNull().WithErrorCode("REQUIRED");
+    }
+}

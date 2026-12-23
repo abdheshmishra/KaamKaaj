@@ -52,6 +52,19 @@ public sealed class ProviderMoneyService(
         return Paged(rows, deductions, page, pageSize);
     }
 
+    /// <summary>Staff: the same rows a provider sees on their earnings page (AD-19 statement).</summary>
+    public async Task<EarningsPage> StatementAsync(Guid providerPublicId, DateOnly? from, DateOnly? to, int page,
+        int pageSize, string language, CancellationToken ct)
+    {
+        var providerId = await db.Set<Provider>().AsNoTracking().Where(p => p.PublicId == providerPublicId)
+                             .Select(p => (long?)p.Id).FirstOrDefaultAsync(ct).ConfigureAwait(false)
+                         ?? throw AppException.NotFound();
+        var (start, end) = Range(from, to);
+        var rows = await RowsAsync(providerId, start, end, language, withMembers: false, ct).ConfigureAwait(false);
+        var deductions = await DeductionsAsync(providerId, start, end, ct).ConfigureAwait(false);
+        return Paged(rows, deductions, page, pageSize);
+    }
+
     public async Task<EarningsSummary> SummaryAsync(DateOnly? from, DateOnly? to, CancellationToken ct)
     {
         var provider = await providers.FindMyProviderAsync(ct).ConfigureAwait(false);
@@ -351,7 +364,7 @@ public sealed class ProviderMoneyService(
             .ToList();
     }
 
-    /// <summary>Bookings already in a payout (their ProviderPayable line carries it) and the payout's date.</summary>
+    /// <summary>Bookings already in a payout (their ProviderPayable line carries it, not reversed) and its date.</summary>
     private async Task<Dictionary<long, DateOnly?>> PaidOutAsync(long providerId, List<long> bookingIds,
         CancellationToken ct)
     {
@@ -361,9 +374,15 @@ public sealed class ProviderMoneyService(
                           join run in db.Set<PayoutRun>().AsNoTracking() on payout.PayoutRunId equals run.Id
                           where entry.AccountId == payable && entry.BookingId != null
                                 && bookingIds.Contains(entry.BookingId!.Value)
-                          select new { BookingId = entry.BookingId!.Value, payout.PaidAt, run.PeriodEnd })
+                          select new
+                          {
+                              BookingId = entry.BookingId!.Value, payout.PaidAt, run.PeriodEnd,
+                              Net = entry.Debit - entry.Credit,
+                          })
             .ToListAsync(ct).ConfigureAwait(false);
-        return rows.GroupBy(r => r.BookingId).ToDictionary(g => g.Key, g =>
+
+        // A payout that failed after it was recorded is reversed (L-11), so it no longer counts.
+        return rows.GroupBy(r => r.BookingId).Where(g => g.Sum(r => r.Net) > 0).ToDictionary(g => g.Key, g =>
         {
             var last = g.OrderByDescending(r => r.PeriodEnd).First();
             return (DateOnly?)(last.PaidAt is { } paid ? SlotGrid.NepalDateOf(paid) : last.PeriodEnd.AddDays(1));
