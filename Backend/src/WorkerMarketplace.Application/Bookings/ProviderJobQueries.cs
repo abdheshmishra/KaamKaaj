@@ -146,11 +146,13 @@ public sealed class ProviderJobQueries(
         var member = assigned?.Ref;
         var assignedToCaller = assigned?.UserId == currentUser.RequireUserId();
 
-        // The street, landmark and pin are shown once the job has been accepted.
+        // The street and landmark are shown once the job has been accepted (§0.5). The map pin only inside the
+        // contact window, like phone numbers: gone again once the job is completed, cancelled or disputed (D-102).
         var area = areas[booking.WardId];
         var accepted = booking.AcceptedAt is not null;
+        var showsPin = accepted && BookingStatuses.ShowsPhones(booking.Status);
         var address = new JobAddress(accepted ? booking.AddressText : null, area.Municipality, area.WardNo,
-            accepted ? booking.Latitude : null, accepted ? booking.Longitude : null);
+            showsPin ? booking.Latitude : null, showsPin ? booking.Longitude : null);
 
         return new ProviderJobDetail(
             booking.PublicId,

@@ -56,6 +56,30 @@ public sealed class BookingResponseTests : IDisposable
     }
 
     [DatabaseFact]
+    public async Task The_map_pin_is_shown_to_the_worker_only_inside_the_contact_window()
+    {
+        var world = await BookingTestWorld.CreateAsync(_factory);
+        var customer = await world.CustomerAsync();
+        var worker = await world.WorkerAsync();
+        var bookingId = await _client.BookAsync(customer, world.Request(customer, worker, await world.TomorrowAsync()));
+        await _client.Post(worker.Account, Booking(bookingId) + "/accept", new { });
+
+        var accepted = (await Json(await _client.Get(worker.Account, $"{ProviderJobs}/{bookingId}"))).GetProperty("address");
+        var cancel = await _client.Post(customer.Account, Booking(bookingId) + "/cancel",
+            new { reasonCode = "changed-my-mind", expectedFee = 0 });
+        var cancelled = (await Json(await _client.Get(worker.Account, $"{ProviderJobs}/{bookingId}"))).GetProperty("address");
+        var customerView = (await Json(await _client.Get(customer.Account, Booking(bookingId)))).GetProperty("address");
+
+        Assert.Equal(27.678912m, accepted.GetProperty("latitude").GetDecimal());
+        Assert.Equal(JsonValueKind.Number, accepted.GetProperty("longitude").ValueKind);
+        Assert.Equal(HttpStatusCode.OK, cancel.StatusCode);
+        Assert.Equal(JsonValueKind.Null, cancelled.GetProperty("latitude").ValueKind);
+        Assert.Equal(JsonValueKind.Null, cancelled.GetProperty("longitude").ValueKind);
+        Assert.Equal(JsonValueKind.String, cancelled.GetProperty("text").ValueKind); // the street stays (§0.5)
+        Assert.Equal(27.678912m, customerView.GetProperty("latitude").GetDecimal()); // the customer always sees their own
+    }
+
+    [DatabaseFact]
     public async Task Accepting_shows_both_sides_the_contact_details_and_a_second_accept_is_refused()
     {
         var world = await BookingTestWorld.CreateAsync(_factory);

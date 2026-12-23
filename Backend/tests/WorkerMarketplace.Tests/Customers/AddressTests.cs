@@ -85,12 +85,22 @@ public sealed class AddressTests : IDisposable
         var unknownArea = await Send(customer, HttpMethod.Post, Url, Body(999_999, "Home"), key: true);
         var halfPin = await Send(customer, HttpMethod.Post, Url,
             Body(data.EnabledWard, "Home", latitude: 27.6m), key: true);
+        var abroad = await Send(customer, HttpMethod.Post, Url,
+            Body(data.EnabledWard, "Home", latitude: 51.5072m, longitude: -0.1276m), key: true);
+        var withPin = await Send(customer, HttpMethod.Post, Url,
+            Body(data.EnabledWard, "Pinned", latitude: 27.678912m, longitude: 85.316789m), key: true);
         var longLandmark = await Send(customer, HttpMethod.Post, Url,
             Body(data.EnabledWard, "Home", landmark: new string('x', 301)), key: true);
 
         Assert.Equal("AREA_NOT_ENABLED", await FieldCode(disabledArea));
         Assert.Equal("AREA_UNKNOWN", await FieldCode(unknownArea));
         Assert.Equal("PIN_INCOMPLETE", await FieldCode(halfPin));
+        Assert.Equal("PIN_OUTSIDE_NEPAL", await FieldCode(abroad));
+        Assert.Equal(HttpStatusCode.Created, withPin.StatusCode);
+        var pinned = await Json(withPin);
+        Assert.True(pinned.GetProperty("hasPin").GetBoolean());
+        Assert.Equal(27.678912m, pinned.GetProperty("latitude").GetDecimal());
+        Assert.Equal(85.316789m, pinned.GetProperty("longitude").GetDecimal());
         Assert.Equal("MAX_LENGTH", await FieldCode(longLandmark));
     }
 
