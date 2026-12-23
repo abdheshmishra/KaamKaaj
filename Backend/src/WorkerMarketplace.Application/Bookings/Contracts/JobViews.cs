@@ -64,7 +64,22 @@ public sealed record ProviderJobDetail(
 {
     /// <summary>Company jobs: a member's notes that extra work is needed, not priced yet. Empty for individuals.</summary>
     public IReadOnlyList<ExtraWorkNote> OpenExtraWorkFlags { get; init; } = [];
+
+    /// <summary>What is owed on the job and its cash status, from hand-in or for a cancellation fee (step 9.8).</summary>
+    public IReadOnlyList<JobPayment> Payments { get; init; } = [];
 }
+
+/// <summary>
+/// One thing owed on a job. <c>CanRecordCash</c>: the caller does the job, it is cash, unpaid and not recorded yet.
+/// </summary>
+public sealed record JobPayment(
+    WorkerMarketplace.Core.Payments.PaymentPurpose Purpose,
+    PaymentMethod Method,
+    WorkerMarketplace.Core.Payments.PaymentStatus Status,
+    decimal AmountDue,
+    decimal? CashRecordedAmount,
+    decimal? CustomerConfirmedAmount,
+    bool CanRecordCash);
 
 /// <summary>A member's note that extra work is needed (who wrote it and when).</summary>
 public sealed record ExtraWorkNote(Guid FlagId, string Note, string? FlaggedBy, DateTime CreatedAtUtc);

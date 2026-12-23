@@ -8,6 +8,7 @@ using WorkerMarketplace.Application.Quotes;
 using WorkerMarketplace.Core.Bookings;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Core.Identity;
+using WorkerMarketplace.Core.Payments;
 using WorkerMarketplace.Core.Providers;
 using WorkerMarketplace.Core.Quotes;
 
@@ -178,7 +179,47 @@ public sealed class ProviderJobQueries(
         {
             OpenExtraWorkFlags = caller == BookingCaller.IndividualWorker ? [] : await OpenFlagsAsync(booking.Id, ct)
                 .ConfigureAwait(false),
+            Payments = await JobPaymentsAsync(booking,
+                caller == BookingCaller.IndividualWorker || assignedToCaller, ct).ConfigureAwait(false),
         };
+    }
+
+    /// <summary>
+    /// What is owed on the job from hand-in (or a cancellation fee), with cash status, so the person doing the job
+    /// can record cash (P-16, step 9.8). Before the items exist (handed in, not complete) they are worked out the same
+    /// way completion will write them.
+    /// </summary>
+    private async Task<IReadOnlyList<JobPayment>> JobPaymentsAsync(Booking booking, bool doesTheJob,
+        CancellationToken ct)
+    {
+        var handedIn = booking.Status is BookingStatus.WorkSubmitted or BookingStatus.Completed or BookingStatus.Disputed
+            or BookingStatus.Refunded;
+        if (!handedIn && booking.Status != BookingStatus.Cancelled)
+        {
+            return [];
+        }
+
+        var items = await db.Set<Payment>().AsNoTracking()
+            .Where(p => p.BookingId == booking.Id && Payments.BookingCharges.LiveStatuses.Contains(p.Status))
+            .OrderBy(p => p.Id).ToListAsync(ct).ConfigureAwait(false);
+        var views = items.Select(i => (i.Purpose, i.Method, i.Status, i.Amount, i.CashRecordedAmount,
+            i.CustomerConfirmedAmount)).ToList();
+        if (booking.Status == BookingStatus.WorkSubmitted)
+        {
+            foreach (var (purpose, amount) in Payments.BookingCharges.DueOnCompletion(booking)
+                         .Where(d => items.All(i => i.Purpose != d.Purpose)))
+            {
+                views.Add((purpose, booking.PaymentMethod, PaymentStatus.Pending, amount, null, null));
+            }
+        }
+
+        return views.Select(v => new JobPayment(v.Purpose, v.Method, v.Status, v.Amount, v.CashRecordedAmount,
+            v.CustomerConfirmedAmount,
+            CanRecordCash: doesTheJob && !booking.HasOpenDispute && v.Method == PaymentMethod.Cash
+                           && v.Status == PaymentStatus.Pending && v.CashRecordedAmount is null
+                           && (v.Purpose == PaymentPurpose.CancellationFee
+                               ? booking.Status == BookingStatus.Cancelled
+                               : booking.Status is BookingStatus.WorkSubmitted or BookingStatus.Completed))).ToList();
     }
 
     /// <summary>

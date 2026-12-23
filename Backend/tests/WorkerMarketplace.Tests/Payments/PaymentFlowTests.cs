@@ -281,6 +281,27 @@ public sealed class PaymentFlowTests : IDisposable
     }
 
     [DatabaseFact]
+    public async Task The_job_page_shows_what_is_owed_and_whether_cash_can_be_recorded()
+    {
+        var (_, customer, worker, bookingId) = await SubmittedJobAsync("Cash");
+        var job = "/api/v1/provider/jobs/" + bookingId;
+
+        var before = Assert.Single((await Json(await _client.Get(worker.Account, job))).GetProperty("payments").EnumerateArray());
+        await Record(worker.Account, bookingId, "BookingPayment", 600);
+        var recorded = Assert.Single((await Json(await _client.Get(worker.Account, job))).GetProperty("payments").EnumerateArray());
+        await _client.Post(customer.Account, Booking(bookingId) + "/confirm-completion", new { cashAmountConfirmed = 600 });
+        var paid = Assert.Single((await Json(await _client.Get(worker.Account, job))).GetProperty("payments").EnumerateArray());
+
+        Assert.Equal(("BookingPayment", "Cash", "Pending", 600m, true), (before.GetProperty("purpose").GetString(),
+            before.GetProperty("method").GetString(), before.GetProperty("status").GetString(),
+            before.GetProperty("amountDue").GetDecimal(), before.GetProperty("canRecordCash").GetBoolean()));
+        Assert.Equal(600m, recorded.GetProperty("cashRecordedAmount").GetDecimal());
+        Assert.False(recorded.GetProperty("canRecordCash").GetBoolean());
+        Assert.Equal("Paid", paid.GetProperty("status").GetString());
+        Assert.Equal(600m, paid.GetProperty("customerConfirmedAmount").GetDecimal());
+    }
+
+    [DatabaseFact]
     public async Task Receipt_numbers_are_unique_and_increasing()
     {
         var numbers = new List<long>();
