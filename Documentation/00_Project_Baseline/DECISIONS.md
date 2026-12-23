@@ -2134,3 +2134,47 @@ Decision:
   to staff who have every permission but that one; every admin action that changes something must be listed with the
   audit entry it writes, and that entry must be written somewhere in the application code. New endpoints in steps
   10.2–10.5 must be added to that list.
+
+## D-116 — Admin users, providers and bookings; migration 022 (step 10.2 done)
+Date: 2026-12-23. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- Built as designed (§7, §8): user search (POST body; phone in any format, public id, name or last digits; staff
+  never listed), user detail (`include=cases,payments,flags`; payments only with `payments.view`, flags only with
+  `fraud.manage`), show a phone once (reason, `Cache-Control: no-store`, the audit row never holds the number),
+  restrict / suspend / reactivate an account, provider and company search / detail (money only with
+  `payments.view`, no KYC documents) / suspend / reactivate, admin booking list (non-personal filters in the URL,
+  including "waiting for confirmation ≥ N hours" and "company job unassigned within N hours"), booking search (POST
+  body), booking detail (timeline, quotes, price, payments, cancellation, related cases / bookings / reviews / flags,
+  photos; address only once accepted; no chat), admin cancel and manual completion. Viewing a user, provider or
+  booking writes an audit row. Skill-check badges already existed (step 3.3b) and are unchanged.
+- Migration 022 (`Database/Scripts/022_TrustAndSettings.sql`, applied to dev): `trs.AccountRestrictions`,
+  `trs.FraudFlags`, `trs.CaseRecommendations` (append-only), `trs.DisputeResolutions`, `trs.DisputeOutcomes`,
+  `ops.SystemSettings` (SQL Server keeps every past value), `ops.ProductEvents` (append-only); 7 `restriction` and 8
+  `admin-cancel` reasons. Small additions to the table design: `AccountRestrictions.PublicId` (the API returns a
+  restriction id) and a filtered unique index so only one restriction is in force per account. Setting value types
+  are stored as the design says (`int`, `decimal`, `bool`, `string`). Only the restriction table and the reasons are
+  used now; the others are for steps 10.3–10.5.
+- Rules: an admin can't act on their own account, nor on their own customer account with the same phone (T-18).
+  Restrict only from Active; suspend from Active or Restricted (the restriction is lifted and a suspension row
+  started); reactivate only from Restricted / Suspended. Suspending ends the person's sessions; afterwards their
+  calls answer 403 `ACCOUNT_SUSPENDED` except paying and support (as before). The person is told with the reason
+  unless "tell user" is off; reactivation always tells them. These account notices are written straight into the
+  person's notification list (not through the booking notification rules).
+- Safety suspension (reason `safety-concern`) must cancel the person's or provider's active bookings (422
+  `SAFETY_CANCEL_REQUIRED` otherwise) and needs `bookings.cancel` (403). Bookings that can still be cancelled
+  (before work starts) are cancelled with no fee for anyone, reason "provider / customer suspended for safety", one
+  `booking.cancel` audit row each; bookings already in progress, handed in or disputed carry on and are counted as
+  "continuing" (an admin cannot cancel work in progress — a dispute handles it).
+- **Changed (FR-TRS-008):** a suspended provider takes no new work (out of search, can't accept, quote or answer
+  requests — unchanged) but can now still do the job steps of bookings it already has (travel, codes, work, hand-in,
+  cash). Before, the job steps also required "Approved". Member and owner accounts are not changed.
+- Admin cancel: allowed until work starts; once the worker has set off the admin must say whether the customer caused
+  it (422 `customerCaused` REQUIRED); only then is a fee due (visit fee, or inspection fee) with the existing
+  CancellationFee item and L-1v journal; otherwise no fee and no ledger lines. `CancelledByRole = Admin`.
+- Manual completion: only `WorkSubmitted`, no open dispute, at least 48 hours after hand-in (409
+  `MANUAL_COMPLETE_NOT_ALLOWED`), with this booking's completion follow-up case (422 `FOLLOW_UP_CASE_REQUIRED`). It
+  runs the same completion steps as a customer confirming (commission, L-1, payment item Pending, job counted,
+  `booking.completed` notifications), history action `complete-manual`. The 48 hours are a constant until the settings
+  page (step 10.5) wires in `completion.followup-hours`; the follow-up case itself is created in step 10.3.
+- All eight new changing endpoints are in `AdminAccessSweepTests` (permission and audit).

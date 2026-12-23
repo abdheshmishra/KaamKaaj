@@ -36,4 +36,7 @@ public static class BookingActions
     /// <summary>History only: the provider did not answer in time.</summary>
     public const string Expire = "expire";
     public const string Cancel = "cancel";
+
+    /// <summary>An admin completed the job without the customer's confirmation (D-015).</summary>
+    public const string CompleteManual = "complete-manual";
 }

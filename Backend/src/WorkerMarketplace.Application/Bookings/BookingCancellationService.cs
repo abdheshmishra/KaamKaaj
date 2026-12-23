@@ -40,6 +40,7 @@ public sealed class BookingCancellationService(
     public const string ProviderPolicy = "provider-cancel";
     public const string MemberUnavailablePolicy = "company-member-unavailable";
     public const string FeeChanged = "CANCELLATION_FEE_CHANGED";
+    public const string StaffNoFeePolicy = "admin-cancel-no-fee";
 
     /// <summary>GET /bookings/{id}/cancel-preview.</summary>
     public async Task<CancelPreview> PreviewAsync(Guid bookingId, string language, CancellationToken ct)
@@ -111,6 +112,39 @@ public sealed class BookingCancellationService(
         var cancellationFee = cancelled.CancellationFee ?? 0;
         return new CancelledBooking(cancelled.PublicId, cancelled.BookingNumber, cancelled.BookingType,
             cancelled.Status, cancellationFee, cancellationFee > 0 ? "Unpaid" : null, []);
+    }
+
+    /// <summary>
+    /// Staff cancel a booking: an admin from the booking page, or a safety suspension (§7, §8). The caller holds the
+    /// transaction and the provider lock and has checked the status. A fee is due only when the customer caused it
+    /// after the worker set off (the visit fee, or the inspection fee for an inspection visit; FR-CAN-010).
+    /// </summary>
+    internal async Task CancelByStaffAsync(Booking booking, int reasonId, string note, bool customerCaused,
+        long staffUserId, string actorRole, DateTime now, CancellationToken ct)
+    {
+        var fromStatus = booking.Status;
+        var (fee, feePolicy) = customerCaused ? CustomerFee(booking) : (0m, StaffNoFeePolicy);
+        booking.Status = BookingStatus.Cancelled;
+        booking.CancelledAt = now;
+        booking.CancelledByUserId = staffUserId;
+        booking.CancelledByRole = actorRole;
+        booking.CancelReasonCodeId = reasonId;
+        booking.CancelNote = note.Length > 500 ? note[..500] : note;
+        booking.CancelPolicyCode = fee > 0 ? feePolicy : StaffNoFeePolicy;
+        booking.CancelCustomerCaused = customerCaused;
+        booking.CancellationFee = fee > 0 ? fee : null;
+        booking.NewPriceDueAt = null;
+        await lookups.EndAssignmentOnCancelAsync(booking.Id, now, ct).ConfigureAwait(false);
+        await codes.InvalidateAsync(booking.Id, BookingCodePurpose.Arrival, now, ct).ConfigureAwait(false);
+        await codes.InvalidateAsync(booking.Id, BookingCodePurpose.Completion, now, ct).ConfigureAwait(false);
+        await WithdrawWaitingPricesAsync(booking, ct).ConfigureAwait(false);
+        if (fromStatus == BookingStatus.Requested)
+        {
+            await reopener.ReopenAsync(booking, ct).ConfigureAwait(false);
+        }
+
+        history.Record(booking, fromStatus, BookingActions.Cancel, staffUserId, actorRole, now, reasonId, booking.CancelNote);
+        await charges.OnCancelledAsync(booking, ct).ConfigureAwait(false);
     }
 
     // ---------- rules ----------

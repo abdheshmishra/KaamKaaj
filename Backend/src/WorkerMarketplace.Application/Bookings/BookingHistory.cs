@@ -72,7 +72,7 @@ public sealed class BookingHistory(IAppDbContext db, OutboxWriter outbox, IReque
         BookingActions.VerifyArrival => "arrived",
         BookingActions.StartWork => "in-progress",
         BookingActions.SubmitWork => "work-submitted",
-        BookingActions.VerifyCompletion or BookingActions.ConfirmCompletion => "completed",
+        BookingActions.VerifyCompletion or BookingActions.ConfirmCompletion or BookingActions.CompleteManual => "completed",
         BookingActions.Assign or BookingActions.Reassign => "member-assigned",
         BookingActions.StartInspection => "inspecting",
         BookingActions.NoNewPrice or BookingActions.CancelUnassigned => "cancelled",

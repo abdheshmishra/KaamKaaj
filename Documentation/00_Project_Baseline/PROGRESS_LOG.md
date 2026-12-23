@@ -4,6 +4,36 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (79)
+Phase / milestone: Phase 10 — step 10.2 users, providers and bookings (server)
+Status: DONE (D-116)
+
+### Completed
+- Migration 022 `TrustAndSettings` (7 tables, 15 reasons), script `Database/Scripts/022_TrustAndSettings.sql`,
+  applied to `WorkerMarketplace_Dev` with `sqlcmd -I`.
+- `POST /admin/users/search`, `GET /admin/users/{id}`, `POST …/reveal-phone`, `…/restrict`, `…/suspend`,
+  `…/reactivate`; `POST /admin/providers/search`, `GET /admin/providers/{id}`, `…/suspend`, `…/reactivate`
+  (AdminUserQueries, AdminProviderQueries, AccountRestrictionService, AdminPeopleController).
+- `GET /admin/bookings`, `POST /admin/bookings/search`, `GET /admin/bookings/{id}`, `…/cancel`, `…/complete-manual`
+  (AdminBookingService, AdminBookingsController); staff cancel and staff completion reuse the existing cancellation and
+  completion steps.
+- Suspended providers can finish existing jobs (ProviderAccess).
+- Tests: `AdminPeopleTests` (8), `AdminBookingTests` (7); 8 new actions added to `AdminAccessSweepTests`.
+
+### Evidence
+- `dotnet build -v q` → 0 warnings, 0 errors.
+- `sqlcmd -S localhost\SQLEXPRESS -E -d WorkerMarketplace_Dev -I -b -i Database/Scripts/022_TrustAndSettings.sql` → exit 0;
+  15 new reasons, both append-only triggers, `SystemSettings` is `SYSTEM_VERSIONED_TEMPORAL_TABLE`.
+- With `WM_TEST_DB`: `AdminPeopleTests|AdminBookingTests` → 15 passed (first run: 2 test mistakes — a suspended
+  person gets 403 `ACCOUNT_SUSPENDED`, not 401; a phone with a leading 0 is not a valid format — fixed in the tests);
+  `AdminAccessSweepTests` → 3 passed; full `dotnet test --no-build` → first run 470/471 (Swagger: two response types
+  had the same name as existing ones — renamed), then **471 passed** (2 m).
+- Website and apps not changed in this step.
+
+### Not done / notes
+- KI-047 (unpaid fee does not block new bookings yet; customers not told about a non-safety provider suspension;
+  follow-up case comes in 10.3). Next: step 10.3 (cases, disputes and support).
+
 ## Session 2026-12-23 (78)
 Phase / milestone: Phase 10 — step 10.1 staff, permissions and audit (server)
 Status: DONE (D-115)

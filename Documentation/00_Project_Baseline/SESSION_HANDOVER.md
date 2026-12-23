@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-23 (Phase 9 DONE with the test payment company, exit D-113; step 9.9 deferred (OD-03b); Phase 10 IN PROGRESS, plan D-114: step 10.1 DONE (D-115), step 10.2 next)
+Last updated: 2026-12-23 (Phase 9 DONE with the test payment company, exit D-113; step 9.9 deferred (OD-03b); Phase 10 IN PROGRESS, plan D-114: steps 10.1 (D-115) and 10.2 (D-116) DONE, step 10.3 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -216,6 +216,13 @@ Full truth: `PROJECT_CONTEXT.md`.
     refund, reconciliation, payout run) balances; Playwright `e2e/payments.spec.ts`; Maestro `maestro/payments.sh`.
     Fixed: app "back" after cash steps, map zoom error, provider header on 360 px phones, quote form loading. 442 / 208
     / 140 tests, Playwright 31 (session 76).
+- Phase 10 — Admin, trust and support: **IN PROGRESS** (plan D-114).
+  - Step 10.1 DONE (D-115): staff management, permission catalogue, audit log search, `AdminAccessSweepTests`;
+    456 server tests (session 78).
+  - Step 10.2 DONE (D-116): migration 022 (trust and settings tables, restriction and admin-cancel reasons); admin
+    users / providers / companies (search, detail, show phone once, restrict, suspend with safety cancel, reactivate,
+    provider suspend / reactivate) and bookings (list, search, detail, cancel, manual completion). Suspended providers
+    can finish existing jobs. 471 server tests (session 79).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -252,19 +259,23 @@ Full truth: `PROJECT_CONTEXT.md`.
   Quoted, inspection and "starting from" jobs work from request to completion, including extra work. Cancellation
   works (fees recorded, not collected). Problem reports open dispute cases, but nobody can read or resolve a case yet
   (KI-022). Payments (cash and online) work end to end with the test payment company only (real eSewa / Khalti waits for OD-03b). Location rows are empty (KI-009).
-- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031, KI-032, KI-033; mobile: KI-034.
+- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023, KI-047; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031, KI-032, KI-033; mobile: KI-034.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window). This PC builds with SDK 9.0.124 (KI-021 resolved). KI-023: no test sends
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Phase 10 — Admin, trust and support (plan D-114). Step 10.1 DONE (D-115: staff management, permission
-   catalogue, audit log search, `AdminAccessSweepTests`). Next step 10.2: migration 022 (`trs.AccountRestrictions`,
-   `trs.FraudFlags`, `trs.CaseRecommendations`, `trs.DisputeResolutions`, `trs.DisputeOutcomes`,
-   `ops.SystemSettings`, `ops.ProductEvents`), users / providers / companies search, detail, reveal phone,
-   restrict / suspend / reactivate, badges, admin bookings list / search / detail / cancel / complete manually (§7, §8).
-   Every new admin endpoint goes into `AdminAccessSweepTests.AuditedActions` (the test lists missing ones). Staff
+1. Phase 10 — Admin, trust and support (plan D-114). Steps 10.1 (D-115) and 10.2 (D-116) DONE. Next step 10.3:
+   admin case queue, search, detail, evidence, chat through the case, notes, request info, start review, reject,
+   close, assign (single and bulk), resolution preview and resolve with combined outcomes (rework, refund through the
+   existing refund service, price reduction, back to Completed, payout hold release) using `trs.DisputeResolutions` /
+   `trs.DisputeOutcomes` (already in migration 022); support: my cases, limited view, notes, request info, recommend
+   (`trs.CaseRecommendations`), escalate (§9, §16); the rest of KI-022 (case notifications, the 48-hour completion
+   follow-up case that manual completion needs — KI-047). Staff cancel / complete code to reuse:
+   `BookingCancellationService.CancelByStaffAsync`, `BookingWorkService.CompleteByStaffAsync`. Every new admin
+   endpoint goes into `AdminAccessSweepTests.AuditedActions` (the test lists missing ones); response type names must
+   not repeat existing ones (Swagger test). Staff
    emails (links) land in `%TEMP%\WorkerMarketplace\dev-email.txt` in Development. Step 9.9 is done later, when the owner has eSewa / Khalti sandbox keys (OD-03b): add the
    adapter, repeat `e2e/payments.spec.ts` and `maestro/payments.sh` against the sandbox. Payment checks: `bash
    maestro/payments.sh` (emulator, both code servers, API running) and `npx playwright test e2e/payments.spec.ts`.
@@ -297,4 +308,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 10 step 10.2 (D-114)."
+then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 10 step 10.3 (D-114)."

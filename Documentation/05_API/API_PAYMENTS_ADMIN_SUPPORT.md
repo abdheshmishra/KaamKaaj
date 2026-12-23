@@ -1153,6 +1153,14 @@ response returns `{ publicId, bookingNumber, status, allowedActions[] }` plus th
 - Tests: OK — 49 h after WorkSubmitted with follow-up case → Completed + one balanced L-1; Fail — 47 h → 409; open
   dispute → 409; no follow-up case → 422; 403 without `bookings.complete-manual`.
 
+**As built (step 10.2, D-116):** search text is optional for users and providers (at least 2 characters when
+given) and required for bookings. User detail also returns `lastActiveAtUtc`, the restriction id and a `provider`
+list (owned provider and company memberships); `payments` is `{ unpaidCancellationFees, unpaidCancellationFeeCount }`.
+Safety suspension cancels only bookings not yet started; the rest are counted in `continuingBookings`. Provider
+detail `earnings` also has `heldForDispute`. Booking detail returns `followUpBookings` (list) and no
+`inspectionOffer` block (quotes are listed with their versions). Manual completion waits 48 h (a constant until step
+10.5). A suspended provider still does the job steps of existing bookings.
+
 ---
 
 ## 9. Admin — cases, disputes and refunds

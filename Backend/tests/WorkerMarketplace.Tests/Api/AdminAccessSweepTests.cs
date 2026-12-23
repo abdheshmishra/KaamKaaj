@@ -27,6 +27,8 @@ public sealed partial class AdminAccessSweepTests : IDisposable
     /// </summary>
     private static readonly Dictionary<string, string> AuditedActions = new(StringComparer.Ordinal)
     {
+        ["POST admin/bookings/{id:guid}/cancel"] = "booking.cancel",
+        ["POST admin/bookings/{id:guid}/complete-manual"] = "booking.complete-manual",
         ["POST admin/catalog/categories"] = "catalog.category.create",
         ["POST admin/catalog/categories/{id:guid}/activate"] = "catalog.category.activate",
         ["POST admin/catalog/categories/{id:guid}/deactivate"] = "catalog.category.deactivate",
@@ -51,6 +53,8 @@ public sealed partial class AdminAccessSweepTests : IDisposable
         ["POST admin/payouts/settlements"] = "settlement.record",
         ["POST admin/providers/{id:guid}/badges"] = "badge.grant",
         ["POST admin/providers/{id:guid}/badges/{badgeId:guid}/revoke"] = "badge.revoke",
+        ["POST admin/providers/{id:guid}/reactivate"] = "provider.reactivate",
+        ["POST admin/providers/{id:guid}/suspend"] = "provider.suspend",
         ["POST admin/refunds/{refundId:guid}/approve"] = "refund.approve",
         ["POST admin/refunds/{refundId:guid}/decline"] = "refund.decline",
         ["POST admin/refunds/{refundId:guid}/record-manual"] = "refund.record-manual",
@@ -58,6 +62,10 @@ public sealed partial class AdminAccessSweepTests : IDisposable
         ["POST admin/staff/{id:guid}/deactivate"] = "staff.deactivate",
         ["POST admin/staff/{id:guid}/reactivate"] = "staff.reactivate",
         ["POST admin/staff/{id:guid}/reset-password"] = "staff.reset-password",
+        ["POST admin/users/{id:guid}/reactivate"] = "user.reactivate",
+        ["POST admin/users/{id:guid}/restrict"] = "user.restrict",
+        ["POST admin/users/{id:guid}/reveal-phone"] = "user.reveal-phone",
+        ["POST admin/users/{id:guid}/suspend"] = "user.suspend",
         ["PUT admin/catalog/categories/order"] = "catalog.category.reorder",
         ["PUT admin/catalog/categories/{id:guid}"] = "catalog.category.update",
         ["PUT admin/catalog/services/order"] = "catalog.service.reorder",

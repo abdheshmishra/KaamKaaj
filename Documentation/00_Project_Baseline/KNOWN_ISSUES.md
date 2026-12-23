@@ -4,6 +4,14 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-047 | 2026-12-23 | Low — Admin booking pieces waiting for later steps (D-116)
+- Unpaid cancellation fees do not yet block the customer's new bookings (FR-CAN-007); this was already open for
+  customer cancellations (Phase 4) and now also applies to admin cancels. Paying the fee works.
+- Customers whose provider is suspended without a safety cancel are not told (their bookings simply carry on); cancelled
+  bookings are announced as before.
+- Manual completion needs a completion follow-up case; the 48-hour case is created in step 10.3. The 48 hours are a
+  constant until the settings page (step 10.5).
+
 ### KI-046 | 2026-12-23 | Medium (before launch) — No email service for staff links (D-115)
 - New staff, reactivated staff and password resets get their link by email. No email service is chosen yet, so
   outside Development these actions answer 503. Development writes the emails to `%TEMP%\WorkerMarketplace\dev-email.txt`.

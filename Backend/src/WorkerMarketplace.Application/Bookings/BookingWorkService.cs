@@ -442,6 +442,20 @@ public sealed class BookingWorkService(
     }
 
     /// <summary>The job is done: the price becomes final and the provider's completed-job count goes up.</summary>
+    /// <summary>
+    /// An admin completes a submitted job without the customer's confirmation (D-015): the same steps as the
+    /// customer confirming — what is owed becomes due, the job counts for the provider. The caller holds the
+    /// transaction and the provider lock and has checked the rules.
+    /// </summary>
+    internal async Task CompleteByStaffAsync(Booking booking, long staffUserId, string actorRole, string note,
+        DateTime now, CancellationToken ct)
+    {
+        await codes.InvalidateAsync(booking.Id, BookingCodePurpose.Completion, now, ct).ConfigureAwait(false);
+        await CompleteAsync(booking, CompletionMethod.AdminManual, now, ct).ConfigureAwait(false);
+        history.Record(booking, BookingStatus.WorkSubmitted, BookingActions.CompleteManual, staffUserId, actorRole, now,
+            note: note.Length > 500 ? note[..500] : note);
+    }
+
     private static void Complete(Booking booking, CompletionMethod method, DateTime now)
     {
         booking.Status = BookingStatus.Completed;

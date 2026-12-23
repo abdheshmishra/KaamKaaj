@@ -76,6 +76,10 @@ public static class DependencyInjection
         services.AddScoped<StaffLinkMailer>();
         services.AddScoped<StaffAdminService>();
         services.AddScoped<AuditLogQueries>();
+        services.AddScoped<Trust.AdminUserQueries>();
+        services.AddScoped<Trust.AdminProviderQueries>();
+        services.AddScoped<Trust.AccountRestrictionService>();
+        services.AddScoped<Trust.AdminBookingService>();
         services.AddScoped<FirstAdminSetup>();
         services.AddScoped<DevSampleData>();
         services.AddScoped<AuditTrail>();
