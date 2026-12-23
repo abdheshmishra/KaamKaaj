@@ -25,7 +25,7 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 | 7 | Mobile applications | M08 | Phase 10 | DONE (Android; iPhone waits for accounts, KI-034) |
 | 8 | Real-time, maps and notifications | M09 | Phase 11 | DONE |
 | 9 | Payments, ledger and reconciliation | M10 | Phase 12 | DONE (test payment company; real eSewa / Khalti waits for OD-03b) |
-| 10 | Admin, trust and support | M11 | Phase 13 | PLANNED (D-114) |
+| 10 | Admin, trust and support | M11 | Phase 13 | IN PROGRESS |
 | 11 | QA, security and pilot launch | M12 | Phase 14 | NOT STARTED |
 
 ---
@@ -248,9 +248,9 @@ Original checklist:
 Exit: duplicate callbacks don't duplicate ledger · success based on provider verification · cash/online reconcile · legal review before any fund-holding.
 - [x] Exit met with the test payment company — 2026-12-23, D-113 (repeats write once; paid only after the check; a full week with cash, online, a refund, reconciliation and a payout run balances; Playwright and Maestro pay / cash / earnings). Still open for the owner: real eSewa / Khalti (OD-03b, step 9.9) and the legal review before any real money (KI-038).
 
-## Phase 10 — Admin, trust and support  (2–3 weeks) — PLANNED
-Status: step plan written 2026-12-23 (D-114); starts on the owner's go-ahead. Admin website: new app `Frontend/admin`.
-- [ ] 10.1 Staff, permissions and audit. - [ ] 10.2 Users, providers and bookings. - [ ] 10.3 Cases, disputes and support.
+## Phase 10 — Admin, trust and support  (2–3 weeks) — IN PROGRESS
+Status: IN PROGRESS (started 2026-12-23; step plan D-114). Admin website: new app `Frontend/admin`.
+- [x] 10.1 Staff, permissions and audit (D-115). - [ ] 10.2 Users, providers and bookings. - [ ] 10.3 Cases, disputes and support.
 - [ ] 10.4 Trust and safety. - [ ] 10.5 Settings, dashboard and reports. - [ ] 10.6 Admin website: shell and first screens.
 - [ ] 10.7 Admin website: people, bookings, cases and trust. - [ ] 10.8 Admin website: money, reports and settings. - [ ] 10.9 Exit check.
 

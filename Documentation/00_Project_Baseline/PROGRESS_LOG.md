@@ -4,7 +4,27 @@ Newest session first. Use the template at the bottom.
 
 ---
 
-## Session 2026-12-23 (77)
+## Session 2026-12-23 (78)
+Phase / milestone: Phase 10 — step 10.1 staff, permissions and audit (server)
+Status: DONE (D-115)
+
+### Completed
+- `GET /admin/permissions`, `GET/POST /admin/staff`, `GET/PUT /admin/staff/{id}`, `POST …/deactivate`,
+  `…/reactivate`, `…/reset-password` (StaffAdminService, AdminStaffController).
+- `GET /admin/audit-logs`, `POST /admin/audit-logs/search`, `GET /admin/audit-logs/{id}` (AuditLogQueries).
+- Staff emails through the outbox (channel Email, wiped after sending); `IEmailSender` with a Development file sender.
+- Tests: `StaffAdminTests` (8), `AuditLogTests` (3), `AdminAccessSweepTests` (3: every admin endpoint names a
+  permission; 403 without it on all of them; every changing action has a known audit entry).
+
+### Evidence
+- `dotnet build -v q` → 0 warnings, 0 errors.
+- With `WM_TEST_DB`: `dotnet test --no-build --filter StaffAdminTests` → 8 passed; `AuditLogTests` → 3 passed;
+  `AdminAccessSweepTests` → 3 passed (first run listed 37 changing admin actions without an audit name; after adding
+  them all pass); full `dotnet test --no-build` → **456 passed** (1 m 51 s).
+
+### Not done / notes
+- KI-046 (email service). Next: step 10.2 (users, providers and bookings).
+
 Phase / milestone: Phase 10 — step plan
 Status: PLAN WRITTEN (D-114); no code yet.
 

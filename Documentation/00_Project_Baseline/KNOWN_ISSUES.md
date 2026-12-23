@@ -4,6 +4,12 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-046 | 2026-12-23 | Medium (before launch) — No email service for staff links (D-115)
+- New staff, reactivated staff and password resets get their link by email. No email service is chosen yet, so
+  outside Development these actions answer 503. Development writes the emails to `%TEMP%\WorkerMarketplace\dev-email.txt`.
+- Owner: choose an email service (like the SMS gateway, OD-15). Until then the first admin is made with the setup
+  command, which prints the link.
+
 ### KI-045 | 2026-12-23 | Medium — Real online payments not built yet (step 9.9 deferred, D-113)
 - The owner has no eSewa / Khalti merchant or sandbox account yet (OD-03b). Online payments work only with the
   Development test gateway; a real adapter is step 9.9. Nothing else in Phase 9 changes when it comes.

@@ -2035,6 +2035,13 @@ earlier unused links. The password itself must meet `staff.password-min-length` 
 
 ---
 
+**As built (step 10.1, D-115):** create and edit answers nest the staff member under `staff`; links go by email
+through the outbox (wiped after sending), and without an email service these calls answer 503 (KI-046); the whole
+edit of your own account is refused. Audit list: date range at most 92 days; `audit.view` rows never store the IP
+or words searched for.
+
+---
+
 ## 16. Support agent
 
 Policy `Support` (= `Staff:cases.assigned`) + case-scoped: an agent only ever sees cases assigned to them; anything

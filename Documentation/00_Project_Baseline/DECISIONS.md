@@ -2107,3 +2107,30 @@ exports are written by the server as plain text. **No new tools.**
 
 **Order and size.** 10.1–10.5 are server steps (each with its tests and the API contract kept), 10.6–10.8 the
 website, 10.9 the check. Roughly 2–3 weeks, as the roadmap says. Each step is committed and recorded as it finishes.
+
+## D-115 — Staff management, permission catalogue and audit log search (step 10.1 done)
+Date: 2026-12-23. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- Built as designed (§13 audit log, §15 staff): permission catalogue (25 codes with group and role), staff list /
+  detail with permission history and open cases / create / edit / deactivate / reactivate / reset-password link, audit
+  log list (Kathmandu date range required, at most 92 days), search by IP or text in a POST body, and detail. No
+  database change: the tables already existed.
+- Safeguards: a staff member can't edit, deactivate or reset their own account (the whole edit is refused, not only
+  permission changes); support agents get exactly the three support permissions, admins at least one admin permission
+  and none of those; the last active holder of `staff.manage` can't lose it (through the API this can't happen,
+  because the caller always holds it too — the check stays as a guard).
+- Small differences from the API design: create and edit answers put the staff member under `staff`
+  (`{ staff: {...}, setupLinkSentTo, ... }`, `{ staff: {...}, added, removed }`); `audit.view` rows record which
+  filters were used but never the IP address or words searched for; lists show `103.10.x.x`, the detail the full IP;
+  phone numbers inside before / after summaries are masked (`98XX-XXX-678`).
+- Staff emails: set-up and reset links go out through the outbox as their own rows (channel Email) and the row's text
+  is wiped once sent, so the token is never kept. No email service is chosen yet: in Development emails go to
+  `%TEMP%\WorkerMarketplace\dev-email.txt`; elsewhere creating, reactivating or resetting staff answers 503 until
+  one is set up (KI-046). The link points at the admin website, setting `Staff:AdminSiteUrl`
+  (`http://localhost:5174` for now; the site comes in step 10.6). The first admin is still made with the setup
+  command, which prints the link.
+- Sweep test (`AdminAccessSweepTests`): every admin and support endpoint must name a staff permission and answer 403
+  to staff who have every permission but that one; every admin action that changes something must be listed with the
+  audit entry it writes, and that entry must be written somewhere in the application code. New endpoints in steps
+  10.2–10.5 must be added to that list.
