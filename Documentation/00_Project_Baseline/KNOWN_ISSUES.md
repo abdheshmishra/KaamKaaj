@@ -4,6 +4,15 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-037 | 2026-12-23 | Low — Seen in the Phase 8 exit check (D-103)
+- The development builds of the apps show React Native's warning bar ("Open debugger to view warnings") on the chat
+  and other screens; the warning itself was not read (no log on the emulator). Release builds don't show the bar,
+  but find and fix the warning before Phase 11.
+- The emulator stalls ("System UI isn't responding") when other heavy work (Gradle, unit tests) runs at the same
+  time: run the Maestro set alone; tap "Wait" if the dialog appears.
+- The dev database keeps the outbox rows the real server had not sent when it was stopped; the next start sends
+  them. Server tests now ignore them.
+
 ### KI-036 | 2026-12-23 | Medium — Map tiles: OpenStreetMap's public tiles are for development only (D-102)
 - The website map loads tiles from tile.openstreetmap.org, whose usage policy does not allow a production app's
   traffic. Before launch: choose a tile provider (or the owner's key) and change the one address in

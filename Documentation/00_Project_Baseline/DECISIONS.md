@@ -1649,3 +1649,33 @@ fail even with GPS working. The "Open in maps" link on the website
 goes to Google Maps search with only the two numbers (no key, nothing about the customer).
 
 Why: D-095 step 8.7; FR-CUS-002, D-020, D-026.
+
+### D-103 | 2026-12-23 | ACCEPTED (owner handed approval to Claude, as D-068) — Phase 8 exit check passed
+**What was checked (D-095 step 8.8), each against the real API and the dev database:**
+- *Backend tests:* 403 server tests pass. New: someone with no phone registered for push and no screen open finds
+  the booking's notifications (requested, cancelled — newest first, each once, both unread) when they sign in later
+  on a new phone. Already there from step 8.1 and still passing: a push made to fail is tried again later and sent
+  once, with one notification row and one booking (no second notification or business action); an event that keeps
+  failing is given up after the last try.
+- *Two browsers (Playwright, `e2e/live.spec.ts`):* customer and worker (Sita) side by side; the worker accepts and
+  starts travel and the customer's open page changes by itself (no reload — the test fails on any reload), the bell
+  count changes; chat both ways with "Seen"; another company's admin gets "We couldn't find this" for the chat and
+  403/404 from the API for the messages, the job and the booking. The booking is cancelled at the end.
+- *Emulator (Maestro):* new flows for chat both ways between the two apps (checked as stored on the server too),
+  the customer's notification list, and the address pin from the phone's location — refused first (address unchanged,
+  no pin), then allowed once (pin 27.7008, 85.318798 saved). The provider build was rebuilt with `expo-location`.
+**Found and fixed:**
+- *Apps — keyboard covered the bottom of every screen.* The apps are drawn edge to edge, so Android no longer shrinks
+  the window for the keyboard: the chat's message box and Send (and any form's bottom button) sat behind the
+  keyboard. `Screen` now wraps its content in `KeyboardAvoidingView` (padding), so the screen ends above the
+  keyboard. Checked on the emulator.
+- *Server tests:* two SMS tests counted every SMS row since the test began, including one for an event the real
+  server had left unsent in the dev database; they now count only rows for the people the test made.
+- *Maestro flows (7.7 and new):* Maestro's `launchApp` allows every permission unless told otherwise; the React
+  Native development warning bar can cover bottom buttons (closed by `dismiss-dev-warning.yaml`); a typed text also
+  matches its own input box (the chat flows wait for the box to empty); on the now longer booking form the photo
+  choices open below the screen's edge (scrolled to first); a link sent while a development build is loading is lost.
+**Not checked here (unchanged):** a real phone push and the iPhone build (owner's Expo, Firebase and Apple accounts,
+KI-034); a real SMS gateway (OD-15); production map tiles (KI-036).
+
+Why: D-095 step 8.8; ROADMAP Phase 8 exit.

@@ -22,8 +22,8 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 | 4 | Booking and quotation engine | M06 | Phase 7 | DONE |
 | 5 | Customer web application | M07 | Phase 8 | DONE |
 | 6 | Worker web and company portal | M07 | Phase 9 | DONE |
-| 7 | Mobile applications | M08 | Phase 10 | IN PROGRESS |
-| 8 | Real-time, maps and notifications | M09 | Phase 11 | NOT STARTED |
+| 7 | Mobile applications | M08 | Phase 10 | DONE (Android; iPhone waits for accounts, KI-034) |
+| 8 | Real-time, maps and notifications | M09 | Phase 11 | DONE |
 | 9 | Payments, ledger and reconciliation | M10 | Phase 12 | NOT STARTED |
 | 10 | Admin, trust and support | M11 | Phase 13 | NOT STARTED |
 | 11 | QA, security and pilot launch | M12 | Phase 14 | NOT STARTED |
@@ -223,16 +223,17 @@ Original checklist:
 Exit: Android+iOS builds complete core flows · push works in test envs · tokens in secure storage · permissions requested only when needed.
 - [x] Exit met for Android — 2026-12-22, D-094 (standalone build on the emulator; tokens encrypted; no permission asked at start). - [ ] iOS build and a real push message (owner's Apple, Expo, Firebase accounts; KI-034).
 
-## Phase 8 — Real-time, maps and notifications  (1–3 weeks) — IN PROGRESS
-Status: IN PROGRESS (started 2026-12-23). Step plan: D-095. Live worker location is not in MVP (D-020); "location sharing" here = the optional address pin.
+## Phase 8 — Real-time, maps and notifications  (1–3 weeks) — DONE
+Status: DONE 2026-12-23 (exit check D-103; started 2026-12-23). Step plan: D-095. Live worker location is not in MVP (D-020); "location sharing" here = the optional address pin.
 - [x] 8.1 Notification engine (2026-12-23, D-096). - [x] 8.2 Live updates (hub) (2026-12-23, D-097). - [x] 8.3 Website (2026-12-23, D-098). - [x] 8.4 Apps (2026-12-23, D-099).
-- [x] 8.5 Chat (2026-12-23, D-100). - [x] 8.6 Critical SMS (2026-12-23, D-101). - [x] 8.7 Map pin (2026-12-23, D-102). - [ ] 8.8 Exit check.
+- [x] 8.5 Chat (2026-12-23, D-100). - [x] 8.6 Critical SMS (2026-12-23, D-101). - [x] 8.7 Map pin (2026-12-23, D-102). - [x] 8.8 Exit check (2026-12-23, D-103).
 
 Original checklist:
 - [x] Authenticated SignalR + group authorization (D-097). - [x] Transactional outbox + retrying delivery (D-096).
 - [ ] Push + SMS provider. - [ ] Maps/geocoding (pin only, D-095), service-area search (done in Phase 3, D-053). - [ ] Booking-scoped location sharing, chat protections.
 
 Exit: authorized real-time events · offline users see durable notifications · retries without duplicate actions · location scoped/consented/time-limited.
+- [x] Exit met — 2026-12-23, D-103 (two browsers live + chat + stranger refused; offline sign-in finds notifications; failed push retried once; pin asked on tap, refusal respected, shown to workers only in the contact window). Real push and SMS gateway wait for the owner's accounts (KI-034, OD-15).
 
 ## Phase 9 — Payments, ledger and reconciliation  (2–4 weeks)
 - [ ] Payment/ledger/commission/refund/payout rules. - [ ] Cash collection + customer confirmation.

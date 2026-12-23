@@ -4,6 +4,45 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (67)
+Phase / milestone: Phase 8 — step 8.8 exit check
+Status: DONE (Phase 8 DONE — D-103)
+
+### Completed
+- Backend test: an offline person (no push device, no screen open) signs in later on a new phone and finds the
+  booking's notifications (`NotificationTests.Someone_offline_finds_the_notifications_when_they_sign_in_later`).
+  The failed-delivery check is the existing `A_failed_push_is_tried_again_later_without_a_second_notification`.
+  `SmsAlertTests` now count only the test's own people (an unsent dev-database row had made 3 fail).
+- Website: `e2e/live.spec.ts` — customer and worker in two browsers: accept and start travel show up live (no
+  reload), bell count changes, chat both ways with "Seen", another company's admin refused (page and API).
+- Apps: `Screen` keeps the content above the keyboard (`KeyboardAvoidingView`) — found on the emulator: the chat
+  box and Send were behind the keyboard. Maestro: `chat-customer`, `chat-provider`, `notifications-chat-reply`,
+  `location-pin`, `dismiss-dev-warning`; `run.sh` runs them and checks both messages and the pin on the server;
+  `photo-permissions` fixed for the longer booking form; README updated.
+
+### Evidence
+- `dotnet build -v q` → 0 warnings, 0 errors. With `WM_TEST_DB` set: `dotnet test` → **403 passed**.
+- `Frontend/web`: `npx playwright test e2e/auth.setup.ts e2e/live.spec.ts` → 4 passed (38 s);
+  `npx tsc --noEmit -p tsconfig.e2e.json` clean; `npx tsc -b` clean; `npx vitest run` → **193 passed**.
+- `Frontend/mobile`: `npx tsc --noEmit` clean, `npm run lint` clean, `npx jest` → **126 passed** (17 suites).
+- Emulator (provider build rebuilt with `expo-location`, customer build from session 66, code servers 8082/8083,
+  API on 5080): `bash maestro/run.sh` — booking WM-13481 (to Maya) from sign-in through hand-in passed; it then
+  stopped in `photo-permissions` (choices below the screen edge), and after that fix the rest of `run.sh` was run
+  on the same booking: photos, lifecycle, chat both ways, notification list, location refused then allowed → "All
+  flows passed", "Pin saved from the phone: 27.7008,85.318798", both messages read back from
+  `/bookings/{id}/messages`. (Earlier partial runs on WM-13480 found the keyboard bug and the flow issues.)
+- Keyboard fix checked by hand: chat with the keyboard open → message box at y 1042–1189, Send above the keyboard
+  (before: box at y 1925–2072, behind the keyboard).
+
+### Test data left
+- WM-13480 (Hari) and WM-13481 (Maya): handed in, waiting for the customer; Maestro chat messages on both.
+  Playwright booking with Sita: cancelled. Customer's "Home" pin: 27.7008, 85.318798.
+
+### Next
+- Phase 9 (payments, ledger and reconciliation): write the step plan first (D-104).
+
+---
+
 ## Session 2026-12-23 (66)
 Phase / milestone: Phase 8 — step 8.7 map pin
 Status: DONE (step 8.7 — D-102)

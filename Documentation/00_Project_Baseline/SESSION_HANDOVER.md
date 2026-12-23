@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-23 (Phase 8 — real-time, maps and notifications IN PROGRESS, plan D-095; steps 8.1–8.7 DONE; 8.8 exit check next)
+Last updated: 2026-12-23 (Phase 8 — real-time, maps and notifications DONE, exit D-103; Phase 9 — payments — next, step plan first)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -150,7 +150,7 @@ Full truth: `PROJECT_CONTEXT.md`.
     nothing at start and passed sign-in, booking WM-12333, camera / gallery, link, background / reopen, offline; refresh
     token stored only encrypted, left out of backups; unused microphone, fingerprint and overlay permissions removed;
     iPhone permission texts added (PROGRESS_LOG session 58).
-- Phase 8 — Real-time, maps and notifications: **IN PROGRESS** (started 2026-12-23; step plan D-095, steps 8.1–8.8:
+- Phase 8 — Real-time, maps and notifications: **DONE** 2026-12-23 (exit check D-103; step plan D-095, steps 8.1–8.8:
   notification engine, live-update hub, website, apps, chat, critical SMS, map pin, exit check). Live worker location
   is not in MVP (D-020).
   - Step 8.1 DONE (D-096): migration 019 `com.Notifications`; outbox worker writes each event's notifications once
@@ -182,6 +182,11 @@ Full truth: `PROJECT_CONTEXT.md`.
     location), apps "Use my current location" (`expo-location`, asked on tap only); the provider side sees the pin
     (small map + "Open in maps") only inside the contact window; pins outside Nepal refused. 402 backend, 193 web,
     126 app tests; checked in the browser and on the emulator (session 66). Production map tiles: KI-036.
+  - Exit check DONE (D-103): 403 backend tests (new: offline person signs in later and finds the notifications;
+    failed push retried once without a second notification or booking); Playwright with two browsers (`e2e/live.spec.ts`:
+    live accept / travel, chat both ways with "Seen", stranger refused); Maestro on the emulator (chat both ways,
+    notification list, pin refused then allowed). Fixed: the keyboard covered the bottom of app screens (`Screen`
+    now uses `KeyboardAvoidingView`). Small leftovers: KI-037 (session 67).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -225,15 +230,14 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 8.8 (D-095): Phase 8 exit check — backend tests; Playwright with two browsers (customer and worker see
-   each other's changes live, chat both ways, a stranger refused); Maestro on the emulator (notification list, chat,
-   pin, location refused); an offline person signs in later and finds the notifications; a delivery made to fail is
-   retried without a second notification or business action. The emulator's customer build now includes
-   `expo-location` (rebuilt in session 66); rebuild the provider build the same way before its Maestro flows.
-   SMS alerts (8.6) land in `%TEMP%\WorkerMarketplace\dev-sms.txt` next to the codes. Live layers: when adding
+1. Phase 9 (payments, ledger and reconciliation): write the step plan first as D-104 (ROADMAP Phase 9 list; exit:
+   duplicate callbacks don't duplicate the ledger, success only after the provider confirms, cash and online
+   reconcile, legal review before any fund-holding). A payment provider's sandbox needs the owner's merchant
+   account — plan cash and the ledger first. Both emulator builds now include `expo-location`; `bash maestro/run.sh`
+   runs all app flows (7.7 + 8.8, about 25 minutes, run it alone). SMS alerts (8.6) land in `%TEMP%\WorkerMarketplace\dev-sms.txt` next to the codes. Live layers: when adding
    a hub event, add it to `eventNames` in `src/realtime/hub.ts` (web and mobile) as well as `events.ts` — the fake
-   hub in tests does not check this list. The emulator has the customer development build (`C:\wm`); the installed
-   build looks for the code server on 8081, so run `adb reverse tcp:8081 tcp:8082` after starting it on 8082. To run the emulator checks: start the API (`api` preview server), the emulator
+   hub in tests does not check this list. The emulator has both development builds (`C:\wm`); they
+   use the code server ports 8082 (customer) and 8083 (provider); `run.sh` sets up the port forwarding. To run the emulator checks: start the API (`api` preview server), the emulator
    (`~/tools/android-sdk/emulator/emulator.exe -avd wm_pixel -no-snapshot-save -no-boot-anim -memory 4096 -cores 4 -gpu host`),
    and each app's code server from `C:\wm` (`APP_VARIANT=customer npx expo start --port 8082`, provider on 8083;
    copy changed files from the repo with robocopy first, see the README). Set `JAVA_HOME` to
@@ -255,4 +259,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 8 with step 8.8 (exit check)."
+then start Phase 9 by writing its step plan (D-104)."
