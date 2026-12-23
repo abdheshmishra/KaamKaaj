@@ -9,6 +9,8 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
   Phase 10 admin tools. Mismatches are already listed as Open reconciliation exceptions.
 - Admin cancellations marked customer-caused (L-1v) arrive with the Phase 10 admin booking tools; the charge code
   (`BookingCharges.OnCancelledAsync`) is ready for them.
+- Online payments: return addresses for the real website and app hosts are not configured outside Development, and
+  the test gateway works only in Development — both are settled with the real payment company in step 9.9.
 
 ### KI-038 | 2026-12-23 | High (before real money) — Payments: owner decisions and the legal review (D-104)
 - Online money waits in the platform's merchant account until the weekly payout: collecting for providers. Before any

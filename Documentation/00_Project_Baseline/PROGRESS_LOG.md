@@ -4,6 +4,33 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (70)
+Phase / milestone: Phase 9 — step 9.3 online payment flow
+Status: DONE (D-107)
+
+### Completed
+- `IPaymentGateway` and `TestPaymentGateway` (Development only, in-memory, signed callbacks, fake checkout page).
+- `OnlinePaymentService` + `OnlinePaymentsController`: initiate, verify, webhook; Paid only after the company's
+  check (L-2, receipt); repeats write nothing; Failed / cancelled / different-amount handling; reconciliation notes.
+- Payment screen shows a cancelled (Failed) item with "try again" / "pay in cash"; switching makes a new item.
+- `Payments/OnlinePaymentTests` (7): paid only after the check, once in the books (verify twice + callback);
+  browser "success" ignored when the company says failed, then a second try; cancelled checkout → Failed → cash or a
+  new online item; different amount noted once; signed callbacks ten times → one callback row and one journal, bad or
+  missing signature 401, unknown checkout noted once, disabled provider 404; refusals (before completion, cash item,
+  stranger, bad return address, no fee due, company down → 503 with nothing recorded).
+
+### Evidence
+- `dotnet build -v q` (Backend) → 0 warnings, 0 errors.
+- With `WM_TEST_DB` set: `dotnet test --filter "FullyQualifiedName~OnlinePaymentTests"` → 7 passed;
+  `dotnet test` → **425 passed** (1 m 33 s).
+
+### Not done / notes
+- Concurrent duplicate callbacks are covered by the provider lock and the unique index; the tests send the repeats one
+  after another (the test database shares one connection).
+- The real eSewa / Khalti adapter is step 9.9 (OD-03b). Screens for paying come in step 9.8.
+
+---
+
 ## Session 2026-12-23 (69)
 Phase / milestone: Phase 9 — step 9.2 what is owed, and cash
 Status: DONE (D-106)

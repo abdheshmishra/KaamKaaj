@@ -1817,3 +1817,29 @@ Decision:
   admin cancellations marked customer-caused (Phase 10 admin booking tools) — both listed in KI-039.
 
 Why: D-104 step 9.2; FR-PAY-001/002/008/016/018/021/025, API_PAYMENTS_ADMIN_SUPPORT §1–2.
+
+## D-107 — Paying online with the test gateway (step 9.3 done)
+Date: 2026-12-23. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- `IPaymentGateway` (start a checkout, the company's own check, read a signed callback). The only one is
+  `TestPaymentGateway`: works only in Development, keeps checkouts in memory, signs callbacks (HMAC-SHA256, header
+  `X-Signature`) with a key made fresh at each start — no key in Git or settings. Its fake checkout page
+  (`/api/v1/test-gateway/checkout/{id}`) offers: pay, payment fails, cancel, pay a different amount. eSewa / Khalti
+  replace it in step 9.9 (OD-03b).
+- `POST /payments/initiate` (amount never from the client — unknown fields are refused), `POST /payments/{id}/verify`,
+  `POST /payments/webhook/{provider}` (anonymous, signature checked). Return addresses must start with a configured
+  prefix (`Payments:ReturnUrlPrefixes`; set for localhost and the app links in Development only).
+- An item is Paid only when the company's check says Completed with exactly the amount due: receipt number, journal
+  L-2, `payment.paid`. Whatever comes second (verify after callback, callback after verify, repeats) finds it Paid
+  and writes nothing. Completed references are stored once per kind (unique index); a repeated callback is answered
+  200 and ignored; all changes happen under the provider's lock.
+- Failed at the company → item stays Pending (try again / pay cash). Cancelled at the checkout → item Failed
+  (FR-PAY-024); the payment screen shows it with "try again" and "pay in cash", and either makes a new item (key
+  `…-2`). A different amount → not Paid, one AmountMismatch reconciliation exception. A callback for an unknown
+  checkout → 200 and one MissingOnPlatform exception.
+- A try is "open" (no second checkout, no switch to cash) until the company answers or `Payments:CheckoutMinutes`
+  (15) pass. Company unreachable → 503 `PAYMENT_PROVIDER_UNAVAILABLE`, nothing recorded.
+- No database change (tables from 9.1).
+
+Why: D-104 step 9.3; FR-PAY-003/004/005/013/024, API_PAYMENTS_ADMIN_SUPPORT §1 and §11.
