@@ -10,6 +10,8 @@ import JobScreen from '../app/work/job/[bookingId]/index'
 import SubmitWork from '../app/work/job/[bookingId]/submit'
 import RequestScreen from '../app/work/request/[requestId]/index'
 import RequestQuote from '../app/work/request/[requestId]/quote'
+import { Linking } from 'react-native'
+import { mapsUrl } from '../lib/maps'
 
 // Step 7.4: the provider app — home and duty, job lists, accept / turn down, the job steps with codes, handing in
 // work, answering a quote request and a company admin choosing a team member — with the real screens and a fake API.
@@ -144,7 +146,7 @@ it('a company member has no "New" tab: requests go to the company admin', async 
 
 it('accepting asks first, then shows the address and phone', async () => {
   const accepted = job({ status: 'Accepted', allowedActions: ['start-travel', 'cancel'],
-    address: { text: 'Near the temple, Sample Metro-4', municipality: 'Sample Metro', wardNo: 4, latitude: null, longitude: null },
+    address: { text: 'Near the temple, Sample Metro-4', municipality: 'Sample Metro', wardNo: 4, latitude: 27.678912, longitude: 85.316789 },
     customer: { firstName: 'Asha', phone: '+9779800000151' } })
   fakeApi({
     ...jobRoutes(job()),
@@ -154,6 +156,7 @@ it('accepting asks first, then shows the address and phone', async () => {
   await renderRouter(routes, { initialUrl: '/work/job/b1', wrapper })
   expect(await screen.findByText('The exact address shows after you accept.')).toBeTruthy()
   expect(screen.getByTestId('you-get')).toHaveTextContent(/Rs\. 585/)
+  expect(screen.queryByTestId('open-in-maps')).toBeNull() // no pin before acceptance
 
   await fireEvent.press(screen.getByTestId('accept'))
   expect(sent('POST', '/bookings/b1/accept')).toHaveLength(0) // Asks "are you sure" first.
@@ -162,6 +165,10 @@ it('accepting asks first, then shows the address and phone', async () => {
   expect(await screen.findByText('Job accepted. The full address and the customer’s phone are now shown.')).toBeTruthy()
   expect(await screen.findByText('Near the temple, Sample Metro-4')).toBeTruthy()
   expect(screen.getByTestId('call-customer')).toHaveTextContent(/\+9779800000151/)
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
+  await fireEvent.press(screen.getByTestId('open-in-maps'))
+  await waitFor(() => expect(open).toHaveBeenCalledWith(mapsUrl({ latitude: 27.678912, longitude: 85.316789 })))
+  open.mockRestore()
   expect(sent('POST', '/bookings/b1/accept')[0].headers['Idempotency-Key']).toBeTruthy()
 })
 

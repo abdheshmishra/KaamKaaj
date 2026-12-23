@@ -7,23 +7,24 @@ import { ApiError, newIdempotencyKey } from '../../api/client'
 import { addressesKey } from '../../api/queryKeys'
 import { bookingDraft, newAddress } from '../../booking/draft'
 import { AreaPicker, type AreaPath } from '../../components/AreaPicker'
-import { AppText } from '../../components/AppText'
 import { Banner } from '../../components/Banner'
 import { Button } from '../../components/Button'
 import { Checkbox } from '../../components/Checkbox'
+import { LocationPin } from '../../components/LocationPin'
 import { ChoiceList } from '../../components/Choice'
 import { Screen } from '../../components/Screen'
 import { SignedInOnly } from '../../components/SignedInOnly'
 import { ErrorState, LoadingState } from '../../components/States'
 import { TextField } from '../../components/TextField'
 import { errorText, fieldErrorText } from '../../lib/errorText'
+import type { Pin } from '../../lib/maps'
 import { useOnline } from '../../lib/useOnline'
 
 const presetLabels = ['Home', 'Work'] as const
 
 /**
  * C-11 add / edit (`?id=` to edit). Opened from a booking (`?from=booking`) it goes back there and that screen selects
- * the new address. The map pin waits for maps in Phase 8; the address works without it (D-020).
+ * the new address. Optional map pin from the phone's location (D-020, D-102); the address works without it.
  */
 export default function AddressScreen() {
   return <SignedInOnly><AddressLoader /></SignedInOnly>
@@ -54,6 +55,8 @@ function AddressForm({ address }: { address?: Address }) {
     wardId: address?.ward.wardId ?? (from === 'booking' ? bookingDraft.get()?.wardId : undefined),
   })
   const [street, setStreet] = useState(address?.streetLandmark ?? '')
+  const [pin, setPin] = useState<Pin | null>(
+    address?.latitude != null && address.longitude != null ? { latitude: address.latitude, longitude: address.longitude } : null)
   const [isDefault, setIsDefault] = useState(address?.isDefault ?? false)
   const [checks, setChecks] = useState<Record<string, string | undefined>>({})
   const label = labelChoice === 'Other' ? otherLabel.trim() : labelChoice
@@ -61,7 +64,10 @@ function AddressForm({ address }: { address?: Address }) {
 
   const save = useMutation({
     mutationFn: () => {
-      const input = { label, wardId: area.wardId!, streetLandmark: street.trim(), isDefault }
+      const input = {
+        label, wardId: area.wardId!, streetLandmark: street.trim(), isDefault,
+        latitude: pin?.latitude ?? null, longitude: pin?.longitude ?? null,
+      }
       return address ? accountApi.updateAddress(address.addressId, input, address.etag) : accountApi.addAddress(input, idempotencyKey.current)
     },
     onSuccess: async (saved) => {
@@ -85,12 +91,13 @@ function AddressForm({ address }: { address?: Address }) {
   const wardError = checks.ward ?? fieldErrorText(t, save.error, 'wardId') ?? (areaClosed ? t('addresses.areaClosed') : undefined)
   const streetError = checks.street ?? fieldErrorText(t, save.error, 'streetLandmark')
   const labelError = checks.label ?? fieldErrorText(t, save.error, 'label')
+  const pinError = fieldErrorText(t, save.error, 'latitude') ?? fieldErrorText(t, save.error, 'longitude')
 
   return (
     <Screen back title={address ? t('addresses.editTitle') : t('addresses.addTitle')}
       footer={<Button label={save.isPending ? t('common.saving') : t('addresses.save')} busy={save.isPending} disabled={!online}
         onPress={submit} testID="save-address" />}>
-      {save.isError && !wardError && !streetError && !labelError && <Banner tone="danger">{errorText(t, save.error)}</Banner>}
+      {save.isError && !wardError && !streetError && !labelError && !pinError && <Banner tone="danger">{errorText(t, save.error)}</Banner>}
       <ChoiceList label={t('addresses.label')} value={labelChoice} onChange={setLabelChoice} testID="label"
         options={['Home', 'Work', 'Other'].map((value) => ({ value, label: labelText(value) }))} />
       {labelChoice === 'Other' && (
@@ -100,7 +107,7 @@ function AddressForm({ address }: { address?: Address }) {
       <TextField label={t('addresses.street')} maxLength={300} value={street} onChangeText={setStreet} error={streetError}
         helper={t('addresses.streetHelper')} testID="street" />
       <Checkbox label={t('addresses.makeMain')} checked={isDefault} onChange={setIsDefault} />
-      <AppText variant="small" tone="muted">{t('addresses.pinLater')}</AppText>
+      <LocationPin value={pin} onChange={setPin} error={pinError} />
     </Screen>
   )
 }

@@ -56,6 +56,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     'expo-font',
     ['expo-notifications', { color: '#3448C5' }],
+    // Location only while the app is open, only when "Use my current location" is tapped (D-095, D-102).
+    [
+      'expo-location',
+      {
+        locationWhenInUsePermission: 'Put a pin on your address so the worker can find you.',
+        isIosBackgroundLocationEnabled: false,
+        isAndroidBackgroundLocationEnabled: false,
+      },
+    ],
   ],
   experiments: { typedRoutes: true },
   // The Expo project for push (the owner's Expo account, D-086); absent until it exists.

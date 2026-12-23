@@ -50,6 +50,8 @@ export interface Address {
     isEnabled: boolean
   }
   streetLandmark: string
+  latitude: number | null
+  longitude: number | null
   hasPin: boolean
   isDefault: boolean
   etag: string
@@ -59,6 +61,9 @@ export interface AddressInput {
   label: string
   wardId: number
   streetLandmark: string
+  /** Optional map pin (D-102): both or neither. */
+  latitude: number | null
+  longitude: number | null
   isDefault: boolean
 }
 

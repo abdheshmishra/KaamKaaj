@@ -22,6 +22,7 @@ import { ErrorState, LoadingState } from '../../../../components/States'
 import { localDigits } from '../../../../i18n'
 import { flash, jobFlashKey, type JobFlash } from '../../../../lib/flash'
 import { formatDayTime, formatMoney, formatNumber, formatTime } from '../../../../lib/format'
+import { openInMaps } from '../../../../lib/maps'
 import { useNow } from '../../../../lib/useNow'
 import { useOnline } from '../../../../lib/useOnline'
 import { QuoteChip, QuoteView, VersionHistory } from '../../../../quotes/quoteParts'
@@ -189,6 +190,10 @@ function JobDetail() {
         <Fact label={t('jobs.when')} value={when} />
         <Fact label={t('jobs.where')} value={b.address.text ?? t('work.area', { municipality: b.address.municipality, ward: b.address.wardNo })} />
         {!b.address.text && b.status === 'Requested' && <AppText variant="small" tone="muted">{t('jobs.addressLater')}</AppText>}
+        {b.address.latitude != null && b.address.longitude != null && (
+          <Button variant="secondary" label={t('maps.openInMaps')} testID="open-in-maps"
+            onPress={() => void openInMaps({ latitude: b.address.latitude!, longitude: b.address.longitude! })} />
+        )}
         {b.customer.firstName && <Fact label={t('jobs.customer')} value={b.customer.phone ? b.customer.firstName : `${b.customer.firstName} · ${t('jobs.phoneVerified')}`} />}
         {b.customer.phone && (
           <Button variant="secondary" label={`${t('detail.call', { name: b.customer.firstName ?? '' })} · ${b.customer.phone}`}
