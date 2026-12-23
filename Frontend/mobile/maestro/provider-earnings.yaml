@@ -1,0 +1,26 @@
+# Step 9.10: the worker's earnings list the finished jobs, and payout details open from there.
+# Needs: CASH_NUMBER and ONLINE_NUMBER (booking numbers, e.g. WM-15001), finished this month.
+appId: np.workermarketplace.provider
+---
+- openLink: workermarketplace-provider://work/earnings
+- extendedWaitUntil:
+    visible:
+      id: "summary"
+    timeout: 30000
+- tapOn: "This month"
+- scrollUntilVisible:
+    element: ".*${CASH_NUMBER} · Cash.*"
+- scrollUntilVisible:
+    element: ".*${ONLINE_NUMBER} · Online.*"
+- takeScreenshot: out/earnings-1
+- scrollUntilVisible:
+    element:
+      id: "payout-details"
+    direction: UP
+- tapOn:
+    id: "payout-details"
+- extendedWaitUntil:
+    visible:
+      id: "commission-owed"
+    timeout: 20000
+- takeScreenshot: out/earnings-2-payouts

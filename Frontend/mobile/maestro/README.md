@@ -1,4 +1,4 @@
-# App checks on an Android emulator (steps 7.7 and 8.8)
+# App checks on an Android emulator (steps 7.7, 8.8 and 9.10)
 
 Maestro taps through the real apps on an Android emulator: sign-in, a booking, the worker's job from the link to
 hand-in, the camera refused and allowed, a photo from the gallery, the app sent to the background / closed /
@@ -7,6 +7,11 @@ worker app (checked as stored on the server too), the customer's notification li
 phone's location — refused first, then allowed once (the emulator's GPS is set to Kathmandu). `run.sh` does it all
 in one go.
 
+Phase 9 (step 9.10) adds payments, run by `payments.sh`: the customer pays a job online (the development test
+payment company's page opens in Chrome and sends the phone back into the app, then the receipt), the worker records
+cash and the customer confirms the amount, and the worker's earnings and payout details. `payments-setup.mjs`
+prepares the two jobs through the API (customer and worker sign-in codes from the dev SMS file).
+
 Things that tripped the flows up (kept in mind in them):
 - Maestro's `launchApp` allows every permission unless told otherwise: flows that check Android's own permission
   dialog launch with that permission `unset`.
@@ -14,6 +19,10 @@ Things that tripped the flows up (kept in mind in them):
   screen; `dismiss-dev-warning.yaml` closes it before a bottom button is tapped.
 - A text that was typed also matches the input box itself: the chat flows check that the box empties after Send.
 - A link sent while a development build is still loading its code is lost: wait for a screen first.
+- Chrome on a fresh emulator shows first-run and notification screens; `payments.sh` turns the first-run screens off
+  while it runs (and back on after), and `customer-pay.yaml` answers "No thanks" to the notification question.
+- A screen that the app opened from a link has nothing "behind" it: after confirming, the app now goes to the
+  booking or job itself (`router.dismissTo`), not "back".
 
 ## One-time setup on this PC (D-093)
 
@@ -67,6 +76,13 @@ The API runs in Development (port 5080). Then, from `Frontend/mobile`:
 
 ```bash
 bash maestro/run.sh
+```
+
+For payments, with the customer app signed in as the dev customer and the provider app signed in as a sample worker
+(Maya by default, `WORKER=+977…` for another):
+
+```bash
+bash maestro/payments.sh
 ```
 
 Screenshots and logs go to `maestro/out/` (not kept in Git).

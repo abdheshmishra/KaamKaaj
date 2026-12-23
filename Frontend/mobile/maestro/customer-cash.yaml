@@ -1,0 +1,23 @@
+# Step 9.10: the customer sees the cash amount the worker recorded and confirms it together with the work.
+# Needs: BOOKING_ID (the same cash job, after provider-cash.yaml).
+appId: np.workermarketplace.customer
+---
+- openLink: workermarketplace://booking/${BOOKING_ID}/check
+- extendedWaitUntil:
+    visible:
+      id: "cash-choice"
+    timeout: 30000
+- assertVisible: ".*recorded Rs\\. .* received\\. Is this right\\?"
+- takeScreenshot: out/cash-2-customer
+- runFlow: dismiss-dev-warning.yaml
+- scrollUntilVisible:
+    element:
+      id: "confirm-work"
+- tapOn:
+    id: "confirm-work"
+- assertVisible: ".*you paid Rs\\. .* in cash\\?"
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    visible: "Thank you. The booking is completed."
+    timeout: 20000

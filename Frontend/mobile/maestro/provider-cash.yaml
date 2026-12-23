@@ -1,0 +1,29 @@
+# Step 9.10: the worker records the cash the customer paid, from the job screen of the provider app.
+# Needs: BOOKING_ID (a cash job with the work handed in, taken by the worker signed in to the app), AMOUNT (rupees).
+appId: np.workermarketplace.provider
+---
+- openLink: workermarketplace-provider://work/job/${BOOKING_ID}
+# The money part is below the next-step card: scroll down to it.
+- extendedWaitUntil:
+    visible: "Next step"
+    timeout: 30000
+- runFlow: dismiss-dev-warning.yaml
+- scrollUntilVisible:
+    element:
+      id: "record-cash"
+    timeout: 30000
+- tapOn:
+    id: "record-cash"
+- tapOn:
+    id: "cash-received"
+- inputText: "${AMOUNT}"
+- hideKeyboard
+- tapOn:
+    id: "record-cash-submit"
+- tapOn:
+    id: "confirm-yes"
+# Back on the job screen: the payment now shows what was recorded.
+- extendedWaitUntil:
+    visible: 'You recorded Rs\. .* received\.'
+    timeout: 20000
+- takeScreenshot: out/cash-1-recorded
