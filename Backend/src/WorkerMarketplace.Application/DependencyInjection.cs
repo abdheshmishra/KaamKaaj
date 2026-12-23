@@ -39,6 +39,8 @@ public static class DependencyInjection
 
         services.AddSingleton<Secrets>();
         services.AddScoped<Realtime.BookingParties>();
+        services.AddScoped<Chat.ChatService>();
+        services.AddScoped<Chat.ChatNotifications>();
         services.AddScoped<Realtime.LiveEvents>();
         services.AddScoped<Notifications.NotificationPlanner>();
         services.AddScoped<Notifications.OutboxProcessor>();

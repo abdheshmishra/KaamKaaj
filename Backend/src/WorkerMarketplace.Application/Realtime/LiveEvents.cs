@@ -15,7 +15,7 @@ namespace WorkerMarketplace.Application.Realtime;
 /// change gets them too (their other open screens refresh). Sending again after a retry is harmless: a screen just
 /// reloads.
 /// </summary>
-public sealed class LiveEvents(IAppDbContext db, BookingParties parties, IRealtimePublisher publisher)
+public sealed class LiveEvents(IAppDbContext db, BookingParties parties, IRealtimePublisher publisher, IClock clock)
 {
     public async Task PublishAsync(OutboxMessage message, IReadOnlyList<Notification> notifications,
         CancellationToken ct)
@@ -121,6 +121,15 @@ public sealed class LiveEvents(IAppDbContext db, BookingParties parties, IRealti
             occurredAtUtc = message.CreatedAt,
         };
         await SendAsync(booking.PublicId, people, "BookingStatusChanged", changed, ct).ConfigureAwait(false);
+
+        // The chat opens on acceptance and turns read-only on cancellation (API §9.0).
+        if (message.MessageType is "booking.accepted" or "booking.cancelled" or "booking.completed")
+        {
+            await SendAsync(booking.PublicId, people, "ChatStateChanged", new
+            {
+                bookingId = booking.PublicId, chatState = Chat.ChatRules.StateOf(booking, clock.UtcNow.UtcDateTime),
+            }, ct).ConfigureAwait(false);
+        }
 
         // The provider's inbox: a new request arrives, or leaves when answered, expired or cancelled.
         var admins = await parties.ProviderAdminsAsync(booking.ProviderId, ct).ConfigureAwait(false);

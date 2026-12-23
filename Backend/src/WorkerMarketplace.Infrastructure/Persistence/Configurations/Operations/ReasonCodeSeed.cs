@@ -60,6 +60,12 @@ internal static class ReasonCodeSeed
             ("customer-ended-after-price", "The customer ended the job instead of accepting the price"),
             ("no-new-price", "The provider did not send a new price in time"),
             ("third-price-rejected", "The customer turned down a third price")),
+        .. List(ReasonLists.MessageReport,
+            ("off-platform-payment", "Asks to pay outside the app"),
+            ("abusive-or-rude", "Abusive or rude"),
+            ("harassment", "Harassment or threats"),
+            ("spam-or-scam", "Spam or scam"),
+            ("other", "Other")),
     ];
 
     private static IEnumerable<Row> List(string listCode, params (string Code, string LabelEn)[] reasons) =>

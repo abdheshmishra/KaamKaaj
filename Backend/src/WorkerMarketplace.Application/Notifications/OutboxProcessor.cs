@@ -19,6 +19,7 @@ public sealed partial class OutboxProcessor(
     IAppDbContext db,
     IClock clock,
     NotificationPlanner planner,
+    Chat.ChatNotifications chatNotifications,
     Realtime.LiveEvents liveEvents,
     DeviceTokenService devices,
     IOptions<NotificationOptions> options,
@@ -68,7 +69,13 @@ public sealed partial class OutboxProcessor(
                 .ConfigureAwait(false);
             if (!alreadyWritten)
             {
-                db.Set<Notification>().AddRange(await planner.PlanAsync(message, ct).ConfigureAwait(false));
+                var planned = await planner.PlanAsync(message, ct).ConfigureAwait(false);
+                if (message.MessageType == Chat.ChatNotifications.EventType)
+                {
+                    await chatNotifications.GroupAsync(planned, ct).ConfigureAwait(false);
+                }
+
+                db.Set<Notification>().AddRange(planned);
                 await db.SaveChangesAsync(ct).ConfigureAwait(false);
             }
 

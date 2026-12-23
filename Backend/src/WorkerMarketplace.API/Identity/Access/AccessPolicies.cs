@@ -13,6 +13,9 @@ public static class AccessPolicies
     public const string CompanyAdmin = "CompanyAdmin";
     public const string CompanyMember = "CompanyMember";
 
+    /// <summary>Any signed-in customer or provider person, never staff (booking chat).</summary>
+    public const string Marketplace = "Marketplace";
+
     /// <summary>Reviews received: approved individual workers and company admins, or active company members.</summary>
     public const string ProviderReviews = "ProviderReviews";
 

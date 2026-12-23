@@ -57,6 +57,9 @@ internal sealed class AccessPolicyProvider(IOptions<AuthorizationOptions> option
                 new ActiveRoleRequirement(RoleId.IndividualWorker, RoleId.CompanyAdmin, RoleId.CompanyMember))
             .AddRequirements(new ProviderRequirement(ProviderCheck.ApprovedOrMember))
             .Build());
+        options.AddPolicy(AccessPolicies.Marketplace, SignedInPolicy()
+            .AddRequirements(new NotStaffRequirement())
+            .Build());
         options.AddPolicy(AccessPolicies.CompanyMember, SignedInPolicy()
             .AddRequirements(new ActiveRoleRequirement(RoleId.CompanyMember))
             .AddRequirements(new ProviderRequirement(ProviderCheck.ActiveMembership))

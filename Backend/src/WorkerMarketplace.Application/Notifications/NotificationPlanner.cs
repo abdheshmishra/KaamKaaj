@@ -97,6 +97,8 @@ public sealed class NotificationPlanner(IAppDbContext db)
         LinkTarget.Job or LinkTarget.ProviderRequest when s.JobRequestPublicId is { } r => $"/work/requests/{r}",
         LinkTarget.Case when s.CasePublicId is { } c => $"/cases/{c}",
         LinkTarget.ProviderReviews => "/work/reviews",
+        LinkTarget.BookingChat when s.BookingPublicId is { } b => $"/bookings/{b}/chat",
+        LinkTarget.JobChat when s.BookingPublicId is { } b => $"/work/jobs/{b}/chat",
         _ => null,
     };
 

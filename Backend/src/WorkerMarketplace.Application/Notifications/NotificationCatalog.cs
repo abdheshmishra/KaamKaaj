@@ -40,6 +40,8 @@ internal enum LinkTarget
     ProviderRequest,
     Case,
     ProviderReviews,
+    BookingChat,
+    JobChat,
 }
 
 /// <summary>
@@ -180,6 +182,11 @@ internal static class NotificationCatalog
         ["case.message"] = Rule("case.message",
             new Audience(Recipients.CaseParties, new("New message on your case", "There is a new message on case {case}.",
                 "तपाईंको केसमा नयाँ सन्देश", "केस {case} मा नयाँ सन्देश आयो।"), LinkTarget.Case)),
+        ["message.created"] = Rule("message.new",
+            new Audience(Recipients.Customer, new("New message", "From {name} about the {service} booking.",
+                "नयाँ सन्देश", "{service} बुकिङबारे {name} बाट।"), LinkTarget.BookingChat),
+            new Audience(Recipients.ProviderSide, new("New message", "From {name} about the {service} job.",
+                "नयाँ सन्देश", "{service} कामबारे {name} बाट।"), LinkTarget.JobChat)),
         ["review.received"] = Rule("review.received",
             new Audience(Recipients.ProviderSide, new("New review", "{name} left a review for the {service} job.",
                 "नयाँ समीक्षा", "{name} ले {service} कामको समीक्षा लेख्नुभयो।"), LinkTarget.ProviderReviews)),

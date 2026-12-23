@@ -967,6 +967,146 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WorkerMarketplace.Core.Communication.ChatMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Body")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<Guid>("ClientMessageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("ConversationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("FileId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ReportNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("ReportReasonCodeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReportedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("ReportedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SenderUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Messages_FileId")
+                        .HasFilter("[FileId] IS NOT NULL");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Messages_PublicId");
+
+                    b.HasIndex("ReportReasonCodeId");
+
+                    b.HasIndex("ReportedByUserId");
+
+                    b.HasIndex("ConversationId", "Id")
+                        .HasDatabaseName("IX_Messages_ConversationId_Id");
+
+                    b.HasIndex("SenderUserId", "ClientMessageId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Messages_SenderUserId_ClientMessageId");
+
+                    b.ToTable("Messages", "com", t =>
+                        {
+                            t.HasTrigger("TR_Messages_AppendOnly");
+
+                            t.HasCheckConstraint("CK_Messages_Content", "[Body] IS NOT NULL OR [FileId] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_Messages_Report", "([ReportedAt] IS NULL AND [ReportedByUserId] IS NULL AND [ReportReasonCodeId] IS NULL) OR ([ReportedAt] IS NOT NULL AND [ReportedByUserId] IS NOT NULL AND [ReportReasonCodeId] IS NOT NULL)");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Communication.Conversation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("BookingId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Conversations_BookingId");
+
+                    b.ToTable("Conversations", "com");
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Communication.ConversationMember", b =>
+                {
+                    b.Property<long>("ConversationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("LastReadMessageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("MemberRole")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.HasKey("ConversationId", "UserId");
+
+                    b.HasIndex("LastReadMessageId");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("IX_ConversationMembers_UserId");
+
+                    b.ToTable("ConversationMembers", "com", t =>
+                        {
+                            t.HasCheckConstraint("CK_ConversationMembers_MemberRole", "[MemberRole] IN ('Customer', 'Provider', 'CompanyAdmin', 'Member')");
+                        });
+                });
+
             modelBuilder.Entity("WorkerMarketplace.Core.Communication.Notification", b =>
                 {
                     b.Property<long>("Id")
@@ -3117,6 +3257,61 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                             ListCode = "system-cancel",
                             RequiresText = false,
                             SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 41,
+                            Code = "off-platform-payment",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Asks to pay outside the app",
+                            ListCode = "message-report",
+                            RequiresText = false,
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 42,
+                            Code = "abusive-or-rude",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Abusive or rude",
+                            ListCode = "message-report",
+                            RequiresText = false,
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 43,
+                            Code = "harassment",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Harassment or threats",
+                            ListCode = "message-report",
+                            RequiresText = false,
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 44,
+                            Code = "spam-or-scam",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Spam or scam",
+                            ListCode = "message-report",
+                            RequiresText = false,
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 45,
+                            Code = "other",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Other",
+                            ListCode = "message-report",
+                            RequiresText = true,
+                            SortOrder = 5
                         });
                 });
 
@@ -5139,6 +5334,65 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("IconFileId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Communication.ChatMessage", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Communication.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Operations.ReasonCode", null)
+                        .WithMany()
+                        .HasForeignKey("ReportReasonCodeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReportedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("SenderUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Communication.Conversation", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Bookings.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Communication.ConversationMember", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Communication.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Communication.ChatMessage", null)
+                        .WithMany()
+                        .HasForeignKey("LastReadMessageId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("WorkerMarketplace.Core.Communication.Notification", b =>

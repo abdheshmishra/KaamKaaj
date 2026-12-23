@@ -63,6 +63,12 @@ public static class AppendOnlyTables
         new("trs", "ReviewReplies",
             ["Id", "ReviewId", "AuthorUserId", "Body", "CreatedAt", "CreatedByUserId"],
             ["HiddenAt", "HiddenByUserId", "HiddenReasonCodeId"]),
+
+        // Chat messages are never edited or deleted (FR-COMM-003); a report only adds who, when and why.
+        new("com", "Messages",
+            ["Id", "PublicId", "ConversationId", "SenderUserId", "Body", "FileId", "ClientMessageId", "CreatedAt",
+             "CreatedByUserId"],
+            ["ReportedAt", "ReportedByUserId", "ReportReasonCodeId", "ReportNote"]),
     ];
 
     public static Definition Get(string schema, string table) =>
