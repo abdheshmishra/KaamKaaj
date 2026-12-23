@@ -126,8 +126,10 @@ export const bookingsApi = {
   cancelPreview: (id: string) => api<CancelPreview>(`/bookings/${id}/cancel-preview`),
   cancel: (id: string, input: { reasonCode: string; note?: string; expectedFee: number }, idempotencyKey: string) =>
     api<BookingSummary>(`/bookings/${id}/cancel`, { method: 'POST', body: input, idempotencyKey }),
-  confirmCompletion: (id: string, idempotencyKey: string) =>
-    api<BookingSummary>(`/bookings/${id}/confirm-completion`, { method: 'POST', body: {}, idempotencyKey }),
+  /** With the cash amount when the provider already recorded it (C-18): confirmed together with the job. */
+  confirmCompletion: (id: string, idempotencyKey: string, cashAmountConfirmed?: number) =>
+    api<BookingSummary>(`/bookings/${id}/confirm-completion`,
+      { method: 'POST', body: cashAmountConfirmed === undefined ? {} : { cashAmountConfirmed }, idempotencyKey }),
   reportProblem: (id: string, input: { categoryCode: string; description: string; uploadIds: string[] }, idempotencyKey: string) =>
     api<BookingSummary & { case: { publicId: string; caseNumber: string } }>(`/bookings/${id}/report-problem`,
       { method: 'POST', body: input, idempotencyKey }),

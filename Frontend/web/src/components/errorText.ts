@@ -16,6 +16,8 @@ export function errorText(t: TFunction, error: unknown): string {
       return t('errors.changed')
     case 'ACCOUNT_RESTRICTED':
       return t('status.restrictedBlocked')
+    case 'PAYMENT_VERIFICATION_PENDING':
+      return t('errors.paymentPending')
     case 'SERVICE_UNAVAILABLE':
       return t('errors.unavailable')
     default:

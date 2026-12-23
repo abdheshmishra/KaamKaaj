@@ -21,6 +21,7 @@ import { formatMoney, formatNumber, formatTime } from '../../format/format'
 import { localDigits } from '../../i18n'
 import { QuoteChip, QuoteView, VersionHistory } from '../../quotes/QuoteParts'
 import { JobStatusChip } from '../JobParts'
+import { PaymentChip } from '../../payments/PaymentParts'
 import { jobKey, jobQuotesKey } from '../queryKeys'
 import { isConflict, jobErrorText } from './jobErrorText'
 import { NextJobStep } from './JobSteps'
@@ -287,6 +288,27 @@ function MoneyCard({ job }: { job: ProviderJobDetail }) {
         {p.estimatedNet !== null && <li className={styles.net}><span>{t('jobs.youGet')}</span><span>{money(p.estimatedNet)}</span></li>}
       </ul>
       <p className={styles.muted}>{t(`jobs.payment.${job.paymentMethod}`)}</p>
+      {(job.payments ?? []).map((item) => (
+        <div key={item.purpose} className={styles.payment}>
+          <p style={{ margin: 0, display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
+            <PaymentChip status={item.status} />
+            <span>{t(`payPurpose.${item.purpose}`)}: <strong>{money(item.amountDue)}</strong></span>
+          </p>
+          {item.cashRecordedAmount !== null && (
+            <p className={styles.muted}>{t('cash.youRecorded', { money: money(item.cashRecordedAmount) })}</p>
+          )}
+          {item.status === 'CashMismatch' && item.customerConfirmedAmount !== null && (
+            <Banner tone="info">{t('cash.mismatch', { money: money(item.customerConfirmedAmount) })}</Banner>
+          )}
+          {item.method === 'Cash' && item.status === 'Pending' && item.cashRecordedAmount !== null && (
+            <p className={styles.muted}>{t('cash.awaitingCustomer')}</p>
+          )}
+          {item.canRecordCash && (
+            <Link className={buttonClass()} to={`/work/jobs/${job.publicId}/cash?purpose=${item.purpose}`}>
+              {t(item.purpose === 'CancellationFee' ? 'cash.recordFee' : 'cash.record')}</Link>
+          )}
+        </div>
+      ))}
     </section>
   )
 }

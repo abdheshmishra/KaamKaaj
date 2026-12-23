@@ -81,6 +81,18 @@ export interface ProviderJobDetail {
   responseDueAtUtc: string | null
   /** Company jobs: a member's notes that extra work is needed, not priced yet (D-083). */
   openExtraWorkFlags?: ExtraWorkNote[]
+  /** What is owed on the job from hand-in, or a cancellation fee, with cash status (step 9.8). */
+  payments?: JobPayment[]
+}
+
+export interface JobPayment {
+  purpose: 'BookingPayment' | 'CancellationFee' | 'InspectionFee'
+  method: PaymentMethod
+  status: 'Pending' | 'Paid' | 'Failed' | 'CashMismatch' | 'Refunded' | 'PartiallyRefunded'
+  amountDue: number
+  cashRecordedAmount: number | null
+  customerConfirmedAmount: number | null
+  canRecordCash: boolean
 }
 
 export interface ExtraWorkNote {

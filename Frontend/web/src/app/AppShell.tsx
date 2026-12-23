@@ -10,7 +10,7 @@ import styles from './AppShell.module.css'
 type Mode = 'customer' | 'provider'
 
 /** Menus (DESIGN_SYSTEM §5.6). Customer: Messages joins with chat in Phase 8. Provider mode: D-076. */
-const tabs: Record<Mode, readonly { to: string; key: string; end: boolean }[]> = {
+const tabs: Record<Mode, readonly { to: string; key: string; end: boolean; wideOnly?: boolean }[]> = {
   customer: [
     { to: '/', key: 'nav.home', end: true },
     { to: '/bookings', key: 'nav.bookings', end: false },
@@ -21,14 +21,15 @@ const tabs: Record<Mode, readonly { to: string; key: string; end: boolean }[]> =
     { to: '/work', key: 'nav.workHome', end: true },
     { to: '/work/jobs', key: 'nav.jobs', end: false },
     { to: '/work/messages', key: 'nav.messages', end: false },
+    { to: '/work/earnings', key: 'nav.earnings', end: false, wideOnly: true }, // phones: from Account (5 tabs at most)
     { to: '/work/profile', key: 'nav.profile', end: false },
     { to: '/work/account', key: 'nav.account', end: false },
   ],
 }
 
-function NavLinks({ mode }: { mode: Mode }) {
+function NavLinks({ mode, bottom = false }: { mode: Mode; bottom?: boolean }) {
   const { t } = useTranslation()
-  return tabs[mode].map((tab) => (
+  return tabs[mode].filter((tab) => !(bottom && tab.wideOnly)).map((tab) => (
     <NavLink key={tab.to} to={tab.to} end={tab.end}>{t(tab.key)}</NavLink>
   ))
 }
@@ -56,7 +57,7 @@ export function AppShell({ mode = 'customer' }: { mode?: Mode }) {
       <main id="main" className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>
-      <nav className={styles.bottomNav} aria-label={t('nav.label')}><NavLinks mode={mode} /></nav>
+      <nav className={styles.bottomNav} aria-label={t('nav.label')}><NavLinks mode={mode} bottom /></nav>
     </div>
   )
 }

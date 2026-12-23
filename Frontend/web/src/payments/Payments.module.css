@@ -1,0 +1,27 @@
+.amount { font: var(--font-h1); font-size: 2rem; margin: var(--space-2) 0; font-variant-numeric: tabular-nums; }
+.lines { list-style: none; padding: 0; margin: var(--space-3) 0; display: grid; gap: var(--space-1); }
+.lines li { display: flex; justify-content: space-between; gap: var(--space-3); }
+.lines li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.total { border-top: 1px solid var(--color-border); padding-top: var(--space-2); font: var(--font-body-strong); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-3); align-items: center; }
+.checking { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-4); border-radius: var(--radius-md);
+  background: var(--color-info-subtle); color: var(--color-info); }
+.spinner { width: 20px; height: 20px; border-radius: 50%; border: 3px solid currentColor; border-right-color: transparent;
+  animation: spin 0.8s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+.cashCard { padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-primary-subtle);
+  box-shadow: inset 4px 0 0 var(--color-primary); display: grid; gap: var(--space-3); }
+.receipt { max-width: 640px; padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); display: grid; gap: var(--space-4); }
+.receiptHead { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; align-items: baseline;
+  border-bottom: 2px solid var(--color-primary); padding-bottom: var(--space-3); }
+.receiptHead h2 { margin: 0; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin: 0; }
+.facts dt { color: var(--color-text-muted); }
+.facts dd { margin: 0; }
+.note { font: var(--font-caption); color: var(--color-text-muted); margin: 0; }
+@media print {
+  .noPrint { display: none !important; }
+  .receipt { border: none; padding: 0; max-width: none; }
+}

@@ -48,6 +48,12 @@ export function WorkAccountPage() {
           <li><Link to="/account/roles">{t('account.menu.switchRole')}</Link></li>
         )}
         {me.data.activeRole === 'CompanyAdmin' && <li><Link to="/work/team">{t('company.team.title')}</Link></li>}
+        {me.data.activeRole !== 'CompanyMember' && (
+          <>
+            <li><Link to="/work/earnings">{t('nav.earnings')}</Link></li>
+            <li><Link to="/work/payouts">{t('payouts.title')}</Link></li>
+          </>
+        )}
         <li><Link to="/account/cases">{t('jobs.myCases')}</Link></li>
         <li><Link to="/work/account/notifications">{t('account.menu.notifications')}</Link></li>
         <li><Link to="/work/apply">{t('apply.home.seeApplication')}</Link></li>

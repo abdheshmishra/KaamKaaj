@@ -68,6 +68,12 @@
   .topNav a:hover { background: var(--color-bg); color: var(--color-text); }
   .topNav a[aria-current='page'] { color: var(--color-primary); font-weight: 600; background: var(--color-primary-subtle); }
 }
+/* Six provider tabs, the badge, the bell and the language fit on one line down to 1024px. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .headerInner { gap: var(--space-3); }
+  .topNav a { padding: var(--space-2) var(--space-3); }
+  .brand { white-space: nowrap; }
+}
 
 /* Provider mode badge next to the name (D-076): marigold, so the mode is clear at a glance. */
 .modeBadge {
@@ -75,3 +81,9 @@
   background: var(--color-accent-subtle); color: var(--color-warning); border: 1px solid #f7cf7d;
 }
 @media (max-width: 420px) { .brand { font-size: 16px; gap: var(--space-2); } }
+
+/* Printing a receipt: only the page content. */
+@media print {
+  .header, .bottomNav, .skip { display: none !important; }
+  .main { padding: 0; }
+}

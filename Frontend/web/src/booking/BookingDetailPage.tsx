@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { bookingsApi, type BookingStatus } from '../api/bookings'
 import { quotesApi } from '../api/quotes'
+import { paymentsApi } from '../api/payments'
+import { PaymentChip } from '../payments/PaymentParts'
 import { buttonClass } from '../components/buttonClass'
 import { Banner } from '../components/Form'
 import { formStyles } from '../components/formStyles'
@@ -18,6 +20,8 @@ import { useWatchBooking } from '../realtime/useLive'
 
 const finished: BookingStatus[] = ['Completed', 'Cancelled', 'Refunded']
 const working: BookingStatus[] = ['InProgress', 'WorkSubmitted']
+/** Statuses where something can be owed or paid (the job, or a cancellation fee). */
+const withMoney: BookingStatus[] = ['Completed', 'Cancelled', 'Refunded', 'Disputed']
 
 /**
  * C-15 Booking detail: status and the one next step, contact (only while the job is under way, D-017), provider,
@@ -54,6 +58,12 @@ export function BookingDetailPage() {
     enabled: booking.isSuccess, refetchInterval: (q) => live(booking.data?.status) && q.state.data !== undefined ? 20_000 : false,
   })
 
+  // What is owed or paid (step 9.8).
+  const payment = useQuery({
+    queryKey: ['payment', bookingId, lang], queryFn: () => paymentsApi.get(bookingId),
+    enabled: booking.isSuccess && withMoney.includes(booking.data.status),
+  })
+
   if (booking.isPending) return <LoadingState />
   if (booking.isError) return <ErrorState error={booking.error} onRetry={() => void booking.refetch()} />
   const b = booking.data
@@ -62,6 +72,8 @@ export function BookingDetailPage() {
   const contact = b.contact
   const issuePhotos = b.photos.filter((p) => p.kind === 'CustomerIssuePhoto').map((p) => p.fileId)
   const workPhotos = b.photos.filter((p) => p.kind === 'WorkEvidence').map((p) => p.fileId)
+  const money = payment.data?.items ?? []
+  const owed = money.find((i) => i.status === 'Pending' || i.status === 'Failed')
 
   return (
     <>
@@ -85,6 +97,12 @@ export function BookingDetailPage() {
         <NextStep booking={b} timeline={items} />
         {b.status === 'WorkSubmitted' && b.allowedActions.includes('confirm-completion') && (
           <Link className={buttonClass()} to={`/bookings/${b.publicId}/check`}>{t('detail.checkAndConfirm')}</Link>
+        )}
+        {owed && (
+          <Link className={buttonClass()} to={`/bookings/${b.publicId}/pay`}>
+            {owed.method === 'Cash' && owed.cashRecordedAmount === null
+              ? t('pay.seeCash') : t(owed.purpose === 'CancellationFee' ? 'pay.payFee' : 'pay.payNow', { money: formatMoney(owed.amountDue, lang) })}
+          </Link>
         )}
         {(quotes.data?.pendingCount ?? 0) > 0 && (
           <Link className={buttonClass()} to={`/bookings/${b.publicId}/quotes`}>{t('detail.reviewPrice')}</Link>
@@ -155,6 +173,22 @@ export function BookingDetailPage() {
         <p>{t('detail.paymentMethod')}: {t(b.paymentMethod === 'Cash' ? 'confirm.cash' : 'confirm.online')}</p>
         <p className={formStyles.helper}>{t('service.payAfter')}</p>
       </section>
+
+      {money.length > 0 && (
+        <section className={styles.card} aria-labelledby="payment-title">
+          <h2 id="payment-title">{t('pay.cardTitle')}</h2>
+          <ul className={formStyles.form} style={{ listStyle: 'none', padding: 0, margin: 0, gap: 'var(--space-2)' }}>
+            {money.map((i) => (
+              <li key={i.paymentPublicId} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', alignItems: 'center' }}>
+                <PaymentChip status={i.status} />
+                <span>{t(`payPurpose.${i.purpose}`)}: <strong>{formatMoney(i.amountDue, lang)}</strong></span>
+                {i.receiptAvailable && <Link to={`/bookings/${b.publicId}/receipt?paymentId=${i.paymentPublicId}`}>{t('pay.viewReceipt')}</Link>}
+              </li>
+            ))}
+          </ul>
+          <Link to={`/bookings/${b.publicId}/pay`}>{t('pay.details')}</Link>
+        </section>
+      )}
 
       <section className={styles.card} aria-labelledby="timeline-title">
         <h2 id="timeline-title">{t('detail.timeline')}</h2>
