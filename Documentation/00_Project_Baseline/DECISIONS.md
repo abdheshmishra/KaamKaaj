@@ -1843,3 +1843,35 @@ Decision:
 - No database change (tables from 9.1).
 
 Why: D-104 step 9.3; FR-PAY-003/004/005/013/024, API_PAYMENTS_ADMIN_SUPPORT §1 and §11.
+
+## D-108 — Provider and company money views (step 9.4 done)
+Date: 2026-12-23. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- `GET /provider/earnings`, `/provider/earnings/summary`, `/provider/payouts`, `/provider/payouts/{id}`,
+  `GET|PUT /provider/payout-account` (policy Provider: individual workers and company admins; members 403, D-016);
+  `GET /company/earnings` (with the member, `memberId` filter, summary) and `/company/reports` (CompanyAdmin).
+- Rows: one per completed booking from `pay.Commissions` (gross / commission / net at the booking's commission) and
+  one per cancellation fee (commission 0). Dates are Nepal dates, both ends included; default the last 30 days; more
+  than a year or backwards → 422 `DATE_RANGE_INVALID`.
+- Payout status per row: online → `IncludedInPayout` once a payout's L-9 line on ProviderPayable carries the
+  booking, else `OnHoldDispute` (open dispute), else `OnHoldAccountReview` (no accepted account, or a change waiting
+  for review), else `Pending`. Cash → `Pending` until the cash is confirmed, then `CommissionOwed` until the cash
+  commission is settled, then `Settled` (new word; also cash cancellation fees, which owe nothing). **Step 9.6 must
+  post L-9 per booking with `BookingId` and `PayoutId`** so this and the payout detail lines work.
+- Summary: totals of the range's rows; `cashCommissionOwed` = ledger balance of ProviderCashCommissionDue (all
+  time); next payout = the Friday after the current Friday–Thursday week; estimate = online paid nets not yet paid
+  out and not held, minus cash commission owed (never below 0); held = disputed or account-review nets.
+- Refunds taken back from the provider appear as deductions from their ProviderPayable debits with a refund (step 9.5
+  posts them). Payout detail deductions come from the payout's cash-commission and refund-recovery amounts.
+- Payout account: account number digits only (6–20), encrypted with AES-256-GCM (.NET built in) using
+  `Payments:AccountKey` (32-byte base64 in user-secrets; a test-only key in the test factory), only the last 4 shown;
+  every save is a new PendingReview row (an earlier waiting one becomes Replaced; the Active one stays); If-None-Match
+  `*` for the first, If-Match (list ETag of Active + PendingReview rows) after; holder name compared with the verified
+  worker / company legal name — a mismatch saves with a warning; audit `payout-account.change` with last 4 only.
+  Bank transfer only until the wallet choice (OD-03b).
+- Company report: completed jobs per member, company-side cancellations, rating (hidden reviews left out), median
+  minutes to accept and median hours between first assignment and the slot.
+- No database change.
+
+Why: D-104 step 9.4; FR-PAY-008/009/011/014/015/020, D-014, D-016, API_PAYMENTS_ADMIN_SUPPORT §3.

@@ -4,6 +4,32 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (71)
+Phase / milestone: Phase 9 — step 9.4 provider and company money
+Status: DONE (D-108)
+
+### Completed
+- `ProviderMoneyService` + `ProviderMoneyController` / `CompanyMoneyController`: earnings per booking, summary
+  (cash commission owed from the ledger, next Friday payout, held amounts), payouts and payout detail, company
+  earnings with member filter and summary, company reports.
+- `PayoutAccountService`: encrypted (AES-GCM, `IAccountNumberProtector`), masked, PendingReview on every save,
+  If-None-Match / If-Match, name-mismatch warning, audit. A local development key was set in user-secrets.
+- `Payments/ProviderMoneyTests` (5): online + cash rows with gross − commission = net, summary equals the rows and
+  the ledger, held until the account is accepted then estimate 480; payout listed with its booking, others get 404;
+  bad ranges 422, members and workers refused 403; account encrypted, masked, never in response / audit / logs,
+  412 / 428 rules, accepted account stays while a change waits; company rows with the member and a report.
+
+### Evidence
+- `dotnet build -v q` (Backend) → 0 warnings, 0 errors.
+- With `WM_TEST_DB` set: `dotnet test --filter "FullyQualifiedName~ProviderMoneyTests"` → 5 passed;
+  `dotnet test` → **430 passed** (1 m 36 s).
+
+### Not done / notes
+- KI-040: per-bank number lengths, wallets, the account-changed notice. Payout runs themselves are step 9.6; tests
+  write a payout row and its L-9 line by hand.
+
+---
+
 ## Session 2026-12-23 (70)
 Phase / milestone: Phase 9 — step 9.3 online payment flow
 Status: DONE (D-107)

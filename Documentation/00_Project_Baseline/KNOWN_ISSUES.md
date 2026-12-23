@@ -4,6 +4,16 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-040 | 2026-12-23 | Low — Provider money: what step 9.4 leaves for later (D-108)
+- Account numbers are checked as 6–20 digits; a per-bank length list does not exist yet. Wallet payouts wait for
+  OD-03b.
+- The "Payout account changed" security notice is not sent yet: notifications are booking-based; it comes with the
+  admin account review (step 9.6) or Phase 10. The audit row is written now.
+- Earnings are worked out per request in memory (at most a year, one provider) — fine for MVP sizes; revisit if a
+  provider has thousands of jobs a year.
+- Each environment needs its own `Payments:AccountKey`; losing it makes stored numbers unreadable (back it up with
+  the host's secrets before go-live).
+
 ### KI-039 | 2026-12-23 | Low — Payment pieces waiting for later steps (D-106)
 - The fraud flag "repeated cash mismatches" (FR-TRS-004) is not raised yet: the fraud-flag table comes with the
   Phase 10 admin tools. Mismatches are already listed as Open reconciliation exceptions.
