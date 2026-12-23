@@ -81,6 +81,8 @@
   background: var(--color-accent-subtle); color: var(--color-warning); border: 1px solid #f7cf7d;
 }
 @media (max-width: 420px) { .brand { font-size: 16px; gap: var(--space-2); } }
+/* Phones: the name with the Provider badge, the bell and the language picker fit on a 360px screen. */
+@media (max-width: 480px) { .headerInner { gap: var(--space-2); } }
 
 /* Printing a receipt: only the page content. */
 @media print {
