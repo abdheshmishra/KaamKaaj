@@ -41,6 +41,9 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
 
     public CapturingSms Sms { get; } = new();
 
+    /// <summary>Staff emails (set-up and reset links) are kept here.</summary>
+    public CapturingEmail Email { get; } = new();
+
     /// <summary>Push messages are kept here; tests never reach Expo.</summary>
     public CapturingPush Push { get; } = new();
 
@@ -96,6 +99,8 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IClock>(Clock);
             services.RemoveAll<ISmsSender>();
             services.AddSingleton<ISmsSender>(Sms);
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender>(Email);
             services.RemoveAll<IPushSender>();
             services.AddSingleton<IPushSender>(Push);
             services.AddSingleton<ILogEventSink>(Logs);

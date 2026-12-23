@@ -9,6 +9,7 @@ using WorkerMarketplace.Infrastructure.Files;
 using WorkerMarketplace.Infrastructure.Persistence;
 using WorkerMarketplace.Infrastructure.Services;
 using WorkerMarketplace.Infrastructure.Push;
+using WorkerMarketplace.Infrastructure.Email;
 using WorkerMarketplace.Infrastructure.Sms;
 
 namespace WorkerMarketplace.Infrastructure;
@@ -69,6 +70,14 @@ public static class DependencyInjection
             {
                 "DevFile" => ActivatorUtilities.CreateInstance<DevFileSmsSender>(provider),
                 _ => new UnconfiguredSmsSender(),
+            });
+
+        services.AddOptions<EmailOptions>().Bind(configuration.GetSection(EmailOptions.Section));
+        services.AddSingleton<IEmailSender>(provider =>
+            provider.GetRequiredService<IOptions<EmailOptions>>().Value.Provider switch
+            {
+                "DevFile" => ActivatorUtilities.CreateInstance<DevFileEmailSender>(provider),
+                _ => new UnconfiguredEmailSender(),
             });
 
         services.AddOptions<PushOptions>().Bind(configuration.GetSection(PushOptions.Section));

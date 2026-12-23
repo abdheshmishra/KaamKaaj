@@ -17,6 +17,8 @@ namespace WorkerMarketplace.Application.Notifications;
 /// The business change itself was saved long before, so a retry never repeats it.
 /// Critical notifications also get an SMS (D-101): its own outbox row (channel <c>Sms</c>), saved with the
 /// notification and sent and retried on its own, so a slow gateway never holds up the push or live updates.
+/// Staff emails (set-up and reset links, D-114) are rows of their own too (channel <c>Email</c>); once sent, the row's
+/// text is wiped, so the link token does not stay in the database.
 /// </summary>
 public sealed partial class OutboxProcessor(
     IAppDbContext db,
@@ -26,13 +28,14 @@ public sealed partial class OutboxProcessor(
     Realtime.LiveEvents liveEvents,
     DeviceTokenService devices,
     ISmsSender sms,
+    IEmailSender email,
     IOptions<NotificationOptions> options,
     ILogger<OutboxProcessor> logger)
 {
     /// <summary>Handles the events that are due now; returns how many were handled (sent or not).</summary>
     public async Task<int> ProcessDueAsync(CancellationToken ct)
     {
-        // Events first; then SMS rows, including those the events just queued, so a text goes out in the same round.
+        // Events first; then SMS and email rows, including those the events just queued, so they go out in the same round.
         var handled = await ProcessDueAsync(smsRows: false, ct).ConfigureAwait(false);
         return handled + await ProcessDueAsync(smsRows: true, ct).ConfigureAwait(false);
     }
@@ -42,7 +45,7 @@ public sealed partial class OutboxProcessor(
         var settings = options.Value;
         var now = clock.UtcNow.UtcDateTime;
         var due = await db.Set<OutboxMessage>().AsNoTracking()
-            .Where(m => (smsRows ? m.Channel == OutboxChannel.Sms : m.Channel == null)
+            .Where(m => (smsRows ? m.Channel == OutboxChannel.Sms || m.Channel == OutboxChannel.Email : m.Channel == null)
                         && (m.Status == OutboxStatus.Pending || m.Status == OutboxStatus.Failed
                             || m.Status == OutboxStatus.Processing)
                         && m.NextAttemptAt <= now)
@@ -76,6 +79,15 @@ public sealed partial class OutboxProcessor(
         try
         {
             var message = await db.Set<OutboxMessage>().FirstAsync(m => m.Id == messageId, ct).ConfigureAwait(false);
+            if (message.Channel == OutboxChannel.Email)
+            {
+                await SendEmailAsync(message, ct).ConfigureAwait(false);
+                message.PayloadJson = SentEmailPayload;
+                MarkSent(message);
+                await db.SaveChangesAsync(ct).ConfigureAwait(false);
+                return;
+            }
+
             if (message.Channel == OutboxChannel.Sms)
             {
                 await SendSmsAsync(message, ct).ConfigureAwait(false);
@@ -173,6 +185,18 @@ public sealed partial class OutboxProcessor(
 
         await sms.SendAsync(target.PhoneNumber, SmsText(target.Body), ct).ConfigureAwait(false);
     }
+
+    /// <summary>An email row holds <c>to</c>, <c>subject</c> and <c>body</c> (StaffLinkMailer).</summary>
+    private async Task SendEmailAsync(OutboxMessage message, CancellationToken ct)
+    {
+        using var payload = JsonDocument.Parse(message.PayloadJson);
+        var root = payload.RootElement;
+        await email.SendAsync(root.GetProperty("to").GetString()!, root.GetProperty("subject").GetString()!,
+            root.GetProperty("body").GetString()!, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>What a sent email row keeps: nothing that could open the link again.</summary>
+    public const string SentEmailPayload = """{"sent":true}""";
 
     /// <summary>"Worker Marketplace: {body}" — the name first so people know who it is from.</summary>
     public static string SmsText(string body) => $"{SmsSenderName}: {body}";

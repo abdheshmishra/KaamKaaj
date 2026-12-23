@@ -9,6 +9,9 @@ public sealed class StaffOptions
 
     public const int PasswordMaxLength = 256;
 
+    /// <summary>The admin website, for the set-up and reset links in staff emails (D-114).</summary>
+    public string AdminSiteUrl { get; set; } = "http://localhost:5174";
+
     [Range(3, 20)]
     public int LockoutFailures { get; set; } = 5;
 
