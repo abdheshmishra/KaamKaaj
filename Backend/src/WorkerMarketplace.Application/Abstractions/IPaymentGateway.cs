@@ -5,7 +5,7 @@ namespace WorkerMarketplace.Application.Abstractions;
 /// <summary>
 /// The online payment company (D-104): start a checkout, ask it whether a checkout was paid, and read its signed
 /// callbacks. Only its own check counts — what the customer's browser comes back with is never trusted (FR-PAY-003).
-/// Refunds and the daily report are added in steps 9.5 and 9.7.
+/// The daily report is added in step 9.7.
 /// </summary>
 public interface IPaymentGateway
 {
@@ -19,7 +19,19 @@ public interface IPaymentGateway
 
     /// <summary>A callback whose signature is right, or null.</summary>
     GatewayCallback? ReadCallback(string body, string? signature);
+
+    /// <summary>
+    /// Sends money back for a paid transaction. <c>RefundKey</c> is the company's idempotency key (the refund's public
+    /// id), so asking again after a failure never refunds twice. Throws <see cref="PaymentGatewayUnavailableException"/>
+    /// when the company can't be reached.
+    /// </summary>
+    Task<GatewayRefund> RefundAsync(GatewayRefundRequest request, CancellationToken ct);
 }
+
+public sealed record GatewayRefundRequest(Guid RefundKey, string TransactionId, decimal Amount);
+
+/// <summary>The company's answer: <c>Processed</c> with its reference, or not (<c>Reference</c> may be empty).</summary>
+public sealed record GatewayRefund(bool Processed, string? Reference, string PayloadJson);
 
 public sealed record GatewayCheckoutRequest(Guid AttemptId, decimal Amount, string Description, string ReturnUrl);
 

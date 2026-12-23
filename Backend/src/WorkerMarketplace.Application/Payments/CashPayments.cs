@@ -151,7 +151,7 @@ public sealed class CashPayments(
     /// Paid in cash (L-3): the worker keeps the cash, so what the platform owes them goes down by their share and
     /// they owe the commission (D-014). Cancellation fees carry no commission.
     /// </summary>
-    private async Task MarkPaidAsync(Booking booking, Payment item, DateTime now, CancellationToken ct)
+    internal async Task MarkPaidAsync(Booking booking, Payment item, DateTime now, CancellationToken ct)
     {
         item.Status = PaymentStatus.Paid;
         item.PaidAt = now;

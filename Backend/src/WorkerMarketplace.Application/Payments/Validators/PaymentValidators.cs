@@ -1,4 +1,5 @@
 using FluentValidation;
+using WorkerMarketplace.Application.Catalog.Validators;
 using WorkerMarketplace.Application.Payments.Contracts;
 using WorkerMarketplace.Core.Bookings;
 using WorkerMarketplace.Core.Payments;
@@ -69,5 +70,55 @@ public sealed class PayoutAccountInputValidator : AbstractValidator<PayoutAccoun
         RuleFor(x => x.AccountNumber).NotEmpty().WithErrorCode("REQUIRED")
             .Matches("^\\s*[0-9]{6,20}\\s*$").WithErrorCode("INVALID_FORMAT")
             .WithMessage("Use the account number's digits only (6 to 20).");
+    }
+}
+
+/// <summary>Approve or decline a refund: a reason of 10–1,000 characters.</summary>
+public sealed class RefundDecisionInputValidator : AbstractValidator<RefundDecisionInput>
+{
+    public RefundDecisionInputValidator() => CatalogInputRules.RequireReason(this, x => x.Reason);
+}
+
+/// <summary>A manual refund transfer: bank or wallet, a reference (no account numbers), the date, the amount.</summary>
+public sealed class ManualRefundInputValidator : AbstractValidator<ManualRefundInput>
+{
+    public ManualRefundInputValidator()
+    {
+        RuleFor(x => x.TransferType).NotEmpty().WithErrorCode("REQUIRED")
+            .Must(t => t is "Bank" or "Wallet").WithErrorCode("INVALID_VALUE").WithMessage("Choose Bank or Wallet.");
+        RuleFor(x => x.TransferReference).NotEmpty().WithErrorCode("REQUIRED")
+            .MaximumLength(100).WithErrorCode("TOO_LONG");
+        RuleFor(x => x.TransferDate).NotNull().WithErrorCode("REQUIRED");
+        RuleFor(x => x.Amount).NotNull().WithErrorCode("REQUIRED")
+            .Must(a => a > 0 && CatalogInputRules.IsMoney(a)).WithErrorCode("OUT_OF_RANGE");
+        CatalogInputRules.RequireReason(this, x => x.Reason);
+    }
+}
+
+/// <summary>Resolving a payment exception or cash mismatch.</summary>
+public sealed class ResolveExceptionInputValidator : AbstractValidator<ResolveExceptionInput>
+{
+    public ResolveExceptionInputValidator()
+    {
+        RuleFor(x => x.Resolution).NotEmpty().WithErrorCode("REQUIRED")
+            .Must(r => r is AdminPaymentService.MatchedNoChange or AdminPaymentService.AcceptCashAmount
+                or AdminPaymentService.CorrectWithReversal)
+            .WithErrorCode("INVALID_VALUE");
+        RuleFor(x => x.AcceptedCashAmount).NotNull().WithErrorCode("REQUIRED")
+            .Must(a => a > 0 && CatalogInputRules.IsMoney(a)).WithErrorCode("OUT_OF_RANGE")
+            .When(x => x.Resolution == AdminPaymentService.AcceptCashAmount);
+        CatalogInputRules.RequireReason(this, x => x.Reason);
+    }
+}
+
+public sealed class PaymentSearchInputValidator : AbstractValidator<PaymentSearchInput>
+{
+    public PaymentSearchInputValidator()
+    {
+        RuleFor(x => x.Q).NotEmpty().WithErrorCode("REQUIRED").MaximumLength(100).WithErrorCode("TOO_LONG");
+        RuleForEach(x => x.Filters!.Status).Must(s => Enum.TryParse<PaymentStatus>(s, out _))
+            .WithErrorCode("INVALID_VALUE").When(x => x.Filters?.Status is not null);
+        RuleFor(x => x.Page).GreaterThan(0).WithErrorCode("OUT_OF_RANGE").When(x => x.Page is not null);
+        RuleFor(x => x.PageSize).InclusiveBetween(1, 100).WithErrorCode("OUT_OF_RANGE").When(x => x.PageSize is not null);
     }
 }

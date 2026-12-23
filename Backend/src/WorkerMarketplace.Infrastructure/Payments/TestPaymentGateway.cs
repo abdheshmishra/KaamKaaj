@@ -87,6 +87,47 @@ public sealed class TestPaymentGateway(IHostEnvironment environment, IOptions<Pa
     }
 
     /// <summary>The signature the gateway puts on a callback (hex HMAC-SHA256 of the body).</summary>
+    /// <summary>Set by tests: the next refunds are refused by the "company".</summary>
+    public bool RefundsFail { get; set; }
+
+    private readonly ConcurrentDictionary<Guid, GatewayRefund> _refunds = new();
+    private readonly ConcurrentDictionary<string, decimal> _refunded = new(StringComparer.Ordinal);
+
+    /// <summary>How many refunds the "company" actually made for a transaction (tests: never twice per key).</summary>
+    public int RefundCount(string transactionId) =>
+        _refunds.Values.Count(r => r.Processed && r.PayloadJson.Contains(transactionId, StringComparison.Ordinal));
+
+    public Task<GatewayRefund> RefundAsync(GatewayRefundRequest request, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (Down)
+        {
+            throw new PaymentGatewayUnavailableException();
+        }
+
+        if (_refunds.TryGetValue(request.RefundKey, out var earlier) && earlier.Processed)
+        {
+            return Task.FromResult(earlier); // same key: the same answer, no second refund
+        }
+
+        var paid = _checkouts.Values.FirstOrDefault(c => c.TransactionId == request.TransactionId);
+        var already = _refunded.GetValueOrDefault(request.TransactionId);
+        var allowed = !RefundsFail && paid?.PaidAmount is { } amount && already + request.Amount <= amount;
+        var reference = allowed ? "TGR-" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant() : null;
+        var answer = new GatewayRefund(allowed, reference, JsonSerializer.Serialize(new
+        {
+            refundKey = request.RefundKey, transactionId = request.TransactionId, amount = request.Amount,
+            status = allowed ? "Refunded" : "Refused", reference,
+        }));
+        if (allowed)
+        {
+            _refunded.AddOrUpdate(request.TransactionId, request.Amount, (_, sum) => sum + request.Amount);
+        }
+
+        _refunds[request.RefundKey] = answer;
+        return Task.FromResult(answer);
+    }
+
     public string Sign(string body) =>
         Convert.ToHexStringLower(HMACSHA256.HashData(_signingKey, Encoding.UTF8.GetBytes(body)));
 
