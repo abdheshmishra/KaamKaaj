@@ -1253,6 +1253,10 @@ exact address or phone numbers (§0.5).
 ### 10.0 Notification and push rules
 - Saved in `com.Notifications` before sending, delivered through the outbox (push, SMS for critical events per OD-15,
   SignalR `NotificationCreated`), retried on failure; retries never repeat the business action (FR-NOT-003).
+- **As built (step 8.6, D-101):** SMS goes for `booking.accepted`, `booking.cancelled` (other side only),
+  `booking.en-route` and `booking.disputed` — the notification body after "Worker Marketplace: ", one outbox row per
+  notification (`Channel = Sms`, key `sms:<notificationId>`, payload = notification id only), retried on its own;
+  none is queued when no gateway is configured (every environment but Development until OD-15).
 - Title/body rendered in the user's preferred language at creation (FR-NOT-004, DB-10).
 - Push payload: `{ "title", "body", "data": { "notificationId", "type", "deepLink", "bookingId"?, "caseId"? } }`.
   Lock-screen safe: first name and service only (DESIGN_SYSTEM §5.5); never phone numbers, addresses, codes, chat text or

@@ -1600,3 +1600,28 @@ outside links open the chat. A message being sent shows at once; one that fails 
 message id.
 
 Why: D-095 step 8.5; FR-COMM-001…004, FR-NOT-006, UX-35, UX-36.
+
+### D-101 | 2026-12-23 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 8.6: critical SMS
+**Which events.** Four notification types also go by SMS (FR-NOT-002): `booking.accepted` (to the customer),
+`booking.cancelled` (to the other side only — the person who cancelled is never told, as for pushes),
+`booking.en-route` (to the customer) and `booking.disputed` (to the provider side). The list is one set in code
+(`NotificationCatalog.SmsTypes`); nothing else is sent by SMS, because every SMS costs money. People can't turn them
+off (transactional, FR-NOT-005).
+**Text.** The notification's own body in the person's language at the time, after "Worker Marketplace: ", e.g.
+"Worker Marketplace: Sita accepted your Tap repair booking." So the SMS follows the same lock-screen rules: first
+name and service only; never codes, addresses, phone numbers, amounts or chat text. No link yet (no public web
+address until OD-15 / deployment).
+**How it is sent.** When the outbox worker writes the notifications for an event, it adds, in the same save, one
+outbox row per critical notification with `Channel = Sms` and key `sms:<notificationId>` (unique, so a retried event
+never queues a second SMS). The payload holds only the notification id — the phone number is read when sending.
+Each worker round handles events first, then SMS rows, so a text normally goes out in the same round (seconds).
+An SMS row is retried on its own with the usual growing waits and becomes Dead after the usual tries; a gateway that
+is down never holds up the push, the notification list or live updates. No phone number or removed account → the
+row is closed without sending. The message text is never logged.
+**No gateway.** `ISmsSender.IsConfigured` (new; false for the "None" sender used everywhere but Development until
+OD-15): SMS rows are then not queued at all, so nothing piles up as Dead. Setting `Notifications:CriticalSms` to
+false turns the feature off too. No database change.
+**Screens.** The website notification settings and the apps' notification screen now say which updates also come by
+SMS (accepted or cancelled, worker on the way, problem reported) instead of the vaguer "may also come by SMS".
+
+Why: D-095 step 8.6; FR-NOT-002, FR-NOT-003, API §10.0.

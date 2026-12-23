@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-23 (Phase 8 — real-time, maps and notifications IN PROGRESS, plan D-095; steps 8.1–8.5 DONE; 8.6 next)
+Last updated: 2026-12-23 (Phase 8 — real-time, maps and notifications IN PROGRESS, plan D-095; steps 8.1–8.6 DONE; 8.7 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -173,6 +173,11 @@ Full truth: `PROJECT_CONTEXT.md`.
     photo, 60 a minute, one grouped "new messages" notification, live `MessageCreated` / `MessagesRead` /
     `ChatStateChanged`; website chat + Messages list; apps chat screens + Messages tab. 396 backend, 190 web, 121 app
     tests; checked against the real API in the browser and on the emulator (session 64).
+  - Step 8.6 DONE (D-101): critical SMS — booking accepted, cancelled (other side only), worker on the way, problem
+    reported also go by SMS (the notification text after "Worker Marketplace: "), each as its own outbox row
+    (`Channel = Sms`) sent in the same worker round and retried on its own; nothing queued without a gateway
+    (all environments but Development, OD-15). No database change. 401 backend tests; checked against the real API
+    with the dev SMS file (session 65).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -216,9 +221,11 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 8.6 (D-095): critical SMS — through the same outbox, SMS for a short list of critical events (proposed:
-   booking accepted, cancelled by the other side, worker on the way, dispute opened) with the existing `ISmsSender`
-   (development: the dev SMS file); the real gateway is still the owner's decision (OD-15). Live layers: when adding
+1. Step 8.7 (D-095): map pin — address form on the website: optional pin on a Leaflet map (drag or "Use my
+   current location"); apps: "Use my current location" (permission asked on tap, explained first). The provider side
+   sees the pin with "Open in maps" only inside the contact window; never in search or before acceptance. Leaflet
+   is approved by name in D-095 (record its version and map tile source in a new D-NNN when adding it).
+   SMS alerts (8.6) land in `%TEMP%\WorkerMarketplace\dev-sms.txt` next to the codes. Live layers: when adding
    a hub event, add it to `eventNames` in `src/realtime/hub.ts` (web and mobile) as well as `events.ts` — the fake
    hub in tests does not check this list. The emulator has the customer development build (`C:\wm`); the installed
    build looks for the code server on 8081, so run `adb reverse tcp:8081 tcp:8082` after starting it on 8082. To run the emulator checks: start the API (`api` preview server), the emulator
@@ -243,4 +250,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 8 with step 8.6 (critical SMS)."
+then continue Phase 8 with step 8.7 (map pin)."

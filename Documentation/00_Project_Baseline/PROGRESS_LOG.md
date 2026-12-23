@@ -4,6 +4,41 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (65)
+Phase / milestone: Phase 8 — step 8.6 critical SMS
+Status: DONE (step 8.6 — D-101)
+
+### Completed
+- Backend: `NotificationCatalog.SmsTypes` (booking accepted, cancelled, worker on the way, problem reported);
+  `OutboxProcessor` queues one `Channel = Sms` outbox row per critical notification in the same save (key
+  `sms:<notificationId>`), handles events first and SMS rows second in each round, sends "Worker Marketplace: <body>"
+  through `ISmsSender`, retries SMS rows on their own, closes rows with nobody to send to; `ISmsSender.IsConfigured`
+  (false for the no-gateway sender → nothing queued); setting `Notifications:CriticalSms`. Test fake `CapturingSms`
+  can now fail on purpose and list all messages. `tests/Notifications/SmsAlertTests.cs` (5 tests).
+- Website and apps: the notification settings / notification screen name the four SMS updates (English and Nepali).
+
+### Evidence
+- `dotnet build -v q` → 0 warnings, 0 errors. With `WM_TEST_DB` set: `dotnet test --filter SmsAlert` → 5 passed
+  (accept and start-travel text the customer once each in one round, a request texts nobody, the worker is never
+  texted about their own accept, payload has no phone number; a customer's cancellation texts only the worker, in
+  Nepali; gateway down → event, push and list still done, SMS row Failed with 1 try, not resent before its wait, sent
+  after 31 s; a reported problem texts the provider; no phone number → closed without sending; no gateway → no SMS
+  rows and the notification still made). Full `dotnet test` → **401 passed**.
+- `Frontend/web`: `npx tsc -b` clean, `npx oxlint src` clean, `npx vitest run` → **190 passed**.
+  `Frontend/mobile`: `npx tsc --noEmit` clean, `npm run lint` clean, `npx jest` → **121 passed**.
+- Real API (`api` preview server, Development, script `live86.mjs`): booked **WM-12971**, then **WM-13191** after a
+  fix. Request → no SMS; Sita accepted → `dev-sms.txt` "to +9779800000151: Worker Marketplace: Sita accepted your Tap
+  repair (sample) booking."; start travel → "…Sita is on the way for your Tap repair (sample) booking."; customer
+  cancelled → "to +9779800000101: Worker Marketplace: The Tap repair (sample) job for Test was cancelled." (none to the
+  customer). **Found and fixed:** on the first run the cancellation text came one worker round late (~5 s) because
+  SMS rows queued in a round waited for the next one; now each round sends them straight after the events — on the
+  second run every SMS row was processed in the same second as its event. Server log: no message text, no errors.
+
+### Not done / follow-ups
+- Real SMS gateway: owner's decision (OD-15); until then no SMS is queued outside Development (KI-035).
+
+---
+
 ## Session 2026-12-23 (64)
 Phase / milestone: Phase 8 — step 8.5 booking chat
 Status: DONE (step 8.5 — D-100)

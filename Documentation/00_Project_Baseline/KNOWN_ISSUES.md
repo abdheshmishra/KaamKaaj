@@ -4,7 +4,7 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
-### KI-035 | 2026-12-23 | Low — Notifications, live updates and chat: limits of steps 8.1–8.5 (D-096–D-100)
+### KI-035 | 2026-12-23 | Low — Notifications, live updates and chat: limits of steps 8.1–8.6 (D-096–D-101)
 - Who gets a notification or live update is worked out when the event is sent (normally within 5 seconds), not when
   it happened: someone who joins or leaves a booking in between can get, or miss, that one message.
 - Live updates run on one API server: who is connected and who watches which booking is kept in that server's
@@ -21,6 +21,9 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
   when it next sends or reloads); how long chats are kept is still open (OD-09) — nothing is deleted; reported
   messages wait for the support tools (Phase 10). The chat events are sent from the request, so a server restart in
   that moment can miss one live update (the message itself is saved and the push still goes through the outbox).
+- Critical SMS (D-101): only Development sends them (to the dev SMS file); every other environment has no gateway
+  (OD-15) and queues none — an event from before a gateway is added never gets its SMS later. No link in the text yet.
+  No per-person daily SMS limit (four event types per booking at most).
 
 ### KI-034 | 2026-12-21 | Low — Mobile apps: what step 7.1 leaves for later (D-086)
 - ~~No Android SDK, Java or emulator on this PC yet.~~ Done in step 7.7 (D-093): Java 17, the Android SDK, an Android
