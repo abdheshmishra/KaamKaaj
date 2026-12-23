@@ -174,9 +174,10 @@ export async function anonymous() {
 
 /**
  * The customer books a fixed-price "Tap repair (sample)" job with the named sample worker at the first time, from
- * tomorrow on, when that worker is free. Returns the booking id and number.
+ * tomorrow on, when that worker is free, paid in cash unless said otherwise. Returns the booking id and number.
  */
-export async function bookWith(customer: ApiUser, serviceId: string, providerName: string) {
+export async function bookWith(customer: ApiUser, serviceId: string, providerName: string,
+  paymentMethod: 'Cash' | 'Online' = 'Cash') {
   const addresses = await customer.ok('GET', '/me/addresses')
   const address = addresses.items[0] as { addressId: string; ward: { wardId: number } }
   const wardId = address.ward.wardId
@@ -194,7 +195,7 @@ export async function bookWith(customer: ApiUser, serviceId: string, providerNam
         slotStartUtc: slot.slotStartUtc, slotEndUtc: slot.slotEndUtc }
       const preview = await customer.ok('POST', '/bookings/price-preview', input)
       const booking = await customer.ok('POST', '/bookings', { ...input,
-        description: 'E2E check (provider web): the bathroom tap drips.', uploadIds: [], paymentMethod: 'Cash',
+        description: 'E2E check (provider web): the bathroom tap drips.', uploadIds: [], paymentMethod,
         expectedEstimatedTotal: preview.estimatedTotal })
       return { bookingId: booking.publicId as string, bookingNumber: booking.bookingNumber as string }
     }

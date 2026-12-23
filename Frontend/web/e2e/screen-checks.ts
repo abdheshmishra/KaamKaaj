@@ -56,7 +56,8 @@ export async function checkLoading(page: Page, screens: Screen[]) {
     const loading = page.getByRole('status').filter({ hasText: 'Loading' }).first()
     const shown = await loading.waitFor({ timeout: 1400 }).then(() => true, () => false)
     if (!shown) problems.push(`${screen.name}: no loading state`)
-    await expect(page.getByRole('heading', { level: 1 }).first(), screen.name).toBeVisible()
+    // Every call is 1.5s slower here and some pages make two or three in a row, so allow more than the usual 10s.
+    await expect(page.getByRole('heading', { level: 1 }).first(), screen.name).toBeVisible({ timeout: 20_000 })
   }
   await page.unrouteAll()
   return problems

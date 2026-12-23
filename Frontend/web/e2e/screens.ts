@@ -71,15 +71,17 @@ async function pastJob(page: Page) {
 }
 
 /**
- * Every provider screen an individual worker uses (Phase 6), with real ids from Sita S. (sample)'s own jobs. A price
+ * Every provider screen an individual worker uses (Phase 6; earnings and payouts from Phase 9), with real ids from Sita S. (sample)'s own jobs. A price
  * request page is added when Sita has one open.
  */
 export async function workerScreens(page: Page): Promise<Screen[]> {
   const job = await pastJob(page)
   await page.goto('/work/jobs?tab=inbox')
-  await page.getByRole('tabpanel').waitFor()
-  await page.waitForLoadState('networkidle')
-  const request = await page.locator('a[href^="/work/requests/"]').first().getAttribute('href').catch(() => null)
+  // Wait for the list itself (the page keeps refreshing in the background, so the network is never quiet for long).
+  const panel = page.getByRole('tabpanel')
+  const requestLink = panel.locator('a[href^="/work/requests/"]').first()
+  await requestLink.or(panel.locator('a[href^="/work/jobs/"]').first()).or(panel.getByText('No new requests right now.')).first().waitFor()
+  const request = await requestLink.count() ? await requestLink.getAttribute('href') : null
   return [
     { name: 'work-home', path: '/work' },
     { name: 'work-jobs', path: '/work/jobs' },
@@ -91,6 +93,8 @@ export async function workerScreens(page: Page): Promise<Screen[]> {
     { name: 'work-hours', path: '/work/profile/hours' },
     { name: 'work-days-off', path: '/work/profile/days-off' },
     { name: 'work-reviews', path: '/work/reviews' },
+    { name: 'work-earnings', path: '/work/earnings' },
+    { name: 'work-payouts', path: '/work/payouts' },
     { name: 'work-account', path: '/work/account' },
   ]
 }
