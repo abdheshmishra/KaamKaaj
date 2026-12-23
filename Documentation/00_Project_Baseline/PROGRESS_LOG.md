@@ -4,6 +4,24 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (77)
+Phase / milestone: Phase 10 — step plan
+Status: PLAN WRITTEN (D-114); no code yet.
+
+### Completed
+- Checked what admin pieces exist (staff sign-in, audit table, KYC, catalog / pricing / commission, payments and
+  payouts admin API, customer dispute cases) and what is missing (no admin website; users / bookings oversight, case
+  handling, fraud flags, moderation, settings, dashboard, reports, audit search, staff management).
+- D-114: nine steps — five server steps, three admin website steps (new app `Frontend/admin`, same tools), exit check.
+
+### Evidence
+- Document-only change; no build or test needed.
+
+### Not done / notes
+- Step 10.1 starts on the owner's go-ahead.
+
+---
+
 ## Session 2026-12-23 (76)
 Phase / milestone: Phase 9 — step 9.10 exit check
 Status: DONE (D-113). Step 9.9 (real eSewa / Khalti) DEFERRED: the owner has no API keys yet (OD-03b).

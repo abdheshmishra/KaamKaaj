@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-23 (Phase 9 DONE with the test payment company, exit D-113; step 9.9 — real eSewa / Khalti — deferred until the owner has API keys (OD-03b); Phase 10 — admin, trust and support — next, needs a step plan)
+Last updated: 2026-12-23 (Phase 9 DONE with the test payment company, exit D-113; step 9.9 — real eSewa / Khalti — deferred until the owner has API keys (OD-03b); Phase 10 step plan written (D-114), waiting for the owner's go-ahead to start step 10.1)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -259,11 +259,10 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Phase 10 — Admin, trust and support (ROADMAP): write the step plan as a new decision (admin dashboard and
-   role-scoped admin, KYC queue with reasons, complaints / evidence / disputes / refunds — KI-022 cases nobody can read
-   yet —, fraud flags and restrictions, audit search, operational and financial reports; exit: sensitive actions
-   protected and audited, support sees only what it may, disputes and adjustments traceable, dashboard reconciles),
-   then wait for "start". Step 9.9 is done later, when the owner has eSewa / Khalti sandbox keys (OD-03b): add the
+1. Phase 10 — Admin, trust and support: step plan D-114 (10.1–10.9). On the owner's "start", do step 10.1 (staff
+   management, permission catalogue with `cases.assign`, audit log search, and a test sweep that every admin / support
+   action is refused without its permission and writes one audit row). Admin website later in `Frontend/admin` (same
+   tools as `Frontend/web`, D-114). Step 9.9 is done later, when the owner has eSewa / Khalti sandbox keys (OD-03b): add the
    adapter, repeat `e2e/payments.spec.ts` and `maestro/payments.sh` against the sandbox. Payment checks: `bash
    maestro/payments.sh` (emulator, both code servers, API running) and `npx playwright test e2e/payments.spec.ts`.
    The server allows 10 booking requests per person per hour (kept in memory): restart the `api` preview between full
@@ -295,4 +294,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise write the Phase 10 step plan."
+then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 10 step 10.1 (D-114)."

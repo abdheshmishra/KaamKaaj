@@ -2028,3 +2028,82 @@ Decision:
   - Test scripts: the worker screen sweep waits for the job list itself instead of a quiet network, and covers the
     new Earnings and Payout details pages; the slowed-down loading check allows 20 seconds for pages with chained calls.
 
+
+## D-114 — Phase 10 step plan: admin, trust and support
+Date: 2026-12-23. Status: ACCEPTED (approved on the owner's behalf, D-068). Work starts on the owner's "start".
+
+**Starting point (checked 2026-12-23).** The design is ready and approved: 19 admin screens and 2 support screens
+(SCREEN_SPECS_ADMIN_SUPPORT, AD-01…AD-19, SP-01, SP-02, with the permission map), the admin and support endpoints
+(API_PAYMENTS_ADMIN_SUPPORT §4–§16) and the tables (SCHEMA_TABLES §9, §11). Already built on the server: staff sign-in
+(email + password + phone code) and the first-admin setup, the audit log table (`ops.AuditLogs`, written by existing
+admin actions), the KYC queue and decisions (§5), catalog, pricing and commission (§6), payments, refunds,
+reconciliation, payouts, settlements and payout-account review (§11, §12), and customer dispute cases (`trs.Cases`).
+Not built: users / providers / bookings oversight, case handling by staff and support (what is left of KI-022), fraud
+flags and restrictions, review moderation, settings and areas, reason codes, dashboard, reports, audit search, staff
+management, and **no admin website at all**.
+
+**Rules kept (no change):** every admin action needs a named permission and the server checks it (the website only
+hides buttons); every sensitive action asks for a reason and is written to the audit log with who, when, what record
+and IP (NFR-SEC-004); support agents see only cases assigned to them, with limited booking details (FR-ADM-006);
+staff read booking chat only through a dispute or complaint case (FR-ADM-011, D-018); penalties come from resolved
+outcomes, never raw complaint counts, and automatic rules only raise flags for a person to look at (FR-TRS-003/004);
+suspending a provider stops new bookings, existing ones continue unless an admin cancels them (FR-TRS-007/008);
+timer changes apply to new items only (FR-ADM-012); free-text searches go in a POST body, never in a URL; admin
+website in English only (D-026).
+
+**Where the code goes.** The admin website is a separate web app, `Frontend/admin`, as D-067 planned, so staff
+sessions and screens never ship with the customer / provider site. Same tools as `Frontend/web` (React + Vite +
+TypeScript, TanStack Query, React Router, vitest, oxlint, Playwright); the design tokens are copied, as the phone apps
+did. Pages load lazily with skeleton loaders. Desktop-first (`lg`, sidebar), usable at tablet width (`md`). CSV
+exports are written by the server as plain text. **No new tools.**
+
+**Open items and how this plan handles them.**
+- *Raising a case for a user (I-03)*: not designed, so not built; staff can add notes and request information.
+- *Retention periods (OD-09), SMS gateway (OD-15), payment company (OD-03b), fee amounts (OD-04b)*: the settings page
+  shows them as read-only "decided later" fields; nothing waits on them.
+- *Real staff accounts*: the owner creates the first admin with the existing first-admin setup; development uses a
+  seeded test admin and a test support agent (never in production data).
+
+**Steps.**
+- **10.1 Staff, permissions and audit (server).** Staff list / create / edit permissions / deactivate / reactivate /
+  reset-password link (§15), permission catalogue, `cases.assign` (FR-ADM-010); audit log list, search and detail
+  (§13). Test: a sweep over every admin and support action checks it is refused without its permission and leaves
+  one audit row with it.
+- **10.2 Users, providers and bookings (server).** Migration 022 (`trs.AccountRestrictions`, `trs.FraudFlags`,
+  `trs.CaseRecommendations`, `trs.DisputeResolutions`, `trs.DisputeOutcomes`, `ops.SystemSettings`,
+  `ops.ProductEvents`). User search / detail / reveal phone once / restrict / suspend (optional safety cancel) /
+  reactivate; provider and whole-company suspend / reactivate (FR-ADM-014); skill-check badges and revoke
+  (FR-TRS-009); admin booking list / search / detail (timeline, quotes, payments) / cancel with reason / complete
+  manually (§7, §8).
+- **10.3 Cases, disputes and support (server).** Admin case queue, search, detail, evidence, chat through the case,
+  notes, request info, start review, reject, close, assign (single and bulk), resolution preview and resolve with
+  combined outcomes (rework, refund through the existing refund service, price reduction, back to Completed, release
+  of payout holds) (§9). Support: my cases, limited case view, notes, request info, recommend, escalate (§16). Finish
+  the rest of KI-022 (case notifications, the 48-hour completion follow-up case).
+- **10.4 Trust and safety (server).** Fraud flags: manual flags with notes and close; basic automatic rules (many
+  cancellations, repeated cash mismatches, many failed sign-in codes) that raise a flag only (FR-TRS-004). Review
+  moderation: list, search, detail, hide / unhide reviews and provider replies (§10).
+- **10.5 Settings, dashboard and reports (server).** Settings with history (timers, sign-in limits, response windows;
+  new items only) wired into the existing places that use them; areas enable / disable (no new bookings in a disabled
+  area, FR-TRS-007); reason codes (also Nepali labels, KI-016); dashboard (needs-action queues, KPIs, active bookings
+  by status; FR-ADM-001); reports with CSV export (bookings, revenue and commission, cash vs online, refunds, provider
+  performance, pilot metrics; FR-ADM-008); first-party product events (FR-ADM-013, no third-party trackers).
+- **10.6 Admin website: shell and first screens.** `Frontend/admin`: staff sign-in (A-05), sidebar by permission,
+  "You don't have access" page, sensitive-action dialog (reason, logged notice, If-Match, Idempotency-Key), data
+  tables; dashboard (AD-01), KYC queue and decision (AD-02, AD-03), catalog, pricing and commission (AD-04…AD-06).
+- **10.7 Admin website: people, bookings, cases and trust.** Users / providers / companies (AD-07), bookings (AD-08),
+  cases, disputes and resolution (AD-09…AD-11), fraud flags (AD-12), review moderation (AD-18), support screens
+  (SP-01, SP-02).
+- **10.8 Admin website: money, reports and settings.** Payments and reconciliation (AD-17), payouts, settlements and
+  payout accounts (AD-19), refunds (in AD-11 / AD-17), reports (AD-13), audit log (AD-14), settings and areas (AD-15),
+  staff and permissions (AD-16).
+- **10.9 Exit check.** Sensitive actions refused without permission and audited (the 10.1 sweep over every action);
+  a support agent cannot open an unassigned case or see more than the limited fields; one dispute traced end to end
+  (problem report → case → resolution → refund → payout hold released → ledger balanced); dashboard and report totals
+  equal what the bookings and ledger say; Playwright on the admin website (every screen at desktop and tablet size,
+  loading / error / offline / no-access states, one KYC approval, one dispute resolution, one restriction with its
+  audit row). Phone apps: only what changes for users (restriction notice A-06, case status) is checked on the
+  emulator.
+
+**Order and size.** 10.1–10.5 are server steps (each with its tests and the API contract kept), 10.6–10.8 the
+website, 10.9 the check. Roughly 2–3 weeks, as the roadmap says. Each step is committed and recorded as it finishes.
