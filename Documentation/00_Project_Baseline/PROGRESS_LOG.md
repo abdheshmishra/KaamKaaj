@@ -4,6 +4,33 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (73)
+Phase / milestone: Phase 9 — step 9.6 weekly payouts and settlements (admin API)
+Status: DONE (D-110)
+
+### Completed
+- `PayoutMath` (what each provider is owed per booking, cash commission owed, refund recovery, which account to pay).
+- `PayoutService`: prepare a week's run, approve, record a transfer (L-8 + L-9 per booking), mark a line failed
+  (reversed and carried over), close the run.
+- `PayoutReviewService`: provider balances, cash commission settlements (L-10), payout-account review (accept /
+  reject with reason shown to the provider). `AdminPayoutsController`, `AdminPayoutAccountsController`.
+- Provider earnings ignore reversed payouts; staff can see a provider's statement.
+- `Payments/PayoutTests` (3): a week with an online job (540 owed) and a cash job (60 commission owed) → line
+  540 − 60 = 480, wrong period 422, viewer 403, second run 409, wrong total 409, paid once (second time 409), provider
+  sees Paid / IncludedInPayout / Settled, books balance, then failed → reversed, owed again, run PartlyFailed; holds
+  for dispute / account review / no account, release on accept, re-checks at transfer time; settlement 70 when 60 owed
+  → 422, 60 → owed 0, account rejected with reason shown to the provider, balances and statement.
+
+### Evidence
+- `dotnet build -v q` (Backend) → 0 warnings, 0 errors.
+- With `WM_TEST_DB` set: `dotnet test --filter "FullyQualifiedName~PayoutTests"` → 3 passed;
+  `dotnet test` → **437 passed** (1 m 44 s).
+
+### Not done / notes
+- KI-042. Swagger failed once on a duplicate type name (`ProviderRef`); renamed to `PayoutProvider`.
+
+---
+
 ## Session 2026-12-23 (72)
 Phase / milestone: Phase 9 — step 9.5 refunds and mismatches (admin API)
 Status: DONE (D-109)

@@ -4,9 +4,19 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-042 | 2026-12-23 | Low — Payouts: what step 9.6 leaves for later (D-110)
+- Providers are not yet told about payouts, failures or account decisions: notifications are booking-based; they come
+  with the Phase 10 notification work. Audit rows are written now.
+- No recoveries list or "provider owes more than this week's earnings" collection screen; recovery not covered by a
+  payout simply waits for the next one.
+- Payout lines are worked out per provider in memory — fine for MVP sizes.
+- Approving a run whose figures changed means cancelling and preparing it again; there is no "cancel run" endpoint
+  yet, so a changed Draft stays until the next week (Phase 10 screen will add it).
+
 ### KI-041 | 2026-12-23 | Low — Refunds and exceptions: what step 9.5 leaves for later (D-109)
 - Refund requests are created only by code until the dispute resolution screen (Phase 10) calls `RequestAsync`.
 - Refund recovery shows as "PendingRecovery" until payouts (step 9.6) deduct it; `recoveredSoFar` is 0 until then.
+  (Step 9.6: payouts now deduct it.)
 - The reconciliation list, `CorrectWithReversal` and If-Match on resolving come with step 9.7.
 - Refund list filters for route / recovery / dates and `GET /admin/ledger` are not built yet (Phase 10 screens).
 

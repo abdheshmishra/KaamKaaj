@@ -1909,3 +1909,37 @@ Decision:
 - No database change.
 
 Why: D-104 step 9.5; FR-PAY-010/014/017/019/023, API_PAYMENTS_ADMIN_SUPPORT §2, §9, §11.
+
+## D-110 — Weekly payouts, settlements and payout-account review for staff (step 9.6 done)
+Date: 2026-12-23. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- A payout run covers one Friday–Thursday week that has ended (Nepal date), else 422 `PAYOUT_PERIOD_INVALID`; one run
+  per week (409 `PAYOUT_RUN_EXISTS`). Payout date = the Friday after. The money is sent outside the platform (bank
+  transfer); the platform records it. Permissions: `payments.view` to read, `payouts.manage` to act.
+- `POST /admin/payouts/runs` builds a Draft from the ledger (`PayoutMath`): per booking, what is still owed on
+  ProviderPayable (not counting refund lines). A booking counts when its online item was paid before the week ended and
+  nothing on it is still pending or in a cash mismatch. Each provider gets one line: gross, cash commission taken off
+  (up to the gross), refund recovery taken off, amount. Lines are Held for an open dispute (only disputed money), an
+  account under review, or no account.
+- `POST …/approve` needs If-Match and `confirmTotal` equal to the stored total and to freshly worked-out figures,
+  else 409 `TOTAL_CHANGED`. `…/lines/{id}/record-transfer` (If-Match on the line, reference and date): checked again
+  first — account under review / missing or a newly disputed booking → the line is saved as Held and 409
+  `PAYOUT_ACCOUNT_UNDER_REVIEW` / `PAYOUT_ACCOUNT_MISSING` / `DISPUTE_OPEN`. Then L-8 (cash commission, with a
+  `DeductedFromPayout` settlement row), L-9 per booking (BookingId + PayoutId, Dr ProviderPayable / Cr PaymentClearing),
+  and one L-9 line keeping the deductions (Dr PaymentClearing / Cr ProviderPayable). The line becomes Paid; cash
+  commission rows are marked Settled oldest first, as far as settlements in the ledger cover them.
+- `…/mark-failed` (reason): Pending → Failed with no ledger; Paid → its journals are reversed (L-11) and it becomes
+  Failed, so the money is owed again and the next run carries it. `…/mark-paid` closes the run: 409
+  `LINES_PENDING` while any line is pending; else Paid, or PartlyFailed when a line failed.
+- Provider earnings count a booking as paid out only while its payout journals are not reversed.
+- `GET /admin/payouts/balances` (online unpaid, cash commission owed, recovery pending, held, account status, net) and
+  `/balances/{providerId}` (the same rows the provider sees). `GET/POST /admin/payouts/settlements`: cash commission
+  received at the office, by bank or wallet; more than owed → 422 `AMOUNT_EXCEEDS_OWED`; posts L-10.
+- `GET /admin/payout-accounts` (default PendingReview, oldest first, masked number, held amount),
+  `…/{id}/accept` and `…/reject` (If-Match, reason). Accept: the old Active account becomes Replaced and held lines of
+  draft runs move to Pending on the new one. Reject: an earlier Active account stays in use (held lines move to it);
+  the reason is shown to the provider on their payout-account page (`lastRejected.rejectionReason`, kept in the
+  audit row).
+- No database change (the payout tables were made in step 9.1).
+
