@@ -28,6 +28,9 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
             modelBuilder.HasSequence("CaseNumberSeq", "trs")
                 .StartsAt(1001L);
 
+            modelBuilder.HasSequence("ReceiptNumberSeq", "pay")
+                .StartsAt(10001L);
+
             modelBuilder.Entity("WorkerMarketplace.Core.Bookings.Booking", b =>
                 {
                     b.Property<long>("Id")
@@ -3315,6 +3318,864 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.CashCommissionSettlement", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<long?>("PayoutId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ProviderId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long>("RecordedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PayoutId");
+
+                    b.HasIndex("ProviderId")
+                        .HasDatabaseName("IX_CashCommissionSettlements_ProviderId");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CashCommissionSettlements_PublicId");
+
+                    b.HasIndex("RecordedByUserId");
+
+                    b.ToTable("CashCommissionSettlements", "pay", t =>
+                        {
+                            t.HasCheckConstraint("CK_CashCommissionSettlements_Amount", "[Amount] > 0");
+
+                            t.HasCheckConstraint("CK_CashCommissionSettlements_Method", "[Method] IN ('DeductedFromPayout', 'BankTransfer', 'Wallet', 'CashAtOffice')");
+
+                            t.HasCheckConstraint("CK_CashCommissionSettlements_Payout", "([Method] = 'DeductedFromPayout' AND [PayoutId] IS NOT NULL) OR ([Method] <> 'DeductedFromPayout' AND [PayoutId] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.Commission", b =>
+                {
+                    b.Property<long>("BookingId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CollectionMethod")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<decimal>("CommissionAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CommissionPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("GrossAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("NetAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("BookingId");
+
+                    b.ToTable("Commissions", "pay", t =>
+                        {
+                            t.HasCheckConstraint("CK_Commissions_Amounts", "[GrossAmount] >= 0 AND [CommissionAmount] >= 0 AND [NetAmount] = [GrossAmount] - [CommissionAmount]");
+
+                            t.HasCheckConstraint("CK_Commissions_CollectionMethod", "[CollectionMethod] IN ('DeductedFromOnline', 'OwedFromCash')");
+
+                            t.HasCheckConstraint("CK_Commissions_CommissionPercent", "[CommissionPercent] BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("CK_Commissions_Status", "[Status] IN ('Pending', 'Settled', 'Reversed')");
+                        });
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.LedgerAccount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AccountType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<long?>("ProviderId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProviderId");
+
+                    b.HasIndex("AccountType", "ProviderId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_LedgerAccounts_AccountType_ProviderId")
+                        .HasFilter("[ProviderId] IS NOT NULL");
+
+                    b.ToTable("LedgerAccounts", "pay", t =>
+                        {
+                            t.HasCheckConstraint("CK_LedgerAccounts_AccountType", "[AccountType] IN ('PaymentClearing', 'CustomerReceivable', 'ProviderPayable', 'ProviderCashCommissionDue', 'PlatformCommission', 'RefundsPayable', 'CashHeldByProvider', 'PlatformBank', 'PlatformRefundExpense')");
+
+                            t.HasCheckConstraint("CK_LedgerAccounts_Owner", "([AccountType] IN ('ProviderPayable', 'ProviderCashCommissionDue', 'CashHeldByProvider') AND [ProviderId] IS NOT NULL) OR ([AccountType] NOT IN ('ProviderPayable', 'ProviderCashCommissionDue', 'CashHeldByProvider') AND [ProviderId] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.LedgerEntry", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("BookingId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("Credit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Debit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<Guid>("JournalId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long?>("PaymentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("PayoutId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("PostedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long?>("RefundId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ReversesEntryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("SettlementId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId")
+                        .HasDatabaseName("IX_LedgerEntries_BookingId");
+
+                    b.HasIndex("JournalId")
+                        .HasDatabaseName("IX_LedgerEntries_JournalId");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("PayoutId");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_LedgerEntries_PublicId");
+
+                    b.HasIndex("RefundId");
+
+                    b.HasIndex("ReversesEntryId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_LedgerEntries_ReversesEntryId")
+                        .HasFilter("[ReversesEntryId] IS NOT NULL");
+
+                    b.HasIndex("SettlementId");
+
+                    b.HasIndex("AccountId", "PostedAt")
+                        .HasDatabaseName("IX_LedgerEntries_AccountId_PostedAt");
+
+                    b.ToTable("LedgerEntries", "pay", t =>
+                        {
+                            t.HasTrigger("TR_LedgerEntries_AppendOnly");
+
+                            t.HasCheckConstraint("CK_LedgerEntries_DebitCredit", "[Debit] >= 0 AND [Credit] >= 0 AND ([Debit] = 0 OR [Credit] = 0) AND [Debit] + [Credit] > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.Payment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<long>("BookingId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal?>("CashRecordedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("CashRecordedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("CashRecordedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal?>("CustomerConfirmedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("CustomerConfirmedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Gateway")
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("ReceiptNumber")
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CashRecordedByUserId");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Payments_IdempotencyKey");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Payments_PublicId");
+
+                    b.HasIndex("ReceiptNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Payments_ReceiptNumber")
+                        .HasFilter("[ReceiptNumber] IS NOT NULL");
+
+                    b.HasIndex("BookingId", "Purpose")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Payments_BookingId_Purpose_Live")
+                        .HasFilter("[Status] IN ('Pending', 'Paid', 'CashMismatch')");
+
+                    b.ToTable("Payments", "pay", t =>
+                        {
+                            t.HasCheckConstraint("CK_Payments_Amount", "[Amount] > 0");
+
+                            t.HasCheckConstraint("CK_Payments_CashRecorded", "([CashRecordedAmount] IS NULL AND [CashRecordedByUserId] IS NULL AND [CashRecordedAt] IS NULL) OR ([CashRecordedAmount] > 0 AND [CashRecordedByUserId] IS NOT NULL AND [CashRecordedAt] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Payments_CustomerConfirmed", "([CustomerConfirmedAmount] IS NULL AND [CustomerConfirmedAt] IS NULL) OR ([CustomerConfirmedAmount] > 0 AND [CustomerConfirmedAt] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Payments_Gateway", "[Gateway] IS NULL OR [Gateway] IN ('TestGateway', 'eSewa', 'Khalti')");
+
+                            t.HasCheckConstraint("CK_Payments_Method", "[Method] IN ('Cash', 'Online')");
+
+                            t.HasCheckConstraint("CK_Payments_MethodGateway", "([Method] = 'Online' AND [Gateway] IS NOT NULL) OR ([Method] = 'Cash' AND [Gateway] IS NULL AND [VerifiedAt] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Payments_Paid", "[Status] IN ('Pending', 'Failed', 'CashMismatch') OR ([ReceiptNumber] IS NOT NULL AND [PaidAt] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Payments_Purpose", "[Purpose] IN ('BookingPayment', 'CancellationFee', 'InspectionFee')");
+
+                            t.HasCheckConstraint("CK_Payments_Status", "[Status] IN ('Pending', 'Paid', 'Failed', 'CashMismatch', 'Refunded', 'PartiallyRefunded')");
+                        });
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.PaymentTransaction", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal?>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Gateway")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("GatewayReference")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("PayloadJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("PaymentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("ReceivedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentId")
+                        .HasDatabaseName("IX_PaymentTransactions_PaymentId");
+
+                    b.HasIndex("Gateway", "GatewayReference", "Kind")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PaymentTransactions_Gateway_Reference_Kind")
+                        .HasFilter("[GatewayReference] IS NOT NULL");
+
+                    b.ToTable("PaymentTransactions", "pay", t =>
+                        {
+                            t.HasTrigger("TR_PaymentTransactions_AppendOnly");
+
+                            t.HasCheckConstraint("CK_PaymentTransactions_Gateway", "[Gateway] IN ('TestGateway', 'eSewa', 'Khalti')");
+
+                            t.HasCheckConstraint("CK_PaymentTransactions_Kind", "[Kind] IN ('Initiate', 'Redirect', 'Callback', 'Verify', 'Refund')");
+
+                            t.HasCheckConstraint("CK_PaymentTransactions_PayloadJson", "[PayloadJson] IS NULL OR ISJSON([PayloadJson]) = 1");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.Payout", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CashCommissionDeducted")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("GrossPayable")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("PayoutAccountId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("PayoutRunId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("ProviderId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("RefundRecoveryDeducted")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("TransferRef")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PayoutAccountId");
+
+                    b.HasIndex("ProviderId")
+                        .HasDatabaseName("IX_Payouts_ProviderId");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Payouts_PublicId");
+
+                    b.HasIndex("PayoutRunId", "ProviderId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Payouts_Run_Provider");
+
+                    b.ToTable("Payouts", "pay", t =>
+                        {
+                            t.HasCheckConstraint("CK_Payouts_Account", "[PayoutAccountId] IS NOT NULL OR [Status] = 'Held'");
+
+                            t.HasCheckConstraint("CK_Payouts_Amount", "[Amount] = [GrossPayable] - [CashCommissionDeducted] - [RefundRecoveryDeducted] AND [CashCommissionDeducted] >= 0 AND [RefundRecoveryDeducted] >= 0");
+
+                            t.HasCheckConstraint("CK_Payouts_Paid", "[Status] <> 'Paid' OR ([TransferRef] IS NOT NULL AND [PaidAt] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Payouts_Status", "[Status] IN ('Pending', 'Paid', 'Failed', 'Held')");
+                        });
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.PayoutRun", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("ApprovedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("PeriodEnd")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("PeriodStart")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovedByUserId");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PayoutRuns_PublicId");
+
+                    b.HasIndex("PeriodStart", "PeriodEnd")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PayoutRuns_Period");
+
+                    b.ToTable("PayoutRuns", "pay", t =>
+                        {
+                            t.HasCheckConstraint("CK_PayoutRuns_Status", "[Status] IN ('Draft', 'Approved', 'Paid', 'PartlyFailed', 'Cancelled')");
+
+                            t.HasCheckConstraint("CK_PayoutRuns_Week", "DATEDIFF(day, [PeriodStart], [PeriodEnd]) = 6");
+                        });
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.ReconciliationException", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ExceptionType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("Gateway")
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<decimal?>("GatewayAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("GatewayReference")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<long?>("PaymentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal?>("PlatformAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ResolutionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<long?>("ResolvedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("RunDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ReconciliationExceptions_PublicId");
+
+                    b.HasIndex("ResolvedByUserId");
+
+                    b.HasIndex("Status", "RunDate")
+                        .HasDatabaseName("IX_ReconciliationExceptions_Status_RunDate");
+
+                    b.ToTable("ReconciliationExceptions", "pay", t =>
+                        {
+                            t.HasCheckConstraint("CK_ReconciliationExceptions_ExceptionType", "[ExceptionType] IN ('MissingOnPlatform', 'MissingAtProvider', 'AmountMismatch', 'StatusMismatch', 'CashMismatch')");
+
+                            t.HasCheckConstraint("CK_ReconciliationExceptions_Gateway", "[Gateway] IS NULL OR [Gateway] IN ('TestGateway', 'eSewa', 'Khalti')");
+
+                            t.HasCheckConstraint("CK_ReconciliationExceptions_Resolved", "[Status] = 'Open' OR [ResolvedByUserId] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_ReconciliationExceptions_Status", "[Status] IN ('Open', 'Resolved', 'Ignored')");
+                        });
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.Refund", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("ApprovedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("BookingId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("CaseId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("FaultParty")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("ManualTransferRef")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<long>("PaymentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("ProcessedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("ReasonCodeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("RecoverFromProvider")
+                        .HasColumnType("bit");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovedByUserId");
+
+                    b.HasIndex("BookingId");
+
+                    b.HasIndex("CaseId");
+
+                    b.HasIndex("PaymentId")
+                        .HasDatabaseName("IX_Refunds_PaymentId");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Refunds_PublicId");
+
+                    b.HasIndex("ReasonCodeId");
+
+                    b.ToTable("Refunds", "pay", t =>
+                        {
+                            t.HasCheckConstraint("CK_Refunds_Amount", "[Amount] > 0");
+
+                            t.HasCheckConstraint("CK_Refunds_Approved", "([ApprovedByUserId] IS NULL AND [ApprovedAt] IS NULL) OR ([ApprovedByUserId] IS NOT NULL AND [ApprovedAt] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Refunds_FaultParty", "[FaultParty] IN ('Provider', 'Platform')");
+
+                            t.HasCheckConstraint("CK_Refunds_Method", "[Method] IN ('ProviderReversal', 'ManualTransfer')");
+
+                            t.HasCheckConstraint("CK_Refunds_Status", "[Status] IN ('Requested', 'Approved', 'Declined', 'Processed', 'Failed')");
+                        });
+                });
+
             modelBuilder.Entity("WorkerMarketplace.Core.Providers.ApplicationCheck", b =>
                 {
                     b.Property<long>("Id")
@@ -3821,6 +4682,102 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_KycDocuments_DocumentType", "[DocumentType] IN ('CitizenshipFront', 'CitizenshipBack', 'NationalIdFront', 'NationalIdBack', 'Selfie', 'CompanyRegistration', 'PanVatCertificate', 'AuthorityLetter', 'SkillCertificate', 'PastWorkPhoto')");
 
                             t.HasCheckConstraint("CK_KycDocuments_ReviewStatus", "[ReviewStatus] IN ('Pending', 'Accepted', 'Rejected')");
+                        });
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Providers.PayoutAccount", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("AccountHolderName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<byte[]>("AccountNumberEncrypted")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varbinary(256)");
+
+                    b.Property<string>("AccountNumberLast4")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .IsUnicode(false)
+                        .HasColumnType("char(4)")
+                        .IsFixedLength();
+
+                    b.Property<string>("BankOrWalletName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("BranchName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("DATEADD(MINUTE, 345, SYSUTCDATETIME())");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("HolderNameMismatch")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<long>("ProviderId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UpdatedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProviderId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PayoutAccounts_ProviderId_Active")
+                        .HasFilter("[Status] = 'Active'");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PayoutAccounts_PublicId");
+
+                    b.ToTable("PayoutAccounts", "prv", t =>
+                        {
+                            t.HasCheckConstraint("CK_PayoutAccounts_AccountNumberLast4", "LEN([AccountNumberLast4]) = 4");
+
+                            t.HasCheckConstraint("CK_PayoutAccounts_Method", "[Method] IN ('BankTransfer', 'Wallet')");
+
+                            t.HasCheckConstraint("CK_PayoutAccounts_Status", "[Status] IN ('PendingReview', 'Active', 'Replaced', 'Rejected')");
                         });
                 });
 
@@ -5618,6 +6575,176 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.CashCommissionSettlement", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Payments.Payout", null)
+                        .WithMany()
+                        .HasForeignKey("PayoutId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Providers.Provider", null)
+                        .WithMany()
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("RecordedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.Commission", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Bookings.Booking", null)
+                        .WithOne()
+                        .HasForeignKey("WorkerMarketplace.Core.Payments.Commission", "BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.LedgerAccount", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Providers.Provider", null)
+                        .WithMany()
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.LedgerEntry", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Payments.LedgerAccount", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Bookings.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Payments.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Payments.Payout", null)
+                        .WithMany()
+                        .HasForeignKey("PayoutId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Payments.Refund", null)
+                        .WithMany()
+                        .HasForeignKey("RefundId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Payments.LedgerEntry", null)
+                        .WithMany()
+                        .HasForeignKey("ReversesEntryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Payments.CashCommissionSettlement", null)
+                        .WithMany()
+                        .HasForeignKey("SettlementId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.Payment", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Bookings.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CashRecordedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.PaymentTransaction", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Payments.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.Payout", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Providers.PayoutAccount", null)
+                        .WithMany()
+                        .HasForeignKey("PayoutAccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Payments.PayoutRun", null)
+                        .WithMany()
+                        .HasForeignKey("PayoutRunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Providers.Provider", null)
+                        .WithMany()
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.PayoutRun", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("ApprovedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.ReconciliationException", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Payments.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("ResolvedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Payments.Refund", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("ApprovedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Bookings.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Trust.SupportCase", null)
+                        .WithMany()
+                        .HasForeignKey("CaseId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WorkerMarketplace.Core.Payments.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkerMarketplace.Core.Operations.ReasonCode", null)
+                        .WithMany()
+                        .HasForeignKey("ReasonCodeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("WorkerMarketplace.Core.Providers.ApplicationCheck", b =>
                 {
                     b.HasOne("WorkerMarketplace.Core.Providers.ProviderApplication", null)
@@ -5737,6 +6864,15 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                     b.HasOne("WorkerMarketplace.Core.Identity.User", null)
                         .WithMany()
                         .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WorkerMarketplace.Core.Providers.PayoutAccount", b =>
+                {
+                    b.HasOne("WorkerMarketplace.Core.Providers.Provider", null)
+                        .WithMany()
+                        .HasForeignKey("ProviderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

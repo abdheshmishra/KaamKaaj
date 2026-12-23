@@ -81,6 +81,7 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
             // Tests run the booking timers by hand, at the moment they choose.
             ["Bookings:TimersEnabled"] = "false",
             ["Notifications:WorkerEnabled"] = "false",
+            ["Payments:LedgerCheckEnabled"] = "false",
         }));
         builder.ConfigureTestServices(services =>
         {

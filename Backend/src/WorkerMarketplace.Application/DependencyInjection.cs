@@ -27,6 +27,9 @@ public static class DependencyInjection
         services.AddOptions<TermsOptions>().Bind(configuration.GetSection(TermsOptions.Section));
         services.AddOptions<Discovery.DiscoveryOptions>().Bind(configuration.GetSection(Discovery.DiscoveryOptions.Section));
         services.AddOptions<Bookings.BookingOptions>().Bind(configuration.GetSection(Bookings.BookingOptions.Section));
+        services.AddOptions<Payments.PaymentOptions>().Bind(configuration.GetSection(Payments.PaymentOptions.SectionName));
+        services.AddScoped<Payments.Ledger>();
+        services.AddScoped<Payments.LedgerCheck>();
         services.AddOptions<Quotes.QuoteOptions>()
             .Bind(configuration.GetSection(Quotes.QuoteOptions.Section));
         services.AddOptions<Notifications.NotificationOptions>()

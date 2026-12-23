@@ -38,6 +38,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             .StartsAt(BookingTables.FirstNumber);
         modelBuilder.HasSequence<long>(TrustTables.CaseNumberSequence, TrustTables.Schema)
             .StartsAt(TrustTables.FirstCaseNumber);
+        modelBuilder.HasSequence<long>(Configurations.Payments.PaymentTables.ReceiptNumberSequence,
+                Configurations.Payments.PaymentTables.Schema)
+            .StartsAt(Configurations.Payments.PaymentTables.FirstReceiptNumber);
 
         foreach (var entity in modelBuilder.Model.GetEntityTypes())
         {

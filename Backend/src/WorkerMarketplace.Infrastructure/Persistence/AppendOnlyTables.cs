@@ -69,6 +69,17 @@ public static class AppendOnlyTables
             ["Id", "PublicId", "ConversationId", "SenderUserId", "Body", "FileId", "ClientMessageId", "CreatedAt",
              "CreatedByUserId"],
             ["ReportedAt", "ReportedByUserId", "ReportReasonCodeId", "ReportNote"]),
+
+        // Money history is never rewritten (FR-PAY-007): exchanges with the payment company as they happened, and
+        // ledger lines — a mistake is corrected by a reversal journal, not by an edit.
+        new("pay", "PaymentTransactions",
+            ["Id", "PaymentId", "Kind", "Gateway", "GatewayReference", "Status", "Amount", "PayloadJson", "ReceivedAt",
+             "CreatedAt", "CreatedByUserId"],
+            []),
+        new("pay", "LedgerEntries",
+            ["Id", "JournalId", "PublicId", "AccountId", "Debit", "Credit", "BookingId", "PaymentId", "RefundId",
+             "PayoutId", "SettlementId", "ReversesEntryId", "Description", "PostedAt", "CreatedAt", "CreatedByUserId"],
+            []),
     ];
 
     public static Definition Get(string schema, string table) =>
