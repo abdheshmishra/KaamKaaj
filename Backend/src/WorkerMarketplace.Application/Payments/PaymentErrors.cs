@@ -18,6 +18,7 @@ public static class PaymentErrors
     public const string NotDue = "PAYMENT_NOT_DUE";
     public const string ProviderUnavailable = "PAYMENT_PROVIDER_UNAVAILABLE";
     public const string SignatureInvalid = "WEBHOOK_SIGNATURE_INVALID";
+    public const string PayoutAccountMissing = "PAYOUT_ACCOUNT_MISSING";
 
     public static AppException NothingDue() =>
         new(ErrorKind.Conflict, NotDue, "Nothing is due yet. Online payment opens once the job is complete.");

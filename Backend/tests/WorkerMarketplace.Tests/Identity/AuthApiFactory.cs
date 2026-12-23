@@ -82,6 +82,8 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
             ["Bookings:TimersEnabled"] = "false",
             ["Notifications:WorkerEnabled"] = "false",
             ["Payments:LedgerCheckEnabled"] = "false",
+            // A test-only key for payout account numbers (real keys live in user-secrets, never in Git).
+            ["Payments:AccountKey"] = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
         }));
         builder.ConfigureTestServices(services =>
         {

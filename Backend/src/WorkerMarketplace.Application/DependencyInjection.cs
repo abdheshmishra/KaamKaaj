@@ -33,6 +33,8 @@ public static class DependencyInjection
         services.AddScoped<Payments.CashPayments>();
         services.AddScoped<Payments.BookingPaymentService>();
         services.AddScoped<Payments.OnlinePaymentService>();
+        services.AddScoped<Payments.ProviderMoneyService>();
+        services.AddScoped<Payments.PayoutAccountService>();
         services.AddScoped<Payments.LedgerCheck>();
         services.AddOptions<Quotes.QuoteOptions>()
             .Bind(configuration.GetSection(Quotes.QuoteOptions.Section));

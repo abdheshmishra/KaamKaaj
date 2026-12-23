@@ -49,3 +49,25 @@ public sealed class VerifyPaymentInputValidator : AbstractValidator<VerifyPaymen
         RuleFor(x => x.AttemptId).NotEmpty().WithErrorCode("REQUIRED");
     }
 }
+
+/// <summary>
+/// A payout account (PUT /provider/payout-account). Bank transfer only until the wallet choice is made (OD-03b);
+/// the account number is digits only, 6–20 long, until a per-bank list exists (KI-040).
+/// </summary>
+public sealed class PayoutAccountInputValidator : AbstractValidator<PayoutAccountInput>
+{
+    public PayoutAccountInputValidator()
+    {
+        RuleFor(x => x.Method).NotEmpty().WithErrorCode("REQUIRED")
+            .Must(m => string.Equals(m, "BankTransfer", StringComparison.OrdinalIgnoreCase))
+            .WithErrorCode("INVALID_VALUE").WithMessage("Only BankTransfer can be used for now.");
+        RuleFor(x => x.AccountHolderName).NotEmpty().WithErrorCode("REQUIRED")
+            .MaximumLength(150).WithErrorCode("TOO_LONG");
+        RuleFor(x => x.BankOrWalletName).NotEmpty().WithErrorCode("REQUIRED")
+            .MaximumLength(100).WithErrorCode("TOO_LONG");
+        RuleFor(x => x.BranchName).MaximumLength(100).WithErrorCode("TOO_LONG");
+        RuleFor(x => x.AccountNumber).NotEmpty().WithErrorCode("REQUIRED")
+            .Matches("^\\s*[0-9]{6,20}\\s*$").WithErrorCode("INVALID_FORMAT")
+            .WithMessage("Use the account number's digits only (6 to 20).");
+    }
+}

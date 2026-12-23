@@ -60,6 +60,7 @@ public static class DependencyInjection
 
         // The only payment company until the owner chooses eSewa or Khalti (OD-03b); it works only in Development.
         services.AddSingleton<Payments.TestPaymentGateway>();
+        services.AddSingleton<IAccountNumberProtector, Payments.AccountNumberProtector>();
         services.AddSingleton<IPaymentGateway>(provider => provider.GetRequiredService<Payments.TestPaymentGateway>());
 
         services.AddOptions<SmsOptions>().Bind(configuration.GetSection(SmsOptions.Section));
