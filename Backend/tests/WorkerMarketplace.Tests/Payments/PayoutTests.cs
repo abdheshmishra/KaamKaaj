@@ -125,6 +125,78 @@ public sealed class PayoutTests : IDisposable
         Assert.Equal("PartlyFailed", closed.GetProperty("status").GetString());
     }
 
+    /// <summary>
+    /// Phase 9 exit check (step 9.10, D-104): one worker's week — two online jobs and a cash job, a refund the platform
+    /// pays for, the payment company's report compared, then the week's payout. Nothing is left unexplained, nothing
+    /// is still owed and every journal in the books balances.
+    /// </summary>
+    [DatabaseFact]
+    public async Task A_full_week_of_cash_and_online_jobs_a_refund_reconciliation_and_a_payout_balances()
+    {
+        var admin = await TestAccounts.StaffAsync(_factory, "payments.view", "payouts.manage", "refunds.approve",
+            "payments.reconcile");
+        var gateway = _factory.Services.GetRequiredService<TestPaymentGateway>();
+        gateway.KnownSinceUtc = DateTime.MinValue;
+        var worker = await WorkerAsync();
+        var first = await OnlineJobAsync(worker, "09:00");
+        var second = await OnlineJobAsync(worker, "11:00");
+        var cash = await CashJobAsync(worker, "14:00");
+        await AccountAcceptedAsync(admin, worker);
+
+        // A refund of 100 on the second job, at the platform's cost: the worker keeps the full amount.
+        var secondPayment = await PaymentIdAsync(second);
+        Guid refund;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            refund = (await scope.ServiceProvider.GetRequiredService<RefundService>()
+                .RequestAsync(secondPayment, 100, FaultParty.Platform, null, "Exit check refund", default)).PublicId;
+        }
+
+        var refundEtag = (await _client.Get(admin, $"/api/v1/admin/refunds/{refund}")).Headers.ETag?.Tag;
+        var refunded = await Json(await _client.SendAsync(admin, HttpMethod.Post, $"/api/v1/admin/refunds/{refund}/approve",
+            new { reason = Reason }, idempotencyKey: true, ifMatch: refundEtag));
+        Assert.Equal("Processed", refunded.GetProperty("status").GetString());
+
+        // The company's report for today lists both online payments as made: no difference for either.
+        var today = Today();
+        var compared = await Json(await _client.Post(admin, "/api/v1/admin/payments/reconciliation/run",
+            new { date = Day(today) }));
+        Assert.True(compared.GetProperty("reportReceived").GetBoolean());
+        var ours = new[] { (await PaymentIdAsync(first)).ToString(), secondPayment.ToString() };
+        var differences = await Json(await _client.Get(admin,
+            $"/api/v1/admin/payments/reconciliation?date={Day(today)}&pageSize=100"));
+        Assert.DoesNotContain(differences.GetProperty("items").EnumerateArray(), i =>
+            i.TryGetProperty("paymentPublicId", out var p) && p.ValueKind == JsonValueKind.String
+            && ours.Contains(p.GetString()));
+
+        // Last week's payout: 2 × 540 for the online jobs, less the 60 commission owed on the cash job.
+        var (start, end) = LastWeek();
+        var created = await Json(await _client.Post(admin, Runs, new { periodStart = Day(start), periodEnd = Day(end) }));
+        var run = created.GetProperty("runPublicId").GetString()!;
+        var detail = await _client.Get(admin, $"{Runs}/{run}");
+        var detailBody = await Json(detail);
+        var line = LineOf(detailBody, worker);
+        Assert.Equal((1080m, 60m, 0m, 1020m), (line.GetProperty("grossPayable").GetDecimal(),
+            line.GetProperty("cashCommissionDeducted").GetDecimal(), line.GetProperty("refundRecoveryDeducted").GetDecimal(),
+            line.GetProperty("amount").GetDecimal()));
+        var total = detailBody.GetProperty("totalAmount").GetDecimal();
+        Assert.Equal(HttpStatusCode.OK, (await Approve(admin, run, total, detail.Headers.ETag?.Tag)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Transfer(admin, run, line.GetProperty("payoutPublicId").GetString()!,
+            await LineEtagAsync(admin, run, worker))).StatusCode);
+
+        var earnings = await Json(await _client.Get(worker.Account, "/api/v1/provider/earnings"));
+        Assert.Equal("IncludedInPayout", RowOf(earnings, first).GetProperty("payoutStatus").GetString());
+        Assert.Equal("IncludedInPayout", RowOf(earnings, second).GetProperty("payoutStatus").GetString());
+        Assert.Equal("Settled", RowOf(earnings, cash).GetProperty("payoutStatus").GetString());
+        Assert.Equal(0m, await BalanceAsync(ProviderPayable, worker.Provider.Id));
+        Assert.Equal(0m, await BalanceAsync(ProviderCashCommissionDue, worker.Provider.Id));
+        await AssertBalancedAsync(worker.Provider.Id);
+        using (var scope = _factory.Services.CreateScope())
+        {
+            Assert.Empty(await scope.ServiceProvider.GetRequiredService<LedgerCheck>().FindUnbalancedJournalsAsync(default));
+        }
+    }
+
     [DatabaseFact]
     public async Task Lines_are_held_for_disputes_and_account_review_and_released_by_acceptance()
     {
@@ -327,6 +399,12 @@ public sealed class PayoutTests : IDisposable
                 .GroupBy(e => e.JournalId).CountAsync(g => g.Sum(e => e.Debit) != g.Sum(e => e.Credit));
             Assert.Equal(0, unbalanced);
         });
+
+    private Task<Guid> PaymentIdAsync(string bookingId) =>
+        _factory.WithDbValueAsync(db => (from p in db.Set<Payment>()
+                                         join b in db.Set<Booking>() on p.BookingId equals b.Id
+                                         where b.PublicId == Guid.Parse(bookingId) && p.PaidAt != null
+                                         select p.PublicId).SingleAsync());
 
     private Task SetDisputeAsync(string bookingId, bool open) =>
         _factory.WithDbAsync(async db =>
