@@ -3,6 +3,7 @@ using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Application.Bookings.Contracts;
 using WorkerMarketplace.Application.Common;
 using WorkerMarketplace.Application.Companies;
+using WorkerMarketplace.Application.Payments;
 using WorkerMarketplace.Application.Providers;
 using WorkerMarketplace.Application.Quotes;
 using WorkerMarketplace.Core.Bookings;
@@ -30,7 +31,8 @@ public sealed class BookingCancellationService(
     BookingCodes codes,
     BookingHistory history,
     BookingLookups lookups,
-    JobRequestReopener reopener)
+    JobRequestReopener reopener,
+    BookingCharges charges)
 {
     public const string CustomerFreePolicy = "customer-before-travel-free";
     public const string CustomerVisitFeePolicy = "customer-after-travel-visit-fee";
@@ -100,6 +102,7 @@ public sealed class BookingCancellationService(
 
             history.Record(booking, fromStatus, BookingActions.Cancel, side.UserId,
                 AllowedActions.ActorRoleOf(side.Caller), now, reason.Id, note);
+            await charges.OnCancelledAsync(booking, attemptToken).ConfigureAwait(false);
             await db.SaveChangesOrFailIfChangedAsync(attemptToken).ConfigureAwait(false);
             await transaction.CommitIfStartedAsync(attemptToken).ConfigureAwait(false);
         }, ct).ConfigureAwait(false);

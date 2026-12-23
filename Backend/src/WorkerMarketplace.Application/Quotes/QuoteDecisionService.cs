@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WorkerMarketplace.Application.Abstractions;
-using WorkerMarketplace.Application.Bookings;
 using WorkerMarketplace.Application.Bookings.Contracts;
+using WorkerMarketplace.Application.Bookings;
 using WorkerMarketplace.Application.Common;
 using WorkerMarketplace.Application.Communication;
+using WorkerMarketplace.Application.Payments;
 using WorkerMarketplace.Application.Providers;
 using WorkerMarketplace.Application.Quotes.Contracts;
 using WorkerMarketplace.Core.Bookings;
@@ -30,7 +31,8 @@ public sealed class QuoteDecisionService(
     QuoteVersions versions,
     BookingHistory history,
     OutboxWriter outbox,
-    IOptions<QuoteOptions> options)
+    IOptions<QuoteOptions> options,
+    BookingCharges charges)
 {
     public const string EndJob = "end";
     public const string AskNewPrice = "ask-new-price";
@@ -159,6 +161,7 @@ public sealed class QuoteDecisionService(
         booking.CancellationFee = FeeAfterTurnedDownPrice(booking);
         booking.NewPriceDueAt = null;
         await lookups.EndAssignmentOnCancelAsync(booking.Id, now, ct).ConfigureAwait(false);
+        await charges.OnCancelledAsync(booking, ct).ConfigureAwait(false);
     }
 
     /// <summary>The fee due when a job ends over its price (amounts are still to be confirmed by the owner).</summary>

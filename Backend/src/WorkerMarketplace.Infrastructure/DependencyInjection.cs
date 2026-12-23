@@ -56,6 +56,7 @@ public static class DependencyInjection
         services.AddScoped<IBookingCalendar, BookingCalendar>();
         services.AddScoped<ICaseNumbers, CaseNumbers>();
         services.AddScoped<ILedgerAccounts, LedgerAccounts>();
+        services.AddScoped<IReceiptNumbers, ReceiptNumbers>();
 
         services.AddOptions<SmsOptions>().Bind(configuration.GetSection(SmsOptions.Section));
         services.AddSingleton<ISmsSender>(provider =>

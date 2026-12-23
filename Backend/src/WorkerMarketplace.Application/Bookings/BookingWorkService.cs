@@ -5,14 +5,17 @@ using WorkerMarketplace.Application.Common;
 using WorkerMarketplace.Application.Communication;
 using WorkerMarketplace.Application.Companies;
 using WorkerMarketplace.Application.Files;
+using WorkerMarketplace.Application.Payments.Contracts;
+using WorkerMarketplace.Application.Payments;
 using WorkerMarketplace.Application.Providers;
-using WorkerMarketplace.Application.Quotes;
 using WorkerMarketplace.Application.Quotes.Contracts;
+using WorkerMarketplace.Application.Quotes;
 using WorkerMarketplace.Core.Bookings;
 using WorkerMarketplace.Core.Catalog;
 using WorkerMarketplace.Core.Common;
 using WorkerMarketplace.Core.Files;
 using WorkerMarketplace.Core.Identity;
+using WorkerMarketplace.Core.Payments;
 using WorkerMarketplace.Core.Providers;
 using WorkerMarketplace.Core.Quotes;
 
@@ -35,7 +38,9 @@ public sealed class BookingWorkService(
     BookingLookups lookups,
     BookingQuoteLinks quotes,
     FileService files,
-    OutboxWriter outbox)
+    OutboxWriter outbox,
+    BookingCharges charges,
+    CashPayments cash)
 {
     public const int MaxWorkPhotos = 10;
 
@@ -159,13 +164,6 @@ public sealed class BookingWorkService(
                         .FirstOrDefaultAsync(ct).ConfigureAwait(false)
                     ?? throw AppException.NotFound();
 
-        // Cash is recorded by the worker with payments; until then there is no amount to confirm.
-        if (input.CashAmountConfirmed is not null)
-        {
-            throw FieldErrors.Invalid("cashAmountConfirmed", "NOT_ALLOWED",
-                "No cash amount has been recorded for this job.");
-        }
-
         var completed = await InTransactionAsync(found.Id, found.ProviderId, async (booking, now) =>
         {
             if (booking.Status != BookingStatus.WorkSubmitted)
@@ -174,10 +172,21 @@ public sealed class BookingWorkService(
                     AllowedActions.For(booking, BookingCaller.Customer, now));
             }
 
+            // The cash amount can be confirmed together with the job, once the worker has recorded it (C-18).
+            if (input.CashAmountConfirmed is not null && !await CashRecordedAsync(booking, ct).ConfigureAwait(false))
+            {
+                throw FieldErrors.Invalid("cashAmountConfirmed", "NOT_ALLOWED",
+                    "No cash amount has been recorded for this job.");
+            }
+
             await codes.InvalidateAsync(booking.Id, BookingCodePurpose.Completion, now, ct).ConfigureAwait(false);
             await CompleteAsync(booking, CompletionMethod.CustomerApp, now, ct).ConfigureAwait(false);
             history.Record(booking, BookingStatus.WorkSubmitted, BookingActions.ConfirmCompletion, customerId,
                 ActorRoles.Customer, now);
+            if (input.CashAmountConfirmed is { } confirmed)
+            {
+                await cash.ConfirmAsync(booking, PaymentPurpose.BookingPayment, confirmed, now, ct).ConfigureAwait(false);
+            }
         }, ct).ConfigureAwait(false);
 
         return new BookingSummary(completed.PublicId, completed.BookingNumber, completed.BookingType, completed.Status,
@@ -306,6 +315,31 @@ public sealed class BookingWorkService(
 
         return new ExtraWorkFlagCreated(flag!.PublicId, booking.PublicId, flag.CreatedAt, Resolved: false);
     }
+
+    /// <summary>
+    /// POST /bookings/{id}/cash/record: the person doing the job records the cash received — for the job from hand-in,
+    /// or a cancellation fee on a cancelled booking (FR-PAY-002, FR-PAY-016).
+    /// </summary>
+    public async Task<CashRecorded> RecordCashAsync(Guid bookingId, CashAmountInput input, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var job = await MyJobAsync(bookingId, ct).ConfigureAwait(false);
+        var userId = currentUser.RequireUserId();
+        Payment? item = null;
+        await InTransactionAsync(job.BookingId, job.ProviderId, async (booking, now) =>
+        {
+            item = await cash.RecordAsync(booking, Enum.Parse<PaymentPurpose>(input.Purpose!), input.Amount!.Value,
+                userId, now, ct).ConfigureAwait(false);
+        }, ct).ConfigureAwait(false);
+        return new CashRecorded(item!.PublicId, item.Purpose, item.Status, item.Amount, item.CashRecordedAmount!.Value,
+            item.CashRecordedAmount != item.Amount,
+            item.Status == PaymentStatus.Pending && item.CustomerConfirmedAmount is null);
+    }
+
+    private async Task<bool> CashRecordedAsync(Booking booking, CancellationToken ct) =>
+        await db.Set<Payment>().AnyAsync(p => p.BookingId == booking.Id && p.Purpose == PaymentPurpose.BookingPayment
+                                              && p.Status == PaymentStatus.Pending && p.Method == PaymentMethod.Cash
+                                              && p.CashRecordedAmount != null, ct).ConfigureAwait(false);
 
     /// <summary>The action must be the job's next step right now, or the answer says where the booking is.</summary>
     private static void EnsureNextStep(Booking booking, string action, BookingCaller caller, DateTime now)
@@ -436,6 +470,9 @@ public sealed class BookingWorkService(
 
         var provider = await db.Set<Provider>().FirstAsync(p => p.Id == booking.ProviderId, ct).ConfigureAwait(false);
         provider.CompletedJobCount++;
+
+        // What the customer owes now becomes due (D-104 step 9.2).
+        await charges.OnCompletedAsync(booking, ct).ConfigureAwait(false);
     }
 
     private async Task<BookingSummary> SummaryAsync(Booking booking, BookingCaller caller, CancellationToken ct)
