@@ -1455,3 +1455,40 @@ maps" hands the pin to the phone's own maps app through a link — no map librar
 (KI-034); a production map tile provider before launch.
 
 Why: ROADMAP Phase 8; FR-NOT-001…006, FR-COMM-001…004, FR-CUS-002, D-020.
+
+### D-096 | 2026-12-23 | ACCEPTED (owner handed approval to Claude, as D-068) — Step 8.1: the notification engine
+**Table (migration 019).** `com.Notifications` as designed (SCHEMA_TABLES §8) plus three columns: `Side`
+(Customer / Provider — the app that shows the entry and gets its push; one person can be both a customer and a worker),
+`OutboxMessageId` (with `UserId` unique, so a retried event can never add a second entry) and `DeliveredAt` (the push
+step is done). The 311 events saved before this step are closed as `Sent` with a note instead of being sent weeks late.
+**Outbox worker.** A background worker (every 5 s; off in tests) claims due events one at a time (a conditional
+update, so two servers never take the same event; a claim left by a crash is taken again after 2 minutes). For each:
+write its notifications if they aren't there yet, push each one not yet delivered, mark the event `Sent`. Any error
+leaves the event `Failed` with waits of 30 s, 1 min, 2 min … up to an hour; after 8 tries it is `Dead` and logged as
+an error. The business change was saved long before, so a retry never repeats it (FR-NOT-003). Push errors for single
+phone addresses are logged, not retried (they won't get better).
+**Who hears what.** One catalogue (`Application/Notifications/NotificationCatalog.cs`) maps every saved event to its
+audience, English and Nepali texts and screen (API §10). The person who caused an event is never told about it.
+"Provider side" means the individual worker, or a company's active admins plus the member who has the job; new
+requests, expiries, the "choose a worker" reminder and extra-work notes go to the worker or the admins only. People
+are worked out when the event is sent, not when it happened (normally seconds apart). Texts use only the other
+person's first name (or the company name), the service and a case number — lock-screen safe (DESIGN_SYSTEM §5.5) —
+in the person's language when the entry is written; later language changes don't rewrite old entries (FR-NOT-004).
+Staff-only case notes tell nobody; a dispute is announced once (`booking.disputed`), not again as a case.
+**Event names.** Booking history now names assign / reassign `booking.member-assigned` (customer: "worker chosen";
+new member: `booking.assigned-to-you`; old member: `booking.reassigned-away`), the inspection start
+`booking.inspecting`, and the system cancellations `booking.cancelled`. The status marks of price steps and problem
+reports keep their action names and make no notification (their own events carry the news). `booking.assignment-overdue`
+keeps its saved name (the reminder timer looks it up) and appears as `assignment.overdue`.
+**Bug found and fixed.** Moving a company job to another member a second time crashed (500): both moves saved the same
+event key. Each assignment now has its own key.
+**Endpoints.** `GET /notifications` (newest first, cursor pages, `unreadOnly`, unread count), `POST
+/notifications/{id}/read` (first read time kept; someone else's → 404), `POST /notifications/read-all` (optionally
+up to one entry, so ones arriving meanwhile stay unread). Added: `?side=customer|provider`; without it the customer app
+sees customer entries, the provider app provider entries, and the website both. `deepLink` is the website path; the
+push carries the app link (`workermarketplace://booking/…`, `workermarketplace-provider://work/job/…`) and goes only
+to phones of that side's app.
+**Not in this step.** Live updates (`NotificationCreated` etc.) come with the hub in 8.2; SMS in 8.6; chat
+notifications in 8.5. Marketing notifications don't exist yet, so there is nothing to turn off (FR-NOT-005).
+
+Why: D-095 step 8.1; FR-NOT-001…004.

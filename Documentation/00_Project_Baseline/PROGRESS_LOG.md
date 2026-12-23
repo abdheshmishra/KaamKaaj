@@ -4,6 +4,49 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (60)
+Phase / milestone: Phase 8 — step 8.1 notification engine
+Status: DONE (step 8.1 — D-096)
+
+### Completed
+- Migration 019 `com.Notifications` (`Database/Scripts/019_Notifications.sql`, applied to dev; old events closed).
+- `Application/Notifications`: catalogue (32 saved event kinds → audience, English / Nepali texts, screen), planner
+  (recipients, language, lock-screen safe texts, never the person who did it), outbox processor (claim, write once,
+  push once per entry, retries with growing waits, Dead after 8), notification list service; `API/Notifications`:
+  `OutboxWorker` (every 5 s) and `NotificationsController` (`GET /notifications`, `…/{id}/read`, `…/read-all`).
+- Push goes only to the phones of the side's app (`DeviceTokenService.SendToUserAsync` takes the app).
+- Booking event names: assign / reassign → `booking.member-assigned`, inspection → `booking.inspecting`, system
+  cancellations → `booking.cancelled`.
+- Bug fixed: a second "move this job to another member" on the same booking crashed (same event key twice).
+- Docs: SCHEMA_TABLES (`Side`, `OutboxMessageId`, `DeliveredAt`), API §10 (`side`), scripts README.
+
+### Evidence
+- `dotnet build` → 0 warnings, 0 errors.
+- `sqlcmd -I -i 019_Notifications.sql` → "(311 rows affected)"; run again → nothing changed (idempotent); tables in
+  `com`: Notifications, OutboxMessages; outbox → Sent 311; last migration `20261223013835_Notifications`. (First try
+  without `-I`: "CREATE INDEX failed because … QUOTED_IDENTIFIER" — the script rolled back; README now says `-I`.)
+- Backend tests (API stopped, `WM_TEST_DB` = dev database, each test rolled back): new tests first → 16 passed,
+  1 failed twice, both real problems: two job moves in the same instant got the same key (500) → each assignment now
+  has a unique key; a member who got a job later also got its old "new request" → requests and expiries go to the
+  worker or admins only. Then `dotnet test --filter Notification` → **17 passed**; full `dotnet test` → **385 passed,
+  0 failed** (17 new: customer told in the customer app only, worker who accepted not told, push link and no personal
+  data; Nepali text kept after a language change, no surname / phone / street; failed push retried after 30 s with
+  one entry and one push; given up after 8 tries and logged; assign + two moves tell the customer and both members;
+  read keeps the first time, someone else's → 404, read-all up to an entry, paging; customer / provider side; texts in
+  both languages with only safe placeholders; website paths → app links).
+- Real API (`api` preview server, worker on): the customer (+9779800000151) cancelled WM-12333 → within 8 s the event
+  was `Sent` and Maya (+9779800000103) had "Job cancelled — The Tap repair (sample) job for Test was cancelled."
+  (Provider side, link `/work/jobs/…`, delivered); the customer got nothing. As Maya on the provider app: `GET
+  /notifications` → that entry, `createdAtUtc` 01:51:40Z (07:36 Nepal time), unread 1; read → 204; the customer
+  marking it → 404; unread → 0.
+
+### Not done / notes
+- No live updates yet (8.2), no notification screens yet (8.3 website, 8.4 apps), no chat or SMS notifications yet.
+- Test data left: WM-12333 now cancelled by the customer; Maya has one read notification.
+- Next: step 8.2 live updates (SignalR hub).
+
+---
+
 ## Session 2026-12-23 (59)
 Phase / milestone: Phase 8 — start: step plan
 Status: DONE (plan D-095); step 8.1 next
