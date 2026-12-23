@@ -134,6 +134,46 @@ public sealed class NotificationTests : IDisposable
     }
 
     [DatabaseFact]
+    public async Task Someone_offline_finds_the_notifications_when_they_sign_in_later()
+    {
+        // Phase 8 exit check (D-095): the worker has no phone registered for push and no screen open, so nothing
+        // reaches them when it happens; later they sign in on a new phone and everything is waiting.
+        var world = await BookingTestWorld.CreateAsync(_factory);
+        var customer = await world.CustomerAsync();
+        var worker = await world.WorkerAsync();
+        var bookingId = await _client.BookAsync(customer, world.Request(customer, worker, await world.TomorrowAsync()));
+        var cancelled = await _client.Post(customer.Account, Booking(bookingId) + "/cancel",
+            new { reasonCode = "changed-my-mind", expectedFee = 0 });
+        Assert.Equal(HttpStatusCode.OK, cancelled.StatusCode);
+        await ProcessAsync();
+        Assert.Empty(_factory.Push.Sent); // nobody to push to
+
+        await ProcessAsync(); // later rounds add nothing
+        var phone = await _factory.WithDbValueAsync(db => db.Set<User>().AsNoTracking()
+            .Where(u => u.Id == worker.Account.UserId).Select(u => u.PhoneNumber!).SingleAsync());
+        var sent = await _client.PostAsJsonAsync("/api/v1/auth/send-otp", new { purpose = "Login", phone = phone[4..] });
+        Assert.Equal(HttpStatusCode.Accepted, sent.StatusCode);
+        var signedIn = await _client.PostAsJsonAsync("/api/v1/auth/verify-otp", new
+        {
+            purpose = "Login", phone = phone[4..], code = _factory.Sms.LastCodeFor(phone[4..]), app = "ProviderApp",
+            deviceName = "New phone", platform = "android",
+        });
+        Assert.Equal(HttpStatusCode.OK, signedIn.StatusCode);
+        var token = (await Json(signedIn)).GetProperty("accessToken").GetString();
+
+        using var list = new HttpRequestMessage(HttpMethod.Get, Url);
+        list.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+        var listed = await _client.SendAsync(list);
+        Assert.True(listed.IsSuccessStatusCode, await listed.Content.ReadAsStringAsync());
+        var page = await Json(listed);
+        var types = page.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("type").GetString()).ToList();
+        Assert.Equal(["booking.cancelled", "booking.requested"], types); // newest first, each once
+        Assert.Equal(2, page.GetProperty("unreadCount").GetInt32());
+        Assert.All(page.GetProperty("items").EnumerateArray(),
+            i => Assert.Equal(bookingId, i.GetProperty("bookingId").GetString()));
+    }
+
+    [DatabaseFact]
     public async Task An_event_that_keeps_failing_is_given_up_after_the_last_try()
     {
         var world = await BookingTestWorld.CreateAsync(_factory);

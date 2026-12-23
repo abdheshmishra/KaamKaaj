@@ -21,6 +21,7 @@ public sealed class SmsAlertTests : IDisposable
     private readonly AuthApiFactory _factory;
     private readonly HttpClient _client;
     private long _firstId = -1;
+    private long _firstUserId = -1;
 
     public SmsAlertTests()
     {
@@ -135,6 +136,7 @@ public sealed class SmsAlertTests : IDisposable
         var customer = await world.CustomerAsync();
         var worker = await world.WorkerAsync();
         var workerPhone = await PhoneAsync(worker.Account.UserId);
+        var customerPhone = await PhoneAsync(customer.Account.UserId);
         var bookingId = await _client.BookAsync(customer, world.Request(customer, worker, await world.TomorrowAsync()));
         await _client.Post(worker.Account, Booking(bookingId) + "/accept", new { });
 
@@ -144,7 +146,7 @@ public sealed class SmsAlertTests : IDisposable
         await ProcessAsync();
         var skipped = Assert.Single(await SmsRowsAsync());
         Assert.Equal(OutboxStatus.Sent, skipped.Status);
-        Assert.DoesNotContain(_factory.Sms.All, m => m.Message.StartsWith("Worker Marketplace:", StringComparison.Ordinal));
+        Assert.Empty(AlertsTo(customerPhone));
 
         await HandInAsync(customer, worker, bookingId);
         var report = await _client.Post(customer.Account, Booking(bookingId) + "/report-problem",
@@ -211,16 +213,25 @@ public sealed class SmsAlertTests : IDisposable
         _factory.WithDbValueAsync(db => db.Set<User>().AsNoTracking().Where(u => u.Id == userId)
             .Select(u => u.PhoneNumber!).SingleAsync());
 
-    /// <summary>SMS rows made during this test (the dev database may hold older ones).</summary>
+    /// <summary>
+    /// SMS rows made during this test for the people this test made. The dev database may hold older rows, and an
+    /// event the real server has not sent yet is handled by the test's worker round too, so both are left out.
+    /// </summary>
     private async Task<List<OutboxMessage>> SmsRowsAsync()
     {
-        var after = _firstId;
-        return await _factory.WithDbValueAsync(db => db.Set<OutboxMessage>().AsNoTracking()
+        var (after, newUsers) = (_firstId, _firstUserId);
+        var rows = await _factory.WithDbValueAsync(db => db.Set<OutboxMessage>().AsNoTracking()
             .Where(m => m.Channel == OutboxChannel.Sms && m.Id > after).OrderBy(m => m.Id).ToListAsync());
+        var ours = await _factory.WithDbValueAsync(db => db.Set<Notification>().AsNoTracking()
+            .Where(n => n.UserId > newUsers).Select(n => n.PublicId).ToListAsync());
+        return [.. rows.Where(r => ours.Any(id => r.PayloadJson.Contains(id.ToString(), StringComparison.OrdinalIgnoreCase)))];
     }
 
-    private async Task StartAsync() =>
+    private async Task StartAsync()
+    {
         _firstId = await _factory.WithDbValueAsync(db => db.Set<OutboxMessage>().MaxAsync(m => (long?)m.Id)) ?? 0;
+        _firstUserId = await _factory.WithDbValueAsync(db => db.Set<User>().MaxAsync(u => (long?)u.Id)) ?? 0;
+    }
 
     private async Task<int> ProcessAsync()
     {
