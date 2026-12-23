@@ -67,6 +67,8 @@ export function QuoteRequestFormPage() {
   const { i18n } = useTranslation()
   const { serviceId = '' } = useParams()
   const service = useQuery({ queryKey: ['service', serviceId, i18n.language], queryFn: () => catalogApi.service(serviceId) })
+  // Start loading the saved addresses at the same time, so the form needs one wait instead of two in a row.
+  useQuery({ queryKey: addressesKey, queryFn: accountApi.addresses })
   if (service.isPending) return <LoadingState />
   if (service.isError) return <ErrorState error={service.error} onRetry={() => void service.refetch()} />
   return <QuoteRequestForm service={service.data} />
