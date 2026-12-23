@@ -1996,3 +1996,35 @@ Decision:
   for the Nepal-day edges, so on a PC not set to Nepal time jobs finished late in the evening fell out of the day.
   They now use `NepalCalendar.StartOfDayUtc`; a test finishes a job at 23:30 and 00:30 Nepal time.
 - New error message for `PAYMENT_VERIFICATION_PENDING` ("we're still checking an online payment you started").
+
+## D-113 — Phase 9 exit check passed with the test payment company; real eSewa / Khalti (step 9.9) waits for the owner
+Date: 2026-12-23. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- Phase 9 is DONE for everything that does not need a real payment company. Step 9.9 (the eSewa or Khalti adapter)
+  is put off until the owner has a merchant / sandbox account and API keys (OD-03b stays open; the owner said on
+  2026-12-23 there are no eSewa / Khalti keys yet). Until then online payments use the Development-only test gateway.
+  Step 9.9 then only adds an adapter behind the existing gateway interface and repeats the online checks against the
+  company's sandbox; the ledger, cash, refunds, payouts and reconciliation do not change.
+- The legal-review gate stays open for the owner: no real money is taken before it (KI-038).
+- Exit check (D-104 step 9.10), with evidence in PROGRESS_LOG session 76:
+  - Duplicates: existing server tests show repeated signed callbacks, repeated verify calls and repeated or
+    wrong-time cash steps write to the books once; "paid" only after the payment company's own check.
+  - A full week in one server test: two online jobs and one cash job for one worker, a Platform-fault refund of
+    Rs. 100, reconciliation for the day with no difference on our payments, last week's payout run (Rs. 1,080 earned,
+    Rs. 60 refund share, Rs. 1,020 paid) approved and transferred, cash commission settled; provider balances end at
+    0 and every journal balances.
+  - Browser tests (Playwright, `e2e/payments.spec.ts`): pay online → receipt; worker records cash → customer
+    confirms the amount → earnings and payout details. Phone app flows (Maestro, `maestro/payments.sh`): pay online,
+    record cash, confirm cash, earnings, then the server confirms both jobs are Paid.
+- Fixed during the check:
+  - Apps: after confirming cash (customer) or recording cash (worker) from a link or notification, "back" could land
+    on an unrelated screen (another booking's receipt). Both now return to that booking's page (`router.dismissTo`).
+  - Website: leaving a page while its map was still zooming threw an error (map zoom animation turned off).
+  - Website: on 360 px phones the provider header (name with the Provider badge, bell, language) was 26 px too wide;
+    the header items sit closer together on phones.
+  - Website: the "get quotes" form loads the service and the saved addresses at the same time (was one after the
+    other).
+  - Test scripts: the worker screen sweep waits for the job list itself instead of a quiet network, and covers the
+    new Earnings and Payout details pages; the slowed-down loading check allows 20 seconds for pages with chained calls.
+

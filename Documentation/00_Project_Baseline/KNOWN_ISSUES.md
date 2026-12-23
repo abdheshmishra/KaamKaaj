@@ -4,14 +4,22 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-045 | 2026-12-23 | Medium — Real online payments not built yet (step 9.9 deferred, D-113)
+- The owner has no eSewa / Khalti merchant or sandbox account yet (OD-03b). Online payments work only with the
+  Development test gateway; a real adapter is step 9.9. Nothing else in Phase 9 changes when it comes.
+- Legal review before any real money is still open (KI-038).
+- Test data left in the dev database by the exit check: bookings WM-15142…WM-15147 (Maestro) and the Playwright
+  bookings, plus WM-14988 / WM-14989 with an online payment still waiting. Harmless in development.
+- The server keeps the booking-request limit (10 per person per hour) in memory: running the full Playwright suite
+  twice in an hour hits it (429 RATE_LIMITED on POST /bookings); restart the local API between runs.
+
 ### KI-044 | 2026-12-23 | Low — Payment screens: what step 9.8 leaves for later (D-112)
 - eSewa-style payment pages (posted form) can't be opened from the apps yet; the app tells the customer to use the
   website. Comes with the real adapter in step 9.9 (OD-03b).
 - The app shares the receipt as text only; no PDF in the apps.
 - Online payments stay blocked for 15 minutes (`Payments:CheckoutMinutes`) after a started payment that was not
   finished; the customer sees "still checking … try again in a few minutes" or can pay in cash.
-- Playwright and full Maestro runs for pay / cash / earnings are part of the 9.10 exit check; 9.8 was checked by
-  hand in the browser and with one new Maestro flow (`maestro/customer-pay.yaml`).
+- (Done in the 9.10 exit check, D-113: Playwright `e2e/payments.spec.ts` and Maestro `maestro/payments.sh`.)
 
 ### KI-043 | 2026-12-23 | Low — Reconciliation: what step 9.7 leaves for later (D-111)
 - The real report format waits for OD-03b (eSewa or Khalti); only the test company's report exists.

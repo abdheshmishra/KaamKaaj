@@ -4,7 +4,44 @@ Newest session first. Use the template at the bottom.
 
 ---
 
-## Session 2026-12-23 (75)
+## Session 2026-12-23 (76)
+Phase / milestone: Phase 9 — step 9.10 exit check
+Status: DONE (D-113). Step 9.9 (real eSewa / Khalti) DEFERRED: the owner has no API keys yet (OD-03b).
+
+### Completed
+- Server: new test `A_full_week_of_cash_and_online_jobs_a_refund_reconciliation_and_a_payout_balances`.
+- Website: `e2e/payments.spec.ts` (pay online → receipt; record cash → confirm amount → earnings / payout details);
+  `bookWith` can book online jobs; worker screen sweep covers Earnings and Payout details.
+- Apps: Maestro `payments-setup.mjs` (books one online and one cash job through the API and hands the work in),
+  `provider-cash.yaml`, `customer-cash.yaml`, `provider-earnings.yaml`, `payments.sh` (runs all, then asks the
+  server whether both are Paid); README section.
+- Fixes: app "back" after confirming / recording cash (`dismissTo`, 2 new tests that fail on the old code); website map
+  zoom error on leaving a page; provider header 26 px too wide on 360 px phones; quote form loads its two lists at once;
+  screen sweep waits for the job list instead of a quiet network.
+
+### Evidence
+- Backend: `dotnet build -v q` → 0 warnings, 0 errors; with `WM_TEST_DB`: `dotnet test --no-build` → **442 passed**
+  (1 m 55 s). Duplicate / verification rules: `Paid_only_after_the_gateways_own_check_and_written_to_the_books_once`,
+  `Signed_callbacks_mark_it_paid_once_however_often_they_arrive`,
+  `A_success_word_from_the_browser_means_nothing_when_the_gateway_says_it_failed`,
+  `Cash_steps_are_refused_at_the_wrong_time_twice_or_by_the_wrong_person` (all in the 442).
+- Website: `npx tsc -b` clean, `npx tsc --noEmit -p tsconfig.e2e.json` clean, `npx oxlint src e2e` exit 0,
+  `npx vitest run` → **208 passed**, `npm run build` OK.
+- Playwright: first full `npx playwright test` → 23 passed, 8 failed (2 × 429 booking limit from earlier runs that day;
+  5 × worker screen sweep timing out on "network quiet"; company header 26 px too wide on phones; 1 loading check).
+  After the fixes: `provider-screens` worker → 8 passed; full `npx playwright test` → **30 passed, 1 failed**
+  (quote form loading check: 16 s of chained slowed calls on a busy PC); after that fix `auth.setup + states.spec` →
+  **8 passed**. Payment tests in the full run: "pays online and gets a receipt" ok (8.9 s), "records cash … earnings"
+  ok (10.6 s).
+- Apps: `npx tsc --noEmit` clean, `npx oxlint src` exit 0, `npx jest` → **140 passed** (19 suites).
+- Emulator: `bash maestro/payments.sh` → exit 0: online WM-15146 paid in the test gateway with a receipt, cash WM-15147
+  recorded Rs. 800 and confirmed (cash 800 / 800), earnings show both, payout details show cash commission owed; the
+  server reports "Online Paid" and "Cash Paid".
+
+### Not done / notes
+- Step 9.9 waits for the owner's eSewa / Khalti account (KI-045, OD-03b). Legal review before real money (KI-038).
+- The temporary higher sign-in-code limits used for the long local run were removed from `.claude/launch.json`.
+
 Phase / milestone: Phase 9 — step 9.8 payment screens (website and both apps)
 Status: DONE (D-112)
 

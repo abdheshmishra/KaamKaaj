@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-23 (Phase 8 DONE, exit D-103; Phase 9 — payments, ledger and reconciliation — IN PROGRESS, plan D-104; steps 9.1–9.8 DONE (D-105…D-112), step 9.9 waits for OD-03b, step 9.10 next)
+Last updated: 2026-12-23 (Phase 9 DONE with the test payment company, exit D-113; step 9.9 — real eSewa / Khalti — deferred until the owner has API keys (OD-03b); Phase 10 — admin, trust and support — next, needs a step plan)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -187,7 +187,7 @@ Full truth: `PROJECT_CONTEXT.md`.
     live accept / travel, chat both ways with "Seen", stranger refused); Maestro on the emulator (chat both ways,
     notification list, pin refused then allowed). Fixed: the keyboard covered the bottom of app screens (`Screen`
     now uses `KeyboardAvoidingView`). Small leftovers: KI-037 (session 67).
-- Phase 9 — Payments, ledger and reconciliation: **IN PROGRESS** (started 2026-12-23; step plan D-104, steps 9.1–9.10:
+- Phase 9 — Payments, ledger and reconciliation: **DONE** 2026-12-23 except step 9.9 (exit check D-113; step plan D-104, steps 9.1–9.10:
   money tables and ledger, what is owed and cash, online flow with a test gateway, provider money, refunds and
   mismatches, weekly payouts, reconciliation, website and apps, real eSewa / Khalti once chosen (OD-03b), exit check).
   No real money before the legal review (KI-038).
@@ -210,6 +210,12 @@ Full truth: `PROJECT_CONTEXT.md`.
   - Step 9.8 DONE (D-112): payment screens on the website and both apps (pay, receipt, cash confirmation, record
     cash, earnings, payouts, payout account); server time-zone fix for Nepal-day edges; 441 / 208 / 139 tests
     (session 75).
+  - Step 9.9 DEFERRED (D-113): real eSewa / Khalti adapter waits for the owner's merchant / sandbox account and API
+    keys (OD-03b, KI-045). It plugs in behind the existing gateway interface; nothing else changes.
+  - Step 9.10 DONE (D-113): exit check — repeats write once, paid only after the check, a full week (cash, online,
+    refund, reconciliation, payout run) balances; Playwright `e2e/payments.spec.ts`; Maestro `maestro/payments.sh`.
+    Fixed: app "back" after cash steps, map zoom error, provider header on 360 px phones, quote form loading. 442 / 208
+    / 140 tests, Playwright 31 (session 76).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -253,14 +259,16 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 9.9 (real eSewa / Khalti adapter) waits for the owner's choice and sandbox keys (OD-03b); if not chosen,
-   go to step 9.10 exit check (D-104): duplicate callbacks / verify / cash record don't double the ledger, a full week
-   (cash + online, a refund, a payout run, reconciliation, every journal balanced), Playwright (pay, receipt,
-   earnings) and Maestro (pay — `maestro/customer-pay.yaml` needs BOOKING_ID of an online job with work handed in
-   —, cash, earnings). On the emulator, Chrome shows a first-run screen: `adb shell am set-debug-app --persistent
-   com.android.chrome` + a `/data/local/tmp/chrome-command-line` with `--disable-fre --no-first-run` skips it
-   (undo after). Dev sign-in codes are limited per number, IP and device per hour; for a long local check the API
-   can be started with `Otp__MaxPerPhonePerHour` raised (local only, never committed).
+1. Phase 10 — Admin, trust and support (ROADMAP): write the step plan as a new decision (admin dashboard and
+   role-scoped admin, KYC queue with reasons, complaints / evidence / disputes / refunds — KI-022 cases nobody can read
+   yet —, fraud flags and restrictions, audit search, operational and financial reports; exit: sensitive actions
+   protected and audited, support sees only what it may, disputes and adjustments traceable, dashboard reconciles),
+   then wait for "start". Step 9.9 is done later, when the owner has eSewa / Khalti sandbox keys (OD-03b): add the
+   adapter, repeat `e2e/payments.spec.ts` and `maestro/payments.sh` against the sandbox. Payment checks: `bash
+   maestro/payments.sh` (emulator, both code servers, API running) and `npx playwright test e2e/payments.spec.ts`.
+   The server allows 10 booking requests per person per hour (kept in memory): restart the `api` preview between full
+   Playwright runs. Dev sign-in codes are limited per number, IP and device per hour; for a long local check start the
+   API with `Otp__MaxPerPhonePerHour` raised in `.claude/launch.json` (local only, never committed, remove after).
    Python is not installed here. Both emulator builds now include `expo-location`; `bash maestro/run.sh`
    runs all app flows (7.7 + 8.8, about 25 minutes, run it alone). SMS alerts (8.6) land in `%TEMP%\WorkerMarketplace\dev-sms.txt` next to the codes. Live layers: when adding
    a hub event, add it to `eventNames` in `src/realtime/hub.ts` (web and mobile) as well as `events.ts` — the fake
@@ -287,4 +295,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 9: step 9.9 if the owner has chosen eSewa or Khalti (OD-03b), otherwise the 9.10 exit check (D-104)."
+then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise write the Phase 10 step plan."

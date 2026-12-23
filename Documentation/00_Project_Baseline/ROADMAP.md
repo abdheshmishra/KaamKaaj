@@ -24,7 +24,7 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 | 6 | Worker web and company portal | M07 | Phase 9 | DONE |
 | 7 | Mobile applications | M08 | Phase 10 | DONE (Android; iPhone waits for accounts, KI-034) |
 | 8 | Real-time, maps and notifications | M09 | Phase 11 | DONE |
-| 9 | Payments, ledger and reconciliation | M10 | Phase 12 | IN PROGRESS |
+| 9 | Payments, ledger and reconciliation | M10 | Phase 12 | DONE (test payment company; real eSewa / Khalti waits for OD-03b) |
 | 10 | Admin, trust and support | M11 | Phase 13 | NOT STARTED |
 | 11 | QA, security and pilot launch | M12 | Phase 14 | NOT STARTED |
 
@@ -235,10 +235,10 @@ Original checklist:
 Exit: authorized real-time events · offline users see durable notifications · retries without duplicate actions · location scoped/consented/time-limited.
 - [x] Exit met — 2026-12-23, D-103 (two browsers live + chat + stranger refused; offline sign-in finds notifications; failed push retried once; pin asked on tap, refusal respected, shown to workers only in the contact window). Real push and SMS gateway wait for the owner's accounts (KI-034, OD-15).
 
-## Phase 9 — Payments, ledger and reconciliation  (2–4 weeks) — IN PROGRESS
-Status: IN PROGRESS (started 2026-12-23). Step plan: D-104. Online payments use a test gateway until the owner chooses eSewa or Khalti (OD-03b); real money waits for the legal review (KI-038).
+## Phase 9 — Payments, ledger and reconciliation  (2–4 weeks) — DONE (except 9.9)
+Status: DONE 2026-12-23 (D-113), except step 9.9, which waits for the owner's eSewa / Khalti account (OD-03b). Started 2026-12-23. Step plan: D-104. Online payments use a test gateway until the owner chooses eSewa or Khalti (OD-03b); real money waits for the legal review (KI-038).
 - [x] 9.1 Money tables and ledger (D-105). - [x] 9.2 What is owed, and cash (D-106). - [x] 9.3 Online payment flow (D-107). - [x] 9.4 Provider and company money (D-108).
-- [x] 9.5 Refunds and mismatches (admin API) (D-109). - [x] 9.6 Weekly payouts (D-110). - [x] 9.7 Reconciliation (D-111). - [x] 9.8 Website and apps (D-112). - [ ] 9.9 Real payment company (OD-03b). - [ ] 9.10 Exit check.
+- [x] 9.5 Refunds and mismatches (admin API) (D-109). - [x] 9.6 Weekly payouts (D-110). - [x] 9.7 Reconciliation (D-111). - [x] 9.8 Website and apps (D-112). - [ ] 9.9 Real payment company — DEFERRED until the owner has eSewa / Khalti API keys (OD-03b, D-113). - [x] 9.10 Exit check (D-113).
 
 Original checklist:
 - [ ] Payment/ledger/commission/refund/payout rules. - [ ] Cash collection + customer confirmation.
@@ -246,6 +246,7 @@ Original checklist:
 - [ ] Idempotency, reconciliation, refunds, audit reports.
 
 Exit: duplicate callbacks don't duplicate ledger · success based on provider verification · cash/online reconcile · legal review before any fund-holding.
+- [x] Exit met with the test payment company — 2026-12-23, D-113 (repeats write once; paid only after the check; a full week with cash, online, a refund, reconciliation and a payout run balances; Playwright and Maestro pay / cash / earnings). Still open for the owner: real eSewa / Khalti (OD-03b, step 9.9) and the legal review before any real money (KI-038).
 
 ## Phase 10 — Admin, trust and support  (2–3 weeks)
 - [ ] Admin dashboard, role-scoped admin. - [ ] KYC queue with reasons.
