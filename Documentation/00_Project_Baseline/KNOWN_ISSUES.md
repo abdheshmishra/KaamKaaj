@@ -4,6 +4,13 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-043 | 2026-12-23 | Low — Reconciliation: what step 9.7 leaves for later (D-111)
+- The real report format waits for OD-03b (eSewa or Khalti); only the test company's report exists.
+- A correction changes only the ledger, not the item's amount or the commission row; an online item paid with the
+  wrong amount stays unpaid until staff decide (there is no "accept online amount" resolution in the design).
+- Refunds in the company's report are not compared yet (only completed payments).
+- `GET /admin/ledger` and the AD-01 dashboard card wait for the Phase 10 admin screens.
+
 ### KI-042 | 2026-12-23 | Low — Payouts: what step 9.6 leaves for later (D-110)
 - Providers are not yet told about payouts, failures or account decisions: notifications are booking-based; they come
   with the Phase 10 notification work. Audit rows are written now.
@@ -17,7 +24,7 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 - Refund requests are created only by code until the dispute resolution screen (Phase 10) calls `RequestAsync`.
 - Refund recovery shows as "PendingRecovery" until payouts (step 9.6) deduct it; `recoveredSoFar` is 0 until then.
   (Step 9.6: payouts now deduct it.)
-- The reconciliation list, `CorrectWithReversal` and If-Match on resolving come with step 9.7.
+- The reconciliation list, `CorrectWithReversal` and If-Match on resolving come with step 9.7. (Done in step 9.7.)
 - Refund list filters for route / recovery / dates and `GET /admin/ledger` are not built yet (Phase 10 screens).
 
 ### KI-040 | 2026-12-23 | Low — Provider money: what step 9.4 leaves for later (D-108)

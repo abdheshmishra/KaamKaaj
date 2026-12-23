@@ -4,6 +4,33 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-23 (74)
+Phase / milestone: Phase 9 — step 9.7 reconciliation (server)
+Status: DONE (D-111)
+
+### Completed
+- `IPaymentGateway.ReportAsync`; the test company gives a daily report (with test switches).
+- `ReconciliationService` (compare a day, to-do days, list) and `ReconciliationWorker` (every 6 hours, last 7 days).
+- `GET /admin/payments/reconciliation`, `POST /admin/payments/reconciliation/run`; resolving needs If-Match and
+  supports `CorrectWithReversal` (L-11 + the journal posted again at the correct amount).
+- `Payments/ReconciliationTests` (2): matching / missing / amount-changed payments give exactly two exceptions, plus
+  MissingOnPlatform and StatusMismatch, report not ready, future day 422, viewer 403, second run adds nothing, the job
+  still lists the day whose report was missing; correction by reversal (428 without If-Match, other payment's
+  journal 422, same amount 422, done → clearing 550 and 50 still owed, original entries unchanged, twice 409, no
+  correction without a payment, MatchedNoChange). `RefundTests` updated for If-Match.
+
+### Evidence
+- `dotnet build -v q` (Backend) → 0 warnings, 0 errors.
+- With `WM_TEST_DB` set: `dotnet test --filter "FullyQualifiedName~ReconciliationTests|FullyQualifiedName~RefundTests"`
+  → 6 passed; `dotnet test` → **439 passed** (1 m 46 s).
+- API started (`api` preview): the worker logged 2026-12-16 … 12-22 "report received False, 0 exceptions" (the test
+  company did not exist then), so a restart creates no false exceptions. Server stopped.
+
+### Not done / notes
+- KI-043.
+
+---
+
 ## Session 2026-12-23 (73)
 Phase / milestone: Phase 9 — step 9.6 weekly payouts and settlements (admin API)
 Status: DONE (D-110)

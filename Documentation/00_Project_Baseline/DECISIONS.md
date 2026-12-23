@@ -1943,3 +1943,30 @@ Decision:
   audit row).
 - No database change (the payout tables were made in step 9.1).
 
+## D-111 — Daily reconciliation with the payment company's report (step 9.7 done)
+Date: 2026-12-23. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- `IPaymentGateway.ReportAsync(day)` gives the company's completed payments for one Nepal day, or null when the
+  report is not ready. The test company builds it from its in-memory checkouts and reports only days that began
+  after it started (a restart must not make earlier payments look missing); tests can change, drop or add lines.
+- `ReconciliationService.RunAsync(day)` matches report lines to online items marked paid that day, by the company's
+  transaction id (from the verify / callback rows): equal amount → matched; different → AmountMismatch; platform paid
+  but not in the report → MissingAtProvider; in the report but unpaid on the platform (found by transaction or
+  checkout id) → StatusMismatch; unknown → MissingOnPlatform. A line paid on the platform on another day counts as
+  matched. At most one exception per payment (or per company reference without a payment), so running again adds
+  nothing twice. Future days → 422; today is allowed for a "run now".
+- Each run is kept as an audit row `reconciliation.run` (reportReceived, matched, differences), because schema
+  v1.1 has no run table; the list's `run.matched` comes from it. No database change.
+- `ReconciliationWorker` wakes every 6 hours (`Payments:ReconciliationIntervalHours`) and runs each day of the last
+  7 (`ReconciliationLookBackDays`) that has no run with a report made after the day ended. Off in tests.
+- `GET /admin/payments/reconciliation` (`payments.view`; date, status, type, paging): run summary and items with
+  booking number, company reference, both amounts, difference, age and an ETag. Added beyond the API design:
+  `POST /admin/payments/reconciliation/run` (`payments.reconcile`, date) to compare a day again now.
+- Resolving now needs If-Match (428 without, 412 if changed). The ETag is built from the exception's status, last
+  change and id (the table has no row version).
+- `CorrectWithReversal` (exceptions with a payment, not cash mismatches; else 422 `RESOLUTION_NOT_ALLOWED`): the
+  chosen journal must belong to that payment, not be a reversal and not be reversed already. L-11 reverses it, then
+  the same lines are posted again scaled to `correctAmount` (rounded per side, the rounding cent on the largest
+  line); the same amount → 422 `NO_CHANGE`. Item amounts and the commission row are not changed by a correction.
+

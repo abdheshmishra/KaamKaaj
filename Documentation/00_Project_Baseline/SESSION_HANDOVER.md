@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-23 (Phase 8 DONE, exit D-103; Phase 9 — payments, ledger and reconciliation — IN PROGRESS, plan D-104; steps 9.1–9.6 DONE (D-105…D-110), step 9.7 next)
+Last updated: 2026-12-23 (Phase 8 DONE, exit D-103; Phase 9 — payments, ledger and reconciliation — IN PROGRESS, plan D-104; steps 9.1–9.7 DONE (D-105…D-111), step 9.8 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -205,6 +205,8 @@ Full truth: `PROJECT_CONTEXT.md`.
   - Step 9.6 DONE (D-110): weekly payout runs (prepare a Friday–Thursday Draft, approve, record transfers with L-8 +
     L-9 per booking, failures reversed and carried over, close), holds (dispute, account review, no account), provider
     balances and statements, cash commission settlements (L-10), payout-account accept / reject; 437 tests (session 73).
+  - Step 9.7 DONE (D-111): daily comparison with the payment company's report (job every 6 hours, last 7 days),
+    reconciliation list and "run now", If-Match on resolving, correction by reversal; 439 tests (session 74).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -248,9 +250,9 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Step 9.7 (D-104): reconciliation (server) — daily job comparing the platform's online payments with the
-   payment company's report, the reconciliation list, `CorrectWithReversal` and If-Match on resolving (KI-041).
-   Builds on D-105…D-110. Payout notes: KI-042 (no provider notices yet, no cancel-run endpoint).
+1. Step 9.8 (D-104): website and apps — customer: what is owed, pay online (test gateway) with "still checking" /
+   "try again" / "pay in cash instead", cash amount confirmed with completion, receipts; provider: record cash,
+   earnings, payouts, payout account (C-19, C-20, P-20, P-21). Server APIs from D-105…D-111 are ready.
    Python is not installed here. Both emulator builds now include `expo-location`; `bash maestro/run.sh`
    runs all app flows (7.7 + 8.8, about 25 minutes, run it alone). SMS alerts (8.6) land in `%TEMP%\WorkerMarketplace\dev-sms.txt` next to the codes. Live layers: when adding
    a hub event, add it to `eventNames` in `src/realtime/hub.ts` (web and mobile) as well as `events.ts` — the fake
@@ -277,4 +279,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then continue Phase 9 with step 9.7 (reconciliation, server; D-104)."
+then continue Phase 9 with step 9.8 (payments on the website and apps; D-104)."
