@@ -4,6 +4,37 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-24 (88)
+Phase / milestone: Phase 11 — step 11.2 missing tests
+Status: DONE (D-125). KI-023 resolved.
+
+### Completed
+- Race tests (`Races/RaceTests.cs`) with a "committed" test-server mode against a throwaway database (`WM_RACE_DB`):
+  five accepts of one request; five customers asking one worker for the same time; one booking request sent five
+  times with one key; a payment confirmed by the customer and the payment company's callbacks together; a refund
+  approved three times together. CI builds a second throwaway database for them.
+- Access sweep (`Api/OwnerAccessSweepTests.cs`): every customer / provider / company endpoint with a record id,
+  tried by another customer and another worker on a customer's real records; reads refused, changes refused, records
+  unchanged; new endpoints with unknown ids fail it.
+- Repeat-safety sweep (`Api/RepeatSafetySweepTests.cs`): every POST needs an Idempotency-Key or is listed with the
+  reason.
+- No server change was needed: none of the three found a gap. Two first-run failures were mistakes in the new tests
+  (a second request for a taken time is already refused when it is made; an online refund writes two journals by
+  design).
+
+### Evidence
+- Race tests: `WM_RACE_DB=…WorkerMarketplace_Race… dotnet test --no-build --filter Races` → **5 passed**, four runs
+  in a row (10–11 s each). The race database was built with `build-database.sh WorkerMarketplace_Race` (25 scripts
+  twice).
+- Access sweep: **passed**; as a check it was run once with the owner added as an "outsider" and then failed, listing
+  the owner's own reads (case, job request, payment …) — so it really calls the endpoints with real ids. Reverted.
+- Repeat sweep: **2 passed** (first run listed 25 POSTs without a key; each is listed with its reason).
+- Full server suite with `WM_TEST_DB` (dev) and `WM_RACE_DB`: **506 passed**, 0 failed, 0 skipped (3 m 47 s).
+- CI run #4 (commit "Check nobody can reach another person's records or repeat an action"): all 4 jobs succeeded
+  in 5 m 27 s; server job "Passed! - Failed: 0, Passed: 506, Skipped: 0, Total: 506" (race tests ran on Linux too).
+
+---
+
 ## Session 2026-12-24 (87)
 Phase / milestone: Phase 11 — plan (D-124) and step 11.1 CI on every push
 Status: Plan written; 11.1 DONE.

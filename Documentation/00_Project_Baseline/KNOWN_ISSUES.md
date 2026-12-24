@@ -292,7 +292,7 @@ Must be decided before Phase 4 (booking engine).
 - Still open: the `problem-report` list has no Nepali labels (KI-016) and still offers "No-show", which really belongs to the
   separate no-show report.
 
-### KI-023 | 2026-12-15 | Low — No test sends two accepts at the very same moment (D-066)
+### KI-023 | 2026-12-15 | RESOLVED 2026-12-24 — No test sends two accepts at the very same moment (D-066; race tests D-125)
 The double-booking protection is tested piece by piece: every accept locks the provider's calendar in a transaction,
 a second accept is refused, and the database refuses a second job for the same worker or member at the same start time.
 The test set-up runs each test inside one database connection, so two requests can't truly run at once.

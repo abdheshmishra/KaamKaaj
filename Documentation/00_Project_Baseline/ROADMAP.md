@@ -264,7 +264,7 @@ Exit: sensitive actions protected + audited · support sees only authorized data
 
 ## Phase 11 — QA, security and pilot launch  (3–4 weeks) — IN PROGRESS
 Status: IN PROGRESS (started 2026-12-24; step plan D-124).
-- [x] 11.1 CI on every push (D-124; 2026-12-24). - [ ] 11.2 Missing tests. - [ ] 11.3 Security review. - [ ] 11.4 Performance at pilot load.
+- [x] 11.1 CI on every push (D-124; 2026-12-24). - [x] 11.2 Missing tests (D-125). - [ ] 11.3 Security review. - [ ] 11.4 Performance at pilot load.
 - [ ] 11.5 Backup, restore, monitoring and incidents. - [ ] 11.6 Production setup. - [ ] 11.7 Pilot readiness.
 - [ ] 11.8 Limited pilot (owner). - [ ] 11.9 Exit check.
 

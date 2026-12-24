@@ -2488,3 +2488,26 @@ that shows it.
 
 Steps 11.1–11.5 need nothing from the owner. 11.6 and 11.7 can be prepared but finish only with the owner's
 choices; 11.8 is the owner's.
+
+## D-125 — How races, access to others' records and repeated requests are tested (step 11.2)
+Date: 2026-12-24. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- **Race tests** (`Races/RaceTests.cs`, KI-023 closed): the test server can now run in "committed" mode — every
+  request on its own connection, changes kept — so requests truly run at the same moment and the database's own locks
+  and unique rules are what is tested. They run only against a THROWAWAY database named in `WM_RACE_DB` (built from
+  the scripts; never the development database, because rows are left behind). CI builds one. Five tests: five accepts
+  of one request; five customers asking one worker for the same time; one booking request sent five times with one
+  key; a payment confirmed by the customer and the payment company's callbacks together; a refund approved three times
+  together. Rule for each: no server error, and the result is as if they came one after another.
+- **Access sweep** (`Api/OwnerAccessSweepTests.cs`, NFR-SEC-003): every customer, provider and company endpoint with a
+  record id, called by another customer and another worker on a customer's real records (booking, address, case,
+  request for quotes, quote, payment, photo, chat message, notification, session). Reads must answer 403 / 404;
+  changes must be refused (400 / 403 / 404 / 412 / 422 / 428) and the records unchanged. Public ids (catalog,
+  profiles, slots, payment pages, links by token, reason lists) are skipped; records the sweep doesn't build
+  (company members and invitations, applications, payouts, reviews, inspection offers, days off) get an unknown id and
+  must still be refused. A new endpoint with an unknown id fails the sweep until it is listed.
+- **Repeat-safety sweep** (`Api/RepeatSafetySweepTests.cs`, NFR-REL-001): every POST needs an Idempotency-Key unless
+  it is listed with its reason — searches and previews, sign-in steps, chat messages (their own message id), payment
+  company callbacks (their transaction id), "mark as read", the development payment page.
+- Nothing needed fixing: all three found no gap. PUT and DELETE rely on If-Match versions rather than keys (unchanged).
