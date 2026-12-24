@@ -85,6 +85,9 @@ public static class DependencyInjection
         services.AddScoped<Trust.DisputeResolutionService>();
         services.AddScoped<Trust.SupportCaseService>();
         services.AddScoped<Trust.CaseFollowUps>();
+        services.AddScoped<Trust.FraudFlagService>();
+        services.AddScoped<Trust.FraudRules>();
+        services.AddScoped<Trust.ReviewModerationService>();
         services.AddScoped<FirstAdminSetup>();
         services.AddScoped<DevSampleData>();
         services.AddScoped<AuditTrail>();
