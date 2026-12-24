@@ -21,6 +21,8 @@ Add packages with `npx expo install <name>` so the version matches the Expo SDK.
   the PC's network address, e.g. `http://192.168.1.20:5080`. `EXPO_PUBLIC_WEB_URL` (optional) is the website link
   shown to people who are not providers yet.
 - Nothing secret goes in `EXPO_PUBLIC_*` values: they are built into the app.
+- Store builds: `WM_RELEASE=1` (https addresses required), `WM_VERSION_CODE`, and the upload key from `WM_UPLOAD_*`
+  outside Git (`plugins/with-release-signing.js`; EAS profiles in `eas.json`). Steps: `Documentation/07_Deployment/DEPLOYMENT_GUIDE.md` 3.3.
 
 ## Where things are
 - `app.config.ts` — app name, id and link scheme per variant.

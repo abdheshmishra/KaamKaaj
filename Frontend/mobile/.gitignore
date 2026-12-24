@@ -42,3 +42,8 @@ yarn-error.*
 
 # editor plugin setting from the Expo template (local only)
 .claude/
+
+# signing keys never go into Git (D-129)
+*.jks
+*.keystore
+!debug.keystore
