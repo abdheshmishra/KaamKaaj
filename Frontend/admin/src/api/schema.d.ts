@@ -2500,6 +2500,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/payouts/runs/{runId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    runId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["LineFailedInput"];
+                    "text/json": components["schemas"]["LineFailedInput"];
+                    "application/*+json": components["schemas"]["LineFailedInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RunStatusResult"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/payouts/runs/{runId}/lines/{lineId}/record-transfer": {
         parameters: {
             query?: never;
@@ -2637,6 +2680,7 @@ export interface paths {
                 query?: {
                     page?: number;
                     pageSize?: number;
+                    payable?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -13286,7 +13330,7 @@ export interface components {
             isStaff?: boolean;
             profileComplete?: boolean;
             terms?: components["schemas"]["TermsStatus"];
-            restriction?: unknown;
+            restriction?: components["schemas"]["MeRestriction"];
             roles?: components["schemas"]["RoleSummary"][] | null;
             activeRole?: components["schemas"]["RoleId"];
             outstanding?: unknown[] | null;
@@ -13294,6 +13338,13 @@ export interface components {
             canRequestDeletion?: boolean;
             permissions?: string[] | null;
             mustChangePassword?: boolean;
+        };
+        MeRestriction: {
+            reason?: string | null;
+            /** Format: date-time */
+            since?: string;
+            /** Format: date-time */
+            endsAt?: string | null;
         };
         MemberItem: {
             /** Format: uuid */

@@ -63,6 +63,19 @@ public sealed class AdminPayoutsController(PayoutService payouts, PayoutReviewSe
         return Ok(result);
     }
 
+    /// <summary>Cancels a draft run so its week can be prepared again (D-123).</summary>
+    [HttpPost("runs/{runId:guid}/cancel")]
+    [Authorize(Policy = Manage)]
+    [RequireIdempotencyKey]
+    public async Task<ActionResult<RunStatusResult>> Cancel(Guid runId, LineFailedInput input,
+        [FromServices] IValidator<LineFailedInput> validator, CancellationToken ct)
+    {
+        await validator.ValidateOrThrowAsync(input, ct).ConfigureAwait(false);
+        var result = await payouts.CancelAsync(runId, Request.IfMatch(), input, ct).ConfigureAwait(false);
+        Response.SetETag(result.Etag);
+        return Ok(result);
+    }
+
     [HttpPost("runs/{runId:guid}/lines/{lineId:guid}/record-transfer")]
     [Authorize(Policy = Manage)]
     [RequireIdempotencyKey]

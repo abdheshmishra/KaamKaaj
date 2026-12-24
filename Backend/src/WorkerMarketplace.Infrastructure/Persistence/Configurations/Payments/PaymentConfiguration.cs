@@ -223,7 +223,9 @@ internal sealed class PayoutRunConfiguration : IEntityTypeConfiguration<PayoutRu
         builder.HasKey(x => x.Id);
         builder.Property(x => x.PublicId).ValueGeneratedNever();
         builder.HasIndex(x => x.PublicId).IsUnique().HasDatabaseName("UX_PayoutRuns_PublicId");
-        builder.HasIndex(x => new { x.PeriodStart, x.PeriodEnd }).IsUnique().HasDatabaseName("UX_PayoutRuns_Period");
+        // One live run per week; a cancelled draft doesn't count, so the week can be prepared again (D-123).
+        builder.HasIndex(x => new { x.PeriodStart, x.PeriodEnd }).IsUnique().HasDatabaseName("UX_PayoutRuns_Period")
+            .HasFilter("[Status] <> 'Cancelled'");
         builder.Property(x => x.Status).IsEnumText();
         builder.Property(x => x.RowVersion).IsRowVersion();
         builder.HasOne<User>().WithMany().HasForeignKey(x => x.ApprovedByUserId);

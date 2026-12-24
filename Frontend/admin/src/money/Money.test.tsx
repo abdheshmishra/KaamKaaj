@@ -101,6 +101,27 @@ describe('payout runs (AD-19)', () => {
     expect(call.headers['If-Match']).toBe('"run-v1"')
   })
 
+  it('cancels a draft run with a reason so the week can be prepared again', async () => {
+    let cancelled = false
+    const api = fakeApi({
+      'GET /auth/me': { body: staffMe({ permissions: ['payments.view', 'payouts.manage'] }) },
+      [`GET /admin/payouts/runs/${runId}`]: () => ({ headers: { ETag: '"run-v1"' }, body: cancelled ? { ...run('Cancelled'), lines: [] } : run('Draft') }),
+      [`POST /admin/payouts/runs/${runId}/cancel`]: () => { cancelled = true; return { body: { status: 'Cancelled' } } },
+    })
+    renderApp(`/money/payouts/runs/${runId}`)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Cancel run' }))
+    const dialog = screen.getByRole('dialog')
+    await user.type(within(dialog).getByLabelText('Details'), 'Amounts changed after a late refund.')
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel run' }))
+    expect(await screen.findByText('Payout run cancelled')).toBeInTheDocument()
+    expect(await screen.findByText(/This draft was cancelled/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Approve run' })).not.toBeInTheDocument()
+    const call = api.find('POST', `/admin/payouts/runs/${runId}/cancel`)[0]
+    expect(call.headers['If-Match']).toBe('"run-v1"')
+    expect(call.body).toMatchObject({ reason: { text: 'Amounts changed after a late refund.' } })
+  })
+
   it('records a transfer for a pending line with its own version', async () => {
     const api = fakeApi({
       'GET /auth/me': { body: staffMe({ permissions: ['payments.view', 'payouts.manage'] }) },

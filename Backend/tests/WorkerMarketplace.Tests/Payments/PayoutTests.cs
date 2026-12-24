@@ -373,6 +373,49 @@ public sealed class PayoutTests : IDisposable
         Assert.Empty(await scope.ServiceProvider.GetRequiredService<LedgerCheck>().FindUnbalancedJournalsAsync(default));
     }
 
+    /// <summary>D-123: a draft run whose amounts changed can be cancelled and the week prepared again; an approved one can't.</summary>
+    [DatabaseFact]
+    public async Task A_draft_run_is_cancelled_with_a_reason_and_the_week_prepared_again()
+    {
+        var admin = await TestAccounts.StaffAsync(_factory, "payments.view", "payouts.manage");
+        var worker = await WorkerAsync();
+        await OnlineJobAsync(worker, "10:00");
+        await AccountAcceptedAsync(admin, worker);
+        var (start, end) = LastWeek();
+        var week = new { periodStart = Day(start), periodEnd = Day(end) };
+        var first = (await Json(await _client.Post(admin, Runs, week))).GetProperty("runPublicId").GetString()!;
+        var etag = (await _client.Get(admin, $"{Runs}/{first}")).Headers.ETag?.Tag;
+
+        var noReason = await _client.SendAsync(admin, HttpMethod.Post, $"{Runs}/{first}/cancel", new { reason = new { text = "" } },
+            idempotencyKey: true, ifMatch: etag);
+        var stale = await _client.SendAsync(admin, HttpMethod.Post, $"{Runs}/{first}/cancel", new { reason = Reason },
+            idempotencyKey: true, ifMatch: "\"AAAAAAAAAAA=\"");
+        var cancelled = await _client.SendAsync(admin, HttpMethod.Post, $"{Runs}/{first}/cancel", new { reason = Reason },
+            idempotencyKey: true, ifMatch: etag);
+        var afterCancel = await Json(await _client.Get(admin, $"{Runs}/{first}"));
+        var again = await _client.Post(admin, Runs, week);
+        var second = (await Json(again)).GetProperty("runPublicId").GetString()!;
+        var detail = await _client.Get(admin, $"{Runs}/{second}");
+        var total = (await Json(detail)).GetProperty("totalAmount").GetDecimal();
+        Assert.Equal(HttpStatusCode.OK, (await Approve(admin, second, total, detail.Headers.ETag?.Tag)).StatusCode);
+        var approvedCancel = await _client.SendAsync(admin, HttpMethod.Post, $"{Runs}/{second}/cancel", new { reason = Reason },
+            idempotencyKey: true, ifMatch: (await _client.Get(admin, $"{Runs}/{second}")).Headers.ETag?.Tag);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, noReason.StatusCode);
+        Assert.Equal(HttpStatusCode.PreconditionFailed, stale.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, cancelled.StatusCode);
+        Assert.Equal("Cancelled", (await Json(cancelled)).GetProperty("status").GetString());
+        Assert.Equal("Cancelled", afterCancel.GetProperty("status").GetString());
+        Assert.Equal(0, afterCancel.GetProperty("lines").GetArrayLength());
+        Assert.Equal(HttpStatusCode.Created, again.StatusCode);
+        Assert.NotEqual(first, second);
+        Assert.Equal("Pending", LineOf(await Json(await _client.Get(admin, $"{Runs}/{second}")), worker).GetProperty("status").GetString());
+        Assert.Equal(HttpStatusCode.Conflict, approvedCancel.StatusCode);
+        Assert.Equal(1, await _factory.WithDbValueAsync(db => db.Set<WorkerMarketplace.Core.Operations.AuditLog>()
+            .CountAsync(a => a.Action == "payout-run.cancel" && a.EntityId == first)));
+        await AssertBalancedAsync(worker.Provider.Id);
+    }
+
     // ---------- helpers ----------
 
     private async Task<JsonElement> BalanceOfAsync(TestAccount admin, TestProvider worker) =>

@@ -23,7 +23,7 @@ const knownActions = [
   'company.invite', 'company.invite-revoke', 'company.member-deactivate', 'company.member-joined', 'company.profile-update',
   'file.view-link', 'fraud-flag.close', 'fraud-flag.create', 'fraud-flag.note', 'kyc.approve', 'kyc.check',
   'kyc.company-details', 'kyc.company-documents', 'kyc.documents', 'kyc.personal-change', 'kyc.reject', 'kyc.request-changes',
-  'kyc.start-review', 'kyc.submit', 'kyc.view', 'payout-account.accept', 'payout-account.change', 'payout-account.reject', 'payout-run.approve', 'payout-run.create',
+  'kyc.start-review', 'kyc.submit', 'kyc.view', 'payout-account.accept', 'payout-account.change', 'payout-account.reject', 'payout-run.approve', 'payout-run.cancel', 'payout-run.create',
   'payout-run.mark-paid', 'payout.mark-failed', 'payout.record-transfer', 'pricing.update', 'provider.reactivate',
   'provider.suspend', 'provider.view', 'reason-code.create', 'reason-code.update', 'reconciliation.resolve',
   'reconciliation.run', 'refund.approve', 'refund.decline', 'refund.record-manual', 'report.export', 'review-reply.hide',

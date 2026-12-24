@@ -56,6 +56,7 @@ public sealed partial class AdminAccessSweepTests : IDisposable
         ["POST admin/kyc-applications/{id:guid}/start-review"] = "kyc.start-review",
         ["POST admin/payments/reconciliation/run"] = "reconciliation.run",
         ["POST admin/payments/reconciliation/{exceptionId:guid}/resolve"] = "reconciliation.resolve",
+        ["POST admin/payouts/runs/{runId:guid}/cancel"] = "payout-run.cancel",
         ["POST admin/payout-accounts/{accountId:guid}/accept"] = "payout-account.accept",
         ["POST admin/payout-accounts/{accountId:guid}/reject"] = "payout-account.reject",
         ["POST admin/payouts/runs"] = "payout-run.create",

@@ -48,7 +48,8 @@ public sealed class PayoutService(
                 "Choose a Friday to Thursday week that has already ended.");
         }
 
-        if (await db.Set<PayoutRun>().AnyAsync(r => r.PeriodStart == start, ct).ConfigureAwait(false))
+        if (await db.Set<PayoutRun>().AnyAsync(r => r.PeriodStart == start && r.Status != PayoutRunStatus.Cancelled, ct)
+                .ConfigureAwait(false))
         {
             throw new AppException(ErrorKind.Conflict, RunExists, "This week already has a payout run.");
         }
@@ -178,6 +179,30 @@ public sealed class PayoutService(
             done = run;
         }, ct).ConfigureAwait(false);
         return Counts(done!, await LinesOfAsync(done!.Id, ct).ConfigureAwait(false));
+    }
+
+    /// <summary>
+    /// Cancels a draft run (D-123): its lines are removed — a draft has no ledger entries yet — and the week can be
+    /// prepared again. An approved run can't be cancelled; its lines are marked failed one by one instead.
+    /// </summary>
+    public async Task<RunStatusResult> CancelAsync(Guid runId, string? ifMatch, LineFailedInput input, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var found = await FindRunAsync(runId, ct).ConfigureAwait(false);
+        PayoutRun? done = null;
+        await InTransactionAsync(async _ =>
+        {
+            var run = await TrackedRunAsync(found.Id, ifMatch, ct).ConfigureAwait(false);
+            RequireRun(run, PayoutRunStatus.Draft, "Only a draft run can be cancelled.");
+            var lines = await db.Set<Payout>().Where(p => p.PayoutRunId == run.Id).ToListAsync(ct).ConfigureAwait(false);
+            audit.Add("payout-run.cancel", nameof(PayoutRun), run.PublicId.ToString(), currentUser.UserId,
+                currentUser.Role ?? "Staff", before: new { Status = run.Status.ToString(), Lines = lines.Count, Total = Total(lines) },
+                after: new { Status = nameof(PayoutRunStatus.Cancelled) }, note: input.Reason?.Text?.Trim());
+            db.Set<Payout>().RemoveRange(lines);
+            run.Status = PayoutRunStatus.Cancelled;
+            done = run;
+        }, ct).ConfigureAwait(false);
+        return Counts(done!, []);
     }
 
     /// <summary>The transfer was made: L-8 (cash commission taken from it) and L-9 for each booking it pays.</summary>

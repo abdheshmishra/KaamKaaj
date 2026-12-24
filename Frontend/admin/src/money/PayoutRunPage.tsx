@@ -29,6 +29,7 @@ export default function PayoutRunPage() {
   const queryClient = useQueryClient()
   const detail = useQuery({ queryKey: ['payout-run', id], queryFn: () => payouts.run(id) })
   const [approving, setApproving] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
   const [closing, setClosing] = useState(false)
   const [paying, setPaying] = useState<Line | null>(null)
   const [failing, setFailing] = useState<Line | null>(null)
@@ -77,11 +78,13 @@ export default function PayoutRunPage() {
         </span>
       } actions={canManage ? (
         <div className={styles.toolbar}>
+          {run.status === 'Draft' && <Button variant="secondary" disabled={!online} onClick={() => setCancelling(true)}>Cancel run</Button>}
           {run.status === 'Draft' && <Button disabled={!online} onClick={() => setApproving(true)}>Approve run</Button>}
           {run.status === 'Approved' && <Button disabled={!online || pending.length > 0} onClick={() => setClosing(true)}>Close run</Button>}
         </div>
       ) : undefined} />
-      {run.status === 'Draft' && <Banner>Draft: nothing is paid. Check the lines, then approve. Held lines (open dispute or payout account under review) are left out.</Banner>}
+      {run.status === 'Draft' && <Banner>Draft: nothing is paid. Check the lines, then approve. Held lines (open dispute or payout account under review) are left out. If the amounts changed, cancel the run and prepare the week again.</Banner>}
+      {run.status === 'Cancelled' && <Banner>This draft was cancelled; nothing was paid. The week can be prepared again.</Banner>}
       {run.status === 'Approved' && pending.length > 0 && <Banner>Make each transfer outside the platform, then record its reference here. {pending.length} still to record.</Banner>}
       {run.status === 'Approved' && pending.length === 0 && <Banner>Every line is recorded. Close the run to finish it; failed lines carry over to the next run.</Banner>}
       <Card>
@@ -93,6 +96,11 @@ export default function PayoutRunPage() {
         consequence={<>Approve the payout of <strong>{money(run.totalAmount)}</strong> to {payable.length} providers for {date(run.periodStart)} – {date(run.periodEnd)}.{held.length ? ` ${held.length} held lines are left out.` : ''} If the amounts changed since the draft was made, the server refuses.</>}
         onClose={() => setApproving(false)} onReload={() => detail.refetch()}
         onConfirm={async (reason, key) => { await payouts.approve(id, run.totalAmount ?? 0, reason, etag, key); setApproving(false); await refresh('Payout approved') }} />
+
+      <SensitiveDialog open={cancelling} title="Cancel payout run" actionLabel="Cancel run" variant="danger"
+        consequence={<>Cancel the draft for {date(run.periodStart)} – {date(run.periodEnd)}. Nothing has been paid; its lines are removed and the week can be prepared again with today's amounts.</>}
+        onClose={() => setCancelling(false)} onReload={() => detail.refetch()}
+        onConfirm={async (reason, key) => { await payouts.cancel(id, reason, etag, key); setCancelling(false); await refresh('Payout run cancelled') }} />
 
       <SensitiveDialog open={!!failing} title="Mark transfer failed" actionLabel="Mark failed" variant="danger"
         consequence={<>Mark the transfer of {money(failing?.amount)} to {failing?.provider?.displayName} as failed. The amount carries over to the next run.</>}

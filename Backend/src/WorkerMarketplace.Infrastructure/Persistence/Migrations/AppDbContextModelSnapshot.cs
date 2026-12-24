@@ -4363,7 +4363,8 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PeriodStart", "PeriodEnd")
                         .IsUnique()
-                        .HasDatabaseName("UX_PayoutRuns_Period");
+                        .HasDatabaseName("UX_PayoutRuns_Period")
+                        .HasFilter("[Status] <> 'Cancelled'");
 
                     b.ToTable("PayoutRuns", "pay", t =>
                         {
