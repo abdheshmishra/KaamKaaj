@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using WorkerMarketplace.Application.Discovery;
 using WorkerMarketplace.Application.Operations.Settings;
 using WorkerMarketplace.Core.Bookings;
+using WorkerMarketplace.Core.Catalog;
 using WorkerMarketplace.Core.Communication;
 using WorkerMarketplace.Core.Geography;
 using WorkerMarketplace.Core.Operations;
@@ -266,6 +267,11 @@ public sealed class AdminOperationsTests : IDisposable
         var pilot = await Json(await _client.Get(admin, $"{Reports}/pilot-metrics?{range}"));
         var bookings = await Json(await _client.Get(admin, $"{Reports}/bookings?{range}&wardId={world.Data.EnabledWard}"));
         var bookingsAll = await Json(await _client.Get(admin, $"{Reports}/bookings?{range}"));
+        var categoryPublicId = await _factory.WithDbValueAsync(db => db.Set<ServiceCategory>().AsNoTracking()
+            .Where(c => db.Set<Service>().Any(v => v.PublicId == world.Data.FixedService && v.CategoryId == c.Id))
+            .Select(c => c.PublicId).SingleAsync());
+        var byCategory = await Json(await _client.Get(admin, $"{Reports}/bookings?{range}&wardId={world.Data.EnabledWard}&categoryId={categoryPublicId}"));
+        var unknownCategory = await _client.Get(admin, $"{Reports}/bookings?{range}&categoryId={Guid.NewGuid()}");
         var csv = await _client.Get(admin, $"{Reports}/cash-vs-online?{range}&format=csv");
         var csvText = await csv.Content.ReadAsStringAsync();
         var unknown = await _client.Get(admin, $"{Reports}/everything?{range}");
@@ -284,6 +290,8 @@ public sealed class AdminOperationsTests : IDisposable
         Assert.Equal(7, pilot.GetProperty("rows").GetArrayLength());
         Assert.Equal(1m, Sum(bookings, "created"));
         Assert.Equal(Sum(bookingsBefore, "created") + 1, Sum(bookingsAll, "created"));
+        Assert.Equal(1m, Sum(byCategory, "created"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, unknownCategory.StatusCode);
         Assert.Equal("text/csv; charset=utf-8", csv.Content.Headers.ContentType!.ToString());
         Assert.Equal($"cash-vs-online_{today.AddDays(-6):yyyy-MM-dd}_{today:yyyy-MM-dd}.csv", csv.Content.Headers.ContentDisposition!.FileName);
         Assert.StartsWith("date,cashBookings,cashAmount,onlineBookings,onlineAmount", csvText.TrimStart('\uFEFF'), StringComparison.Ordinal);

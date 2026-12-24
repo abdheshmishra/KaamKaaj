@@ -151,7 +151,7 @@ public sealed class AdminDashboardController(DashboardService dashboard, ReportS
     [Authorize(Policy = AccessPolicies.StaffPrefix + "reports.view")]
     [Produces("application/json", "text/csv")]
     public async Task<IActionResult> Report(string report, [FromQuery] string? from, [FromQuery] string? to,
-        [FromQuery] int? categoryId, [FromQuery] int? wardId, [FromQuery] int? municipalityId,
+        [FromQuery] Guid? categoryId, [FromQuery] int? wardId, [FromQuery] int? municipalityId,
         [FromQuery] string? providerType, [FromQuery] string? format, CancellationToken ct)
     {
         if (!ReportService.Reports.Contains(report))
@@ -166,7 +166,14 @@ public sealed class AdminDashboardController(DashboardService dashboard, ReportS
 
         var (start, end) = ReportRange.Resolve(AdminCasesController.Date(from, "from"), AdminCasesController.Date(to, "to"),
             clock, required: true);
-        var filter = new ReportFilter(start, end, categoryId, wardId, municipalityId,
+        int? category = null;
+        if (categoryId is { } publicId)
+        {
+            category = await reports.CategoryIdAsync(publicId, ct).ConfigureAwait(false)
+                       ?? throw QueryErrors.QueryInvalid("categoryId", "NOT_FOUND");
+        }
+
+        var filter = new ReportFilter(start, end, category, wardId, municipalityId,
             AdminQuery.One<ProviderType>(providerType, "providerType"));
         if (format == "csv")
         {

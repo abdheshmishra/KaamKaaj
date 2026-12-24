@@ -34,6 +34,11 @@ public sealed class ReportService(IAppDbContext db, ICurrentUser currentUser, Au
         "pilot-metrics",
     ];
 
+    /// <summary>The internal number of a category given by its public id (the one catalog responses show), or null.</summary>
+    public Task<int?> CategoryIdAsync(Guid categoryPublicId, CancellationToken ct) =>
+        db.Set<ServiceCategory>().AsNoTracking().Where(c => c.PublicId == categoryPublicId)
+            .Select(c => (int?)c.Id).FirstOrDefaultAsync(ct);
+
     public async Task<ReportResult> RunAsync(string report, ReportFilter filter, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(filter);
