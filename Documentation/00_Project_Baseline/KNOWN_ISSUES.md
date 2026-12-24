@@ -4,6 +4,16 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-051 | 2026-12-24 | Low — Admin website gaps after step 10.6 (D-120)
+- Dashboard cards other than "Pending verification" show as text until their lists exist (10.7 cases, flags,
+  bookings; 10.8 payments, payouts).
+- Category icons and service images can't be uploaded from the admin site yet; the service card preview (AD-05) is
+  not shown. The server's catalog has no "booking types this category allows" field, so every type is offered.
+- The services list filters by name in the browser (the list is small); the server's name filter is not used.
+- No browser end-to-end checks for the admin site yet (planned for the exit check, 10.9).
+- The dev-only cookie rename (`rt_admin`) must not be relied on in production: the admin site needs its own host
+  there (Phase 12 deployment).
+
 ### KI-050 | 2026-12-24 | Low — Settings, reports and events gaps after step 10.5 (D-119)
 - Review, dispute, chat and no-show windows are still fixed in the code (shown read-only on the settings page); making
   them settings needs their static checks changed.

@@ -4,6 +4,39 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-24 (83)
+Phase / milestone: Phase 10 — step 10.6 admin website: shell and first screens
+Status: DONE (D-120)
+
+### Completed
+- New site `Frontend/admin` (port 5174), same stack and look as `Frontend/web`, no new tools: API client with
+  `If-Match` / `Idempotency-Key`, types from the running API, dev cookie rename `rt` ↔ `rt_admin` so the admin
+  and customer sign-ins don't clash on localhost.
+- Staff sign-in (A-05, two steps) and set-password page from the emailed link.
+- Shell: sidebar by permission, "You don't have access to this", support-agent placeholder, 404, offline banner,
+  toasts, top progress bar, screens loaded on first use.
+- Shared pieces: sensitive-action dialog (reason list + text, logged notice, one key per opening, Reload on 409 /
+  412), data table (sticky header, sort, paging 20 / 50), fields with linked hints, chips, page cards.
+- Screens: dashboard (AD-01), verification queue and decision with document viewer (AD-02, AD-03), categories
+  (AD-04), services list and form (AD-05), price ranges with impact check, fees and commission with history (AD-06).
+- Docs: D-120, KI-051, README for `Frontend/admin`, ENVIRONMENT_SETUP "Admin website".
+
+### Evidence
+- In `Frontend/admin` with Node 22: `npx tsc -b` → no errors; `npx oxlint` → exit 0, nothing reported;
+  `npm test` → **24 passed** (6 files); `npm run build` → built, each screen in its own file (vendor 110 kB gzip).
+- Test run found a real problem: field hints were inside the label, so "New password" was read as "New password At
+  least 12 characters" — fields now link hints and errors as descriptions (also in the dialog).
+- Browser check against the real API (local dev admin made with `create-first-admin`, test details): set password
+  from the link → sign-in with the dev SMS code → dashboard with live figures → queue → application → document
+  viewer (5-minute link) → start review → check recorded → empty request-changes refused → request changes sent
+  (status, history and toast updated) → categories (activation blocked without a Nepali name) → services → service
+  form → pricing impact check (4 affected providers listed, cancelled) → first commission 10% saved → 404 page; full
+  reload kept the session; phone width menu works. Fixed on the way: stray scrollbar by the tabs, fields not aligned
+  when one has a hint, quotation-only services showed "— (allowed — – —)", two fields both labelled "Reason".
+- No backend code changed (backend suite last run in session 82: 492 passed).
+
+---
+
 ## Session 2026-12-24 (82)
 Phase / milestone: Phase 10 — step 10.5 settings, dashboard and reports (server)
 Status: DONE (D-119)

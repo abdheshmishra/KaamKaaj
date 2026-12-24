@@ -2278,3 +2278,39 @@ Decision:
   counted. A failed event save is logged and never breaks the request. `quote-request-started` is not recorded (the
   app has no step the server sees before sending) — KI-050.
 - Tests: `AdminOperationsTests` (5); 5 new actions in `AdminAccessSweepTests`.
+
+## D-120 — Admin website: shell, sign-in and the first screens (step 10.6 done)
+Date: 2026-12-24. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- **Separate site `Frontend/admin`** (port 5174, the staff CORS origin from D-115) with the same tools as the
+  customer site (D-067: React 19, Vite, TypeScript, react-router, TanStack Query, Vitest, oxlint) and no new ones.
+  English only (D-026), so no translation library. Same colours (D-077) with a deep navy sidebar (`#141A2E`) and a
+  marigold marker on the open entry.
+- **Sign-in (A-05):** email + password, then the code sent to the staff member's phone (`app: AdminWeb`); lockout
+  minutes from `Retry-After`; "Forgot your password?" says an administrator resets it (no self-service reset in the
+  design). `/password/:token` sets a password from the emailed link and never signs in. Signed-out visitors go to
+  sign-in and come back to the address they asked for (same-site paths only).
+- **Dev cookie split:** browsers share cookies between localhost ports, so the dev server renames the refresh cookie
+  (`rt` ↔ `rt_admin`) between the browser and the API. Signing in to the admin site no longer signs a tester out of
+  the customer site. Production serves the admin site on its own host, where this is not needed.
+- **Shell:** sidebar entries each name their permission and only those the person holds are shown; a screen opened by
+  address without permission shows "You don't have access to this" without calling the API. "/" opens the dashboard
+  for `dashboard.view`, otherwise the first screen allowed; a support agent (screens come in 10.7) gets a friendly
+  "Nothing to show here yet". Screens load on first use with a thin progress bar (owner's loading request).
+- **Sensitive-action dialog:** every state change goes through one dialog: consequence, reason list (where the screen
+  has one) + text 10–1000, the notice "This action is logged with your name, the time and your IP address.", one
+  `Idempotency-Key` per opening (renewed only after a refusal), `If-Match` with the record's ETag, and on 409 / 412
+  "This record changed since you opened it" with Reload. KYC reasons use the fixed AD-03 pickers (the server keeps
+  the code as free text).
+- **Screens:** dashboard (AD-01: range buttons, needs-action cards — only "Pending verification" links for now —
+  KPIs, active bookings by status); verification queue (AD-02: type tabs, status / date / re-review / ID-changed
+  filters in the address, name / phone search sent in a POST body only) and decision (AD-03: details, documents in an
+  in-page viewer with a 5-minute logged link, services, review checks, history, decisions driven by the server's
+  `allowedActions`; approval disabled under 18 or with missing documents); categories (AD-04: add / edit, reorder +
+  Save order with the list ETag, activate only with a Nepali name); services (AD-05: list by category, reorder, add /
+  edit with booking mode and price basis rules); pricing (AD-06: price ranges with "Check impact" listing the
+  affected providers before saving, fees, commission with history; first commission sent with `If-None-Match: *`).
+- Tests: 24 screen tests (sign-in, shell and permissions, dashboard, KYC queue / decision with headers and conflict,
+  catalog, pricing / commission). Checked in the browser against the real API with a local dev admin.
+- Gaps carried: KI-051.
