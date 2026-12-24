@@ -80,6 +80,11 @@ public static class DependencyInjection
         services.AddScoped<Trust.AdminProviderQueries>();
         services.AddScoped<Trust.AccountRestrictionService>();
         services.AddScoped<Trust.AdminBookingService>();
+        services.AddScoped<Trust.CaseCore>();
+        services.AddScoped<Trust.AdminCaseService>();
+        services.AddScoped<Trust.DisputeResolutionService>();
+        services.AddScoped<Trust.SupportCaseService>();
+        services.AddScoped<Trust.CaseFollowUps>();
         services.AddScoped<FirstAdminSetup>();
         services.AddScoped<DevSampleData>();
         services.AddScoped<AuditTrail>();

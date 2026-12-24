@@ -448,12 +448,16 @@ public sealed class BookingWorkService(
     /// transaction and the provider lock and has checked the rules.
     /// </summary>
     internal async Task CompleteByStaffAsync(Booking booking, long staffUserId, string actorRole, string note,
-        DateTime now, CancellationToken ct)
+        DateTime now, CancellationToken ct, string action = BookingActions.CompleteManual, bool recordHistory = true)
     {
+        var fromStatus = booking.Status;
         await codes.InvalidateAsync(booking.Id, BookingCodePurpose.Completion, now, ct).ConfigureAwait(false);
         await CompleteAsync(booking, CompletionMethod.AdminManual, now, ct).ConfigureAwait(false);
-        history.Record(booking, BookingStatus.WorkSubmitted, BookingActions.CompleteManual, staffUserId, actorRole, now,
-            note: note.Length > 500 ? note[..500] : note);
+        if (recordHistory)
+        {
+            history.Record(booking, fromStatus, action, staffUserId, actorRole, now,
+                note: note.Length > 500 ? note[..500] : note);
+        }
     }
 
     private static void Complete(Booking booking, CompletionMethod method, DateTime now)

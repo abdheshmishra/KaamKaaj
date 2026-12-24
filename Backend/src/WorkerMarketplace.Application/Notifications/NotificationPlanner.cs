@@ -112,6 +112,7 @@ public sealed class NotificationPlanner(IAppDbContext db)
         public Guid? CasePublicId { get; init; }
         public string? CaseNumber { get; init; }
         public long? CaseRaisedByUserId { get; init; }
+        public long? CaseAgainstUserId { get; init; }
         public long? CustomerUserId { get; init; }
         public long? ProviderId { get; init; }
         public string CustomerFirstName { get; init; } = "";
@@ -194,6 +195,21 @@ public sealed class NotificationPlanner(IAppDbContext db)
                 .Select(o => (long?)o.ProviderId).FirstOrDefaultAsync(ct).ConfigureAwait(false);
         }
 
+        if (supportCase is not null && booking is null)
+        {
+            // A support contact is about no booking: only the person who sent it hears about it.
+            return new Subject
+            {
+                CaseId = supportCase.Id,
+                CasePublicId = supportCase.PublicId,
+                CaseNumber = supportCase.CaseNumber,
+                CaseRaisedByUserId = supportCase.RaisedByUserId,
+                CaseAgainstUserId = supportCase.AgainstUserId,
+                CaseMessageForParties = forParties,
+                CustomerUserId = supportCase.RaisedByUserId,
+            };
+        }
+
         var customerUserId = booking?.CustomerUserId ?? request?.CustomerUserId;
         var serviceId = booking?.ServiceId ?? request?.ServiceId;
         if (customerUserId is null || serviceId is null)
@@ -216,6 +232,7 @@ public sealed class NotificationPlanner(IAppDbContext db)
             CasePublicId = supportCase?.PublicId,
             CaseNumber = supportCase?.CaseNumber,
             CaseRaisedByUserId = supportCase?.RaisedByUserId,
+            CaseAgainstUserId = supportCase?.AgainstUserId,
             IsDispute = supportCase?.Type == CaseType.Dispute,
             CaseMessageForParties = forParties,
             CustomerUserId = customerUserId,
@@ -273,6 +290,12 @@ public sealed class NotificationPlanner(IAppDbContext db)
         }
 
         var people = new List<(long, NotificationSide)>();
+        if (s.CaseRaisedByUserId is null)
+        {
+            // A case the system opened (completion follow-up) is about the customer.
+            return s.CaseAgainstUserId is { } customer ? [(customer, NotificationSide.Customer)] : people;
+        }
+
         var raisedByCustomer = s.CaseRaisedByUserId == s.CustomerUserId;
         if (who == Recipients.CaseParties && s.CaseRaisedByUserId is { } raiser)
         {

@@ -34,6 +34,8 @@ internal sealed partial class BookingTimerWorker(
                 await timers.CancelWithoutNewPriceAsync(stoppingToken).ConfigureAwait(false);
                 await scope.ServiceProvider.GetRequiredService<JobRequestTimers>()
                     .ExpireRequestsAsync(stoppingToken).ConfigureAwait(false);
+                await scope.ServiceProvider.GetRequiredService<Application.Trust.CaseFollowUps>()
+                    .OpenDueAsync(stoppingToken).ConfigureAwait(false);
                 if (unanswered + unassigned > 0)
                 {
                     LogCancelled(unanswered, unassigned);

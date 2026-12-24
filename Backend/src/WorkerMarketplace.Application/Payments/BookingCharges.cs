@@ -127,6 +127,58 @@ public sealed class BookingCharges(IAppDbContext db, Ledger ledger, IOptions<Pay
             ct).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// A dispute settled with a lower price before anything was paid (FR-DSP-012). The job-price item's due journal is
+    /// reversed (L-11) and posted again on the reduced amount: L-1p when the provider is at fault (commission on the
+    /// reduced amount), L-1q when the platform is (the provider still gets F − C; the platform keeps C − Cd and bears
+    /// D − Cd). The commission row follows: Gross = what the provider's side is credited with before commission.
+    /// </summary>
+    internal async Task ReducePriceAsync(Booking booking, decimal reduction, FaultParty fault, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(booking);
+
+        // The completion just before (same transaction) may still have its journal only in the pending changes.
+        await db.SaveChangesOrFailIfChangedAsync(ct).ConfigureAwait(false);
+        var item = (await LiveItemsAsync(booking.Id, ct).ConfigureAwait(false))
+            .First(i => i.Purpose == PaymentPurpose.BookingPayment && i.Status == PaymentStatus.Pending);
+        var f = item.Amount;
+        var due = await db.Set<LedgerEntry>().AsNoTracking()
+            .Where(e => e.PaymentId == item.Id && e.ReversesEntryId == null && e.Description.StartsWith("L-1"))
+            .OrderByDescending(e => e.Id).Select(e => e.JournalId).FirstAsync(ct).ConfigureAwait(false);
+        await ledger.ReverseAsync(due, $"L-11 price reduced on {booking.BookingNumber}", ct).ConfigureAwait(false);
+
+        var c = CommissionOn(f, booking.CommissionPercent);
+        var commission = await db.Set<Commission>().FirstAsync(x => x.BookingId == booking.Id, ct).ConfigureAwait(false);
+        LedgerJournal journal;
+        if (fault == FaultParty.Provider)
+        {
+            var reducedCommission = CommissionOn(f - reduction, booking.CommissionPercent);
+            journal = new LedgerJournal($"L-1p reduced price due on {booking.BookingNumber}")
+                    { BookingId = booking.Id, PaymentId = item.Id }
+                .Debit(CustomerReceivable, f - reduction)
+                .Credit(ProviderPayable, f - reduction - reducedCommission, booking.ProviderId)
+                .Credit(PlatformCommission, reducedCommission);
+            commission.GrossAmount -= reduction;
+            commission.CommissionAmount += reducedCommission - c;
+        }
+        else
+        {
+            var cd = f == 0 ? 0 : Math.Round(c * reduction / f, 2, MidpointRounding.AwayFromZero);
+            journal = new LedgerJournal($"L-1q reduced price due on {booking.BookingNumber}")
+                    { BookingId = booking.Id, PaymentId = item.Id }
+                .Debit(CustomerReceivable, f - reduction)
+                .Debit(PlatformRefundExpense, reduction - cd)
+                .Credit(ProviderPayable, f - c, booking.ProviderId)
+                .Credit(PlatformCommission, c - cd);
+            commission.GrossAmount -= cd;
+            commission.CommissionAmount -= cd;
+        }
+
+        commission.NetAmount = commission.GrossAmount - commission.CommissionAmount;
+        await ledger.PostAsync(journal, ct).ConfigureAwait(false);
+        item.Amount = f - reduction;
+    }
+
     internal static CommissionCollection CollectionFor(PaymentMethod method) =>
         method == PaymentMethod.Cash ? CommissionCollection.OwedFromCash : CommissionCollection.DeductedFromOnline;
 

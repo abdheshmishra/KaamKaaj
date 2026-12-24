@@ -59,7 +59,7 @@ public sealed class LiveEvents(IAppDbContext db, BookingParties parties, IRealti
             await ToUsersAsync(people, "ReviewReceived",
                 new { reviewId = GuidOf(payload, "reviewId"), bookingId = reviewed.PublicId }, ct).ConfigureAwait(false);
         }
-        else if (type is "case.created" or "case.message")
+        else if (type is "case.created" or "case.message" or "case.updated")
         {
             await CaseEventAsync(message, payload, ct).ConfigureAwait(false);
         }
@@ -319,7 +319,7 @@ public sealed class LiveEvents(IAppDbContext db, BookingParties parties, IRealti
             people.UnionWith(await parties.PeopleAsync(bookingId, ct).ConfigureAwait(false));
         }
 
-        if (message.MessageType == "case.created")
+        if (message.MessageType is "case.created" or "case.updated")
         {
             await ToUsersAsync(people, "CaseUpdated", new { caseId, status = supportCase.Status.ToString() }, ct)
                 .ConfigureAwait(false);

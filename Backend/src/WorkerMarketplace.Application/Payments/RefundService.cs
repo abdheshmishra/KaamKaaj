@@ -54,34 +54,49 @@ public sealed class RefundService(
         await InTransactionAsync(found.BookingId, async (booking, _) =>
         {
             var item = await db.Set<Payment>().FirstAsync(p => p.Id == found.Id, ct).ConfigureAwait(false);
-            if (item.Status is not (PaymentStatus.Paid or PaymentStatus.PartiallyRefunded))
-            {
-                throw new AppException(ErrorKind.BusinessRule, NotApplicable, "Only paid amounts can be refunded.");
-            }
-
-            if (amount <= 0 || decimal.Round(amount, 2) != amount
-                || amount > item.Amount - await AlreadyRefundedAsync(item.Id, ct).ConfigureAwait(false))
-            {
-                throw new AppException(ErrorKind.BusinessRule, ExceedsRefundable,
-                    "The refund is more than what is left to refund.");
-            }
-
-            refund = new Refund
-            {
-                PaymentId = item.Id,
-                BookingId = booking.Id,
-                CaseId = caseId,
-                Amount = amount,
-                Method = item.Method == PaymentMethod.Online ? RefundMethod.ProviderReversal : RefundMethod.ManualTransfer,
-                Status = RefundStatus.Requested,
-                FaultParty = faultParty,
-                RecoverFromProvider = faultParty == FaultParty.Provider,
-                Note = note,
-            };
-            db.Set<Refund>().Add(refund);
+            refund = await AddRequestAsync(item, booking, amount, faultParty, caseId, note, ct).ConfigureAwait(false);
         }, ct).ConfigureAwait(false);
         return refund!;
     }
+
+    /// <summary>
+    /// Adds a Requested refund on a paid item to the pending changes; the caller holds the transaction and the
+    /// provider lock (the dispute resolution does).
+    /// </summary>
+    internal async Task<Refund> AddRequestAsync(Payment item, Booking booking, decimal amount, FaultParty faultParty,
+        long? caseId, string? note, CancellationToken ct)
+    {
+        if (item.Status is not (PaymentStatus.Paid or PaymentStatus.PartiallyRefunded))
+        {
+            throw new AppException(ErrorKind.BusinessRule, NotApplicable, "Only paid amounts can be refunded.");
+        }
+
+        if (amount <= 0 || decimal.Round(amount, 2) != amount
+            || amount > item.Amount - await AlreadyRefundedAsync(item.Id, ct).ConfigureAwait(false))
+        {
+            throw new AppException(ErrorKind.BusinessRule, ExceedsRefundable,
+                "The refund is more than what is left to refund.");
+        }
+
+        var refund = new Refund
+        {
+            PaymentId = item.Id,
+            BookingId = booking.Id,
+            CaseId = caseId,
+            Amount = amount,
+            Method = item.Method == PaymentMethod.Online ? RefundMethod.ProviderReversal : RefundMethod.ManualTransfer,
+            Status = RefundStatus.Requested,
+            FaultParty = faultParty,
+            RecoverFromProvider = faultParty == FaultParty.Provider,
+            Note = note,
+        };
+        db.Set<Refund>().Add(refund);
+        return refund;
+    }
+
+    /// <summary>What can still be refunded on an item: its amount less refunds requested, approved or done.</summary>
+    internal async Task<decimal> RefundableAsync(Payment item, CancellationToken ct) =>
+        item.Amount - await AlreadyRefundedAsync(item.Id, ct).ConfigureAwait(false);
 
     public async Task<RefundList> ListAsync(RefundStatus? status, FaultParty? faultParty, int page, int pageSize,
         CancellationToken ct)

@@ -269,42 +269,10 @@ public sealed class AdminBookingService(
             assignments.Select(a => new AdminAssignmentView(a.Name, a.AssignedAt, a.IsActive, a.EndedAt,
                 a.EndReason?.ToString())).ToList());
 
-        var timeline = await (from h in db.Set<BookingStatusChange>().AsNoTracking()
-                              join r in db.Set<ReasonCode>().AsNoTracking() on h.ReasonCodeId equals r.Id into rs
-                              from r in rs.DefaultIfEmpty()
-                              where h.BookingId == booking.Id
-                              orderby h.OccurredAt, h.Id
-                              select new { h.FromStatus, h.ToStatus, h.Action, h.ActorRole, Reason = r == null ? null : r.Code, h.Note, h.OccurredAt })
-            .ToListAsync(ct).ConfigureAwait(false);
-        var quoteRows = await (from q in db.Set<Quote>().AsNoTracking()
-                               join v in db.Set<QuoteVersion>().AsNoTracking() on q.Id equals v.QuoteId
-                               where q.BookingId == booking.Id
-                               orderby q.Id, v.VersionNo
-                               select new { q.PublicId, q.Purpose, v.VersionNo, v.Status, v.Total, v.SubmittedAt, v.DecidedAt })
-            .ToListAsync(ct).ConfigureAwait(false);
-        var quotes = quoteRows.GroupBy(q => new { q.PublicId, q.Purpose })
-            .Select(g => new AdminQuote(g.Key.PublicId, g.Key.Purpose.ToString(),
-                g.Select(v => new AdminQuoteVersion(v.VersionNo, v.Status.ToString(), v.Total, v.SubmittedAt, v.DecidedAt)).ToList()))
-            .ToList();
-
-        IReadOnlyList<AdminPaymentItem>? payments = null;
-        if (view.Payments)
-        {
-            payments = (await db.Set<Payment>().AsNoTracking().Where(p => p.BookingId == booking.Id).OrderBy(p => p.Id)
-                    .ToListAsync(ct).ConfigureAwait(false))
-                .Select(p => new AdminPaymentItem(p.PublicId, p.Purpose.ToString(), p.Method.ToString(), p.Status.ToString(),
-                    p.Amount, p.CashRecordedAmount, p.CustomerConfirmedAmount, p.ReceiptNumber))
-                .ToList();
-        }
-
-        AdminCancellation? cancellation = null;
-        if (booking.CancelledAt is { } cancelledAt)
-        {
-            var reason = await db.Set<ReasonCode>().AsNoTracking().Where(r => r.Id == booking.CancelReasonCodeId)
-                .Select(r => r.Code).FirstOrDefaultAsync(ct).ConfigureAwait(false);
-            cancellation = new AdminCancellation(cancelledAt, booking.CancelledByRole, reason, booking.CancelNote,
-                booking.CancelCustomerCaused, booking.CancellationFee, booking.CancelPolicyCode);
-        }
+        var timeline = await TimelineAsync(db, booking.Id, ct).ConfigureAwait(false);
+        var quotes = await QuotesAsync(db, booking.Id, ct).ConfigureAwait(false);
+        var payments = view.Payments ? await PaymentsAsync(db, booking.Id, ct).ConfigureAwait(false) : null;
+        var cancellation = await CancellationAsync(db, booking, ct).ConfigureAwait(false);
 
         var cases = await db.Set<SupportCase>().AsNoTracking().Where(c => c.BookingId == booking.Id).OrderBy(c => c.Id)
             .Select(c => new { c.PublicId, c.CaseNumber, c.Type, c.Status }).ToListAsync(ct).ConfigureAwait(false);
@@ -335,8 +303,7 @@ public sealed class AdminBookingService(
         return new AdminBookingDetail(booking.PublicId, booking.BookingNumber, booking.BookingType.ToString(),
             booking.Status.ToString(), service, booking.CreatedAt, booking.SlotStart, booking.SlotEnd, booking.Description,
             parties,
-            timeline.Select(t => new AdminTimelineItem(t.FromStatus?.ToString(), t.ToStatus.ToString(), t.Action,
-                t.ActorRole, t.Reason, t.Note, t.OccurredAt)).ToList(),
+            timeline,
             quotes,
             new AdminPrice(booking.Quantity, booking.UnitPrice, booking.VisitFee, booking.InspectionFee,
                 booking.EstimatedTotal, booking.FinalAmount, booking.CommissionPercent),
@@ -349,6 +316,55 @@ public sealed class AdminBookingService(
             ChatNote,
             AllowedActions(booking, view, now),
             Concurrency.ETag(booking.RowVersion));
+    }
+
+    // ---------- booking evidence, shared with the case screens ----------
+
+    internal static async Task<List<AdminTimelineItem>> TimelineAsync(IAppDbContext db, long bookingId, CancellationToken ct)
+    {
+        var rows = await (from h in db.Set<BookingStatusChange>().AsNoTracking()
+                          join r in db.Set<ReasonCode>().AsNoTracking() on h.ReasonCodeId equals r.Id into rs
+                          from r in rs.DefaultIfEmpty()
+                          where h.BookingId == bookingId
+                          orderby h.OccurredAt, h.Id
+                          select new { h.FromStatus, h.ToStatus, h.Action, h.ActorRole, Reason = r == null ? null : r.Code, h.Note, h.OccurredAt })
+            .ToListAsync(ct).ConfigureAwait(false);
+        return rows.Select(t => new AdminTimelineItem(t.FromStatus?.ToString(), t.ToStatus.ToString(), t.Action,
+            t.ActorRole, t.Reason, t.Note, t.OccurredAt)).ToList();
+    }
+
+    internal static async Task<List<AdminQuote>> QuotesAsync(IAppDbContext db, long bookingId, CancellationToken ct)
+    {
+        var quoteRows = await (from q in db.Set<Quote>().AsNoTracking()
+                               join v in db.Set<QuoteVersion>().AsNoTracking() on q.Id equals v.QuoteId
+                               where q.BookingId == bookingId
+                               orderby q.Id, v.VersionNo
+                               select new { q.PublicId, q.Purpose, v.VersionNo, v.Status, v.Total, v.SubmittedAt, v.DecidedAt })
+            .ToListAsync(ct).ConfigureAwait(false);
+        return quoteRows.GroupBy(q => new { q.PublicId, q.Purpose })
+            .Select(g => new AdminQuote(g.Key.PublicId, g.Key.Purpose.ToString(),
+                g.Select(v => new AdminQuoteVersion(v.VersionNo, v.Status.ToString(), v.Total, v.SubmittedAt, v.DecidedAt)).ToList()))
+            .ToList();
+    }
+
+    internal static async Task<List<AdminPaymentItem>> PaymentsAsync(IAppDbContext db, long bookingId, CancellationToken ct) =>
+        (await db.Set<Payment>().AsNoTracking().Where(p => p.BookingId == bookingId).OrderBy(p => p.Id)
+            .ToListAsync(ct).ConfigureAwait(false))
+        .Select(p => new AdminPaymentItem(p.PublicId, p.Purpose.ToString(), p.Method.ToString(), p.Status.ToString(),
+            p.Amount, p.CashRecordedAmount, p.CustomerConfirmedAmount, p.ReceiptNumber))
+        .ToList();
+
+    internal static async Task<AdminCancellation?> CancellationAsync(IAppDbContext db, Booking booking, CancellationToken ct)
+    {
+        if (booking.CancelledAt is not { } cancelledAt)
+        {
+            return null;
+        }
+
+        var reason = await db.Set<ReasonCode>().AsNoTracking().Where(r => r.Id == booking.CancelReasonCodeId)
+            .Select(r => r.Code).FirstOrDefaultAsync(ct).ConfigureAwait(false);
+        return new AdminCancellation(cancelledAt, booking.CancelledByRole, reason, booking.CancelNote,
+            booking.CancelCustomerCaused, booking.CancellationFee, booking.CancelPolicyCode);
     }
 
     // ---------- actions ----------

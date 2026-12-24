@@ -39,4 +39,5 @@ public static class BookingActions
 
     /// <summary>An admin completed the job without the customer's confirmation (D-015).</summary>
     public const string CompleteManual = "complete-manual";
+    public const string ResolveDispute = "resolve-dispute";
 }

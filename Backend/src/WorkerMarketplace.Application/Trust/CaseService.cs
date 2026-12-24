@@ -150,7 +150,9 @@ public sealed class CaseService(
         int? limit, string language, CancellationToken ct)
     {
         var userId = currentUser.RequireUserId();
-        var query = Visible(userId).Where(c => c.Type != CaseType.CompletionFollowUp);
+        // A completion follow-up shows once support has written to the customer on it.
+        var query = Visible(userId).Where(c => c.Type != CaseType.CompletionFollowUp
+                                               || db.Set<CaseMessage>().Any(m => m.CaseId == c.Id && m.Visibility == CaseMessageVisibility.Parties));
         query = side?.ToLowerInvariant() switch
         {
             null or "" or "all" => query,
@@ -243,6 +245,16 @@ public sealed class CaseService(
         {
             await using var transaction = await db.BeginTransactionIfNoneAsync(attemptToken).ConfigureAwait(false);
             var photosSoFar = await PhotoCountAsync(supportCase.Id, attemptToken).ConfigureAwait(false);
+
+            // An answer to support's question puts the case back under review.
+            var tracked = await db.Set<SupportCase>().FirstAsync(c => c.Id == supportCase.Id, attemptToken).ConfigureAwait(false);
+            await db.Entry(tracked).ReloadAsync(attemptToken).ConfigureAwait(false);
+            if (tracked.Status == CaseStatus.AwaitingInformation)
+            {
+                tracked.Status = CaseStatus.UnderReview;
+                tracked.InfoRequestDueAt = null;
+            }
+
             added = await AddMessagesAsync(supportCase, userId, input.Body, input.UploadIds, photosSoFar,
                 attemptToken).ConfigureAwait(false);
             outbox.Add("case.message", new { caseId = supportCase.PublicId, caseNumber = supportCase.CaseNumber },
