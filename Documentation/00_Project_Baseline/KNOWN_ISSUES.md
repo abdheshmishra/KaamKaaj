@@ -4,13 +4,22 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-048 | 2026-12-24 | Low — Case handling gaps after step 10.3 (D-117)
+- Staff get no notifications: an agent is not told about a case assigned to them, admins are not told about an
+  escalation. They see these in their queues (tabs "mine", "escalated"). Needs a staff notification list.
+- Cash recorded by the worker but not yet confirmed counts as paid: a refund on it answers
+  `OUTCOME_NOT_APPLICABLE` until the cash is settled, and a price reduction is not offered.
+- A completion follow-up case is not closed by itself when the customer later confirms the work; an admin closes it.
+- "Request information" says who it is for at the start of the message ("For the customer: …"), because case
+  messages have no recipient field; both parties can read it.
+
 ### KI-047 | 2026-12-23 | Low — Admin booking pieces waiting for later steps (D-116)
 - Unpaid cancellation fees do not yet block the customer's new bookings (FR-CAN-007); this was already open for
   customer cancellations (Phase 4) and now also applies to admin cancels. Paying the fee works.
 - Customers whose provider is suspended without a safety cancel are not told (their bookings simply carry on); cancelled
   bookings are announced as before.
-- Manual completion needs a completion follow-up case; the 48-hour case is created in step 10.3. The 48 hours are a
-  constant until the settings page (step 10.5).
+- The 48 hours before manual completion (and before the follow-up case opens, D-117) are a constant until the
+  settings page (step 10.5).
 
 ### KI-046 | 2026-12-23 | Medium (before launch) — No email service for staff links (D-115)
 - New staff, reactivated staff and password resets get their link by email. No email service is chosen yet, so
@@ -215,15 +224,9 @@ a company can accept a booking only if at least one active, on-duty, available m
 Must be decided before Phase 4 (booking engine).
 
 ### KI-022 | 2026-12-13 | Low — Dispute pieces waiting for later modules (D-064)
-- Nobody can read a case yet: `GET /cases`, case detail, adding messages, and showing the open case on the booking
-  come with the support work (Phase 10), as do `POST /cases` (complaints, no-shows, support contacts) and the
-  48-hour completion follow-up case.
-- Resolving a dispute (rework, refund, price reduction, back to `Completed`) and finishing or ending the worker's
-  assignment of a job disputed at hand-in come with the admin module.
-- `HasOpenDispute` is set, but nothing reads it until payments and payouts exist.
-- Notifications to the other side, the company admins and the support queue: the outbox row is written, nothing
-  sends it yet. SignalR `BookingStatusChanged` / `CaseUpdated` wait for Phase 8.
-- The `problem-report` list has no Nepali labels (KI-016) and still offers "No-show", which really belongs to the
+- Done since: reading and answering cases (Phase 5), notifications and live events (Phase 8), payout holds
+  (Phase 9), resolving and rejecting disputes and the 48-hour follow-up case (step 10.3, D-117).
+- Still open: the `problem-report` list has no Nepali labels (KI-016) and still offers "No-show", which really belongs to the
   separate no-show report.
 
 ### KI-023 | 2026-12-15 | Low — No test sends two accepts at the very same moment (D-066)

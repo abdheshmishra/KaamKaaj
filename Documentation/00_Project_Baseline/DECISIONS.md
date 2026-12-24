@@ -2178,3 +2178,40 @@ Decision:
   `booking.completed` notifications), history action `complete-manual`. The 48 hours are a constant until the settings
   page (step 10.5) wires in `completion.followup-hours`; the follow-up case itself is created in step 10.3.
 - All eight new changing endpoints are in `AdminAccessSweepTests` (permission and audit).
+
+## D-117 — Admin and support case handling; migration 023 (step 10.3 done)
+Date: 2026-12-24. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- Built as designed (§9, §16): admin case queue (tabs, filters, sorts), search (POST body), detail (activity with
+  internal notes, SLA, recommendations, payment summary with the money outcomes that apply, allowed actions), evidence
+  (booking timeline, quotes, payments, cancellation, photos; not for support contacts), chat through a dispute or
+  complaint (audit row `chat.access`, notice shown), internal notes, request information (status "awaiting
+  information", answer due 18:00 Kathmandu time on the chosen day), start review, reject, close (support contacts and
+  completion follow-ups only — a dispute is settled with resolve, 422 `WRONG_CASE_TYPE`), assign one or up to 50
+  cases (the agent must be active staff with `cases.assigned`, 422 `NOT_A_SUPPORT_AGENT`), resolution preview and
+  resolve. Support agents: their own cases only (another agent's case is 404), limited booking view (no phone, address
+  or documents), chat with `chat.read-for-assigned-case`, notes, request information, recommend
+  (`trs.CaseRecommendations`), escalate. Every changing action writes an audit row and is in `AdminAccessSweepTests`.
+- Migration 023 (`Database/Scripts/023_SupportEscalationReasons.sql`, applied to dev): 5 `support-escalation`
+  reasons. No table changes.
+- Resolve and reject need the booking to have ended (Disputed, Completed, Refunded or Cancelled; 409
+  `BOOKING_STILL_ACTIVE` otherwise). Ending a dispute on handed-in work runs the normal completion steps (commission,
+  L-1, payment item Pending, history action `resolve-dispute`, `CompletionMethod = AdminManual`); a booking
+  disputed after completion goes back to Completed. `HasOpenDispute` is cleared, which releases the payout holds.
+- Outcomes combine: NoAction alone; FullRefund or PartialRefund (through the existing refund service, refund
+  Requested, linked to the case, then approved on the refund screen as before); PriceReduction (only before any
+  money is paid); Rework; provider / customer penalties are recorded in the resolution note. A refund or reduction
+  needs a fault party. A booking that was Completed and refunded becomes Refunded; a refund on a Cancelled booking
+  leaves it Cancelled.
+- Price reduction: complete first (L-1 on the full price), then reverse that journal (L-11) and post L-1p (provider
+  fault: the provider's share falls by the reduction less the commission on it) or L-1q (platform fault: the provider
+  keeps the full-price share, the platform bears the difference as refund expense). Nothing is edited; the commission
+  row and the payment item show the reduced price.
+- Rework is a free follow-up booking request to the same provider at the same address, linked to the original
+  booking (`ParentBookingId`), on the chosen day at the original time; the provider accepts it like any request.
+- Case notifications: a new `case.updated` event tells the case's customer / provider about requests for
+  information, decisions and closing (and the live `CaseUpdated` event). Staff get no in-app notifications yet.
+- Completion follow-up case: the booking timer opens one system case per handed-in, undisputed booking 48 hours after
+  hand-in; it is against the customer, who sees it once support writes to them. Admin manual completion uses it.
+  A party's reply to a case waiting for information puts it back to "under review".

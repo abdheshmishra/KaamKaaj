@@ -1421,6 +1421,13 @@ paid when the item is `Paid`/`CashMismatch` or the provider has recorded cash fo
 - Tests: OK — provider fault: next payout run deducts 720 as refund recovery; platform fault: no recovery, expense
   720 + commission 80 debited; both journals balance; Fail — future date → 422; online refund → 409; 403.
 
+**As built (step 10.3, D-117):** resolve and reject answer 409 `BOOKING_STILL_ACTIVE` unless the booking is
+Disputed, Completed, Refunded or Cancelled; close is only for support contacts and completion follow-ups (422
+`WRONG_CASE_TYPE`); assigning to someone without `cases.assigned` is 422 `NOT_A_SUPPORT_AGENT`; chat answers 409
+`CHAT_NOT_AVAILABLE` for case types other than dispute and complaint. Refunds made by resolve are created Requested
+and approved on the refund screen as before. Price reduction posts L-11 then L-1p / L-1q. Rework is a free follow-up
+booking request. Notes write the audit action `case.note`.
+
 ---
 
 ## 10. Admin — trust and safety (fraud flags, review moderation)
@@ -2165,6 +2172,10 @@ customer through `request-info` (no phone numbers in the limited view) and escal
 - Tables: trs.Cases, trs.CaseMessages, ops.AuditLogs, com.Notifications.
 - Tests: OK — shows in admin escalated tab; Fail — code outside `support-escalation` → 422; no reason → 422; not
   assigned → 404.
+
+**As built (step 10.3, D-117):** escalation notifies no admin yet (staff have no notification list, KI-048); the
+escalated tab shows it. Recommendations use the same outcome rules as resolve (a refund on an unpaid booking is 422
+`OUTCOME_NOT_APPLICABLE`).
 
 ---
 

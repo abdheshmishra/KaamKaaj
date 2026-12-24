@@ -4,6 +4,33 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-24 (80)
+Phase / milestone: Phase 10 — step 10.3 cases, disputes and support (server)
+Status: DONE (D-117)
+
+### Completed
+- Migration 023 `SupportEscalationReasons` (5 reasons), script `Database/Scripts/023_SupportEscalationReasons.sql`,
+  applied to `WorkerMarketplace_Dev` with `sqlcmd -I`.
+- `/admin/cases`: list, search, detail, evidence, chat, notes, request-info, start-review, reject, close, assign,
+  bulk assign, resolve/preview, resolve (AdminCaseService, DisputeResolutionService, AdminCasesController).
+- `/support/cases`: my cases, limited detail, chat, notes, request-info, recommend, escalate (SupportCaseService,
+  SupportCasesController). Shared rules in CaseCore.
+- Money: refunds from resolve go through RefundService (new AddRequestAsync); price reduction in BookingCharges
+  (L-11 then L-1p / L-1q); rework creates a free follow-up booking request.
+- Completion follow-up case opened by the booking timer 48 h after hand-in (CaseFollowUps); `case.updated`
+  notifications and live event; a party's reply to "awaiting information" puts the case back under review.
+- Tests: `AdminCaseTests` (11); 12 new actions added to `AdminAccessSweepTests`.
+
+### Evidence
+- `dotnet build -v q` → 0 warnings, 0 errors.
+- `sqlcmd -S localhost\SQLEXPRESS -E -d WorkerMarketplace_Dev -I -b -i Database/Scripts/023_SupportEscalationReasons.sql`
+  → exit 0; 5 `support-escalation` reasons.
+- With `WM_TEST_DB`: `AdminCaseTests|AdminAccessSweepTests` → first run 11/14 (resolve with a price reduction read
+  the completion journal before it was saved; a refund on a completed booking wrote two outbox rows with the same key
+  — both fixed in the code), then **14 passed**; full `dotnet test --no-build` → **482 passed** (3 m 8 s).
+
+---
+
 ## Session 2026-12-23 (79)
 Phase / milestone: Phase 10 — step 10.2 users, providers and bookings (server)
 Status: DONE (D-116)
