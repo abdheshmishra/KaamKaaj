@@ -55,6 +55,7 @@ public static class ApiFoundationExtensions
         }
 
         services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
+        services.AddProxyHeaders();
         services.AddApiRateLimits();
 
         return services;
@@ -64,6 +65,7 @@ public static class ApiFoundationExtensions
     {
         ArgumentNullException.ThrowIfNull(app);
 
+        app.UseForwardedHeaders(); // first: everything after sees the real caller (trusted proxies only)
         app.UseMiddleware<CorrelationIdMiddleware>();
         app.UseMiddleware<SecurityHeadersMiddleware>();
         app.UseMiddleware<IdempotencyBuffering>();

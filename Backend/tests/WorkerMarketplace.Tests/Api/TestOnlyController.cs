@@ -25,6 +25,11 @@ public sealed class TestOnlyController : ControllerBase
     [HttpGet("not-yours")]
     public IActionResult NotYours() => throw AppException.NotFound();
 
+    /// <summary>The caller's address and scheme as the API sees them (proxy header tests).</summary>
+    [HttpGet("caller")]
+    public IActionResult Caller() =>
+        Ok(new { ip = HttpContext.Connection.RemoteIpAddress?.ToString(), scheme = HttpContext.Request.Scheme });
+
     [HttpPost("echo")]
     public IActionResult Echo(EchoRequest request) => Ok(request);
 }
