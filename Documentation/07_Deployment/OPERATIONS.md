@@ -104,6 +104,10 @@ finding an unbalanced journal (`LedgerCheck`). Treat any Fatal as an incident.
 **Business figures.** The admin website's dashboard (today's bookings, open cases, waiting payouts and KYC) and the
 `pilot-metrics` report (Reports page, CSV export) are the daily business view. Check them each morning in the pilot.
 
+**Data-keeping job (D-130).** Every 6 hours the server removes old uploads and records as set in Settings → Data
+keeping (`PILOT_CHECKLIST.md` §6). It logs "Data keeping removed …" when it removed something and "The data-keeping
+job failed" (an error, counted by `check-health.sh`) when it could not run; it tries again 6 hours later.
+
 ## 4. Incidents
 
 General order for every incident: **1)** write down the time and what was seen; **2)** contain (stop the harm);

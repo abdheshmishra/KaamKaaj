@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-24 (Phase 10 DONE, exit D-123; Phase 11 IN PROGRESS, plan D-124: steps 11.1 CI, 11.2 missing tests (D-125) and 11.3 security review (D-126) and 11.4 performance (D-127) 11.5 backup / restore / incidents (D-128) and 11.6 production setup (D-129) DONE, step 11.7 pilot readiness next; step 9.9 still deferred (OD-03b))
+Last updated: 2026-12-25 (Phase 10 DONE, exit D-123; Phase 11 IN PROGRESS, plan D-124: steps 11.1–11.6 DONE (D-125…D-129), step 11.7 pilot readiness prepared (D-130, owner content pending KI-059); next 11.8 limited pilot (owner) once a real server and SMS company exist (KI-058); step 9.9 still deferred (OD-03b))
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -217,7 +217,7 @@ Full truth: `PROJECT_CONTEXT.md`.
     Fixed: app "back" after cash steps, map zoom error, provider header on 360 px phones, quote form loading. 442 / 208
     / 140 tests, Playwright 31 (session 76).
 - Phase 10 — Admin, trust and support: **DONE** (2026-12-24, plan D-114, exit check D-123).
-- Phase 11 — QA, security and pilot launch: **IN PROGRESS** (plan D-124). Steps 11.1 (CI on every push), 11.2 (race tests, access and repeat sweeps, D-125) 11.3 (security review, D-126: `06_Testing/SECURITY_REVIEW.md`) 11.4 (performance, D-127: `06_Testing/PERFORMANCE_REPORT.md`) 11.5 (backup, restore drill, health checks, incident steps, D-128: `07_Deployment/OPERATIONS.md`) and 11.6 (production setup, D-129: `07_Deployment/DEPLOYMENT_GUIDE.md`) DONE.
+- Phase 11 — QA, security and pilot launch: **IN PROGRESS** (plan D-124). Steps 11.1 (CI on every push), 11.2 (race tests, access and repeat sweeps, D-125) 11.3 (security review, D-126: `06_Testing/SECURITY_REVIEW.md`) 11.4 (performance, D-127: `06_Testing/PERFORMANCE_REPORT.md`) 11.5 (backup, restore drill, health checks, incident steps, D-128: `07_Deployment/OPERATIONS.md`) and 11.6 (production setup, D-129: `07_Deployment/DEPLOYMENT_GUIDE.md`) DONE. Step 11.7 (pilot readiness, D-130: `07_Deployment/PILOT_CHECKLIST.md`) prepared; the owner's legal texts, verified wards and catalog finish it (KI-059).
   - Step 10.1 DONE (D-115): staff management, permission catalogue, audit log search, `AdminAccessSweepTests`;
     456 server tests (session 78).
   - Step 10.2 DONE (D-116): migration 022 (trust and settings tables, restriction and admin-cancel reasons); admin
@@ -324,8 +324,13 @@ Full truth: `PROJECT_CONTEXT.md`.
    `appsettings.Production.json`; Android release signing plugin `Frontend/mobile/plugins/with-release-signing.js`
    (`WM_UPLOAD_*`, `WM_RELEASE=1`, `WM_VERSION_CODE`), `eas.json`. `C:\wm\android` is currently prepared for a
    release build: run `expo prebuild --clean` again (maestro README) before the emulator development builds.
-   Next step 11.7 pilot readiness (retention settings once OD-09 is decided, legal texts, wards and catalog, a pilot
-   checklist for the owner).
+   Step 11.7 DONE as far as possible (D-130): legal texts are files in `API/Legal` (`{document}-{version}.{language}.md`,
+   version = the `Terms` setting) served by `GET /api/v1/legal/{document}` to the website help pages (the apps open
+   them); `import-areas --file <csv> [--check]` loads wards (switched off; never removes); the draft
+   `Database/SeedData/areas-kathmandu-valley-DRAFT.csv` is unverified — never load it into the dev database; data-keeping
+   job `DataRetention` every 6 h with settings group "retention" (legal-choice periods 0 = keep until OD-09). When a new
+   table points at `fil.Files`, add it to `DataRetention.RemoveUnattachedUploadsAsync` or its files will be removed.
+   Next: 11.8 limited pilot is the owner's (needs KI-058: real server, SMS adapter); then 11.9 exit check.
    Admin site pattern: each screen in `src/app/navigation.ts` (with its permission), `src/app/pages.tsx` (lazy) and
    `src/app/routes.tsx` (guarded); every state change through `SensitiveDialog` with the record ETag; lists with
    `DataTable` + `Pager` (non-personal filters in the address, free-text search in a POST body); dialog reasons from
@@ -367,9 +372,9 @@ Full truth: `PROJECT_CONTEXT.md`.
    (sample)": admin Ramesh +9779800000111, members Bikash …112, Sunita …113, Gita …114; applicants …171, …172, …173.
    Dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour).
 2. Owner: look over D-067…D-104 (approved on your behalf); for Phase 9: choose eSewa or Khalti and open a merchant / sandbox account (OD-03b), fee amounts (OD-04b), and arrange the legal review before real money (KI-038); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7/8 now: the SMS gateway (OD-15), a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
-3. Owner: ward list (KI-009), catalog content (KI-011), legal texts (KI-013); before launch KI-012, KI-014.
+3. Owner: work through `07_Deployment/PILOT_CHECKLIST.md` — legal texts, check the draft ward list, catalog content, OD-09 periods, staff and pilot group (KI-059); before launch KI-012, KI-014, KI-058.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 11 step 11.7, pilot readiness (D-124)."
+then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b); load the owner's pilot content if supplied (PILOT_CHECKLIST, KI-059); otherwise ask the owner which of KI-058 / KI-059 to take next (step 11.8 needs a real server and SMS company)."

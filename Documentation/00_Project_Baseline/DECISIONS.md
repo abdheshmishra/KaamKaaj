@@ -2610,3 +2610,42 @@ Decision (how-to: `Documentation/07_Deployment/DEPLOYMENT_GUIDE.md`):
   only; schema scripts run with an admin account.
 - Hosting, domain and outside services stay with the owner (OD-19 and the rest). The guide names requirements, not
   products.
+
+## D-130 — Pilot readiness: legal texts, area import, data keeping and the pilot checklist (step 11.7)
+Date: 2026-12-25. Status: ACCEPTED (approved on the owner's behalf, D-068). Everything that needs the owner's content
+or decision is prepared so it can be dropped in without code changes; nothing is invented on the owner's behalf.
+
+Decision (owner's list: `Documentation/07_Deployment/PILOT_CHECKLIST.md`):
+- **Legal texts (KI-013).** The owner's texts are plain text files shipped with the server in `API/Legal`, named
+  `{document}-{version}.{language}.md` (`terms`, `privacy`, `provider-agreement`; `en` needed, `ne` optional). New
+  anonymous endpoint `GET /api/v1/legal/{document}` returns the text of the version people accept (the existing
+  `Terms:*Version` settings), so the text shown is always the text accepted; `text` is null until the file exists.
+  The website help pages show it (simple headings, lists and paragraphs; never HTML); the phone apps open those pages,
+  as they already did for the provider agreement. A missing English text is a start-up warning outside Development.
+  Old version files stay as the record of what people accepted.
+- **Wards (KI-009).** New command `import-areas --file <csv> [--check]` (any environment): one line per municipality
+  (province, district, municipality with English and Nepali names, type, ward count). It adds what is missing and
+  corrects names, never removes, moves or switches off anything; new wards start switched off and admins switch the
+  pilot wards on (existing Areas page). Running it twice changes nothing. Ids are this app's own and never change.
+  `Database/SeedData/areas-kathmandu-valley-DRAFT.csv` (21 municipalities, 247 wards) is a **draft from general
+  knowledge, not the official list**: the owner checks it before it is loaded on the real server.
+- **Catalog (KI-011).** No code: the admin website already enters categories, services, prices and commission. The
+  checklist lists exactly what the owner must supply.
+- **Data keeping (OD-09, NFR-PRV-002, KI-012).** A job every 6 hours (first run 10 minutes after start-up), with four
+  new admin settings in a "retention" group (days; 0 = keep):
+  - uploads never attached, or replaced since (old profile photos): **2 days** (housekeeping, on from the start;
+    photos named only in a re-review round's saved changes count as attached);
+  - saved answers to repeated requests: **7 days** after expiry (a technical cache, so its rows are deleted);
+  - documents of rejected applications: **0 = kept** until the owner decides OD-09;
+  - booking, work and chat photos after the booking ended, never while a case about it is open: **0 = kept** until
+    OD-09.
+
+  Removing a file deletes its bytes from storage (`IFileStorage.DeleteAsync`, new) and sets `DeletedAt`; the row stays
+  (D-048 unchanged, records still point to it). The idempotency rows are the one hard delete, because they are not
+  business records. Chat text, case evidence, payments and the audit log are not touched; limits on them need a new
+  decision.
+- **Pilot checklist** for the owner: decisions, content, server set-up order, go / no-go, staff accounts, support hours
+  (D-023), feedback through "Contact support" cases, the weekly look at the `pilot-metrics` report and queues, and the
+  data-keeping table.
+- No new technology. Step 11.7 is prepared; it is finished on the real server when the owner's texts, verified ward
+  list and catalog are loaded (checklist §3).

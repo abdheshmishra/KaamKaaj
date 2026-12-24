@@ -172,6 +172,15 @@ advisory in shipped packages apart from the ones accepted by name in `Documentat
 - Try the release server locally: `dotnet publish src/WorkerMarketplace.API -c Release -o <folder>`, then start it with
   `ASPNETCORE_ENVIRONMENT=Production`. It lists what must be set before it starts.
 
+## Pilot content (Phase 11, from 2026-12-25, D-130)
+- Areas: `dotnet run --project src/WorkerMarketplace.API -- import-areas --file C:/KaamKaaj/Database/SeedData/<file>.csv --check`
+  (then without `--check`). `dotnet run` runs in the project folder, so give an absolute path. Try it on the throwaway
+  `WorkerMarketplace_Race` database (`ConnectionStrings__WorkerMarketplace=…`), not the dev database: the draft valley
+  file is unverified.
+- Legal texts: `Backend/src/WorkerMarketplace.API/Legal/{document}-{version}.{language}.md` (README there).
+- Data keeping: Admin → Settings → Data keeping; the job runs 10 minutes after start-up and every 6 hours (off in tests).
+- Owner's list: `07_Deployment/PILOT_CHECKLIST.md`.
+
 ## Backups, monitoring and incidents (Phase 11, from 2026-12-24, D-128)
 - Daily backup, restore drill, health / log check and incident steps: `OPERATIONS.md` in this folder.
 - Local try-out: `SQLCMD="sqlcmd -S localhost\\SQLEXPRESS -E" BACKUP_DIR='C:\Users\Public\WMBackupTest' bash

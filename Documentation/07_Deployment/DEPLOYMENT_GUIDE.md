@@ -105,8 +105,8 @@ values. EAS keeps its own signing key. This is the only way to build the iPhone 
    GRANT EXECUTE TO wm_api;
    ```
    (or Windows sign-in for the service account). Never the `sa` account.
-3. Wards and catalog content are loaded in step 11.7 (KI-009, KI-011). **Never** run `seed-dev-data` here: it refuses
-   outside Development anyway.
+3. Load the wards with `import-areas` and enter the catalog in the admin website (`PILOT_CHECKLIST.md` §3,
+   KI-009, KI-011). **Never** run `seed-dev-data` here: it refuses outside Development anyway.
 
 ## 5. Server settings
 
@@ -125,13 +125,16 @@ in a settings file in Git**. A `__` in a variable name is a `:` in the setting.
 | `Serilog__WriteTo__0__Args__path` | e.g. `D:/WorkerMarketplace/logs/api-.json` (default: `logs/` next to the app) | recommended |
 | `AllowedHosts` | `api.example.org;www.example.org;admin.example.org` | recommended |
 | `Network__KnownProxies__0` | the web server's address when it forwards to the API | when behind a proxy |
+| `Terms__TermsVersion`, `Terms__PrivacyVersion`, `Terms__ProviderAgreementVersion` | the versions of the owner's texts in the `Legal` folder (`Legal/README.md`, D-130) | required before sign-ups |
+| `Retention__…` | data-keeping periods; better set in the admin website (Settings → Data keeping, `PILOT_CHECKLIST.md` §6) | after OD-09 |
 | `Sms__…`, `Email__…`, `Payments__Gateway`, `Files__Scanner`, `Push__…` | per company, once chosen | later |
 
 **Start-up check (D-129).** Outside Development the server refuses to start while a setting is unsafe, and prints
 the list: a development stand-in switched on (`DevFile`, `DevSignature`), an http or localhost address in the
 settings above, no database, or the same key used twice. Missing secrets or keys shorter than 32 characters stop it
 too. Parts not set up yet (SMS, e-mail, payment company, scanner, file folder, allowed hosts, proxy, file logging)
-are logged as **warnings** on every start ("Not ready for real users yet: …"), and the server runs.
+are logged as **warnings** on every start ("Not ready for real users yet: …"), and the server runs. A missing English
+legal text for the current version is a warning too (D-130).
 
 Run the API as a service that restarts on failure: on Windows under IIS (ASP.NET Core Hosting Bundle 9.0.21+, the
 app pool with "No Managed Code") or as a Windows service; on Linux under systemd. Only one copy of the API may run for

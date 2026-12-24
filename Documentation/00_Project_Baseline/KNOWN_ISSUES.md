@@ -4,6 +4,19 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-059 | 2026-12-25 | Medium — Pilot readiness: what waits for the owner (D-130)
+Step 11.7 is prepared; these finish it (`07_Deployment/PILOT_CHECKLIST.md` §1–§3):
+- Legal texts: the owner's Terms of service, Privacy policy and provider agreement go into the server's `Legal`
+  folder with their versions in the `Terms` settings. Until then the help pages say "being prepared" and the server
+  warns at start-up.
+- Wards: `Database/SeedData/areas-kathmandu-valley-DRAFT.csv` is **not verified** (prepared from general knowledge).
+  The owner checks it against the official list, then it is loaded with `import-areas` and the pilot wards are switched
+  on. It was loaded only into the throwaway `WorkerMarketplace_Race` database here, never into the dev database.
+- Catalog content, Nepali reason labels, staff accounts, the pilot group and dates, the contacts table.
+- Data keeping (OD-09): documents of rejected applications and booking photos are kept for ever until the owner sets
+  periods (Admin → Settings → Data keeping). Chat text, case evidence and payments have no limit; a limit needs a new
+  decision.
+
 ### KI-058 | 2026-12-24 | Medium — Production: what step 11.6 could not finish (D-129)
 - No real server, domain or certificate yet (OD-19, OD-01). The deployment guide is written but not yet followed
   end to end on a real host.
@@ -464,6 +477,9 @@ local `dotnet-ef` 9.0.15 tool (`.config/dotnet-tools.json`, D-040); run `dotnet 
 and wards (English + Nepali names) is needed before the customer address and provider service-area work (next phase).
 Action: owner or team supplies/approves the source (e.g. the official federal affairs list); the seed then goes into
 `Database/SeedData/` with a migration.
+**Update 2026-12-25 (D-130):** `import-areas --file <csv> [--check]` loads the list (adds, corrects names, never
+removes; new wards switched off). A draft for the 21 valley municipalities is in `Database/SeedData`, not verified
+(KI-059).
 
 ### KI-010 | 2026-12-01 | Low — Sign-in pieces waiting for other modules (D-041)
 1. OTP SMS should go through `com.OutboxMessages` (FR-NOT-003 retries) — switch when the communication module's tables exist.
@@ -482,18 +498,22 @@ The catalog engine is ready but holds no real content: the 6 categories are inac
 Needed (entered by an admin through the admin endpoints, no code change): Nepali category names, the service list per
 category with English/Nepali names, booking mode, price basis, min/max price ranges, commission % per category, and
 the visit/inspection fee amounts (still open decision OD-04b).
+**Update 2026-12-25 (D-130):** what to supply is listed in `07_Deployment/PILOT_CHECKLIST.md` §2; it is typed in the
+admin website.
 
 ### KI-012 | 2026-12-01 | Medium — Files: storage provider and virus scanner to choose before launch
 1. Files are stored on the API server's disk (private folder). Before launch choose a durable store with backups (e.g. a
    cloud object store) — only the storage class changes (D-046).
 2. No real virus scanner yet: development uses an EICAR-only stand-in. Choose one (e.g. ClamAV) before real users upload.
-3. Unattached uploads older than 24 h should be deleted by a clean-up job (not built yet); expired idempotency records
-   likewise (they are ignored after 24 h).
+3. ~~Unattached uploads and expired idempotency records need a clean-up job~~ — done 2026-12-25: the data-keeping job
+   removes unattached uploads after 2 days and idempotency records 7 days after expiry (D-130).
 
 ### KI-013 | 2026-12-01 | Medium — Legal texts and versions needed before real sign-ups
 Provider sign-up records which provider-agreement version was accepted. The setting `Terms:ProviderAgreementVersion` is a
 placeholder (`draft-1`); the owner must supply the real provider agreement (and customer terms/privacy texts) and their
 version labels before launch. Submit notifications to applicants and the review queue come with the notification module.
+**Update 2026-12-25 (D-130):** the slot is ready: text files in `Backend/src/WorkerMarketplace.API/Legal` (README there),
+`GET /api/v1/legal/{document}`, the website help pages and the apps' links. Only the owner's texts are missing (KI-059).
 
 ### KI-014 | 2026-12-01 | Low — Company invitation pieces waiting for other modules (D-052)
 - The web address used in invitation SMS links (`Companies:InvitationLinkBaseUrl`) must be set once the web app has a

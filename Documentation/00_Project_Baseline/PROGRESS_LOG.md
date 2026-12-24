@@ -4,6 +4,43 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-25 (93)
+Phase / milestone: Phase 11 — step 11.7 pilot readiness
+Status: DONE as far as it can go without the owner (D-130). New KI-059 (Medium); KI-009, KI-011, KI-012, KI-013 updated.
+
+### Completed
+- Legal texts: `GET /api/v1/legal/{document}` (`API/Identity/LegalTexts.cs`, `LegalController.cs`) serving
+  `Legal/{document}-{version}.{language}.md` for the version people accept; start-up warning when a text is missing;
+  website help pages show the text (`HelpPage`, `LegalTextView`), the provider agreement got its own page; the apps'
+  sign-in, Account and application review open those pages (`lib/help.ts`).
+- Wards: `import-areas` command (`Application/Geography/AreaImport.cs`, `API/Discovery/AreaImportCommand.cs`) and the
+  unverified draft `Database/SeedData/areas-kathmandu-valley-DRAFT.csv`.
+- Data keeping: `DataRetention` + `DataRetentionWorker` (every 6 h), `RetentionOptions`, 4 settings in a new
+  "retention" group (admin labels "Data keeping"), `IFileStorage.DeleteAsync`.
+- `07_Deployment/PILOT_CHECKLIST.md`; DEPLOYMENT_GUIDE (areas, legal and retention settings), OPERATIONS (job logs),
+  API detail file (`GET /legal/{document}`).
+
+### Evidence
+- `dotnet test` (WM_TEST_DB + WM_RACE_DB): **558 passed** (21 new: 4 data keeping, 3 legal texts, 11 area file,
+  3 area import).
+- `import-areas --file Database/SeedData/areas-kathmandu-valley-DRAFT.csv` against `WorkerMarketplace_Race`:
+  `--check` → "Checked (nothing saved) … 1 provinces, 3 districts, 21 municipalities, 247 wards"; first load → the same,
+  saved; second load → all 0. sqlcmd: 247 wards, 0 switched on; Nepali name stored (first character U+0915).
+- Release package (`dotnet publish -c Release`) contains `Legal/README.md`; started with
+  `ASPNETCORE_ENVIRONMENT=Production` and safe settings: `GET /api/v1/legal/terms` →
+  `{"document":"terms","version":"draft-1","language":"en","text":null}`, `/api/v1/legal/cookies` → 404,
+  `/health/ready` 200, warning "Legal texts: no English text for the current version of terms, privacy,
+  provider-agreement…" with the 6 others.
+- Frontend/web: `npm test` 211 passed (3 new), `npx tsc -b`, `npx oxlint`, `npm run build` clean.
+  Frontend/admin: 54 passed, tsc, oxlint, build clean. Frontend/mobile: `npx jest` 148 passed (1 new), `npx tsc
+  --noEmit`, `npx oxlint src` clean.
+
+### Not done / next
+- KI-059: the owner's legal texts, verified ward list, catalog, OD-09 periods, staff and pilot group.
+- Next: step 11.8 limited pilot (owner) once a real server and SMS company exist (KI-058), then 11.9 exit check.
+
+---
+
 ## Session 2026-12-24 (92)
 Phase / milestone: Phase 11 — step 11.6 production setup
 Status: DONE (D-129). New KI-058 (Medium).
