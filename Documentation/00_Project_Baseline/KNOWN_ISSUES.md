@@ -4,9 +4,17 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-050 | 2026-12-24 | Low — Settings, reports and events gaps after step 10.5 (D-119)
+- Review, dispute, chat and no-show windows are still fixed in the code (shown read-only on the settings page); making
+  them settings needs their static checks changed.
+- Settings saved on one server reach other servers within a minute (in-memory copy), not instantly.
+- `quote-request-started` is never recorded: nothing reaches the server before the request is sent. The pilot report
+  shows it as 0.
+- Area, category and provider filters on the pilot report apply to completed bookings only (events carry no area).
+- Customers are told about a disabled area only in the app (no SMS).
+
 ### KI-049 | 2026-12-24 | Low — Fraud flag gaps after step 10.4 (D-118)
-- Rule limits (3 cancellations, 2 cash mismatches, 10 wrong codes and their windows) are constants until the settings
-  page (step 10.5).
+- ~~Rule limits are constants~~ — now settings in the trust group (D-119).
 - Wrong sign-in codes count only for numbers that already have an account; codes for a new number (sign-up) have no
   person to flag.
 - Staff are not told when a rule raises a flag (no staff notification list, KI-048); they see it in the flag list
@@ -26,8 +34,7 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
   customer cancellations (Phase 4) and now also applies to admin cancels. Paying the fee works.
 - Customers whose provider is suspended without a safety cancel are not told (their bookings simply carry on); cancelled
   bookings are announced as before.
-- The 48 hours before manual completion (and before the follow-up case opens, D-117) are a constant until the
-  settings page (step 10.5).
+- ~~The 48 hours before manual completion are a constant~~ — now the setting `completion.followup-hours` (D-119).
 
 ### KI-046 | 2026-12-23 | Medium (before launch) — No email service for staff links (D-115)
 - New staff, reactivated staff and password resets get their link by email. No email service is chosen yet, so
@@ -417,8 +424,8 @@ version labels before launch. Submit notifications to applicants and the review 
 
 ### KI-016 | 2026-12-07 | Low — Reason lists are English only, and some lists are empty (D-056)
 - The 35 starting reasons have no Nepali label yet; apps show the English label meanwhile. Nepali labels are needed
-  from the owner (or added by an admin once the admin pages exist).
-- The design system gives no reasons yet for: quote-reject, refund, company-member-unavailable (admin-cancel,
+  from the owner; since step 10.5 an admin can add them (`PUT /admin/reason-codes/...`, D-119), the screen comes in 10.6.
+- The design system gives no reasons yet for: quote-reject, refund, company-member-unavailable (an admin can now add them, D-119) (admin-cancel,
   restriction, message-report, support-escalation and review-hide were filled in steps 8–10.4). Each must be filled before the step that uses it
   (quote-reject: step 4.5).
 
@@ -428,7 +435,7 @@ version labels before launch. Submit notifications to applicants and the review 
 - Payments: the unpaid-visit-fee check before booking (`UNPAID_FEE_BLOCKS_BOOKING`), payment status fields,
   `actionNeeded` and `visitFeeToCollect` flags, the payment-method change.
 - Chat (conversation created on accept), notifications and SignalR: outbox rows are written but nothing sends them yet.
-- Product events (`ops.ProductEvents` `booking-submitted`) are not recorded.
+- ~~Product events (`booking-submitted`) are not recorded~~ — recorded since step 10.5 (D-119).
 - List filters not built yet: `GET /bookings?status=` and the `serviceId` / `memberUserId` / `from` / `to` filters on
   `GET /company/jobs`; job-request items in the inboxes come with quotations (step 4.5).
 - Viewing a booking photo through `GET /files/{id}/view-link` is not open to the provider side yet.

@@ -4,6 +4,34 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-24 (82)
+Phase / milestone: Phase 10 — step 10.5 settings, dashboard and reports (server)
+Status: DONE (D-119)
+
+### Completed
+- Settings with history: `Operations/Settings` (SettingsCatalog — 32 settings in 6 groups, SettingsCache,
+  SettingsBackedOptions, SettingsService); `GET/PUT /admin/settings` with group ETag and `settings.change` audit.
+  The 48-hour follow-up and the fraud rule limits moved from constants to the new `RuleOptions`; quote validators
+  read the line limit each time.
+- Areas: `GET /admin/areas`, `POST /admin/areas/disable|enable` (customers with active bookings notified).
+- Reason lists: `GET/POST /admin/reason-codes`, `PUT /admin/reason-codes/{listCode}/{code}`.
+- `GET /admin/dashboard` (DashboardService) and `GET /admin/reports/{report}` with `format=csv` (ReportService, 7
+  reports, `report.export` audit).
+- Product events recorded by the server (ProductEventRecorder): search, provider-viewed, booking-started,
+  booking-submitted, quote-request-submitted; optional `X-Anonymous-Id` for logged-out visitors.
+- No migration needed (`dashboard.view` and `ops.SystemSettings` / `ops.ProductEvents` already existed).
+- Tests: `AdminOperationsTests` (5); 5 new actions in `AdminAccessSweepTests`. Docs: D-119, KI-050, KI-016 / 017 /
+  047 / 049 updated, API "As built" notes in §4, §13 and §14.
+
+### Evidence
+- `dotnet build -v q` → 0 errors.
+- With `WM_TEST_DB`: `AdminOperationsTests|AdminAccessSweepTests|Swagger` → first run 8/9: a reason-code edit with
+  an old ETag was accepted, because the ETag came only from the change time, which two quick edits can share — real
+  bug, fixed (ETag now hashes the reason's fields too); then `AdminOperationsTests` **5 passed**; full
+  `dotnet test --no-build` → **492 passed** (3 m 28 s).
+
+---
+
 ## Session 2026-12-24 (81)
 Phase / milestone: Phase 10 — step 10.4 trust and safety (server)
 Status: DONE (D-118)

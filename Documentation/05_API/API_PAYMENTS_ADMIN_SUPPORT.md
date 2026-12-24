@@ -546,6 +546,14 @@ equal what admins see on AD-19.
   records at the range edges in Kathmandu time); GMV equals the sum of drill-down booking totals; all-zero data →
   zeros; card hidden without the target permission; Fail — `from > to` or > 366 days → 422; no `dashboard.view` → 403.
 
+**As built (step 10.5, D-119):** `from` / `to` are optional (default: the last 30 Nepal days); an end date in the
+future also answers 422 `DATE_RANGE_INVALID`. Cards use these permissions: pendingKyc `kyc.review` (split into
+workers, companies, members and ID changes), openCases / unassignedCases / completionFollowUps `cases.assign`,
+companyJobsUnassigned `bookings.view` (company jobs starting within 2 hours with no member), paymentExceptions /
+payoutsDue `payments.view` (payoutsDue counts providers whose next payout would pay something), openFraudFlags
+`fraud.manage`. KPI `newUsers` needs `users.view`; the booking KPIs and `activeByStatus` need `bookings.view`.
+Each KPI is `{ value, drillDown, byParty? }`; cancellations are grouped Customer / Provider / Admin / System.
+
 ---
 
 ## 5. Admin — verification (KYC) and badges
@@ -1863,6 +1871,15 @@ payout account. Run statuses: `Draft → Approved → Paid | PartlyFailed`, or `
 - Errors: 404. · Side effects: audit. · Tables: ops.AuditLogs.
 - Tests: OK — before/after shown; Fail — 404; no edit/delete endpoints exist (append-only); 403.
 
+**As built (step 10.5, D-119) — reports:** every report answers `{ report, from, to, summary, columns, rows, notes }`
+(`columns` gives the CSV column order). Rows are one per Nepal day, except provider-performance (one per provider
+with bookings in the range, name and type only). Reports: bookings (created / completed / cancelled / completed
+amount), revenue-commission (platform commission account in the ledger, job value, provider share),
+cash-vs-online (completed bookings by payment method), refunds (asked for, approved or done, fault), payouts-settlements
+(payouts paid with deductions, cash commission settled), provider-performance, pilot-metrics (product event counts
+per day, completed bookings and search-to-booking percent). `format=csv` returns UTF-8 with a byte-order mark;
+text starting with = + - @ is prefixed with ' so spreadsheets don't run it. A wrong `format` answers 422.
+
 ---
 
 ## 14. Admin — settings, areas and reason codes
@@ -1950,6 +1967,19 @@ All timers are settings (UX-37, FR-ADM-012). Changes apply to new items only —
 - Side effects: inactive codes hidden from pickers; past records keep the code.
 - Tables: ops.ReasonCodes, ops.AuditLogs.
 - Tests: OK — deactivated reason not offered but still shown on old bookings; Fail — stale ETag → 412; 403.
+
+**As built (step 10.5, D-119):** settings items also return `description` and `defaultValue`; the group ETag is a
+hash of the group's saved values and their change times. Groups: booking, quotes, sign-in, staff, providers
+(including upload links) and trust (the fraud rule limits). Values are whole numbers; a key from another group answers
+422 `WRONG_GROUP`, a read-only one `READ_ONLY`, an unknown one `UNKNOWN_KEY`. Saved values take effect at once
+on this server and within a minute on others; anything already made keeps the value it copied. Read-only list: review,
+dispute, chat and no-show windows, payout weekday, support hours, retention (OD-09), SMS gateway (OD-15), online
+payment provider (OD-03b). Areas: without a parent the list gives districts; a district gives its municipalities
+(enabled if any ward is, with ward counts); a municipality gives its wards. Area changes answer 404 when any ward is
+unknown; customers with active bookings in a disabled ward get an in-app notice that their booking carries on.
+Reason codes: the item ETag is a hash of the reason's fields and change time; `code` must be lower-case words with
+hyphens (≤ 50); a new reason goes last unless `sortOrder` is given; `isCustomerCaused` on another list answers 422
+`NOT_ALLOWED`.
 
 ---
 

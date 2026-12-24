@@ -2242,3 +2242,39 @@ Decision:
   (existing `ReviewService.RecalculateRatingAsync`) and returns it. Reviews have no row-version column (their table
   only lets the hidden columns change), so their ETag is made from the hidden state of the review and its reply; the
   change itself is a conditional update, so two staff can't both hide the same review.
+
+## D-119 — Settings, areas, reason lists, dashboard, reports and product events (step 10.5 done)
+Date: 2026-12-24. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- **Settings with history (§14).** 32 whole-number settings in 6 groups (booking, quotes, sign-in, staff,
+  providers, trust), each with a server-set range. Values live in `ops.SystemSettings` (temporal, so every past value
+  is kept); with no row the configured value is used. The existing option classes stay: a saved value overrides the
+  matching property, so every place that already read an option now reads the current setting without other changes.
+  Values are kept in memory for one minute and refreshed at once after a save on the same server. A change applies to
+  new items only (bookings, quotes and codes copy the value they used). If the database can't be read, the last
+  known (or configured) values are used.
+- Two constants became settings in a new `RuleOptions`: `completion.followup-hours` (48, before manual completion and
+  the follow-up case — closes that part of KI-047) and the fraud rule limits and windows (closes that part of KI-049).
+  Validators that copied a setting once at start-up now read it each time (quote line limit).
+- Shown read-only: review, dispute, chat and no-show windows (fixed in the code for now), payout weekday, support
+  hours, retention (OD-09), SMS gateway (OD-15), online payment provider (OD-03b).
+- **Areas (FR-GEO-003, FR-TRS-007).** List districts → municipalities → wards with covering providers and open
+  bookings; disable / enable wards or a whole municipality with a reason (audited). New addresses, searches and
+  bookings in a disabled ward were already refused; existing bookings carry on and their customers get an in-app
+  notice.
+- **Reason lists (D-029, KI-016).** Admins can add reasons (English and Nepali labels both required), relabel,
+  reorder and retire them. A code never changes. This gives the way to fill the missing Nepali labels and empty lists.
+- **Dashboard (§4, FR-ADM-001).** Needs-action cards with count, oldest age and the list filter they link to; a card
+  is left out when the caller can't open its list. KPIs for a range (default last 30 days): new users, completed
+  bookings, GMV, cancellations by party, active bookings; active bookings by status. Uses the existing
+  `dashboard.view` permission (already seeded), so no migration.
+- **Reports (§13, FR-ADM-008).** Seven reports, JSON or CSV, ranges up to 366 Nepal days, filters for category,
+  ward, municipality and provider type. Totals only — no phones, addresses or per-person lists. A CSV export is
+  audited as `report.export`.
+- **Product events (FR-ADM-013).** Recorded by the server, never by a third-party tracker: `search` (first page only),
+  `provider-viewed`, `booking-started` (price preview), `booking-submitted` and `quote-request-submitted`. They hold
+  ids and counts only. Logged-out visitors are linked only by the app's optional `X-Anonymous-Id`; staff are not
+  counted. A failed event save is logged and never breaks the request. `quote-request-started` is not recorded (the
+  app has no step the server sees before sending) — KI-050.
+- Tests: `AdminOperationsTests` (5); 5 new actions in `AdminAccessSweepTests`.
