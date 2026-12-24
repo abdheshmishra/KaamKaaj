@@ -311,24 +311,5 @@ public sealed class ReportService(IAppDbContext db, ICurrentUser currentUser, Au
         IReadOnlyList<string> columns, IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, IReadOnlyList<string> notes) =>
         new(report, Text(filter.From), Text(filter.To), summary, columns, rows, notes);
 
-    private static string Cell(object? value)
-    {
-        var text = value switch
-        {
-            null => "",
-            decimal d => d.ToString("0.##", CultureInfo.InvariantCulture),
-            IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
-            _ => value.ToString() ?? "",
-        };
-
-        // Stop spreadsheet formulas, and quote when needed.
-        if (text.Length > 0 && "=+-@".Contains(text[0], StringComparison.Ordinal) && value is string)
-        {
-            text = "'" + text;
-        }
-
-        return text.Contains(',', StringComparison.Ordinal) || text.Contains('"', StringComparison.Ordinal) || text.Contains('\n', StringComparison.Ordinal)
-            ? "\"" + text.Replace("\"", "\"\"", StringComparison.Ordinal) + "\""
-            : text;
-    }
+    private static string Cell(object? value) => CsvCell.Format(value);
 }
