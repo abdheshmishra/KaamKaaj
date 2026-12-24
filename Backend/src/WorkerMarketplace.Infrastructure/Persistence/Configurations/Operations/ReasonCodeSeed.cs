@@ -94,6 +94,15 @@ internal static class ReasonCodeSeed
             ("safety-concern", "Safety concern"),
             ("needs-account-action", "Needs action on an account"),
             ("other", "Other")),
+
+        // Step 10.4 (D-118): why staff hide a review or a provider reply.
+        .. List(ReasonLists.ReviewHide,
+            ("personal-information", "Contains personal information"),
+            ("abusive-language", "Abusive or hateful language"),
+            ("fake-or-spam", "Fake or spam"),
+            ("not-about-the-job", "Not about the job"),
+            ("off-platform-payment", "Asks to pay outside the app"),
+            ("other", "Other")),
     ];
 
     private static IEnumerable<Row> List(string listCode, params (string Code, string LabelEn)[] reasons) =>

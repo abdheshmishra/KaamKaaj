@@ -3590,6 +3590,72 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                             ListCode = "support-escalation",
                             RequiresText = true,
                             SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 66,
+                            Code = "personal-information",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Contains personal information",
+                            ListCode = "review-hide",
+                            RequiresText = false,
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 67,
+                            Code = "abusive-language",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Abusive or hateful language",
+                            ListCode = "review-hide",
+                            RequiresText = false,
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 68,
+                            Code = "fake-or-spam",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Fake or spam",
+                            ListCode = "review-hide",
+                            RequiresText = false,
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 69,
+                            Code = "not-about-the-job",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Not about the job",
+                            ListCode = "review-hide",
+                            RequiresText = false,
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 70,
+                            Code = "off-platform-payment",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Asks to pay outside the app",
+                            ListCode = "review-hide",
+                            RequiresText = false,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 71,
+                            Code = "other",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Other",
+                            ListCode = "review-hide",
+                            RequiresText = true,
+                            SortOrder = 6
                         });
                 });
 
