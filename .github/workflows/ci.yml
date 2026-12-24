@@ -67,6 +67,11 @@ jobs:
       - name: Build the server
         run: dotnet build Backend/WorkerMarketplace.sln -c Release
 
+      - name: No packages with known vulnerabilities (D-126)
+        run: |
+          dotnet list Backend/WorkerMarketplace.sln package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then exit 1; fi
+
       - name: Load the development sample data
         env:
           ASPNETCORE_ENVIRONMENT: Development
@@ -108,6 +113,8 @@ jobs:
           cache: npm
           cache-dependency-path: Frontend/${{ matrix.app }}/package-lock.json
       - run: npm ci
+      - name: No known high / critical advisories in shipped packages (D-126)
+        run: node ../../.github/scripts/npm-audit.mjs
       - name: Code checks
         run: npm run lint
       - name: Screen tests
@@ -130,6 +137,8 @@ jobs:
           cache: npm
           cache-dependency-path: Frontend/mobile/package-lock.json
       - run: npm ci
+      - name: No known high / critical advisories in shipped packages (D-126; two accepted, see SECURITY_REVIEW.md)
+        run: node ../../.github/scripts/npm-audit.mjs css-select domutils
       - name: Make the route types (Expo Router writes them when the code server starts)
         run: |
           CI=1 EXPO_NO_TELEMETRY=1 timeout 120 npx expo start --port 8091 > expo.log 2>&1 || true
