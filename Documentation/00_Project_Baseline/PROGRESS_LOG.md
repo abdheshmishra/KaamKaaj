@@ -4,6 +4,34 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-24 (87)
+Phase / milestone: Phase 11 — plan (D-124) and step 11.1 CI on every push
+Status: Plan written; 11.1 DONE.
+
+### Completed
+- D-124: Phase 11 step plan (11.1 CI … 11.9 exit check); ROADMAP Phase 11 IN PROGRESS with its steps.
+- `.github/workflows/ci.yml`: on every push to develop / main and on pull requests — server (throwaway SQL Server
+  2022 container built from `Database/Scripts` twice, Release build, sample data, every server test), customer and
+  admin websites (code checks, screen tests, build), phone app (route types, type check, code checks, screen tests).
+  Keys and the database password are made up inside each run; nothing stored in GitHub.
+- `Database/Scripts/build-database.sh`: builds a database from zero with every script and repeats them; used by CI
+  and on this PC. ENVIRONMENT_SETUP has a CI section.
+- Actions moved to v5 after the first run warned about Node 20.
+
+### Evidence
+- On this PC: `build-database.sh WorkerMarketplace_CiCheck` → 25 scripts twice, no error, "25 migrations
+  recorded" (25 s); `seed-dev-data` → sample data added; `dotnet test --no-build` with `WM_TEST_DB` on that new
+  database → **498 passed**, 0 failed, 0 skipped (4 m 24 s); check database dropped afterwards.
+  `dotnet build -c Release` → 0 warnings, 0 errors. Customer website: lint clean, **208 passed**, built; admin:
+  lint clean, **54 passed**, built; phone app: tsc clean, lint clean, **143 passed**.
+- GitHub Actions run #1 (commit "Run builds and all tests on GitHub for every push (CI)"): all 4 jobs succeeded in
+  4 m 16 s; the server job log shows "Passed! - Failed: 0, Passed: 498, Skipped: 0, Total: 498"; the database
+  password shows as *** in the log. One warning (actions on Node 20) → fixed in the next commit; run #2 (commit
+  "Move CI to the current GitHub action versions"): all 4 jobs succeeded in 5 m 44 s with no warnings (websites 208
+  and 54 tests passed in the job summaries).
+
+---
+
 ## Session 2026-12-24 (86)
 Phase / milestone: Phase 10 — step 10.9 exit check
 Status: DONE (D-123). Phase 10 DONE.

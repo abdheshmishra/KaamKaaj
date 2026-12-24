@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-24 (Phase 9 DONE with the test payment company, exit D-113; step 9.9 deferred (OD-03b); Phase 10 DONE, plan D-114, steps D-115…D-122, exit check D-123; Phase 11 next — its step plan is not written yet)
+Last updated: 2026-12-24 (Phase 10 DONE, exit D-123; Phase 11 IN PROGRESS, plan D-124: step 11.1 CI DONE, step 11.2 missing tests next; step 9.9 still deferred (OD-03b))
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -217,6 +217,7 @@ Full truth: `PROJECT_CONTEXT.md`.
     Fixed: app "back" after cash steps, map zoom error, provider header on 360 px phones, quote form loading. 442 / 208
     / 140 tests, Playwright 31 (session 76).
 - Phase 10 — Admin, trust and support: **DONE** (2026-12-24, plan D-114, exit check D-123).
+- Phase 11 — QA, security and pilot launch: **IN PROGRESS** (plan D-124). Step 11.1 DONE: CI on every push.
   - Step 10.1 DONE (D-115): staff management, permission catalogue, audit log search, `AdminAccessSweepTests`;
     456 server tests (session 78).
   - Step 10.2 DONE (D-116): migration 022 (trust and settings tables, restriction and admin-cancel reasons); admin
@@ -298,11 +299,12 @@ Full truth: `PROJECT_CONTEXT.md`.
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Phase 11 — QA, security and pilot launch (ROADMAP). First write its step plan as a new decision (D-124) for the
-   owner, from the roadmap checklist: tests across every part (incl. the two-accepts-at-once test, KI-023), a
-   security review, backup / restore shown working, monitoring and incident steps, the legal texts (owner, KI-013 /
-   KI-038), then a limited pilot with feedback and metrics. Exit: no open critical / high security issue, restore
-   demonstrated, bookings and payments reconcile, support and disputes working. Phase 10 is DONE (D-123).
+1. Phase 11 — QA, security and pilot launch (plan D-124). Step 11.1 DONE: GitHub Actions CI (`.github/workflows/ci.yml`)
+   builds everything and runs every test on each push (see ENVIRONMENT_SETUP "CI"); check the Actions tab after a
+   push (the owner's Chrome is signed in to GitHub; the built-in browser pane is not). Next step 11.2 (missing
+   tests): two accepts at the very same moment and other races (assign, payout approve, refund approve; KI-023,
+   NFR-REL-002); an object-level sweep for customer, provider and company endpoints (NFR-SEC-003); an idempotency sweep
+   over booking and payment actions (NFR-REL-001). Then 11.3 security review, 11.4 performance, 11.5 backup / restore.
    Admin site pattern: each screen in `src/app/navigation.ts` (with its permission), `src/app/pages.tsx` (lazy) and
    `src/app/routes.tsx` (guarded); every state change through `SensitiveDialog` with the record ETag; lists with
    `DataTable` + `Pager` (non-personal filters in the address, free-text search in a POST body); dialog reasons from
@@ -349,4 +351,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise write the Phase 11 step plan (D-124) and start it."
+then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 11 step 11.2, missing tests (D-124)."
