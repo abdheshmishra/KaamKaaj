@@ -139,7 +139,7 @@ public sealed class DashboardService(IAppDbContext db, IClock clock, PayoutMath 
         foreach (var providerId in await payouts.ProvidersWithMoneyAsync(ct).ConfigureAwait(false))
         {
             var position = await payouts.PositionAsync(providerId, null, ct).ConfigureAwait(false);
-            if (position.Payable - position.CashCommissionOwed - Math.Max(0, position.RecoveryPending) > 0)
+            if (PayoutReviewService.Net(position) > 0)
             {
                 count++;
             }

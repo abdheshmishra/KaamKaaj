@@ -10,6 +10,7 @@ using WorkerMarketplace.Core.Catalog;
 using WorkerMarketplace.Core.Communication;
 using WorkerMarketplace.Core.Geography;
 using WorkerMarketplace.Core.Operations;
+using WorkerMarketplace.Core.Payments;
 using WorkerMarketplace.Tests.Bookings;
 using WorkerMarketplace.Tests.Database;
 using WorkerMarketplace.Tests.Discovery;
@@ -237,6 +238,80 @@ public sealed class AdminOperationsTests : IDisposable
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
         Assert.Equal("DATE_RANGE_INVALID", await FieldCode(tooLong, "to"));
         Assert.Equal("DATE_RANGE_INVALID", await FieldCode(future, "to"));
+    }
+
+    /// <summary>
+    /// Phase 10 exit check (D-114): the dashboard and the reports agree with the records. Every dashboard card and count
+    /// that opens a list equals that list's total; the reports equal the dashboard for the same days, and commission
+    /// equals the ledger's commission account.
+    /// </summary>
+    [DatabaseFact]
+    public async Task Dashboard_and_report_totals_equal_the_lists_and_the_ledger()
+    {
+        var world = await BookingTestWorld.CreateAsync(_factory);
+        var customer = await world.CustomerAsync();
+        var worker = await world.WorkerAsync();
+        await _client.BookAsync(customer, world.Request(customer, worker, await world.TomorrowAsync("10:00")));
+        var admin = await TestAccounts.StaffAsync(_factory, "dashboard.view", "kyc.review", "cases.assign", "disputes.view",
+            "bookings.view", "payments.view", "fraud.manage", "users.view", "reports.view");
+        var today = world.Providers.NepalToday();
+        var range = $"from={today.AddDays(-29):yyyy-MM-dd}&to={today:yyyy-MM-dd}";
+        var dashboard = await Json(await _client.Get(admin, $"{Dashboard}?{range}"));
+
+        var checkedLists = 0;
+        foreach (var card in dashboard.GetProperty("needsAction").EnumerateArray())
+        {
+            var drill = card.GetProperty("drillDown");
+            var list = await _client.Get(admin, $"/api/v1/admin/{drill.GetProperty("resource").GetString()}?{drill.GetProperty("query").GetString()}&pageSize=1");
+            Assert.True(list.StatusCode == HttpStatusCode.OK, $"{card.GetProperty("key").GetString()}: {list.StatusCode}");
+            Assert.True(card.GetProperty("count").GetInt32() == (await Json(list)).GetProperty("totalCount").GetInt32(),
+                $"card {card.GetProperty("key").GetString()} differs from its list");
+            checkedLists++;
+        }
+
+        // People lists are searched by POST (phone numbers never go in an address); the count's filter is the same.
+        var users = await Json(await _client.Post(admin, "/api/v1/admin/users/search", new
+        {
+            filters = new { joinedFrom = today.AddDays(-29).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), joinedTo = today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) },
+            pageSize = 1,
+        }));
+        Assert.Equal(Kpi(dashboard, "newUsers"), users.GetProperty("totalCount").GetInt32());
+        checkedLists++;
+
+        foreach (var key in new[] { "completedBookings", "cancellations" })
+        {
+            var figure = dashboard.GetProperty("kpis").GetProperty(key);
+            var drill = figure.GetProperty("drillDown");
+            var response = await _client.Get(admin,
+                $"/api/v1/admin/{drill.GetProperty("resource").GetString()}?{drill.GetProperty("query").GetString()}&pageSize=1");
+            Assert.True(response.StatusCode == HttpStatusCode.OK, $"{key}: {response.StatusCode} {await response.Content.ReadAsStringAsync()}");
+            var list = await Json(response);
+            Assert.True(figure.GetProperty("value").GetDecimal() == list.GetProperty("totalCount").GetInt32(), $"count {key} differs from its list");
+            checkedLists++;
+        }
+
+        var active = await Json(await _client.Get(admin, "/api/v1/admin/bookings?active=true&pageSize=1"));
+        Assert.Equal(Kpi(dashboard, "activeBookings"), active.GetProperty("totalCount").GetInt32());
+        Assert.Equal(Kpi(dashboard, "activeBookings"),
+            dashboard.GetProperty("activeByStatus").EnumerateArray().Sum(s => s.GetProperty("count").GetInt32()));
+
+        var bookings = await Json(await _client.Get(admin, $"{Reports}/bookings?{range}"));
+        var cashOnline = await Json(await _client.Get(admin, $"{Reports}/cash-vs-online?{range}"));
+        var revenue = await Json(await _client.Get(admin, $"{Reports}/revenue-commission?{range}"));
+        Assert.Equal(Kpi(dashboard, "completedBookings"), Sum(bookings, "completed"));
+        Assert.Equal(Kpi(dashboard, "gmv"), Sum(bookings, "completedAmount"));
+        Assert.Equal(Kpi(dashboard, "cancellations"), Sum(bookings, "cancelled"));
+        Assert.Equal(Sum(bookings, "completed"), Sum(cashOnline, "cashBookings") + Sum(cashOnline, "onlineBookings"));
+        Assert.Equal(Sum(bookings, "completedAmount"), Sum(cashOnline, "cashAmount") + Sum(cashOnline, "onlineAmount"));
+        var start = today.AddDays(-29).ToDateTime(TimeOnly.MinValue).AddMinutes(-345); // Nepal midnight in UTC (UTC+5:45)
+        var end = today.AddDays(1).ToDateTime(TimeOnly.MinValue).AddMinutes(-345);
+        var ledgerCommission = await _factory.WithDbValueAsync(db =>
+            (from e in db.Set<LedgerEntry>().AsNoTracking()
+             join a in db.Set<LedgerAccount>().AsNoTracking() on e.AccountId equals a.Id
+             where a.AccountType == LedgerAccountType.PlatformCommission && e.PostedAt >= start && e.PostedAt < end
+             select (decimal?)(e.Credit - e.Debit)).SumAsync());
+        Assert.Equal(ledgerCommission ?? 0, Sum(revenue, "commissionEarned"));
+        Assert.Equal(11, checkedLists);
     }
 
     // ---------- reports and product events ----------

@@ -28,15 +28,28 @@ public sealed class PayoutReviewService(
 {
     public const string AmountExceedsOwed = "AMOUNT_EXCEEDS_OWED";
 
-    public async Task<ProviderBalanceList> BalancesAsync(int page, int pageSize, CancellationToken ct)
+    /// <summary>Provider balances by name; with payableOnly, only those whose next payout would pay them something
+    /// (net above zero) — the same providers the dashboard's "payouts due" card counts.</summary>
+    public async Task<ProviderBalanceList> BalancesAsync(int page, int pageSize, CancellationToken ct, bool payableOnly = false)
     {
         var providerIds = await math.ProvidersWithMoneyAsync(ct).ConfigureAwait(false);
         var providers = await db.Set<Provider>().AsNoTracking().Where(p => providerIds.Contains(p.Id))
             .OrderBy(p => p.DisplayName).ThenBy(p => p.Id).ToListAsync(ct).ConfigureAwait(false);
+        var positions = new Dictionary<long, PayoutMath.Position>();
+        foreach (var provider in providers)
+        {
+            positions[provider.Id] = await math.PositionAsync(provider.Id, null, ct).ConfigureAwait(false);
+        }
+
+        if (payableOnly)
+        {
+            providers = providers.Where(p => Net(positions[p.Id]) > 0).ToList();
+        }
+
         var items = new List<ProviderBalance>();
         foreach (var provider in providers.Skip((page - 1) * pageSize).Take(pageSize))
         {
-            var position = await math.PositionAsync(provider.Id, null, ct).ConfigureAwait(false);
+            var position = positions[provider.Id];
             var (_, hold) = await math.AccountFor(provider.Id, ct).ConfigureAwait(false);
             var lastPaid = await db.Set<Payout>().AsNoTracking()
                 .Where(p => p.ProviderId == provider.Id && p.Status == PayoutStatus.Paid)
@@ -45,12 +58,16 @@ public sealed class PayoutReviewService(
             items.Add(new ProviderBalance(provider.PublicId, provider.DisplayName, position.Payable,
                 position.CashCommissionOwed, Math.Max(0, position.RecoveryPending), position.HeldForDispute, underReview,
                 hold switch { null => "Active", "AccountUnderReview" => "PendingReview", _ => "Missing" },
-                position.Payable - position.CashCommissionOwed - Math.Max(0, position.RecoveryPending),
+                Net(position),
                 lastPaid is { } at ? DateTime.SpecifyKind(at, DateTimeKind.Utc) : null));
         }
 
         return new ProviderBalanceList(items, page, pageSize, providers.Count);
     }
+
+    /// <summary>What the next payout would pay: payable less cash commission owed and refunds still to recover.</summary>
+    internal static decimal Net(PayoutMath.Position position) =>
+        position.Payable - position.CashCommissionOwed - Math.Max(0, position.RecoveryPending);
 
     public async Task<SettlementOverview> SettlementsAsync(CancellationToken ct)
     {

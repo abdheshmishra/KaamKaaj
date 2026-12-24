@@ -293,7 +293,91 @@ public sealed class PayoutTests : IDisposable
         Assert.Equal(0m, await BalanceAsync(ProviderCashCommissionDue, worker.Provider.Id));
     }
 
+    /// <summary>
+    /// Phase 10 exit check (D-114): one dispute traced end to end through the admin endpoints — the customer's problem
+    /// report opens a case and holds the provider's money, the admin resolves it with a refund the provider is at fault
+    /// for, the refund is approved, the hold is lifted, the next payout takes the provider's share back, the payout is
+    /// made and closed, and every journal balances.
+    /// </summary>
+    [DatabaseFact]
+    public async Task A_dispute_is_traced_from_problem_report_to_a_paid_out_week_with_balanced_books()
+    {
+        var admin = await TestAccounts.StaffAsync(_factory, "payments.view", "payouts.manage", "refunds.approve",
+            "disputes.view", "disputes.resolve");
+        var worker = await WorkerAsync();
+        var job = await OnlineJobAsync(worker, "10:00");
+        await AccountAcceptedAsync(admin, worker);
+
+        // 1. Problem report → dispute case; the job's money is held.
+        var reported = await _client.Post(_customer!.Account, Booking(job) + "/report-problem",
+            new { categoryCode = "work-not-completed", description = "The tap leaks again since this morning." });
+        Assert.Equal(HttpStatusCode.OK, reported.StatusCode);
+        var caseId = (await Json(reported)).GetProperty("case").GetProperty("publicId").GetGuid();
+        var held = await BalanceOfAsync(admin, worker);
+        Assert.Equal(540m, held.GetProperty("heldForDispute").GetDecimal());
+
+        // 2. Resolved with a Rs. 200 refund the provider is at fault for (they bear 180, the platform's 20 commission is given back).
+        var caseEtag = (await _client.Get(admin, $"/api/v1/admin/cases/{caseId}")).Headers.ETag!.Tag.Trim('"');
+        var resolved = await _client.SendAsync(admin, HttpMethod.Post, $"/api/v1/admin/cases/{caseId}/resolve", new
+        {
+            outcomes = new object[] { new { outcome = "PartialRefund", amount = 200m, faultParty = "Provider" } },
+            reasonToParties = "The leak came back; Rs. 200 is refunded.",
+        }, idempotencyKey: true, ifMatch: caseEtag);
+        Assert.Equal(HttpStatusCode.OK, resolved.StatusCode);
+        var refundId = (await Json(resolved)).GetProperty("refunds")[0].GetProperty("refundPublicId").GetString()!;
+
+        // 3. The refund is approved and sent back through the payment company.
+        var refundEtag = (await _client.Get(admin, $"/api/v1/admin/refunds/{refundId}")).Headers.ETag?.Tag;
+        var refunded = await Json(await _client.SendAsync(admin, HttpMethod.Post, $"/api/v1/admin/refunds/{refundId}/approve",
+            new { reason = Reason }, idempotencyKey: true, ifMatch: refundEtag));
+        Assert.Equal("Processed", refunded.GetProperty("status").GetString());
+
+        // 4. The hold is lifted; the provider's share of the refund waits to be taken from the next payout.
+        var released = await BalanceOfAsync(admin, worker);
+        Assert.Equal(0m, released.GetProperty("heldForDispute").GetDecimal());
+        Assert.Equal(180m, released.GetProperty("refundRecoveryPending").GetDecimal());
+
+        // 5. Last week's payout pays 540 less the 180 recovered, is approved, transferred and closed.
+        var (start, end) = LastWeek();
+        var run = (await Json(await _client.Post(admin, Runs, new { periodStart = Day(start), periodEnd = Day(end) })))
+            .GetProperty("runPublicId").GetString()!;
+        var detail = await _client.Get(admin, $"{Runs}/{run}");
+        var detailBody = await Json(detail);
+        var line = LineOf(detailBody, worker);
+        Assert.Equal("Pending", line.GetProperty("status").GetString());
+        Assert.Equal((540m, 180m, 360m), (line.GetProperty("grossPayable").GetDecimal(),
+            line.GetProperty("refundRecoveryDeducted").GetDecimal(), line.GetProperty("amount").GetDecimal()));
+        Assert.Equal(HttpStatusCode.OK, (await Approve(admin, run, detailBody.GetProperty("totalAmount").GetDecimal(),
+            detail.Headers.ETag?.Tag)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Transfer(admin, run, line.GetProperty("payoutPublicId").GetString()!,
+            await LineEtagAsync(admin, run, worker))).StatusCode);
+        foreach (var other in (await Json(await _client.Get(admin, $"{Runs}/{run}"))).GetProperty("lines").EnumerateArray()
+                     .Where(l => l.GetProperty("status").GetString() == "Pending"))
+        {
+            await _client.SendAsync(admin, HttpMethod.Post,
+                $"{Runs}/{run}/lines/{other.GetProperty("payoutPublicId").GetString()}/mark-failed",
+                new { reason = Reason }, idempotencyKey: true, ifMatch: other.GetProperty("etag").GetString());
+        }
+
+        var closeEtag = (await _client.Get(admin, $"{Runs}/{run}")).Headers.ETag?.Tag;
+        var closed = await _client.SendAsync(admin, HttpMethod.Post, $"{Runs}/{run}/mark-paid", new { },
+            idempotencyKey: true, ifMatch: closeEtag);
+        Assert.Equal(HttpStatusCode.OK, closed.StatusCode);
+
+        // 6. Nothing is owed either way and the books balance.
+        var after = await BalanceOfAsync(admin, worker);
+        Assert.Equal(0m, after.GetProperty("refundRecoveryPending").GetDecimal());
+        Assert.Equal(0m, await BalanceAsync(ProviderPayable, worker.Provider.Id));
+        await AssertBalancedAsync(worker.Provider.Id);
+        using var scope = _factory.Services.CreateScope();
+        Assert.Empty(await scope.ServiceProvider.GetRequiredService<LedgerCheck>().FindUnbalancedJournalsAsync(default));
+    }
+
     // ---------- helpers ----------
+
+    private async Task<JsonElement> BalanceOfAsync(TestAccount admin, TestProvider worker) =>
+        (await Json(await _client.Get(admin, "/api/v1/admin/payouts/balances?pageSize=100"))).GetProperty("items")
+        .EnumerateArray().Single(b => b.GetProperty("providerPublicId").GetString() == worker.Provider.PublicId.ToString());
 
     private object Settlement(TestProvider worker, decimal amount) => new
     {

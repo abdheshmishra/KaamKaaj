@@ -267,7 +267,7 @@ export const payouts = {
   markFailed: (id: string, lineId: string, reason: Reason, etag: Etag, key: string) =>
     post<S['LineResult']>(`/admin/payouts/runs/${id}/lines/${lineId}/mark-failed`, { reason }, key, etag),
   close: (id: string, etag: Etag, key: string) => post<S['RunStatusResult']>(`/admin/payouts/runs/${id}/mark-paid`, {}, key, etag),
-  balances: (f: PageArgs) => api<S['ProviderBalanceList']>(`/admin/payouts/balances${query({ ...f })}`),
+  balances: (f: PageArgs & { payable?: boolean }) => api<S['ProviderBalanceList']>(`/admin/payouts/balances${query({ ...f })}`),
   statement: (providerId: string, f: PageArgs & { from?: string; to?: string }) =>
     api<S['EarningsPage']>(`/admin/payouts/balances/${providerId}${query({ ...f })}`),
   settlements: () => api<S['SettlementOverview']>('/admin/payouts/settlements'),

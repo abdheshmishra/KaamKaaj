@@ -100,9 +100,9 @@ public sealed class AdminPayoutsController(PayoutService payouts, PayoutReviewSe
     [HttpGet("balances")]
     [Authorize(Policy = View)]
     public async Task<ActionResult<ProviderBalanceList>> Balances([FromQuery] int? page, [FromQuery] int? pageSize,
-        CancellationToken ct) =>
-        Ok(await review.BalancesAsync(ProviderMoneyController.PageOf(page), ProviderMoneyController.SizeOf(pageSize), ct)
-            .ConfigureAwait(false));
+        [FromQuery] bool? payable, CancellationToken ct) =>
+        Ok(await review.BalancesAsync(ProviderMoneyController.PageOf(page), ProviderMoneyController.SizeOf(pageSize), ct,
+            payable == true).ConfigureAwait(false));
 
     [HttpGet("balances/{providerId:guid}")]
     [Authorize(Policy = View)]

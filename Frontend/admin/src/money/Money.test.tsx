@@ -120,6 +120,17 @@ describe('payout runs (AD-19)', () => {
     expect(call.body).toMatchObject({ transferReference: 'NIBL-778812' })
   })
 
+  it('opens from the dashboard card with only the providers the next payout would pay', async () => {
+    const api = fakeApi({
+      'GET /auth/me': { body: staffMe({ permissions: ['payments.view'] }) },
+      'GET /admin/payouts/balances': { body: { items: [], page: 1, pageSize: 20, totalCount: 0 } },
+    })
+    renderApp('/money/payouts?tab=balances&payable=true')
+    expect(await screen.findByText('No provider is due a payout.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Only providers the next payout would pay')).toBeChecked()
+    expect(api.find('GET', '/admin/payouts/balances')[0].path).toContain('payable=true')
+  })
+
   it('hides payout account review from staff who only view payments', async () => {
     fakeApi({
       'GET /auth/me': { body: staffMe({ permissions: ['payments.view'] }) },

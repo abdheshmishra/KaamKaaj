@@ -37,7 +37,7 @@ export default function PayoutsPage() {
       <div className={styles.tabs} role="tablist" aria-label="Payouts view">
         {tabs.map((t) => (
           <button key={t.key} role="tab" type="button" aria-selected={tab === t.key} className={tab === t.key ? styles.tabOn : ''}
-            onClick={() => list.update({ tab: t.key === 'runs' ? null : t.key, status: null })}>{t.label}</button>
+            onClick={() => list.update({ tab: t.key === 'runs' ? null : t.key, status: null, payable: null })}>{t.label}</button>
         ))}
       </div>
       {tab === 'runs' && <Runs />}
@@ -124,7 +124,12 @@ function PrepareDialog({ open, onClose, onDone }: { open: boolean; onClose: () =
 function Balances() {
   const navigate = useNavigate()
   const list = useListParams()
-  const result = useQuery({ queryKey: ['payout-balances', list.page, list.pageSize], queryFn: () => payouts.balances({ page: list.page, pageSize: list.pageSize }), placeholderData: (p) => p })
+  const payable = list.flag('payable')
+  const result = useQuery({
+    queryKey: ['payout-balances', payable, list.page, list.pageSize],
+    queryFn: () => payouts.balances({ payable: payable || undefined, page: list.page, pageSize: list.pageSize }),
+    placeholderData: (p) => p,
+  })
   const columns: Column<Schemas['ProviderBalance']>[] = [
     { key: 'provider', header: 'Provider', cell: (r) => <strong>{r.displayName}</strong> },
     { key: 'online', header: 'Online, not paid out', align: 'right', cell: (r) => money(r.onlineEarningsUnpaid) },
@@ -140,9 +145,15 @@ function Balances() {
   const data = result.data
   return (
     <>
+      <div className={styles.filters}>
+        <label className={styles.inline}>
+          <input type="checkbox" checked={payable} onChange={(e) => list.update({ payable: e.target.checked ? 'true' : null })} />
+          Only providers the next payout would pay
+        </label>
+      </div>
       {result.isLoading && <LoadingState rows={6} />}
       {result.error && !data && <ErrorState error={result.error} onRetry={() => result.refetch()} />}
-      {data && (data.items?.length ?? 0) === 0 && <EmptyState message="No provider balances." />}
+      {data && (data.items?.length ?? 0) === 0 && <EmptyState message={payable ? 'No provider is due a payout.' : 'No provider balances.'} />}
       {data && (data.items?.length ?? 0) > 0 && (
         <>
           <DataTable caption="Provider balances" columns={columns} rows={data.items ?? []} rowKey={(r) => r.providerPublicId!}
