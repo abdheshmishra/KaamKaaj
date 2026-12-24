@@ -26,9 +26,15 @@ const cardText: Record<string, { label: string; tone: string }> = {
 }
 
 /** Lists built so far; the other cards link once their screens exist (steps 10.7, 10.8). */
+/** Screens built so far for each drill-down resource; the rest (payments, payouts) come with step 10.8. */
+const drillDownScreens: Record<string, string> = { bookings: '/bookings', cases: '/cases', 'fraud-flags': '/trust/flags' }
+
 function drillDownPath(card: Schemas['DashboardCard']): string | null {
   if (card.key === 'pendingKyc') return '/kyc'
-  return null
+  const screen = drillDownScreens[card.drillDown?.resource ?? '']
+  if (!screen) return null
+  const query = typeof card.drillDown?.query === 'string' ? card.drillDown.query : ''
+  return query ? `${screen}?${query}` : screen
 }
 
 const statusLabels: Record<string, string> = {

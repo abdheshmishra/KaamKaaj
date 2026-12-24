@@ -56,6 +56,11 @@ export function ageSince(utc: string | null | undefined, now: Date = new Date())
 /** "UnderReview" → "Under review". */
 export function words(code: string | null | undefined): string {
   if (!code) return ''
-  const spaced = code.replace(/[-_]/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase()
+  const spaced = code.replace(/[-_.]/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase()
   return spaced.charAt(0).toUpperCase() + spaced.slice(1)
+}
+
+/** Minutes from now until a UTC time (negative when it has passed). */
+export function minutesUntil(utc: string, now: Date = new Date()): number {
+  return (new Date(utc).getTime() - now.getTime()) / 60000
 }

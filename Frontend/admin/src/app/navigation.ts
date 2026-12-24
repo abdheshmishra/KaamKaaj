@@ -4,7 +4,24 @@ export interface NavGroup { label: string; items: NavItem[] }
 
 export const navigation: NavGroup[] = [
   { label: 'Overview', items: [{ label: 'Dashboard', to: '/', permission: 'dashboard.view', icon: '◧' }] },
+  { label: 'My work', items: [{ label: 'My cases', to: '/support/cases', permission: 'cases.assigned', icon: '✉' }] },
   { label: 'Verification', items: [{ label: 'Verification queue', to: '/kyc', permission: 'kyc.review', icon: '✓' }] },
+  {
+    label: 'People & bookings',
+    items: [
+      { label: 'Users', to: '/people/users', permission: 'users.view', icon: '☺' },
+      { label: 'Providers & companies', to: '/people/providers', permission: 'users.view', icon: '⚒' },
+      { label: 'Bookings', to: '/bookings', permission: 'bookings.view', icon: '▤' },
+    ],
+  },
+  {
+    label: 'Trust & safety',
+    items: [
+      { label: 'Cases', to: '/cases', permission: 'disputes.view', icon: '⚖' },
+      { label: 'Fraud flags', to: '/trust/flags', permission: 'fraud.manage', icon: '⚑' },
+      { label: 'Reviews', to: '/trust/reviews', permission: 'reviews.moderate', icon: '★' },
+    ],
+  },
   {
     label: 'Catalog',
     items: [

@@ -115,3 +115,108 @@ export const pricing = {
       ...(etag ? { ifMatch: etag } : { headers: { 'If-None-Match': '*' } }),
     }),
 }
+
+// ---------- step 10.7: people, bookings, cases, trust, support ----------
+
+type Etag = string | null
+const post = <T,>(path: string, body: unknown, key: string, etag?: Etag) =>
+  api<T>(path, { method: 'POST', body, idempotencyKey: key, ...(etag ? { ifMatch: etag } : {}) })
+
+/** Active reasons of one server-managed list (any staff member may read them). */
+export const reasonLists = {
+  get: (listCode: string) => api<S['StaffReasonList']>(`/staff/reason-lists/${encodeURIComponent(listCode)}`),
+}
+
+export interface PageArgs { page: number; pageSize: number }
+
+export const people = {
+  searchUsers: (body: S['UserSearchRequest']) => api<S['AdminUserList']>('/admin/users/search', { method: 'POST', body }),
+  user: (id: string) => api<S['AdminUserDetail']>(`/admin/users/${id}?include=cases,payments,flags`),
+  revealPhone: (id: string, reason: Reason, key: string) => post<S['RevealedPhone']>(`/admin/users/${id}/reveal-phone`, { reason }, key),
+  restrict: (id: string, body: S['RestrictUserRequest'], etag: Etag, key: string) => post<S['UserRestricted']>(`/admin/users/${id}/restrict`, body, key, etag),
+  suspend: (id: string, body: S['SuspendRequest'], etag: Etag, key: string) => post<S['Suspended']>(`/admin/users/${id}/suspend`, body, key, etag),
+  reactivate: (id: string, reason: Reason, etag: Etag, key: string) => post<S['Reactivated']>(`/admin/users/${id}/reactivate`, { reason }, key, etag),
+  searchProviders: (body: S['ProviderSearchRequest']) => api<S['AdminProviderList']>('/admin/providers/search', { method: 'POST', body }),
+  provider: (id: string) => api<S['AdminProviderDetail']>(`/admin/providers/${id}`),
+  suspendProvider: (id: string, body: S['ProviderSuspendRequest'], etag: Etag, key: string) =>
+    post<S['Suspended']>(`/admin/providers/${id}/suspend`, body, key, etag),
+  reactivateProvider: (id: string, reason: Reason, etag: Etag, key: string) =>
+    post<S['Reactivated']>(`/admin/providers/${id}/reactivate`, { reason }, key, etag),
+}
+
+export interface BookingFilters extends PageArgs {
+  status?: string; type?: string; paymentMethod?: string; providerType?: string
+  createdFrom?: string; createdTo?: string; hasOpenCase?: boolean; unpaidCancellationFee?: boolean; active?: boolean
+  awaitingConfirmationHours?: number; unassignedWithinHours?: number; sort?: string
+}
+
+export const bookings = {
+  list: (f: BookingFilters) => api<S['AdminBookingList']>(`/admin/bookings${query({ ...f })}`),
+  search: (q: string, f: BookingFilters) => api<S['AdminBookingList']>('/admin/bookings/search', {
+    method: 'POST', body: { q, filters: { status: f.status ? f.status.split(',') : [] }, page: f.page, pageSize: f.pageSize },
+  }),
+  detail: (id: string) => api<S['AdminBookingDetail']>(`/admin/bookings/${id}`),
+  cancel: (id: string, body: S['AdminCancelRequest'], key: string) => post<S['AdminCancelled']>(`/admin/bookings/${id}/cancel`, body, key),
+  completeManual: (id: string, body: S['CompleteManualRequest'], key: string) =>
+    post<S['ManuallyCompleted']>(`/admin/bookings/${id}/complete-manual`, body, key),
+}
+
+export interface CaseFilters extends PageArgs { tab?: string; status?: string; type?: string; slaAtRisk?: boolean; assignee?: string; raisedBy?: string; from?: string; to?: string; sort?: string }
+
+export const cases = {
+  list: (f: CaseFilters) => api<S['AdminCaseList']>(`/admin/cases${query({ ...f })}`),
+  search: (q: string, f: CaseFilters) => api<S['AdminCaseList']>('/admin/cases/search', {
+    method: 'POST', body: { q, filters: { type: f.type ? [f.type] : [] }, page: f.page, pageSize: f.pageSize },
+  }),
+  detail: (id: string) => api<S['AdminCaseDetail']>(`/admin/cases/${id}`),
+  evidence: (id: string) => api<S['CaseEvidence']>(`/admin/cases/${id}/evidence`),
+  chat: (id: string, cursor?: string) => api<S['CaseChat']>(`/admin/cases/${id}/chat${query({ cursor, limit: 50 })}`),
+  note: (id: string, body: string, key: string) => post<S['CaseNoteAdded']>(`/admin/cases/${id}/notes`, { body }, key),
+  requestInfo: (id: string, body: S['CaseInfoRequest'], key: string) => post<S['CaseInfoRequested']>(`/admin/cases/${id}/request-info`, body, key),
+  startReview: (id: string, key: string) => post<S['CaseStatusAnswer']>(`/admin/cases/${id}/start-review`, undefined, key),
+  reject: (id: string, reason: Reason, etag: Etag, key: string) => post<S['CaseRejected']>(`/admin/cases/${id}/reject`, { reason }, key, etag),
+  close: (id: string, outcomeNote: string, etag: Etag, key: string) => post<S['CaseStatusAnswer']>(`/admin/cases/${id}/close`, { outcomeNote }, key, etag),
+  agents: () => api<S['CaseAgentOptions']>('/admin/cases/agents'),
+  assign: (id: string, agentId: string, note: string | null, key: string) => post<S['CaseAssigned']>(`/admin/cases/${id}/assign`, { agentId, note }, key),
+  assignMany: (caseIds: string[], agentId: string, note: string | null, key: string) =>
+    post<S['CaseBulkAssigned']>('/admin/cases/assign', { caseIds, agentId, note }, key),
+  preview: (id: string, body: S['CaseResolveRequest']) => api<S['CaseResolutionPreview']>(`/admin/cases/${id}/resolve/preview`, { method: 'POST', body }),
+  resolve: (id: string, body: S['CaseResolveRequest'], etag: Etag, key: string) => post<S['CaseResolved']>(`/admin/cases/${id}/resolve`, body, key, etag),
+}
+
+export interface FlagFilters extends PageArgs { status?: string; source?: string; severity?: string; targetType?: string; flagType?: string; from?: string; to?: string }
+
+export const fraud = {
+  list: (f: FlagFilters) => api<S['AdminFlagList']>(`/admin/fraud-flags${query({ ...f })}`),
+  detail: (id: string) => api<S['AdminFlagDetail']>(`/admin/fraud-flags/${id}`),
+  create: (body: S['AdminFlagCreateRequest'], key: string) => post<S['AdminFlagCreated']>('/admin/fraud-flags', body, key),
+  note: (id: string, body: string, key: string) => post<S['AdminFlagNoteAdded']>(`/admin/fraud-flags/${id}/notes`, { body }, key),
+  close: (id: string, outcome: string, reason: Reason, etag: Etag, key: string) =>
+    post<S['AdminFlagClosed']>(`/admin/fraud-flags/${id}/close`, { outcome, reason }, key, etag),
+}
+
+export interface ReviewFilters extends PageArgs { status?: string; replyStatus?: string; rating?: number; from?: string; to?: string }
+
+export const reviews = {
+  list: (f: ReviewFilters) => api<S['AdminReviewList']>(`/admin/reviews${query({ ...f })}`),
+  search: (q: string, f: ReviewFilters) => api<S['AdminReviewList']>('/admin/reviews/search', {
+    method: 'POST', body: { q, filters: { status: f.status ? [f.status] : [] }, page: f.page, pageSize: f.pageSize },
+  }),
+  detail: (id: string) => api<S['AdminReviewDetail']>(`/admin/reviews/${id}`),
+  setHidden: (id: string, hide: boolean, reason: Reason, etag: Etag, key: string) =>
+    post<S['AdminReviewHidden']>(`/admin/reviews/${id}/${hide ? 'hide' : 'unhide'}`, { reason }, key, etag),
+  setReplyHidden: (id: string, hide: boolean, reason: Reason, etag: Etag, key: string) =>
+    post<S['AdminReplyHidden']>(`/admin/reviews/${id}/reply/${hide ? 'hide' : 'unhide'}`, { reason }, key, etag),
+}
+
+export interface SupportFilters extends PageArgs { tab?: string; type?: string; sla?: string; sort?: string }
+
+export const support = {
+  list: (f: SupportFilters) => api<S['SupportCaseList']>(`/support/cases${query({ ...f })}`),
+  detail: (id: string) => api<S['SupportCaseDetail']>(`/support/cases/${id}`),
+  chat: (id: string, cursor?: string) => api<S['CaseChat']>(`/support/cases/${id}/chat${query({ cursor, limit: 50 })}`),
+  note: (id: string, body: string, key: string) => post<S['CaseNoteAdded']>(`/support/cases/${id}/notes`, { body }, key),
+  requestInfo: (id: string, body: S['CaseInfoRequest'], key: string) => post<S['CaseInfoRequested']>(`/support/cases/${id}/request-info`, body, key),
+  recommend: (id: string, body: S['CaseRecommendRequest'], key: string) => post<S['CaseRecommended']>(`/support/cases/${id}/recommend`, body, key),
+  escalate: (id: string, reason: Reason, key: string) => post<S['CaseEscalated']>(`/support/cases/${id}/escalate`, { reason }, key),
+}

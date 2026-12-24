@@ -12,7 +12,7 @@ How to run it with the API: `Documentation/07_Deployment/ENVIRONMENT_SETUP.md` �
 | `npm run build` | Type check and production build into `dist/` |
 | `npm run api-types` | Regenerates `src/api/schema.d.ts` from the running API's Swagger document |
 
-## Screens so far (step 10.6)
+## Screens so far (step 10.7)
 - `/sign-in` — staff sign-in (A-05): work email + password, then the code sent to the staff member's phone.
 - `/password/:token` — set or reset the password from the emailed link (never signs anyone in).
 - `/` — dashboard (AD-01) for `dashboard.view`; otherwise the first screen the person may open.
@@ -20,6 +20,12 @@ How to run it with the API: `Documentation/07_Deployment/ENVIRONMENT_SETUP.md` �
 - `/catalog/categories`, `/catalog/services`, `/catalog/services/new`, `/catalog/services/:id` — catalog (AD-04, AD-05),
   `catalog.manage`.
 - `/catalog/pricing` — price ranges, fees and commission (AD-06), `pricing.manage`.
+- `/people/users`, `/people/users/:id`, `/people/providers`, `/people/providers/:id` — users, providers and companies (AD-07), `users.view`.
+- `/bookings`, `/bookings/:id` — bookings (AD-08), `bookings.view`.
+- `/cases`, `/cases/:id` — case queue and case page (AD-09…AD-11), `disputes.view`.
+- `/trust/flags`, `/trust/flags/:id` — fraud flags (AD-12), `fraud.manage`; `/trust/reviews` — reviews (AD-18), `reviews.moderate`.
+- `/support/cases`, `/support/cases/:id` — the support agent's own cases (SP-01, SP-02), `cases.assigned`.
+- Dialog reason pickers read the server's lists through `useReasons(listCode)` (`src/components/useReasons.ts`).
 
 ## Where things are
 - `src/app/navigation.ts` — the sidebar: each entry names the permission it needs. A screen opened by address without

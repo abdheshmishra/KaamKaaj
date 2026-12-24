@@ -68,6 +68,7 @@ describe('verification decision (AD-03)', () => {
     const api = fakeApi({
       'GET /auth/me': { body: staffMe() },
       [`GET /admin/kyc-applications/${item.applicationPublicId}`]: () => ({ body: reviewed ? detail({ status: 'Rejected', allowedActions: [] }) : detail() }),
+      'GET /staff/reason-lists/kyc-decision': { body: { listCode: 'kyc-decision', items: [{ code: 'document-unclear', labelEn: 'Document unclear' }, { code: 'under-18', labelEn: 'Under 18' }, { code: 'other', labelEn: 'Other' }] } },
       [`POST /admin/kyc-applications/${item.applicationPublicId}/reject`]: () => { reviewed = true; return { body: { status: 'Rejected', reapplyAllowedAfterUtc: '2027-01-23T00:00:00Z' } } },
     })
     renderApp(`/kyc/${item.applicationPublicId}`)
@@ -77,12 +78,13 @@ describe('verification decision (AD-03)', () => {
     expect(within(dialog).getByText('This action is logged with your name, the time and your IP address.')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Reject application' }))
     expect(within(dialog).getByText('Choose a reason.')).toBeInTheDocument()
-    await user.selectOptions(within(dialog).getByLabelText('Reason'), 'suspected-fraud')
+    await within(dialog).findByRole('option', { name: 'Under 18' })
+    await user.selectOptions(within(dialog).getByLabelText('Reason'), 'under-18')
     await user.type(within(dialog).getByLabelText('Message to the applicant'), 'Documents appear altered.')
     await user.click(within(dialog).getByRole('button', { name: 'Reject application' }))
     expect(await screen.findByText(/Rejected — they can re-apply from/)).toBeInTheDocument()
     const call = api.find('POST', `/admin/kyc-applications/${item.applicationPublicId}/reject`)[0]
-    expect(call.body).toEqual({ reason: { code: 'suspected-fraud', text: 'Documents appear altered.' } })
+    expect(call.body).toEqual({ reason: { code: 'under-18', text: 'Documents appear altered.' } })
     expect(call.headers['If-Match']).toBe('"v1"')
     expect(call.headers['Idempotency-Key']).toMatch(/[0-9a-f-]{36}/)
   })

@@ -9,7 +9,8 @@ import { Chip, KycStatusChip } from '../components/Chip'
 import { date, dateTime, money, words } from '../components/format'
 import { Banner, Card, PageHeader } from '../components/Page'
 import { SensitiveDialog } from '../components/SensitiveDialog'
-import { isConflict, type ReasonOption } from '../components/dialogRules'
+import { isConflict } from '../components/dialogRules'
+import { useReasons } from '../components/useReasons'
 import { ErrorState, InlineError, LoadingState } from '../components/States'
 import { showToast } from '../components/toast'
 import { useOnline } from '../components/useOnline'
@@ -33,20 +34,8 @@ const checkLabels: Record<string, string> = {
   'selfie-match': 'Photo matches the selfie', 'age-18': 'Applicant is 18 or older', 'no-duplicate': 'No duplicate account found',
 }
 
-const changeReasons: ReasonOption[] = [
-  { code: 'document-unreadable', label: 'Document unreadable' },
-  { code: 'document-invalid', label: 'Document expired or invalid' },
-  { code: 'details-mismatch', label: "Details don't match the document" },
-  { code: 'selfie-mismatch', label: "Selfie doesn't match" },
-  { code: 'missing-document', label: 'Missing document' },
-  { code: 'other', label: 'Other' },
-]
-const rejectReasons: ReasonOption[] = [
-  ...changeReasons.slice(0, 5),
-  { code: 'under-18', label: 'Under 18' },
-  { code: 'suspected-fraud', label: 'Suspected fraud' },
-  { code: 'other', label: 'Other' },
-]
+/** Codes only a rejection uses; the rest of the server's `kyc-decision` list also fits a change request. */
+const rejectOnly = new Set(['under-18', 'duplicate-account'])
 
 type Decision = 'approve' | 'changes' | 'reject' | null
 
@@ -57,6 +46,8 @@ export default function KycDetailPage() {
   const online = useOnline()
   const detail = useQuery({ queryKey: ['kyc-detail', id], queryFn: () => kyc.detail(id) })
   const [decision, setDecision] = useState<Decision>(null)
+  const rejectReasons = useReasons('kyc-decision', decision !== null)
+  const changeReasons = rejectReasons.filter((r) => !rejectOnly.has(r.code))
   const [viewing, setViewing] = useState<Schemas['KycDocumentItem'] | null>(null)
   const [startBusy, setStartBusy] = useState(false)
   const [actionError, setActionError] = useState<unknown>(null)

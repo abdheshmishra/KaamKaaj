@@ -805,6 +805,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/cases/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CaseAgentOptions"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/cases/assign": {
         parameters: {
             query?: never;
@@ -10227,6 +10262,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/reason-lists/{listCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    listCode: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StaffReasonList"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/support/cases": {
         parameters: {
             query?: never;
@@ -11717,6 +11789,16 @@ export interface components {
             /** Format: uuid */
             userPublicId?: string;
             name?: string | null;
+        };
+        CaseAgentOption: {
+            /** Format: uuid */
+            userPublicId?: string;
+            name?: string | null;
+            /** Format: int32 */
+            openCases?: number;
+        };
+        CaseAgentOptions: {
+            items?: components["schemas"]["CaseAgentOption"][] | null;
         };
         CaseAssignFailure: {
             /** Format: uuid */
@@ -15040,6 +15122,16 @@ export interface components {
         };
         StaffReasonInput: {
             reason?: components["schemas"]["ReasonBlock"];
+        };
+        StaffReasonList: {
+            listCode?: string | null;
+            items?: components["schemas"]["StaffReasonOption"][] | null;
+        };
+        StaffReasonOption: {
+            code?: string | null;
+            labelEn?: string | null;
+            requiresText?: boolean;
+            isCustomerCaused?: boolean | null;
         };
         StaffUpdateInput: {
             fullName?: string | null;

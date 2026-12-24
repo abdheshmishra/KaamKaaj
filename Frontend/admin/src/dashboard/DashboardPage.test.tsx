@@ -29,6 +29,24 @@ describe('dashboard (AD-01)', () => {
     expect(api.find('GET', '/admin/dashboard')[0].path).toMatch(/from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}/)
   })
 
+  it('links case, booking and flag cards to their lists with the server\'s filters', async () => {
+    const cards = {
+      ...view,
+      needsAction: [
+        { key: 'unassignedCases', count: 2, split: null, oldestAgeMinutes: 90, drillDown: { resource: 'cases', query: 'assignee=none&status=Open' } },
+        { key: 'companyJobsUnassigned', count: 1, split: null, oldestAgeMinutes: 30, drillDown: { resource: 'bookings', query: 'unassignedWithinHours=2' } },
+        { key: 'openFraudFlags', count: 4, split: null, oldestAgeMinutes: 600, drillDown: { resource: 'fraud-flags', query: 'status=Open' } },
+        { key: 'paymentExceptions', count: 1, split: null, oldestAgeMinutes: 60, drillDown: { resource: 'payments/reconciliation', query: 'status=Open' } },
+      ],
+    }
+    fakeApi({ 'GET /auth/me': { body: staffMe() }, 'GET /admin/dashboard': { body: cards } })
+    renderApp('/')
+    expect(await screen.findByRole('link', { name: /Unassigned cases/ })).toHaveAttribute('href', '/cases?assignee=none&status=Open')
+    expect(screen.getByRole('link', { name: /Open fraud flags/ })).toHaveAttribute('href', '/trust/flags?status=Open')
+    expect(screen.getAllByRole('link').some((l) => l.getAttribute('href') === '/bookings?unassignedWithinHours=2')).toBe(true)
+    expect(screen.getAllByRole('link').some((l) => l.getAttribute('href')?.startsWith('/payments'))).toBe(false)
+  })
+
   it('checks a custom range before asking the server', async () => {
     const api = fakeApi({ 'GET /auth/me': { body: staffMe() }, 'GET /admin/dashboard': { body: view } })
     renderApp('/')

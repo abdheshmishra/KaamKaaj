@@ -5,13 +5,14 @@ import { SetPasswordPage } from '../signin/SetPasswordPage'
 import { SignInPage } from '../signin/SignInPage'
 import { AdminShell } from './AdminShell'
 import {
-  CategoriesPage, Home, KycDetailPage, KycQueuePage, NotFound, PricingPage, ServiceFormPage, ServicesPage,
+  BookingDetailPage, BookingsPage, CaseDetailPage, CasesPage, CategoriesPage, FraudFlagDetailPage, FraudFlagsPage, Home,
+  KycDetailPage, KycQueuePage, MyCasesPage, NotFound, PricingPage, ProviderDetailPage, ProvidersPage, ReviewsPage,
+  ServiceFormPage, ServicesPage, SupportCaseDetailPage, UserDetailPage, UsersPage,
 } from './pages'
 
 function guard(permission: string, element: ReactNode) {
   return <RequirePermission permission={permission}>{element}</RequirePermission>
 }
-
 
 export const routes: RouteObject[] = [
   { path: '/sign-in', element: <SignInPage /> },
@@ -28,6 +29,19 @@ export const routes: RouteObject[] = [
       { path: 'catalog/services/new', element: guard('catalog.manage', <ServiceFormPage />) },
       { path: 'catalog/services/:id', element: guard('catalog.manage', <ServiceFormPage />) },
       { path: 'catalog/pricing', element: guard('pricing.manage', <PricingPage />) },
+      { path: 'people/users', element: guard('users.view', <UsersPage />) },
+      { path: 'people/users/:id', element: guard('users.view', <UserDetailPage />) },
+      { path: 'people/providers', element: guard('users.view', <ProvidersPage />) },
+      { path: 'people/providers/:id', element: guard('users.view', <ProviderDetailPage />) },
+      { path: 'bookings', element: guard('bookings.view', <BookingsPage />) },
+      { path: 'bookings/:id', element: guard('bookings.view', <BookingDetailPage />) },
+      { path: 'cases', element: guard('disputes.view', <CasesPage />) },
+      { path: 'cases/:id', element: guard('disputes.view', <CaseDetailPage />) },
+      { path: 'trust/flags', element: guard('fraud.manage', <FraudFlagsPage />) },
+      { path: 'trust/flags/:id', element: guard('fraud.manage', <FraudFlagDetailPage />) },
+      { path: 'trust/reviews', element: guard('reviews.moderate', <ReviewsPage />) },
+      { path: 'support/cases', element: guard('cases.assigned', <MyCasesPage />) },
+      { path: 'support/cases/:id', element: guard('cases.assigned', <SupportCaseDetailPage />) },
       { path: '*', element: <NotFound /> },
     ],
   },
