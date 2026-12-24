@@ -19,4 +19,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="WorkerMarketplace.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Development-only settings never go into a release package (D-129). -->
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
 </Project>

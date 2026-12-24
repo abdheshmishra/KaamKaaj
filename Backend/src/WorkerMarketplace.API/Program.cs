@@ -63,6 +63,9 @@ if (args.Length > 0 && args[0] == DevDataCommand.Name)
     return await DevDataCommand.RunAsync(app, args).ConfigureAwait(false);
 }
 
+// Outside Development: refuse unsafe settings, log what is not set up yet (D-129).
+ProductionSettingsCheck.EnsureSafe(app);
+
 app.UseApiFoundation();
 app.MapRealtime();
 
