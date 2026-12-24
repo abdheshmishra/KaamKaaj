@@ -4,12 +4,25 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-053 | 2026-12-24 | Low — Admin website gaps after step 10.8 (D-122)
+- A draft payout run can't be cancelled or prepared again: there is no cancel endpoint and each week can have only
+  one run. If amounts change before approval, approval is refused (total changed) and that week is stuck. Rare,
+  because a run only covers a week that has ended; add "cancel draft run" on the server before real payouts. (A local
+  run for 4–10 Dec 2026 was made and closed during the browser check; it has no lines.)
+- Refund recovery from a provider shows only as "recovered so far / left" on the refund page; there is no list of
+  recoveries.
+- Reconciliation with a real payment company report can't be tried until OD-03b (the test payment company sends no
+  report, so "Compare a day" says no report was received).
+- Not tried in the browser to keep local data intact (covered by screen tests and server tests): switching an area
+  off, adding or editing a reason, adding / deactivating a staff member, recording a cash commission payment (no
+  provider owes any locally), recording a transfer on a run with lines.
+
 ### KI-052 | 2026-12-24 | Low — Admin website gaps after step 10.7 (D-121)
 - Support agents can't open booking photos or case evidence files (only staff with `disputes.view` can); they see
   the file list only. Decide in 10.9 whether agents need this.
 - Photos on the booking page can't be opened there (the booking response gives the internal file number, not the
   public one); admins open them from the case's "Booking evidence" tab.
-- The refund approval panel (AD-11 refunds) and the payment / payout screens come in 10.8.
+- ~~The refund approval panel (AD-11 refunds) and the payment / payout screens come in 10.8.~~ Done (D-122).
 - The KYC decision page uses one server list for both "request changes" and "reject"; "under 18" and "duplicate
   account" are offered for rejection only (a fixed rule in the page).
 - The older admin shell test uses a permission name that doesn't exist (`cases.view`); it still tests the hiding
@@ -17,7 +30,7 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ### KI-051 | 2026-12-24 | Low — Admin website gaps after step 10.6 (D-120)
 - ~~Dashboard cards other than "Pending verification" show as text~~ — cases, bookings and fraud flags link to their
-  lists now (D-121); payment and payout cards wait for 10.8.
+  lists now (D-121); payment and payout cards link to reconciliation and provider balances (D-122).
 - Category icons and service images can't be uploaded from the admin site yet; the service card preview (AD-05) is
   not shown. The server's catalog has no "booking types this category allows" field, so every type is offered.
 - The services list filters by name in the browser (the list is small); the server's name filter is not used.

@@ -4,6 +4,40 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-24 (85)
+Phase / milestone: Phase 10 — step 10.8 admin website: money, reports and settings
+Status: DONE (D-122)
+
+### Completed
+- Admin screens: payments with reconciliation and refunds tabs, payment page with ledger, refund page with approve /
+  try again / record manual refund / decline (AD-17, AD-11); payout runs (prepare, approve with the total, record
+  transfer, mark failed, close), provider balances and statement, cash commission with record payment, payout
+  account review (AD-19); reports with filters and CSV (AD-13); audit log with entry details (AD-14); settings:
+  system settings per group, areas drill-down with switch on / off, reason lists (AD-15); staff list, add, edit,
+  deactivate / reactivate, new password link (AD-16). New sidebar groups "Money" and "Admin"; dashboard payment
+  and payout cards link to their screens; bookings list takes the area filter.
+- Server: report `categoryId` is now the category's public id (unknown → 422); test added.
+- Docs: D-122, KI-053, KI-051 / KI-052 updated, ROADMAP 10.8 ticked, admin README screen list.
+
+### Evidence
+- In `Frontend/admin` with Node 22: `npx tsc -b` → no errors; `npx oxlint` → exit 0, nothing reported;
+  `npx vitest run` → **52 passed** (13 files); `npm run build` → built, each screen in its own file.
+- Backend: `dotnet build -v q` → 0 errors; with `WM_TEST_DB` set, `dotnet test --no-build` → **495 passed**, 0 failed
+  (the reports test now also checks the category filter and an unknown category).
+- Browser check against the real API (dev admin, narrow window): payments list (24) → online payment page with its
+  ledger → reconciliation "Compare a day" for 23 Dec (test company: no report) → prepared a payout run for 4–10 Dec
+  (no lines; last week left alone for the backend tests) → approved → closed (Paid) → provider balances with holds
+  → accepted Sita's sample payout account (held amount shown) → reports: bookings totals and rows, district →
+  municipality and category filters sent to the server, CSV downloaded → settings: saved a provider setting 24 → 25
+  and back to 24 (old → new shown, "changed by" hint) → areas drill-down to wards → reason lists → staff list, own
+  account read-only, add form permission groups → audit log listed every action above with reasons; entry details
+  showed before / after.
+  Fixed on the way: districts need a province first (the list now asks per province), "Missing" payout account
+  status shown as words, two report notes the server doesn't state removed, wards show On / Off, disabled text
+  fields now look disabled, missing audit actions `payout-account.accept` / `reject`, readable target types.
+
+---
+
 ## Session 2026-12-24 (84)
 Phase / milestone: Phase 10 — step 10.7 admin website: people, bookings, cases and trust
 Status: DONE (D-121)

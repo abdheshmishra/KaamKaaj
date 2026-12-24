@@ -2351,3 +2351,39 @@ Decision:
 - Tests: 39 admin screen tests (15 new); new server tests for the reason lists, agent picker and evidence access.
   Checked in the browser against the real API (session 84).
 - Gaps carried: KI-052 (and KI-051 updated).
+
+## D-122 — Admin website: money, reports and settings (step 10.8 done)
+Date: 2026-12-24. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- **Screens** (all on `Frontend/admin`, loaded on first use, each behind its permission in the sidebar and route;
+  new sidebar groups "Money" and "Admin"):
+  - Payments (`/money/payments`, `payments.view`): payments list with status / method / purpose filters and search;
+    payment page with amounts, messages from the payment company, refunds and the read-only ledger; reconciliation
+    tab (open differences, "Compare a day", resolve as checked / accept a cash amount / correct with a reversal entry,
+    `payments.reconcile`); refunds tab (waiting refunds first) and refund page with approve or try again (online),
+    record manual refund (cash) and decline (`refunds.approve`).
+  - Payouts (`/money/payouts`, `payments.view`): weekly runs (prepare a draft for an ended Friday–Thursday week,
+    approve confirming the total, record each transfer or mark it failed, close the run; changes need
+    `payouts.manage`); provider balances with holds and each provider's statement; cash commission owed and payments
+    received (record a payment); payout account review, accept or reject (`payouts.manage` only).
+  - Reports (`/reports`, `reports.view`): the seven server reports with date range, category, district →
+    municipality and provider type filters, totals and rows with readable column names, CSV download.
+  - Audit log (`/audit`, `audit.view`): last 7 days by default (at most 92), action suggestions, target, actor, text
+    and IP search (text and IP go in a POST body, never the address), entry details with before / after values.
+  - Settings (`/settings`, `settings.manage`): system settings per group with range checks, old → new list and who
+    changed each last; areas (district → municipality → ward with providers and open bookings, switch on / off);
+    reason lists (add, edit, switch off; codes never change).
+  - Staff (`/staff`, `staff.manage`): list, add (a set-up link is emailed), change name, phone and permissions,
+    deactivate, reactivate, send a new password link. A support agent always gets exactly the three support
+    permissions; nobody can change their own account here.
+- Dashboard payment and payout cards now open the reconciliation tab and provider balances.
+- **Report category filter takes the category's public id** (a contract change to D-119, which took the internal
+  number that no endpoint gives out). `GET /api/v1/admin/reports/{name}?categoryId=<guid>`; an unknown id → 422
+  (`categoryId: NOT_FOUND`). Server test added.
+- The bookings list now passes on the ward / municipality filter the "switch off area" result links to.
+- **Words checked against the server**: dialogs only promise what the server does (for example accepting a payout
+  account releases held lines of draft runs only; a new password link signs the person out and forces a new password;
+  customers with bookings in a switched-off area are told their booking continues).
+- Tests: 52 admin screen tests (13 new). Checked in the browser against the real API (session 85).
+- Gaps carried: KI-053.
