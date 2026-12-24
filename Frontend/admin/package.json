@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",
-    "api-types": "node scripts/api-types.mjs"
+    "api-types": "node scripts/api-types.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/noto-sans": "^5.3.1",
@@ -20,6 +21,7 @@
     "react-router": "^8.5.4"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",

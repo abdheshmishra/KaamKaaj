@@ -31,8 +31,8 @@ describe('admin shell', () => {
     expect(api.find('GET', '/admin/pricing-rules')).toHaveLength(0)
   })
 
-  it('gives a support agent with no screens yet a friendly page', async () => {
-    fakeApi({ 'GET /auth/me': { body: staffMe({ permissions: ['cases.view'], activeRole: 'SupportAgent' }) } })
+  it('gives a staff member whose permissions open no screen a friendly page', async () => {
+    fakeApi({ 'GET /auth/me': { body: staffMe({ permissions: ['bookings.cancel'], activeRole: 'SupportAgent' }) } })
     renderApp('/')
     expect(await screen.findByRole('heading', { name: 'Nothing to show here yet' })).toBeInTheDocument()
     expect(screen.getByText('Support agent')).toBeInTheDocument()

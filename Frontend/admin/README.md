@@ -11,6 +11,20 @@ How to run it with the API: `Documentation/07_Deployment/ENVIRONMENT_SETUP.md` �
 | `npm run lint` | Code checks (oxlint) |
 | `npm run build` | Type check and production build into `dist/` |
 | `npm run api-types` | Regenerates `src/api/schema.d.ts` from the running API's Swagger document |
+| `npm run e2e` | Browser checks (Playwright, `e2e/`) against the real API and the dev database — see below |
+
+## Browser checks (step 10.9, D-123)
+Every screen at desktop and tablet size, the loading / error / offline / no-access states, and three staff flows (a
+KYC approval of a new applicant, a dispute resolution, a restriction with its audit row). They need SQL Server with the
+dev sample data and an active staff account with every permission. Give its sign-in only in the shell:
+
+```bash
+export WM_ADMIN_EMAIL=… WM_ADMIN_PASSWORD=…   # never in a file in Git
+npm run e2e
+```
+
+Playwright starts the API and this site if they are not running. The sign-in is saved in `e2e/.auth/` (not in Git) and
+reused while it works; staff codes are limited to one a minute. Each run leaves a little test data (KI-054).
 
 ## Screens (step 10.8)
 - `/sign-in` — staff sign-in (A-05): work email + password, then the code sent to the staff member's phone.
