@@ -60,7 +60,7 @@ if (args.Length > 0 && args[0] == TestPushCommand.Name)
 
 if (args.Length > 0 && args[0] == DevDataCommand.Name)
 {
-    return await DevDataCommand.RunAsync(app).ConfigureAwait(false);
+    return await DevDataCommand.RunAsync(app, args).ConfigureAwait(false);
 }
 
 app.UseApiFoundation();

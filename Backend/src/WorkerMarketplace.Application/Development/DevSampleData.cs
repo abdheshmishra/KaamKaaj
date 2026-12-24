@@ -78,6 +78,49 @@ public sealed class DevSampleData(IAppDbContext db, IClock clock)
         }, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>First phone number of the extra load-test workers (+9779810000001, …); never a real number range.</summary>
+    public const long LoadWorkerPhoneStart = 9779810000001;
+
+    /// <summary>
+    /// For the load test only (step 11.4, D-127): adds extra sample workers, "Load worker N (sample)", each like the
+    /// three sample workers (every sample service and ward, 08:00–18:00). Needs the sample data first. Workers already
+    /// added are kept, so running it again only tops up to the count. Returns how many were added.
+    /// </summary>
+    public async Task<int> AddLoadWorkersAsync(int count, CancellationToken ct)
+    {
+        if (!await db.Set<Province>().AnyAsync(p => p.Id == ProvinceId, ct).ConfigureAwait(false))
+        {
+            throw new InvalidOperationException("Run seed-dev-data first: the load workers use the sample areas.");
+        }
+
+        var wardIds = await db.Set<Ward>().Where(w => w.MunicipalityId == MunicipalityId)
+            .Select(w => w.Id).ToListAsync(ct).ConfigureAwait(false);
+        var serviceNames = Services.Select(s => s.NameEn).ToList();
+        var services = await db.Set<Service>().Where(s => serviceNames.Contains(s.NameEn))
+            .ToListAsync(ct).ConfigureAwait(false);
+        var phones = Enumerable.Range(0, count)
+            .Select(i => "+" + (LoadWorkerPhoneStart + i).ToString(System.Globalization.CultureInfo.InvariantCulture))
+            .ToList();
+        var existing = (await db.Set<User>().Where(u => phones.Contains(u.PhoneNumber!))
+            .Select(u => u.PhoneNumber!).ToListAsync(ct).ConfigureAwait(false)).ToHashSet(StringComparer.Ordinal);
+
+        var added = 0;
+        for (var i = 0; i < count; i++)
+        {
+            if (existing.Contains(phones[i]))
+            {
+                continue;
+            }
+
+            var share = 0.1m + (i % 9) * 0.1m;
+            await AddWorkerAsync(new SampleWorker($"Load worker {i + 1} (sample)", phones[i], share), wardIds, services, ct)
+                .ConfigureAwait(false);
+            added++;
+        }
+
+        return added;
+    }
+
     private async Task<List<int>> AddAreaAsync(CancellationToken ct)
     {
         db.Set<Province>().Add(new Province { Id = ProvinceId, NameEn = "Sample Province", NameNe = "नमुना प्रदेश" });

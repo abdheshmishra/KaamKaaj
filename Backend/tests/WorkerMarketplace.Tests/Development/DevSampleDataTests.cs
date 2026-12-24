@@ -151,6 +151,27 @@ public sealed class DevSampleDataTests : IDisposable
     public void The_command_only_runs_in_development(string environment, bool allowed) =>
         Assert.Equal(allowed, DevDataCommand.CanRunIn(new HostingEnvironment { EnvironmentName = environment }));
 
+    [DatabaseFact]
+    public async Task Load_test_workers_are_added_once_like_the_sample_workers()
+    {
+        await SeedAsync();
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var data = scope.ServiceProvider.GetRequiredService<DevSampleData>();
+
+        var added = await data.AddLoadWorkersAsync(4, CancellationToken.None);
+        var again = await data.AddLoadWorkersAsync(4, CancellationToken.None);
+        var more = await data.AddLoadWorkersAsync(6, CancellationToken.None);
+
+        Assert.Equal(4, added);
+        Assert.Equal(0, again);
+        Assert.Equal(2, more);
+        var services = await _factory.WithDbValueAsync(db => db.Set<WorkerMarketplace.Core.Providers.ProviderService>()
+            .CountAsync(s => db.Set<WorkerMarketplace.Core.Providers.Provider>()
+                .Any(p => p.Id == s.ProviderId && p.DisplayName == "Load worker 6 (sample)"
+                          && p.Status == WorkerMarketplace.Core.Providers.ProviderStatus.Approved)));
+        Assert.Equal(5, services); // every sample service
+    }
+
     private async Task<DevSampleDataResult> SeedAsync()
     {
         await using var scope = _factory.Services.CreateAsyncScope();
