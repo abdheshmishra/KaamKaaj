@@ -5,4 +5,7 @@ public interface IRequestContext
 {
     string? IpAddress { get; }
     string? CorrelationId { get; }
+
+    /// <summary>The app-made visitor id (<c>X-Anonymous-Id</c>, T-11) for logged-out product events; never linked to a person.</summary>
+    Guid? AnonymousId => null;
 }

@@ -27,7 +27,8 @@ public sealed class ProviderSearchService(
     FileService files,
     IOptions<DiscoveryOptions> options,
     BookingRequestChecks checks,
-    EligibleProviderFinder finder)
+    EligibleProviderFinder finder,
+    Operations.ProductEventRecorder events)
 {
     private const int TopPlaces = 5;
 
@@ -59,6 +60,12 @@ public sealed class ProviderSearchService(
         var nextCursor = offset + page.Count < ordered.Count ? WriteCursor(offset + page.Count, seed) : null;
         var unitName = UnitNameIn(language, service);
         var items = page.Select(match => ToItem(match, service, quantity, unitName, photos)).ToList();
+        if (offset == 0)
+        {
+            await events.RecordAsync("search", new { serviceId = query.ServiceId, wardId = query.WardId, results = ordered.Count }, ct)
+                .ConfigureAwait(false);
+        }
+
         return new ProviderSearchResult(ordered.Count, nextCursor, items);
     }
 

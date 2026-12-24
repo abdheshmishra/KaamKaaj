@@ -10,4 +10,7 @@ internal sealed class HttpRequestContext(IHttpContextAccessor accessor) : IReque
 
     public string? CorrelationId =>
         accessor.HttpContext is { } context ? CorrelationIdMiddleware.GetTraceId(context) : null;
+
+    public Guid? AnonymousId =>
+        Guid.TryParse(accessor.HttpContext?.Request.Headers["X-Anonymous-Id"].ToString(), out var id) && id != Guid.Empty ? id : null;
 }

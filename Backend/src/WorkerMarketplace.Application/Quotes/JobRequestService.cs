@@ -30,7 +30,8 @@ public sealed class JobRequestService(
     EligibleProviderFinder finder,
     FileService files,
     OutboxWriter outbox,
-    IOptions<QuoteOptions> options)
+    IOptions<QuoteOptions> options,
+    Operations.ProductEventRecorder events)
 {
     /// <summary>POST /job-requests.</summary>
     public async Task<JobRequestCreated> CreateAsync(CreateJobRequestRequest input, CancellationToken ct)
@@ -86,6 +87,7 @@ public sealed class JobRequestService(
             var photos = await ClaimPhotosAsync(input.UploadIds ?? [], customerId, attemptToken)
                 .ConfigureAwait(false);
             db.Set<JobRequest>().Add(request);
+            events.Add("quote-request-submitted", new { invited = invited.Count });
             await db.SaveChangesAsync(attemptToken).ConfigureAwait(false);
 
             foreach (var providerId in invited)

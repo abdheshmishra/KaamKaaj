@@ -30,13 +30,15 @@ public sealed class BookingRequestService(
     EligibleProviderFinder finder,
     BookingHistory history,
     BookingSnapshots snapshots,
-    FileService files)
+    FileService files,
+    Operations.ProductEventRecorder events)
 {
     /// <summary>POST /bookings/price-preview.</summary>
     public async Task<BookingPricePreview> PreviewAsync(BookingPreviewRequest input, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(input);
         var plan = await PlanAsync(input, currentUser.RequireUserId(), ct).ConfigureAwait(false);
+        await events.RecordAsync("booking-started", new { serviceId = input.ServiceId }, ct).ConfigureAwait(false);
         return PreviewOf(plan);
     }
 
@@ -67,6 +69,7 @@ public sealed class BookingRequestService(
             var photos = await ClaimPhotosAsync(input.UploadIds ?? [], customerId, attemptToken).ConfigureAwait(false);
             booking = await NewBookingAsync(plan, input, customerId, attemptToken).ConfigureAwait(false);
             db.Set<Booking>().Add(booking);
+            events.Add("booking-submitted", new { bookingType = booking.BookingType.ToString(), payment = booking.PaymentMethod.ToString() });
             await db.SaveChangesAsync(attemptToken).ConfigureAwait(false);
 
             foreach (var photo in photos)

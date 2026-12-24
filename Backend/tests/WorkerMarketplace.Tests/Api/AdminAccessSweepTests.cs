@@ -27,6 +27,8 @@ public sealed partial class AdminAccessSweepTests : IDisposable
     /// </summary>
     private static readonly Dictionary<string, string> AuditedActions = new(StringComparer.Ordinal)
     {
+        ["POST admin/areas/disable"] = "area.disable",
+        ["POST admin/areas/enable"] = "area.enable",
         ["POST admin/bookings/{id:guid}/cancel"] = "booking.cancel",
         ["POST admin/bookings/{id:guid}/complete-manual"] = "booking.complete-manual",
         ["POST admin/cases/assign"] = "case.assign",
@@ -66,17 +68,18 @@ public sealed partial class AdminAccessSweepTests : IDisposable
         ["POST admin/providers/{id:guid}/badges/{badgeId:guid}/revoke"] = "badge.revoke",
         ["POST admin/providers/{id:guid}/reactivate"] = "provider.reactivate",
         ["POST admin/providers/{id:guid}/suspend"] = "provider.suspend",
+        ["POST admin/reason-codes"] = "reason-code.create",
         ["POST admin/refunds/{refundId:guid}/approve"] = "refund.approve",
         ["POST admin/refunds/{refundId:guid}/decline"] = "refund.decline",
         ["POST admin/refunds/{refundId:guid}/record-manual"] = "refund.record-manual",
-        ["POST admin/staff"] = "staff.create",
-        ["POST admin/staff/{id:guid}/deactivate"] = "staff.deactivate",
-        ["POST admin/staff/{id:guid}/reactivate"] = "staff.reactivate",
-        ["POST admin/staff/{id:guid}/reset-password"] = "staff.reset-password",
         ["POST admin/reviews/{id:guid}/hide"] = "review.hide",
         ["POST admin/reviews/{id:guid}/reply/hide"] = "review-reply.hide",
         ["POST admin/reviews/{id:guid}/reply/unhide"] = "review-reply.unhide",
         ["POST admin/reviews/{id:guid}/unhide"] = "review.unhide",
+        ["POST admin/staff"] = "staff.create",
+        ["POST admin/staff/{id:guid}/deactivate"] = "staff.deactivate",
+        ["POST admin/staff/{id:guid}/reactivate"] = "staff.reactivate",
+        ["POST admin/staff/{id:guid}/reset-password"] = "staff.reset-password",
         ["POST admin/users/{id:guid}/reactivate"] = "user.reactivate",
         ["POST admin/users/{id:guid}/restrict"] = "user.restrict",
         ["POST admin/users/{id:guid}/reveal-phone"] = "user.reveal-phone",
@@ -90,6 +93,8 @@ public sealed partial class AdminAccessSweepTests : IDisposable
         ["PUT admin/catalog/services/order"] = "catalog.service.reorder",
         ["PUT admin/catalog/services/{id:guid}"] = "catalog.service.update",
         ["PUT admin/pricing-rules/{serviceId:guid}"] = "pricing.update",
+        ["PUT admin/reason-codes/{listCode}/{code}"] = "reason-code.update",
+        ["PUT admin/settings"] = "settings.change",
         ["PUT admin/staff/{id:guid}"] = "staff.update",
     };
 

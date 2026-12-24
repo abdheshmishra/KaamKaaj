@@ -25,7 +25,8 @@ public sealed class PublicProviderService(
     ProviderBookability bookability,
     CurrentProviderLookup providers,
     BookingRequestChecks checks,
-    EligibleProviderFinder finder)
+    EligibleProviderFinder finder,
+    Operations.ProductEventRecorder events)
 {
     private const int MaxRangeDays = 14;
 
@@ -33,7 +34,9 @@ public sealed class PublicProviderService(
     {
         var provider = await FindApprovedAsync(providerId, ct).ConfigureAwait(false);
         var check = await bookability.CheckAsync(provider, ct).ConfigureAwait(false);
-        return await ProfileOfAsync(provider, check.IsBookable, language, ct).ConfigureAwait(false);
+        var profile = await ProfileOfAsync(provider, check.IsBookable, language, ct).ConfigureAwait(false);
+        await events.RecordAsync("provider-viewed", new { providerId, bookable = check.IsBookable }, ct).ConfigureAwait(false);
+        return profile;
     }
 
     /// <summary>
