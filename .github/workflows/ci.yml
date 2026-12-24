@@ -86,6 +86,14 @@ jobs:
           dotnet test Backend/WorkerMarketplace.sln -c Release --no-build \
             --logger "trx;LogFileName=server-tests.trx" --results-directory test-results
 
+      - name: Back up a database and restore it in a drill (D-128)
+        run: |
+          # The race tests leave real bookings, payments and ledger journals in this database.
+          export SQLCMD="docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P $SA_PASSWORD"
+          KEEP_DAYS=0 bash Database/Operations/backup-database.sh WorkerMarketplace_Race | tee backup.txt
+          file=$(sed -n 's/^Backing up WorkerMarketplace_Race to //p' backup.txt)
+          bash Database/Operations/restore-drill.sh "$file" WorkerMarketplace_Race
+
       - name: Keep the test results
         if: failure()
         uses: actions/upload-artifact@v5
