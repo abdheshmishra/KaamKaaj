@@ -1,0 +1,138 @@
+# Build and test on every push to develop / main and on pull requests (NFR-MNT-001, D-124 step 11.1).
+# Nothing real is used: the database is a throwaway SQL Server container built from Database/Scripts, and every key
+# or password is made up inside the run. No secrets are stored in GitHub for this.
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  server:
+    name: Server (build, database scripts, all tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Make throwaway keys and passwords for this run
+        run: |
+          sa="Ci-$(openssl rand -hex 16)-Aa1"
+          echo "::add-mask::$sa"
+          {
+            echo "SA_PASSWORD=$sa"
+            echo "Auth__SigningKey=$(openssl rand -base64 48)"
+            echo "Otp__HashKey=$(openssl rand -base64 32)"
+            echo "Files__LinkSigningKey=$(openssl rand -base64 32)"
+            echo "Payments__AccountKey=$(openssl rand -base64 32)"
+          } >> "$GITHUB_ENV"
+
+      - name: Start SQL Server 2022 (container)
+        run: |
+          docker run -d --name sql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$SA_PASSWORD" -p 1433:1433 \
+            -v "$GITHUB_WORKSPACE/Database/Scripts:/scripts:ro" mcr.microsoft.com/mssql/server:2022-latest
+          for i in $(seq 1 60); do
+            if docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$SA_PASSWORD" -Q "SELECT 1" > /dev/null 2>&1; then
+              echo "SQL Server is ready"; exit 0
+            fi
+            sleep 2
+          done
+          docker logs sql; exit 1
+
+      - name: Build the database from the scripts (twice, to show they are safe to repeat)
+        run: |
+          SQLCMD="docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P $SA_PASSWORD" \
+            SCRIPTS_DIR=/scripts bash Database/Scripts/build-database.sh WorkerMarketplace_Test
+
+      - name: Build the server
+        run: dotnet build Backend/WorkerMarketplace.sln -c Release
+
+      - name: Load the development sample data
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+        run: |
+          export ConnectionStrings__WorkerMarketplace="Server=localhost,1433;Database=WorkerMarketplace_Test;User Id=sa;Password=$SA_PASSWORD;TrustServerCertificate=True"
+          dotnet run --project Backend/src/WorkerMarketplace.API -c Release --no-build --no-launch-profile -- seed-dev-data
+
+      - name: Run every server test
+        run: |
+          export WM_TEST_DB="Server=localhost,1433;Database=WorkerMarketplace_Test;User Id=sa;Password=$SA_PASSWORD;TrustServerCertificate=True"
+          dotnet test Backend/WorkerMarketplace.sln -c Release --no-build \
+            --logger "trx;LogFileName=server-tests.trx" --results-directory test-results
+
+      - name: Keep the test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-test-results
+          path: test-results
+          retention-days: 7
+
+  websites:
+    name: ${{ matrix.app }} website (checks, tests, build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [web, admin]
+    defaults:
+      run:
+        working-directory: Frontend/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Frontend/${{ matrix.app }}/package-lock.json
+      - run: npm ci
+      - name: Code checks
+        run: npm run lint
+      - name: Screen tests
+        run: npm test
+      - name: Type check and build
+        run: npm run build
+
+  phone-app:
+    name: Phone app (checks, tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: Frontend/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Frontend/mobile/package-lock.json
+      - run: npm ci
+      - name: Make the route types (Expo Router writes them when the code server starts)
+        run: |
+          CI=1 EXPO_NO_TELEMETRY=1 timeout 120 npx expo start --port 8091 > expo.log 2>&1 || true
+          test -f .expo/types/router.d.ts || { cat expo.log; exit 1; }
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Code checks
+        run: npm run lint
+      - name: Screen tests
+        run: npx jest --ci

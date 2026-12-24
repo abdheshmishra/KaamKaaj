@@ -134,6 +134,22 @@ Code in `Frontend/mobile` (see its README). Expo SDK 58, Node 22.
 4. Still to install for step 7.7 (device checks): JDK 17, Android SDK command-line tools and an emulator image
    (or Android Studio), and Maestro. iOS builds go through EAS Build and need the owner's Apple Developer account.
 
+## CI — checks on every push (Phase 11, from 2026-12-24, D-124)
+GitHub Actions runs `.github/workflows/ci.yml` on every push to `develop` / `main`, on pull requests, and by hand
+("Run workflow" on the Actions tab). Three jobs:
+- **Server**: starts a throwaway SQL Server 2022 container, builds the database from zero with every script in
+  `Database/Scripts` (twice, to show they are safe to repeat) using `Database/Scripts/build-database.sh`, builds the
+  server in Release, loads the development sample data and runs every server test (database tests included).
+- **Websites** (customer and admin): code checks, screen tests, type check and build.
+- **Phone app**: makes the Expo Router route types, type check, code checks, screen tests.
+
+No secrets are stored in GitHub for this: the database password and every key are made up inside the run. Browser
+(Playwright) and emulator (Maestro) checks still run on this PC only. Results: the repository's Actions tab; a failed
+server run keeps its test results for 7 days.
+
+The same database build works locally (a database name that is not in use):
+`SQLCMD="sqlcmd -S localhost\\SQLEXPRESS -E" bash Database/Scripts/build-database.sh WorkerMarketplace_CiCheck`.
+
 ## Secrets policy
 - No secrets, connection strings with passwords, API keys, real ID documents or payment credentials in Git.
 - Backend: `dotnet user-secrets`; frontend: `.env.local` (git-ignored); CI: GitHub Actions secrets.
