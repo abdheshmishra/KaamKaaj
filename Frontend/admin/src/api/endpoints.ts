@@ -1,4 +1,4 @@
-import { api, apiWithEtag, query } from './client'
+import { api, apiFile, apiWithEtag, query } from './client'
 import type { Schemas } from './types'
 
 type S = Schemas
@@ -145,7 +145,7 @@ export const people = {
 }
 
 export interface BookingFilters extends PageArgs {
-  status?: string; type?: string; paymentMethod?: string; providerType?: string
+  status?: string; type?: string; paymentMethod?: string; providerType?: string; wardId?: number; municipalityId?: number
   createdFrom?: string; createdTo?: string; hasOpenCase?: boolean; unpaidCancellationFee?: boolean; active?: boolean
   awaitingConfirmationHours?: number; unassignedWithinHours?: number; sort?: string
 }
@@ -219,4 +219,119 @@ export const support = {
   requestInfo: (id: string, body: S['CaseInfoRequest'], key: string) => post<S['CaseInfoRequested']>(`/support/cases/${id}/request-info`, body, key),
   recommend: (id: string, body: S['CaseRecommendRequest'], key: string) => post<S['CaseRecommended']>(`/support/cases/${id}/recommend`, body, key),
   escalate: (id: string, reason: Reason, key: string) => post<S['CaseEscalated']>(`/support/cases/${id}/escalate`, { reason }, key),
+}
+
+// ---------- step 10.8: money, reports, settings, staff, audit ----------
+
+const put = <T,>(path: string, body: unknown, key: string, etag?: Etag) =>
+  api<T>(path, { method: 'PUT', body, idempotencyKey: key, ...(etag ? { ifMatch: etag } : {}) })
+
+export interface PaymentFilters extends PageArgs { status?: string; method?: string; purpose?: string }
+export interface ReconciliationFilters extends PageArgs { date?: string; status?: string; type?: string }
+export interface RefundFilters extends PageArgs { status?: string; faultParty?: string }
+
+export const payments = {
+  list: (f: PaymentFilters) => api<S['AdminPaymentList']>(`/admin/payments${query({ ...f })}`),
+  search: (q: string, f: PaymentFilters) =>
+    api<S['AdminPaymentList']>('/admin/payments/search', {
+      method: 'POST', body: { q, filters: { status: f.status ? [f.status] : [] }, page: f.page, pageSize: f.pageSize },
+    }),
+  detail: (id: string) => api<S['AdminPaymentDetail']>(`/admin/payments/${id}`),
+  reconciliation: (f: ReconciliationFilters) => api<S['ReconciliationList']>(`/admin/payments/reconciliation${query({ ...f })}`),
+  runReconciliation: (date: string, key: string) =>
+    post<S['ReconciliationRunSummary']>('/admin/payments/reconciliation/run', { date }, key),
+  resolve: (id: string, body: S['ResolveExceptionInput'], etag: Etag, key: string) =>
+    post<S['ExceptionResolved']>(`/admin/payments/reconciliation/${id}/resolve`, body, key, etag),
+}
+
+export const refunds = {
+  list: (f: RefundFilters) => api<S['RefundList']>(`/admin/refunds${query({ ...f })}`),
+  detail: (id: string) => apiWithEtag<S['RefundDetail']>(`/admin/refunds/${id}`),
+  approve: (id: string, reason: Reason, etag: Etag, key: string) =>
+    post<S['RefundResult']>(`/admin/refunds/${id}/approve`, { reason }, key, etag),
+  decline: (id: string, reason: Reason, etag: Etag, key: string) =>
+    post<S['RefundResult']>(`/admin/refunds/${id}/decline`, { reason }, key, etag),
+  recordManual: (id: string, body: Omit<S['ManualRefundInput'], 'reason'>, reason: Reason, etag: Etag, key: string) =>
+    post<S['RefundResult']>(`/admin/refunds/${id}/record-manual`, { ...body, reason }, key, etag),
+}
+
+export const payouts = {
+  runs: (f: PageArgs & { status?: string }) => api<S['PayoutRunList']>(`/admin/payouts/runs${query({ ...f })}`),
+  run: (id: string) => apiWithEtag<S['PayoutRunDetail']>(`/admin/payouts/runs/${id}`),
+  prepare: (periodStart: string, periodEnd: string, key: string) =>
+    post<S['PayoutRunCreated']>('/admin/payouts/runs', { periodStart, periodEnd }, key),
+  approve: (id: string, confirmTotal: number, reason: Reason, etag: Etag, key: string) =>
+    post<S['RunStatusResult']>(`/admin/payouts/runs/${id}/approve`, { confirmTotal, reason }, key, etag),
+  recordTransfer: (id: string, lineId: string, transferReference: string, transferDate: string, etag: Etag, key: string) =>
+    post<S['LineResult']>(`/admin/payouts/runs/${id}/lines/${lineId}/record-transfer`, { transferReference, transferDate }, key, etag),
+  markFailed: (id: string, lineId: string, reason: Reason, etag: Etag, key: string) =>
+    post<S['LineResult']>(`/admin/payouts/runs/${id}/lines/${lineId}/mark-failed`, { reason }, key, etag),
+  close: (id: string, etag: Etag, key: string) => post<S['RunStatusResult']>(`/admin/payouts/runs/${id}/mark-paid`, {}, key, etag),
+  balances: (f: PageArgs) => api<S['ProviderBalanceList']>(`/admin/payouts/balances${query({ ...f })}`),
+  statement: (providerId: string, f: PageArgs & { from?: string; to?: string }) =>
+    api<S['EarningsPage']>(`/admin/payouts/balances/${providerId}${query({ ...f })}`),
+  settlements: () => api<S['SettlementOverview']>('/admin/payouts/settlements'),
+  recordSettlement: (body: S['SettlementInput'], key: string) => post<S['SettlementRecorded']>('/admin/payouts/settlements', body, key),
+  accounts: (f: PageArgs & { status?: string }) => api<S['PayoutAccountReviewList']>(`/admin/payout-accounts${query({ ...f })}`),
+  acceptAccount: (id: string, reason: Reason, etag: Etag, key: string) =>
+    post<S['AccountDecision']>(`/admin/payout-accounts/${id}/accept`, { reason }, key, etag),
+  rejectAccount: (id: string, reason: Reason, etag: Etag, key: string) =>
+    post<S['AccountDecision']>(`/admin/payout-accounts/${id}/reject`, { reason }, key, etag),
+}
+
+export interface ReportFilters { from: string; to: string; categoryId?: string; municipalityId?: string; providerType?: string }
+
+/** A report: totals, one row per day or provider, and notes (server `ReportResult`). */
+export interface ReportResult {
+  report: string; from: string; to: string
+  summary: Record<string, unknown>; columns: string[]; rows: Record<string, unknown>[]; notes: string[]
+}
+
+export const reports = {
+  run: (report: string, f: ReportFilters) => api<ReportResult>(`/admin/reports/${report}${query({ ...f })}`),
+  csv: (report: string, f: ReportFilters) =>
+    apiFile(`/admin/reports/${report}${query({ ...f, format: 'csv' })}`, `${report}_${f.from}_${f.to}.csv`),
+  categories: () => api<S['CategoryList']>('/catalog/categories', { auth: false }),
+  municipalities: (districtId: number) => api<S['GeoAreaList']>(`/geo/areas${query({ level: 'Municipality', parentId: districtId })}`, { auth: false }),
+  /** Every district: districts are listed per province (Nepal has 7), so this asks for each province's districts. */
+  districts: async (): Promise<S['GeoAreaList']['items']> => {
+    const provinces = await api<S['GeoAreaList']>(`/geo/areas${query({ level: 'Province' })}`, { auth: false })
+    const lists = await Promise.all((provinces.items ?? []).map((p) =>
+      api<S['GeoAreaList']>(`/geo/areas${query({ level: 'District', parentId: p.id })}`, { auth: false })))
+    return lists.flatMap((l) => l.items ?? []).sort((x, y) => (x.nameEn ?? x.name ?? '').localeCompare(y.nameEn ?? y.name ?? ''))
+  },
+}
+
+export interface AuditFilters extends PageArgs { actorId?: string; action?: string; targetType?: string; targetId?: string; from: string; to: string }
+
+export const audit = {
+  list: (f: AuditFilters) => api<S['AuditLogPage']>(`/admin/audit-logs${query({ ...f })}`),
+  search: (body: S['AuditLogSearch']) => api<S['AuditLogPage']>('/admin/audit-logs/search', { method: 'POST', body }),
+  detail: (id: string) => api<S['AuditLogDetail']>(`/admin/audit-logs/${encodeURIComponent(id)}`),
+}
+
+export const settings = {
+  get: () => api<S['SettingsView']>('/admin/settings'),
+  save: (group: string, changes: S['SettingChange'][], reason: Reason, etag: Etag, key: string) =>
+    put<S['SettingsSaved']>('/admin/settings', { group, changes, reason }, key, etag),
+  areas: (parentType?: string, parentId?: number) => api<S['AdminAreaList']>(`/admin/areas${query({ parentType, parentId })}`),
+  disableAreas: (body: Omit<S['AdminAreaChangeRequest'], 'reason'>, reason: Reason, key: string) =>
+    post<S['AreasDisabled']>('/admin/areas/disable', { ...body, reason }, key),
+  enableAreas: (body: Omit<S['AdminAreaChangeRequest'], 'reason'>, reason: Reason, key: string) =>
+    post<S['AreasEnabled']>('/admin/areas/enable', { ...body, reason }, key),
+  reasons: (listCode: string) => api<S['AdminReasonList']>(`/admin/reason-codes${query({ listCode, includeInactive: true })}`),
+  addReason: (body: S['AdminReasonCreateRequest'], key: string) => post<S['AdminReasonItem']>('/admin/reason-codes', body, key),
+  updateReason: (listCode: string, code: string, body: S['AdminReasonUpdateRequest'], etag: Etag, key: string) =>
+    put<S['AdminReasonItem']>(`/admin/reason-codes/${encodeURIComponent(listCode)}/${encodeURIComponent(code)}`, body, key, etag),
+}
+
+export const staff = {
+  list: (f: PageArgs & { role?: string; status?: string }) => api<S['StaffList']>(`/admin/staff${query({ ...f })}`),
+  detail: (id: string) => api<S['StaffDetail']>(`/admin/staff/${id}`),
+  permissions: () => api<S['PermissionCatalogue']>('/admin/permissions'),
+  create: (body: S['StaffCreateInput'], key: string) => post<S['StaffCreated']>('/admin/staff', body, key),
+  update: (id: string, body: S['StaffUpdateInput'], etag: Etag, key: string) => put<S['StaffUpdated']>(`/admin/staff/${id}`, body, key, etag),
+  deactivate: (id: string, reason: Reason, etag: Etag, key: string) => post<S['StaffDeactivated']>(`/admin/staff/${id}/deactivate`, { reason }, key, etag),
+  reactivate: (id: string, reason: Reason, etag: Etag, key: string) => post<S['StaffReactivated']>(`/admin/staff/${id}/reactivate`, { reason }, key, etag),
+  resetPassword: (id: string, reason: Reason, key: string) => post<S['StaffPasswordReset']>(`/admin/staff/${id}/reset-password`, { reason }, key),
 }

@@ -12,7 +12,7 @@ How to run it with the API: `Documentation/07_Deployment/ENVIRONMENT_SETUP.md` �
 | `npm run build` | Type check and production build into `dist/` |
 | `npm run api-types` | Regenerates `src/api/schema.d.ts` from the running API's Swagger document |
 
-## Screens so far (step 10.7)
+## Screens (step 10.8)
 - `/sign-in` — staff sign-in (A-05): work email + password, then the code sent to the staff member's phone.
 - `/password/:token` — set or reset the password from the emailed link (never signs anyone in).
 - `/` — dashboard (AD-01) for `dashboard.view`; otherwise the first screen the person may open.
@@ -25,6 +25,14 @@ How to run it with the API: `Documentation/07_Deployment/ENVIRONMENT_SETUP.md` �
 - `/cases`, `/cases/:id` — case queue and case page (AD-09…AD-11), `disputes.view`.
 - `/trust/flags`, `/trust/flags/:id` — fraud flags (AD-12), `fraud.manage`; `/trust/reviews` — reviews (AD-18), `reviews.moderate`.
 - `/support/cases`, `/support/cases/:id` — the support agent's own cases (SP-01, SP-02), `cases.assigned`.
+- `/money/payments` (tabs: payments, reconciliation, refunds), `/money/payments/:id`, `/money/refunds/:id` — payments,
+  reconciliation and refunds (AD-17, AD-11), `payments.view`; actions need `payments.reconcile` / `refunds.approve`.
+- `/money/payouts` (tabs: runs, provider balances, cash commission, payout accounts), `/money/payouts/runs/:id`,
+  `/money/payouts/providers/:id` — payouts (AD-19), `payments.view`; actions and account review need `payouts.manage`.
+- `/reports` — the seven reports with CSV download (AD-13), `reports.view`.
+- `/audit` — audit log (AD-14), `audit.view`.
+- `/settings` (tabs: system settings, areas, reason lists) — AD-15, `settings.manage`.
+- `/staff`, `/staff/new`, `/staff/:id` — staff and permissions (AD-16), `staff.manage`.
 - Dialog reason pickers read the server's lists through `useReasons(listCode)` (`src/components/useReasons.ts`).
 
 ## Where things are

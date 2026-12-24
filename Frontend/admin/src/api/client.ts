@@ -157,3 +157,11 @@ export function query(params: Record<string, string | number | boolean | null | 
   const text = search.toString()
   return text ? `?${text}` : ''
 }
+
+/** Downloads a file response (CSV export) and returns it with the name the server gave it. */
+export async function apiFile(path: string, fallbackName: string): Promise<{ blob: Blob; fileName: string }> {
+  const response = await request(path, { headers: { Accept: 'text/csv' } })
+  const disposition = response.headers.get('Content-Disposition') ?? ''
+  const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)
+  return { blob: await response.blob(), fileName: match ? decodeURIComponent(match[1]) : fallbackName }
+}

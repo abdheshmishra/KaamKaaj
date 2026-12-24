@@ -18,4 +18,7 @@ export const statusTones: Record<string, Tone> = {
   Pending: 'warning', Paid: 'success', Failed: 'danger', CashMismatch: 'danger', PartiallyRefunded: 'neutral',
   OnTime: 'success', AtRisk: 'warning', Overdue: 'danger',
   High: 'danger', Medium: 'warning', Low: 'neutral',
+  // refunds, payouts, reconciliation, payout accounts (10.8)
+  Declined: 'neutral', Processed: 'success', PartlyFailed: 'danger', Held: 'warning', Ignored: 'neutral',
+  PendingReview: 'warning', PendingRecovery: 'warning', Replaced: 'neutral',
 }

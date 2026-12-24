@@ -6,5 +6,6 @@
 }
 .input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-subtle); outline: none; }
 .input[aria-invalid='true'] { border-color: var(--color-danger); }
+.input:disabled { background: var(--color-bg); color: var(--color-text-muted); cursor: not-allowed; }
 textarea.input { resize: vertical; }
 .error { color: var(--color-danger); font: var(--font-small); }

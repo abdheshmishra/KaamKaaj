@@ -1344,7 +1344,7 @@ export interface paths {
                 query?: {
                     from?: string;
                     to?: string;
-                    categoryId?: number;
+                    categoryId?: string;
                     wardId?: number;
                     municipalityId?: number;
                     providerType?: string;

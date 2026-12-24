@@ -26,6 +26,17 @@ export const FraudFlagDetailPage = lazy(() => import('../trust/FraudFlagDetailPa
 export const ReviewsPage = lazy(() => import('../trust/ReviewsPage'))
 export const MyCasesPage = lazy(() => import('../support/MyCasesPage'))
 export const SupportCaseDetailPage = lazy(() => import('../support/SupportCaseDetailPage'))
+export const PaymentsPage = lazy(() => import('../money/PaymentsPage'))
+export const PaymentDetailPage = lazy(() => import('../money/PaymentDetailPage'))
+export const RefundDetailPage = lazy(() => import('../money/RefundDetailPage'))
+export const PayoutsPage = lazy(() => import('../money/PayoutsPage'))
+export const PayoutRunPage = lazy(() => import('../money/PayoutRunPage'))
+export const ProviderStatementPage = lazy(() => import('../money/ProviderStatementPage'))
+export const ReportsPage = lazy(() => import('../reports/ReportsPage'))
+export const AuditPage = lazy(() => import('../audit/AuditPage'))
+export const SettingsPage = lazy(() => import('../settings/SettingsPage'))
+export const StaffPage = lazy(() => import('../staff/StaffPage'))
+export const StaffDetailPage = lazy(() => import('../staff/StaffDetailPage'))
 
 /** "/": the dashboard for those who may see it, otherwise the first screen they can open (AD-01 states). */
 export function Home() {

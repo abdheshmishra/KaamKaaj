@@ -8,6 +8,8 @@ import {
   BookingDetailPage, BookingsPage, CaseDetailPage, CasesPage, CategoriesPage, FraudFlagDetailPage, FraudFlagsPage, Home,
   KycDetailPage, KycQueuePage, MyCasesPage, NotFound, PricingPage, ProviderDetailPage, ProvidersPage, ReviewsPage,
   ServiceFormPage, ServicesPage, SupportCaseDetailPage, UserDetailPage, UsersPage,
+  AuditPage, PaymentDetailPage, PaymentsPage, PayoutRunPage, PayoutsPage, ProviderStatementPage, RefundDetailPage, ReportsPage,
+  SettingsPage, StaffDetailPage, StaffPage,
 } from './pages'
 
 function guard(permission: string, element: ReactNode) {
@@ -42,6 +44,17 @@ export const routes: RouteObject[] = [
       { path: 'trust/reviews', element: guard('reviews.moderate', <ReviewsPage />) },
       { path: 'support/cases', element: guard('cases.assigned', <MyCasesPage />) },
       { path: 'support/cases/:id', element: guard('cases.assigned', <SupportCaseDetailPage />) },
+      { path: 'money/payments', element: guard('payments.view', <PaymentsPage />) },
+      { path: 'money/payments/:id', element: guard('payments.view', <PaymentDetailPage />) },
+      { path: 'money/refunds/:id', element: guard('payments.view', <RefundDetailPage />) },
+      { path: 'money/payouts', element: guard('payments.view', <PayoutsPage />) },
+      { path: 'money/payouts/runs/:id', element: guard('payments.view', <PayoutRunPage />) },
+      { path: 'money/payouts/providers/:id', element: guard('payments.view', <ProviderStatementPage />) },
+      { path: 'reports', element: guard('reports.view', <ReportsPage />) },
+      { path: 'audit', element: guard('audit.view', <AuditPage />) },
+      { path: 'settings', element: guard('settings.manage', <SettingsPage />) },
+      { path: 'staff', element: guard('staff.manage', <StaffPage />) },
+      { path: 'staff/:id', element: guard('staff.manage', <StaffDetailPage />) },
       { path: '*', element: <NotFound /> },
     ],
   },

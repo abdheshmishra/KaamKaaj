@@ -30,6 +30,22 @@ export const navigation: NavGroup[] = [
       { label: 'Pricing & commission', to: '/catalog/pricing', permission: 'pricing.manage', icon: '₨' },
     ],
   },
+  {
+    label: 'Money',
+    items: [
+      { label: 'Payments & refunds', to: '/money/payments', permission: 'payments.view', icon: '₹' },
+      { label: 'Payouts', to: '/money/payouts', permission: 'payments.view', icon: '⇄' },
+    ],
+  },
+  {
+    label: 'Admin',
+    items: [
+      { label: 'Reports', to: '/reports', permission: 'reports.view', icon: '▥' },
+      { label: 'Audit log', to: '/audit', permission: 'audit.view', icon: '⌕' },
+      { label: 'Settings', to: '/settings', permission: 'settings.manage', icon: '⚙' },
+      { label: 'Staff', to: '/staff', permission: 'staff.manage', icon: '♟' },
+    ],
+  },
 ]
 
 /** The first screen this person may open (dashboard when allowed), or null when none is built for them yet. */

@@ -46,6 +46,7 @@ export default function BookingsPage() {
     createdFrom: from, createdTo: to, hasOpenCase: list.flag('hasOpenCase') || undefined,
     unpaidCancellationFee: list.flag('unpaidCancellationFee') || undefined, active: list.flag('active') || undefined,
     awaitingConfirmationHours: num('awaitingConfirmationHours'), unassignedWithinHours: num('unassignedWithinHours'),
+    wardId: num('wardId'), municipalityId: num('municipalityId'),
     sort: list.get('sort') ?? 'createdAtUtc:desc', page: list.page, pageSize: list.pageSize,
   }
   const result = useQuery({
