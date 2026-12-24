@@ -4,6 +4,14 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-055 | 2026-12-24 | Low — Accepted package advisories in the phone app (D-126)
+- `css-select` and `domutils` (high: slow on deeply nested HTML or CSS) come in through `react-native-svg` 15.x, and
+  no fixed version exists there yet. The app draws only its own icons, so no outside document reaches them. CI
+  accepts exactly these two by name (`ci.yml`, phone app job). Remove them from that list when `react-native-svg`
+  updates. 23 moderate advisories are in test and build tools only.
+- The two websites still need their content security policy and other headers from the web server that will host
+  them (step 12; header text in ENVIRONMENT_SETUP "Hosting notes").
+
 ### KI-054 | 2026-12-24 | Low — Left over from the Phase 10 exit check (D-123)
 - Each run of the admin browser checks (`Frontend/admin`, `npm run e2e`) leaves test data in the dev database: a
   new approved worker "Bikash R." offering only "House wiring check (sample)", a sample cash booking with Sita and its

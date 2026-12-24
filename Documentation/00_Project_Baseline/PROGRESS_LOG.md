@@ -4,6 +4,40 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-24 (89)
+Phase / milestone: Phase 11 — step 11.3 security review
+Status: DONE (D-126). New KI-055 (Low).
+
+### Completed
+- Security review against OWASP Top 10 and NFR-SEC-001…008; findings ranked in `06_Testing/SECURITY_REVIEW.md`.
+  No critical findings. Two high findings (vulnerable packages) fixed, two medium ones fixed with tests, one medium
+  accepted.
+- Packages: Microsoft 9.0.15 → 9.0.23 (SignalR CVE-2026-70159) and the `dotnet-ef` tool; `Microsoft.Bcl.Cryptography`
+  pinned to 10.0.16 (CVE-2026-128145) with central transitive pinning turned on.
+- Real caller address behind a reverse proxy, trusted only from named proxies (`Foundation/ProxyHeaders.cs`; test
+  `Api/ProxyHeaderTests`).
+- CSV export: tab and carriage return guarded as formula starts (`Operations/CsvCell.cs`; test `Unit/CsvCellTests`).
+- CI: the server job fails on any vulnerable .NET package; the websites and phone app jobs fail on unaccepted high /
+  critical advisories in shipped npm packages (`.github/scripts/npm-audit.mjs`).
+- Hosting notes (runtime ≥ 9.0.21, `Network:KnownProxies`, website headers) in ENVIRONMENT_SETUP.
+
+### Evidence
+- `dotnet list WorkerMarketplace.sln package --vulnerable --include-transitive`: before, Tests had SignalR.Common
+  9.0.15 (High); after the bump, API and Tests had Bcl.Cryptography 10.0.2 (High); after the pin, **all 5 projects
+  "no vulnerable packages"**. `dotnet build -v q` → 0 warnings, 0 errors.
+- `npm audit` (shipped and full): web 0, admin 0. Mobile shipped: 2 high (css-select, domutils) + 23 moderate.
+  `node ../../.github/scripts/npm-audit.mjs`: web / admin exit 0; mobile with the two accepted exit 0, without them
+  exit 1.
+- Secret scan, `git log --all -p` over 189 commits (file names + content patterns): only test fixtures, a deliberate
+  fake in a test, and `<secret>` placeholders; the dev admin sign-in never appears.
+- `dotnet test --filter ProxyHeader|ApiFoundation|RepeatSafety` → 18 passed; `--filter CsvCell` → 9 passed.
+- Full server suite (WM_TEST_DB + WM_RACE_DB): `dotnet test --no-build` → **517 passed**, 0 failed, 0 skipped (5 m 3 s; 506 before + 2 proxy + 9 CSV).
+
+### Not done / next
+- Step 11.4 performance at pilot load. Websites' security headers at hosting (KI-055).
+
+---
+
 ## Session 2026-12-24 (88)
 Phase / milestone: Phase 11 — step 11.2 missing tests
 Status: DONE (D-125). KI-023 resolved.

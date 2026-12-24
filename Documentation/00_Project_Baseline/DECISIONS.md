@@ -2511,3 +2511,24 @@ Decision:
   it is listed with its reason — searches and previews, sign-in steps, chat messages (their own message id), payment
   company callbacks (their transaction id), "mark as read", the development payment page.
 - Nothing needed fixing: all three found no gap. PUT and DELETE rely on If-Match versions rather than keys (unchanged).
+
+## D-126 — Security review results and what keeps them checked (step 11.3)
+Date: 2026-12-24. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision (full list: `Documentation/06_Testing/SECURITY_REVIEW.md`):
+- **Packages.** Microsoft packages move from 9.0.15 to 9.0.23 (SignalR fix, CVE-2026-70159), and
+  `Microsoft.Bcl.Cryptography` is pinned to 10.0.16 (CVE-2026-128145, pulled in by the SQL Server driver). Central
+  "transitive pinning" is turned on, so a version listed in `Directory.Packages.props` also wins when another
+  package pulls it in. That is how future security fixes for pulled-in packages are made. The server must run on
+  ASP.NET Core runtime 9.0.21 or newer.
+- **Real caller address behind a proxy.** The API reads `X-Forwarded-For` / `-Proto`, but only from proxies named in
+  `Network:KnownProxies` / `Network:KnownNetworks`, so per-address limits and audit rows see the real caller. With
+  nothing configured, the headers are ignored (as before).
+- **CSV export.** Cells starting with a tab or carriage return are also treated as possible formulas
+  (`Operations/CsvCell.cs`).
+- **Accepted:** the phone app's `css-select` / `domutils` high advisories (via `react-native-svg`; the app never parses
+  outside SVG or CSS). Moderate advisories in test and build tools are not blocked.
+- **CI** now fails on any vulnerable .NET package, and on any high or critical npm advisory in shipped packages that
+  is not accepted by name in `.github/scripts/npm-audit.mjs` calls (KI-055).
+- The websites' content security policy is set by their web server at hosting (step 12; header text in
+  ENVIRONMENT_SETUP).

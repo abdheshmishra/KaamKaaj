@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-24 (Phase 10 DONE, exit D-123; Phase 11 IN PROGRESS, plan D-124: steps 11.1 CI and 11.2 missing tests (D-125) DONE, step 11.3 security review next; step 9.9 still deferred (OD-03b))
+Last updated: 2026-12-24 (Phase 10 DONE, exit D-123; Phase 11 IN PROGRESS, plan D-124: steps 11.1 CI, 11.2 missing tests (D-125) and 11.3 security review (D-126) DONE, step 11.4 performance next; step 9.9 still deferred (OD-03b))
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -217,7 +217,7 @@ Full truth: `PROJECT_CONTEXT.md`.
     Fixed: app "back" after cash steps, map zoom error, provider header on 360 px phones, quote form loading. 442 / 208
     / 140 tests, Playwright 31 (session 76).
 - Phase 10 — Admin, trust and support: **DONE** (2026-12-24, plan D-114, exit check D-123).
-- Phase 11 — QA, security and pilot launch: **IN PROGRESS** (plan D-124). Steps 11.1 (CI on every push) and 11.2 (race tests, access and repeat sweeps, D-125) DONE.
+- Phase 11 — QA, security and pilot launch: **IN PROGRESS** (plan D-124). Steps 11.1 (CI on every push), 11.2 (race tests, access and repeat sweeps, D-125) and 11.3 (security review, D-126: `06_Testing/SECURITY_REVIEW.md`) DONE.
   - Step 10.1 DONE (D-115): staff management, permission catalogue, audit log search, `AdminAccessSweepTests`;
     456 server tests (session 78).
   - Step 10.2 DONE (D-116): migration 022 (trust and settings tables, restriction and admin-cancel reasons); admin
@@ -295,8 +295,8 @@ Full truth: `PROJECT_CONTEXT.md`.
 - Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023, KI-047, KI-048, KI-049, KI-050, KI-051, KI-052, KI-053, KI-054; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031, KI-032, KI-033; mobile: KI-034.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
-- Risks: KI-001 (.NET 9 support window). This PC builds with SDK 9.0.124 (KI-021 resolved). KI-023: no test sends
-  two accepts at the very same moment (planned for Phase 11).
+- Risks: KI-001 (.NET 9 support window). This PC builds with SDK 9.0.124 (KI-021 resolved). Production must run ASP.NET Core runtime 9.0.21 or newer
+  (D-126). KI-055: two accepted phone-app package advisories; the websites' security headers are set at hosting.
 
 ## Next 3 actions (in order)
 1. Phase 11 — QA, security and pilot launch (plan D-124). Step 11.1 DONE: GitHub Actions CI (`.github/workflows/ci.yml`)
@@ -305,10 +305,11 @@ Full truth: `PROJECT_CONTEXT.md`.
    DONE (D-125): race tests need `WM_RACE_DB` = a throwaway database built with `build-database.sh` (locally
    `WorkerMarketplace_Race`, never the dev database); new admin / customer endpoints with ids must be added to
    `OwnerAccessSweepTests`, new POSTs need `[RequireIdempotencyKey]` or a reason in `RepeatSafetySweepTests`.
-   Next step 11.3 (security review, OWASP Top 10): known-vulnerable packages (dotnet list package --vulnerable, npm
-   audit; also in CI), secret scan of the whole Git history, security headers and cookie flags, CORS, logs never hold
-   codes / tokens / document contents, uploads, rate limits, raw SQL / SSRF review; findings in
-   `06_Testing/SECURITY_REVIEW.md`, fix every critical / high. Then 11.4 performance, 11.5 backup / restore.
+   Step 11.3 DONE (D-126): findings in `06_Testing/SECURITY_REVIEW.md`. CI now fails on vulnerable .NET packages and
+   on unaccepted high / critical npm advisories (`.github/scripts/npm-audit.mjs`). A security fix for a package that
+   another one pulls in: add a `PackageVersion` line in `Directory.Packages.props` (transitive pinning is on).
+   Behind a reverse proxy set `Network:KnownProxies` (ENVIRONMENT_SETUP "Hosting notes").
+   Next step 11.4 (performance at pilot load, D-124), then 11.5 backup / restore.
    Admin site pattern: each screen in `src/app/navigation.ts` (with its permission), `src/app/pages.tsx` (lazy) and
    `src/app/routes.tsx` (guarded); every state change through `SensitiveDialog` with the record ETag; lists with
    `DataTable` + `Pager` (non-personal filters in the address, free-text search in a POST body); dialog reasons from
@@ -355,4 +356,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 11 step 11.3, the security review (D-124)."
+then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 11 step 11.4, performance at pilot load (D-124)."

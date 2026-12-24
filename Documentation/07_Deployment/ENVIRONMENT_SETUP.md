@@ -154,6 +154,19 @@ Race tests (D-125) need a second throwaway database in `WM_RACE_DB`; they are sk
 The same database build works locally (a database name that is not in use):
 `SQLCMD="sqlcmd -S localhost\\SQLEXPRESS -E" bash Database/Scripts/build-database.sh WorkerMarketplace_CiCheck`.
 
+Security checks in CI (D-126): the server job fails when `dotnet list package --vulnerable --include-transitive` lists
+any package; the websites and phone app jobs run `.github/scripts/npm-audit.mjs`, which fails on a high or critical
+advisory in shipped packages apart from the ones accepted by name in `Documentation/06_Testing/SECURITY_REVIEW.md`.
+
+## Hosting notes from the security review (D-126)
+- Run ASP.NET Core runtime **9.0.21 or newer** (SignalR fix, CVE-2026-70159).
+- Behind a reverse proxy, name it so the API sees each caller's real address (rate limits and audit depend on it):
+  `Network__KnownProxies__0=<proxy address>` or `Network__KnownNetworks__0=<cidr>`. Forwarded headers from anyone
+  else are ignored.
+- The two websites' web server must send: `Content-Security-Policy: default-src 'self'; connect-src 'self' <api>;
+  frame-ancestors 'none'; object-src 'none'; base-uri 'self'`, HSTS, `X-Content-Type-Options: nosniff` and
+  `Referrer-Policy: no-referrer`.
+
 ## Secrets policy
 - No secrets, connection strings with passwords, API keys, real ID documents or payment credentials in Git.
 - Backend: `dotnet user-secrets`; frontend: `.env.local` (git-ignored); CI: GitHub Actions secrets.
