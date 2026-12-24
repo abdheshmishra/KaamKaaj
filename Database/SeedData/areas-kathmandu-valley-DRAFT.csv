@@ -1,0 +1,29 @@
+# DRAFT area file for the Kathmandu Valley pilot (D-130, KI-009).
+# NOT VERIFIED: prepared from general knowledge of the 2017 local units, not copied from the official list.
+# Before loading it on the real server, check every name, type and ward count against the Ministry of Federal
+# Affairs and General Administration list, correct this file, and remove "DRAFT" from its name.
+# The ids are this app's own (not government codes); never change an id once loaded.
+# Load:   dotnet WorkerMarketplace.API.dll import-areas --file areas.csv --check   (then again without --check)
+# Wards arrive switched off; switch the pilot wards on in the admin website (Areas).
+province_id,province_en,province_ne,district_id,district_en,district_ne,municipality_id,municipality_en,municipality_ne,municipality_type,ward_count
+3,Bagmati Province,बागमती प्रदेश,301,Kathmandu,काठमाडौं,30101,Kathmandu Metropolitan City,काठमाडौं महानगरपालिका,Metropolitan,32
+3,Bagmati Province,बागमती प्रदेश,301,Kathmandu,काठमाडौं,30102,Kirtipur Municipality,कीर्तिपुर नगरपालिका,Municipality,10
+3,Bagmati Province,बागमती प्रदेश,301,Kathmandu,काठमाडौं,30103,Budhanilkantha Municipality,बूढानीलकण्ठ नगरपालिका,Municipality,13
+3,Bagmati Province,बागमती प्रदेश,301,Kathmandu,काठमाडौं,30104,Tarakeshwar Municipality,तारकेश्वर नगरपालिका,Municipality,11
+3,Bagmati Province,बागमती प्रदेश,301,Kathmandu,काठमाडौं,30105,Tokha Municipality,टोखा नगरपालिका,Municipality,11
+3,Bagmati Province,बागमती प्रदेश,301,Kathmandu,काठमाडौं,30106,Nagarjun Municipality,नागार्जुन नगरपालिका,Municipality,10
+3,Bagmati Province,बागमती प्रदेश,301,Kathmandu,काठमाडौं,30107,Chandragiri Municipality,चन्द्रागिरि नगरपालिका,Municipality,15
+3,Bagmati Province,बागमती प्रदेश,301,Kathmandu,काठमाडौं,30108,Dakshinkali Municipality,दक्षिणकाली नगरपालिका,Municipality,9
+3,Bagmati Province,बागमती प्रदेश,301,Kathmandu,काठमाडौं,30109,Kageshwori Manohara Municipality,कागेश्वरी मनोहरा नगरपालिका,Municipality,9
+3,Bagmati Province,बागमती प्रदेश,301,Kathmandu,काठमाडौं,30110,Gokarneshwar Municipality,गोकर्णेश्वर नगरपालिका,Municipality,9
+3,Bagmati Province,बागमती प्रदेश,301,Kathmandu,काठमाडौं,30111,Shankharapur Municipality,शङ्खरापुर नगरपालिका,Municipality,9
+3,Bagmati Province,बागमती प्रदेश,302,Lalitpur,ललितपुर,30201,Lalitpur Metropolitan City,ललितपुर महानगरपालिका,Metropolitan,29
+3,Bagmati Province,बागमती प्रदेश,302,Lalitpur,ललितपुर,30202,Godawari Municipality,गोदावरी नगरपालिका,Municipality,14
+3,Bagmati Province,बागमती प्रदेश,302,Lalitpur,ललितपुर,30203,Mahalaxmi Municipality,महालक्ष्मी नगरपालिका,Municipality,10
+3,Bagmati Province,बागमती प्रदेश,302,Lalitpur,ललितपुर,30204,Konjyosom Rural Municipality,कोन्ज्योसोम गाउँपालिका,RuralMunicipality,5
+3,Bagmati Province,बागमती प्रदेश,302,Lalitpur,ललितपुर,30205,Bagmati Rural Municipality,बागमती गाउँपालिका,RuralMunicipality,7
+3,Bagmati Province,बागमती प्रदेश,302,Lalitpur,ललितपुर,30206,Mahankal Rural Municipality,महाङ्काल गाउँपालिका,RuralMunicipality,6
+3,Bagmati Province,बागमती प्रदेश,303,Bhaktapur,भक्तपुर,30301,Bhaktapur Municipality,भक्तपुर नगरपालिका,Municipality,10
+3,Bagmati Province,बागमती प्रदेश,303,Bhaktapur,भक्तपुर,30302,Madhyapur Thimi Municipality,मध्यपुर थिमि नगरपालिका,Municipality,9
+3,Bagmati Province,बागमती प्रदेश,303,Bhaktapur,भक्तपुर,30303,Changunarayan Municipality,चाँगुनारायण नगरपालिका,Municipality,9
+3,Bagmati Province,बागमती प्रदेश,303,Bhaktapur,भक्तपुर,30304,Suryabinayak Municipality,सूर्यविनायक नगरपालिका,Municipality,10

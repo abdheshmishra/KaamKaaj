@@ -205,5 +205,6 @@ public static class DependencyInjection
         services.AddScoped<Discovery.ServiceSlotsService>();
         services.AddScoped<Discovery.PublicProviderService>();
         services.AddScoped<Geography.GeoAreasService>();
+        services.AddScoped<Geography.AreaImport>();
     }
 }
