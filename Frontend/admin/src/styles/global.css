@@ -1,0 +1,37 @@
+@import '@fontsource/noto-sans/400.css';
+@import '@fontsource/noto-sans/500.css';
+@import '@fontsource/noto-sans/600.css';
+@import '@fontsource/noto-sans/700.css';
+@import './tokens.css';
+
+/* Admin additions to the shared tokens (D-077 colours): a deep sidebar and denser type for data screens. */
+:root {
+  --sidebar-bg: #141a2e;
+  --sidebar-bg-2: #1d2442;
+  --sidebar-text: #c7cce0;
+  --sidebar-text-strong: #ffffff;
+  --sidebar-active: rgba(255, 255, 255, 0.12);
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+  --font-table: 400 14px / 20px var(--font-family);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: var(--font-body); color: var(--color-text); background: var(--color-bg); }
+h1 { font: var(--font-h1); margin: 0; letter-spacing: -0.01em; }
+h2 { font: var(--font-h2); margin: 0 0 var(--space-3); letter-spacing: -0.01em; }
+h3 { font: var(--font-body-strong); margin: 0 0 var(--space-2); }
+p { margin: 0 0 var(--space-3); }
+a { color: var(--color-primary); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+::selection { background: var(--color-primary-subtle); }
+.amount, .num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--color-text-muted); }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

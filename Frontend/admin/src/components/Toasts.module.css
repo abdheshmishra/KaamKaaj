@@ -1,0 +1,8 @@
+.stack { position: fixed; bottom: var(--space-6); right: var(--space-6); display: grid; gap: var(--space-2); z-index: 60; }
+.toast {
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); box-shadow: var(--elevation-3);
+  font: var(--font-body-strong); font-size: 15px; color: #fff; animation: rise 180ms ease-out;
+}
+.success { background: #0f5132; }
+.info { background: var(--sidebar-bg); }
+@keyframes rise { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }

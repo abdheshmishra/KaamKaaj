@@ -1,0 +1,13 @@
+.header { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-6); flex-wrap: wrap; }
+.subtitle { margin: var(--space-1) 0 0; color: var(--color-text-muted); font: var(--font-small); }
+.actions { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.card {
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  box-shadow: var(--elevation-1); padding: var(--space-5) var(--space-6);
+}
+.cardHeader { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.cardHeader h2 { margin: 0; }
+.banner { border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); font: var(--font-small); margin-bottom: var(--space-4); border: 1px solid transparent; }
+.info { background: var(--color-info-subtle); color: #233293; border-color: #d9defc; }
+.warning { background: var(--color-warning-subtle); color: var(--color-warning); border-color: #f6dfb0; }
+.danger { background: var(--color-danger-subtle); color: var(--color-danger); border-color: #f4c7cc; }

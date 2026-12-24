@@ -110,6 +110,17 @@ Code in `Frontend/web` (see its README). Node 22 or later.
    `npm run e2e` in `Frontend/web` (details in its README). The browser is kept in
    `%LOCALAPPDATA%\ms-playwright`, not in the project.
 
+## Admin website (Phase 10, from 2026-12-24)
+Code in `Frontend/admin` (see its README). Node 22 or later.
+1. Start the API (port 5080) as for the customer web app.
+2. `cd Frontend/admin && npm install && npm run dev`, then open http://localhost:5174.
+3. A staff account for this database: run `create-first-admin` (above) with test details, open
+   `http://localhost:5174/password/<set-up token>` to choose a password, then sign in; the phone code is in
+   `%TEMP%\WorkerMarketplace\dev-sms.txt`. More staff are added by that admin (links go to
+   `%TEMP%\WorkerMarketplace\dev-email.txt`).
+4. The backend tests deactivate every staff member before their first-admin checks, so after `dotnet test` the
+   local admin is inactive: run `create-first-admin` again with a new email and phone.
+
 ## Mobile apps (Phase 7, from 2026-12-21)
 Code in `Frontend/mobile` (see its README). Expo SDK 58, Node 22.
 1. Start the API (as above, port 5080). In Development the API also allows the app's browser view
