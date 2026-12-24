@@ -78,6 +78,11 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.HasIndex(x => new { x.ProviderId, x.Status, x.SlotStart })
             .HasDatabaseName("IX_Bookings_ProviderId_Status_SlotStart");
 
+        // Search and free times read every booking in a date window for all providers of a ward at once (D-127).
+        builder.HasIndex(x => x.SlotStart)
+            .IncludeProperties(x => new { x.ProviderId, x.SlotEnd, x.Status })
+            .HasDatabaseName("IX_Bookings_SlotStart");
+
         // For the timer: bookings waiting for a new price after the customer turned one down.
         builder.HasIndex(x => x.NewPriceDueAt)
             .HasDatabaseName("IX_Bookings_NewPriceDueAt")

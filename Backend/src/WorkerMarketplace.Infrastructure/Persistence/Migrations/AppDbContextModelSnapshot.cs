@@ -17,7 +17,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.15")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -258,6 +258,11 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("UX_Bookings_PublicId");
 
                     b.HasIndex("ServiceId");
+
+                    b.HasIndex("SlotStart")
+                        .HasDatabaseName("IX_Bookings_SlotStart");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("SlotStart"), new[] { "ProviderId", "SlotEnd", "Status" });
 
                     b.HasIndex("WardId");
 

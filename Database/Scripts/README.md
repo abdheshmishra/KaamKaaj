@@ -6,6 +6,7 @@ Never edit a script or migration after it has been applied; make a new migration
 
 | # | Script | What it creates | Applied to dev |
 |---|---|---|---|
+| 026 | `026_BookingSlotStartIndex.sql` | `bkg.Bookings`: index on the slot start that also holds provider, slot end and status, so search and free times read the bookings in a date window for all providers of a ward at once (D-127). Index only | 2026-12-24 (local SQLEXPRESS) |
 | 025 | `025_PayoutRunCancel.sql` | `pay.PayoutRuns`: the one-run-per-week index now skips cancelled runs, so a cancelled draft week can be prepared again (D-123). Index only. Run with `sqlcmd -I` (filtered index needs QUOTED_IDENTIFIER) | 2026-12-24 (local SQLEXPRESS) |
 | 024 | `024_ReviewHideReasons.sql` | 6 reasons for the `review-hide` list (personal information, abusive language, fake or spam, not about the job, asks to pay outside the app, other) used when staff hide a review or a provider reply (D-118). Data only. Run with `sqlcmd -I` | 2026-12-24 (local SQLEXPRESS) |
 | 023 | `023_SupportEscalationReasons.sql` | 5 reasons for the new `support-escalation` list (needs a refund decision, needs manual completion, safety concern, needs account action, other) used when a support agent escalates a case (D-117). Data only. Run with `sqlcmd -I` | 2026-12-24 (local SQLEXPRESS) |
