@@ -2435,3 +2435,56 @@ Decision:
     refund recovery list stay open (KI-051…KI-053, low); none blocks the pilot.
   - The old admin shell test now uses a real permission name.
 - Phase 10 is DONE. iPhone checks still wait for the owner's Apple account (KI-034); real eSewa / Khalti for OD-03b.
+
+## D-124 — Phase 11 step plan: QA, security and pilot launch
+Date: 2026-12-24. Status: ACCEPTED (approved on the owner's behalf, D-068). Work starts on the owner's "start".
+
+**Starting point (checked 2026-12-24).** Every module of the plan is built and checked (Phases 0–10). There is no
+CI yet (NFR-MNT-001 asks for a build on every push; GitHub Actions is the agreed tool, PROJECT_CONTEXT). Tests run by
+hand on this PC: 498 server tests (442 of them need a real database), web, admin and app tests, Playwright and
+Maestro. Not done anywhere: a security review, a load test, a backup and restore drill, monitoring and incident
+steps, a production setup. Waiting on the owner: hosting and domain (OD-01, new OD-19), SMS gateway (OD-15), email
+for staff links (KI-046), file storage and virus scanner (KI-012), map tiles (KI-036), payment company (OD-03b),
+retention periods (OD-09), legal texts and review (KI-013, KI-038, NFR-LEG-001), wards and catalog content (KI-009,
+KI-011).
+
+**Rules kept:** no new technologies — checks use what the project already has (.NET, xUnit, Node, Playwright,
+Maestro, sqlcmd, GitHub Actions); nothing real (money, SMS, email) is switched on without the owner; secrets never in
+Git (CI uses only throwaway test passwords made inside the run); a finding is only "fixed" with a test or a check
+that shows it.
+
+**Steps.**
+- **11.1 CI on every push.** GitHub Actions: build the server and run every test against a fresh SQL Server
+  (container) built from `Database/Scripts` 001→latest plus the development sample data, so the scripts are checked
+  too; type checks, code checks, unit tests and builds for the customer website, the admin website and the phone
+  app. Runs on pushes to `develop` / `main` and on pull requests.
+- **11.2 Missing tests.** Two accepts at the very same moment and other races (assign, payout approve, refund
+  approve) — KI-023, NFR-REL-002; an object-level sweep for customer, provider and company endpoints (another
+  person's booking, quote, file, case or chat → refused) — NFR-SEC-003; an idempotency sweep over booking and payment
+  actions — NFR-REL-001.
+- **11.3 Security review** (OWASP Top 10, NFR-SEC-001…008): known-vulnerable packages (server and all three apps, also
+  in CI); a secret scan of the whole Git history; security headers (HSTS, content security policy, frame and type
+  rules) and cookie flags; CORS; logs never hold codes, tokens or document contents (a test); file uploads (real type,
+  size); rate limits on sign-in, codes, search and booking; raw SQL and SSRF review. Findings ranked in
+  `06_Testing/SECURITY_REVIEW.md`; every critical / high one fixed.
+- **11.4 Performance at pilot load** (NFR-PERF-001/002): a Node load script (about 200 people at once: search,
+  booking reads, booking requests) measuring 95th-percentile times; fix slow queries; the customer website's first
+  screen timed in Playwright with a slow-phone network.
+- **11.5 Backup, restore, monitoring and incidents** (NFR-REL-003, NFR-OBS-001): daily backup scripts; a restore drill
+  into a throwaway database with checks (tables, row counts, ledger balanced, migration history) and the time it took
+  (RTO ≤ 8 h, RPO ≤ 24 h); health and log checks; incident steps (database restore, SMS or payment company down,
+  suspected data leak) in `07_Deployment`.
+- **11.6 Production setup.** Production settings (development-only parts off: fake SMS, sample data, test payment
+  company, dev files), release builds of the server, websites and Android apps (signing key never in Git), and a
+  deployment guide. The real server, domain and outside services wait for the owner (OD-19 hosting is new).
+- **11.7 Pilot readiness.** Retention periods (OD-09) as settings with a cleanup job once the owner decides them;
+  the legal texts slot in (KI-013); wards and catalog content loaded (KI-009, KI-011); a pilot checklist for the
+  owner (staff accounts, support hours OD-16, the pilot metrics report already built, feedback through support
+  cases).
+- **11.8 Limited pilot** (owner): a small group of providers and customers; weekly look at the pilot report and
+  cases; fixes.
+- **11.9 Exit check:** no open critical / high security issue · restore shown · bookings and payments reconcile ·
+  support and disputes working.
+
+Steps 11.1–11.5 need nothing from the owner. 11.6 and 11.7 can be prepared but finish only with the owner's
+choices; 11.8 is the owner's.

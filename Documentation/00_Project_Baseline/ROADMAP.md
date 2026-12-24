@@ -26,7 +26,7 @@ A phase is DONE only when **every** exit criterion is demonstrated with evidence
 | 8 | Real-time, maps and notifications | M09 | Phase 11 | DONE |
 | 9 | Payments, ledger and reconciliation | M10 | Phase 12 | DONE (test payment company; real eSewa / Khalti waits for OD-03b) |
 | 10 | Admin, trust and support | M11 | Phase 13 | DONE |
-| 11 | QA, security and pilot launch | M12 | Phase 14 | NOT STARTED |
+| 11 | QA, security and pilot launch | M12 | Phase 14 | IN PROGRESS |
 
 ---
 
@@ -262,7 +262,13 @@ Original checklist:
 Exit: sensitive actions protected + audited · support sees only authorized data · disputes/adjustments traceable · dashboard reconciles.
 - [x] Exit met — 2026-12-24, D-123 (permission and audit sweep over every admin action; agent limited to assigned cases and fields; one dispute traced from problem report to a paid-out week with balanced books; every dashboard card and report total equals its list or the ledger; 58 Playwright checks on the admin site at desktop and tablet size incl. KYC approval, dispute resolution and restriction with audit row; restriction notice and case status on the Android emulator). iPhone still waits for KI-034.
 
-## Phase 11 — QA, security and pilot launch  (3–4 weeks)
+## Phase 11 — QA, security and pilot launch  (3–4 weeks) — IN PROGRESS
+Status: IN PROGRESS (started 2026-12-24; step plan D-124).
+- [ ] 11.1 CI on every push. - [ ] 11.2 Missing tests. - [ ] 11.3 Security review. - [ ] 11.4 Performance at pilot load.
+- [ ] 11.5 Backup, restore, monitoring and incidents. - [ ] 11.6 Production setup. - [ ] 11.7 Pilot readiness.
+- [ ] 11.8 Limited pilot (owner). - [ ] 11.9 Exit check.
+
+Original checklist:
 - [ ] Unit, integration, E2E, device tests. - [ ] Security review. - [ ] Backup/restore, monitoring, incidents.
 - [ ] Privacy, terms, refund policy, provider agreements (legal review). - [ ] Limited pilot. - [ ] Feedback + metrics.
 
