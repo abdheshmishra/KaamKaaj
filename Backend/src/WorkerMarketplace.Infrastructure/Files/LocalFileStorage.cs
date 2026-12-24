@@ -41,6 +41,17 @@ internal sealed class LocalFileStorage(IOptions<FilesOptions> options) : IFileSt
         return Task.FromResult<Stream?>(stream);
     }
 
+    public Task DeleteAsync(string storageKey, CancellationToken cancellationToken)
+    {
+        var path = PathFor(storageKey);
+        if (File.Exists(path))
+        {
+            File.Delete(path);
+        }
+
+        return Task.CompletedTask;
+    }
+
     private static string DefaultRoot()
     {
         var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);

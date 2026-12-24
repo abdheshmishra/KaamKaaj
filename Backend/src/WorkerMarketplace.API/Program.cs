@@ -44,6 +44,7 @@ builder.Services.AddHostedService<WorkerMarketplace.API.Notifications.OutboxWork
 builder.Services.AddHostedService<WorkerMarketplace.API.Payments.LedgerCheckWorker>();
 builder.Services.AddHostedService<WorkerMarketplace.API.Trust.FraudRuleWorker>();
 builder.Services.AddHostedService<WorkerMarketplace.API.Payments.ReconciliationWorker>();
+builder.Services.AddHostedService<WorkerMarketplace.API.Operations.DataRetentionWorker>();
 
 var app = builder.Build();
 

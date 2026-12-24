@@ -1,7 +1,7 @@
 /** Words for the settings screens (AD-15). */
 
 export const groupLabels: Record<string, string> = {
-  booking: 'Bookings', quotes: 'Quotes', 'sign-in': 'Sign-in codes', staff: 'Staff accounts', providers: 'Providers', trust: 'Fraud rules',
+  booking: 'Bookings', quotes: 'Quotes', 'sign-in': 'Sign-in codes', staff: 'Staff accounts', providers: 'Providers', trust: 'Fraud rules', retention: 'Data keeping',
 }
 
 export const readOnlyLabels: Record<string, string> = {
@@ -11,7 +11,7 @@ export const readOnlyLabels: Record<string, string> = {
   'noshow.grace-minutes': 'No-show grace (minutes)',
   'payout.weekday': 'Payout day',
   'support.hours': 'Support hours',
-  'retention.*': 'How long records are kept',
+  'retention.other': 'Kept for now (until the owner decides OD-09)',
   'sms.gateway': 'SMS company',
   'payments.online-provider': 'Online payment company',
 }

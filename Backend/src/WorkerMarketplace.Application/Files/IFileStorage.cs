@@ -7,4 +7,9 @@ public interface IFileStorage
 
     /// <summary>Null when the object doesn't exist.</summary>
     Task<Stream?> OpenReadAsync(string storageKey, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Removes the bytes (data keeping, D-130). The file's row stays, marked deleted. Nothing to remove is not an error.
+    /// </summary>
+    Task DeleteAsync(string storageKey, CancellationToken cancellationToken);
 }

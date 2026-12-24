@@ -81,6 +81,11 @@ public static class SettingsCatalog
         new("fraud.cash-mismatch-days", "trust", typeof(RuleOptions), nameof(RuleOptions.FraudCashMismatchDays), 1, 90, "days", "…counted over this many days."),
         new("fraud.otp-failure-limit", "trust", typeof(RuleOptions), nameof(RuleOptions.FraudOtpFailureLimit), 5, 100, "codes", "Wrong sign-in codes for one account that raise a flag."),
         new("fraud.otp-failure-hours", "trust", typeof(RuleOptions), nameof(RuleOptions.FraudOtpFailureHours), 1, 168, "hours", "…counted over this many hours."),
+
+        new("retention.unattached-upload-days", "retention", typeof(RetentionOptions), nameof(RetentionOptions.UnattachedUploadDays), 0, 30, "days", "Uploads never attached to anything (or replaced since) are removed after this many days. 0 keeps them."),
+        new("retention.idempotency-record-days", "retention", typeof(RetentionOptions), nameof(RetentionOptions.IdempotencyRecordDays), 0, 90, "days", "Saved answers to repeated requests are removed this many days after they stop being used. 0 keeps them."),
+        new("retention.rejected-application-document-days", "retention", typeof(RetentionOptions), nameof(RetentionOptions.RejectedApplicationDocumentDays), 0, 3650, "days", "Identity and business documents of a rejected application are removed this many days after the decision. 0 keeps them (OD-09)."),
+        new("retention.booking-photo-days", "retention", typeof(RetentionOptions), nameof(RetentionOptions.BookingPhotoDays), 0, 3650, "days", "Booking, work and chat photos are removed this many days after the booking ended, never while a case is open. 0 keeps them (OD-09)."),
     ];
 
     public static readonly IReadOnlyList<string> Groups = [.. All.Select(s => s.Group).Distinct()];
@@ -94,7 +99,7 @@ public static class SettingsCatalog
         new("noshow.grace-minutes", "30"),
         new("payout.weekday", "Friday (period Friday–Thursday)"),
         new("support.hours", "09:00–18:00 daily"),
-        new("retention.*", "Depends on OD-09"),
+        new("retention.other", "Chat text, case evidence, payments and the audit log are kept (OD-09)"),
         new("sms.gateway", "Depends on OD-15"),
         new("payments.online-provider", "Depends on OD-03b"),
     ];

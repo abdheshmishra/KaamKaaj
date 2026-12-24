@@ -52,6 +52,9 @@ public static class DependencyInjection
 
         services.AddOptions<Operations.Settings.RuleOptions>()
             .Bind(configuration.GetSection(Operations.Settings.RuleOptions.Section));
+        services.AddOptions<Operations.RetentionOptions>()
+            .Bind(configuration.GetSection(Operations.RetentionOptions.Section));
+        services.AddScoped<Operations.DataRetention>();
 
         // Admin settings (step 10.5, D-119): saved values override the configured ones for every options class
         // that has settings; readers of IOptions<T>.Value get the current value.
