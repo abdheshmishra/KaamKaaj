@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library'
 import type { ReactNode } from 'react'
-import { Text } from 'react-native'
+import { Linking, Text } from 'react-native'
+import { helpUrl } from '../lib/help'
 import { refreshTokenKey, session } from '../api/session'
 import { secureVault } from './setup'
 import Code from '../app/code'
@@ -82,4 +83,15 @@ it('sends a new account to finish the profile first', async () => {
   await screen.findByTestId('code')
   await fireEvent.changeText(screen.getByTestId('code'), '123456')
   await waitFor(() => expect(screen.getByText('Finish profile')).toBeTruthy())
+})
+
+it('opens the terms and privacy policy on the website (D-130)', async () => {
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
+  await renderRouter(routes, { initialUrl: '/sign-in', wrapper })
+  await fireEvent.press(screen.getByTestId('terms-link'))
+  await fireEvent.press(screen.getByTestId('privacy-link'))
+  expect(open).toHaveBeenNthCalledWith(1, helpUrl('terms'))
+  expect(open).toHaveBeenNthCalledWith(2, helpUrl('privacy'))
+  expect(helpUrl('provider-agreement')).toMatch(/\/help\/provider-agreement$/)
+  open.mockRestore()
 })

@@ -164,7 +164,9 @@
     "title": "Help & policies",
     "terms": "Terms of service",
     "privacy": "Privacy policy",
-    "pending": "This text is being prepared and will be published before the service opens."
+    "pending": "This text is being prepared and will be published before the service opens.",
+    "providerAgreement": "Provider agreement",
+    "version": "Version {{version}}"
   },
   "code": {
     "title": "Enter the code",

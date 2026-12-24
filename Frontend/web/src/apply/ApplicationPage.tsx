@@ -181,7 +181,7 @@ function SubmitPanel({ app }: { app: Application }) {
       )}
       {submit.isError && incomplete.length === 0 && <Banner tone="danger">{submitError(t, submit.error)}</Banner>}
       <Checkbox checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)}
-        label={<>{t('apply.review.confirm')} <Link to="/help/terms">{t('apply.review.agreement')}</Link></>} />
+        label={<>{t('apply.review.confirm')} <Link to="/help/provider-agreement">{t('apply.review.agreement')}</Link></>} />
       {asking ? (
         <ConfirmBox message={t('apply.review.askBody')} confirmLabel={t('apply.review.submit')}
           busy={submit.isPending} onConfirm={() => submit.mutate()} onCancel={() => setAsking(false)} />

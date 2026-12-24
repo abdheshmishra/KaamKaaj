@@ -46,7 +46,7 @@ in §14. Where a detail file and this file disagree, this file wins.
   `GET /auth/me`, viewing the restriction notice, paying outstanding amounts and contacting support; `Restricted`
   blocks creating bookings, accepting jobs and quoting (FR-AUTH-012). Error code `ACCOUNT_RESTRICTED` / `ACCOUNT_SUSPENDED`.
 - **Anonymous endpoints** (UX-34): catalog, categories/services, service slots, provider search, provider profile,
-  provider reviews, `geo/areas`, `auth/send-otp`, `auth/verify-otp`, `auth/refresh`, `company/invitations/{token}`
+  provider reviews, `geo/areas`, `legal/{document}` (D-130), `auth/send-otp`, `auth/verify-otp`, `auth/refresh`, `company/invitations/{token}`
   (read-only preview), payment provider webhooks (verified separately, §11).
 
 ## 3. Authorization policies

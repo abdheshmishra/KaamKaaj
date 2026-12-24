@@ -1,13 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { router } from 'expo-router'
-import * as Linking from 'expo-linking'
 import { CheckCircle2, ChevronRight, CircleAlert, Circle } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { applicationsApi, stepsFor, type Application } from '../../api/applications'
 import { ApiError } from '../../api/client'
-import { webBase } from '../../api/config'
+import { openHelp } from '../../lib/help'
 import { ChangesBanner } from '../../apply/StepFrame'
 import { WithApplication } from '../../apply/WithApplication'
 import { applicationKey, isEditable, myApplicationsKey } from '../../apply/useApplication'
@@ -145,7 +144,7 @@ function SubmitPanel({ app }: { app: Application }) {
       )}
       {submit.isError && incomplete.length === 0 && <Banner tone="danger">{submitError(t, submit.error)}</Banner>}
       <Checkbox label={`${t('apply.review.confirm')} ${t('apply.review.agreement')}`} checked={confirmed} onChange={setConfirmed} testID="confirm-true" />
-      <Button variant="link" label={t('mobile.readAgreement')} onPress={() => void Linking.openURL(`${webBase}/help/terms`)} />
+      <Button variant="link" label={t('mobile.readAgreement')} onPress={() => openHelp('provider-agreement')} />
       {asking ? (
         <ConfirmBox message={t('apply.review.askBody')} confirmLabel={t('apply.review.submit')}
           busy={submit.isPending} onConfirm={() => submit.mutate()} onCancel={() => setAsking(false)} />

@@ -140,7 +140,11 @@ public static partial class ProductionSettingsCheck
 
         var result = Check(app.Configuration);
         var logger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(ProductionSettingsCheck));
-        foreach (var warning in result.Warnings)
+        var missingTexts = app.Services.GetRequiredService<Identity.LegalTexts>().Missing();
+        var warnings = missingTexts.Count == 0
+            ? result.Warnings
+            : [.. result.Warnings, LegalTextsMissing(missingTexts)];
+        foreach (var warning in warnings)
         {
             Log.NotReady(logger, warning);
         }
@@ -158,6 +162,11 @@ public static partial class ProductionSettingsCheck
                 + string.Join(Environment.NewLine + "- ", result.Problems));
         }
     }
+
+    /// <summary>The help pages say "being prepared" and sign-ups accept a version with no text (KI-013).</summary>
+    internal static string LegalTextsMissing(IReadOnlyList<string> documents) =>
+        "Legal texts: no English text for the current version of " + string.Join(", ", documents)
+        + " in the Legal folder (KI-013).";
 
     private static bool IsPublicHttps(string address) =>
         Uri.TryCreate(address, UriKind.Absolute, out var uri)

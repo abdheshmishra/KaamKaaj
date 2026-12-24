@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { View } from 'react-native'
 import { accountApi } from '../api/account'
 import { pendingSignIn } from '../auth/pendingSignIn'
 import { AppText } from '../components/AppText'
@@ -10,8 +11,10 @@ import { Button } from '../components/Button'
 import { Screen } from '../components/Screen'
 import { TextField } from '../components/TextField'
 import { errorText, fieldErrorText } from '../lib/errorText'
+import { openHelp } from '../lib/help'
 import { normalisePhone } from '../lib/phone'
 import { useOnline } from '../lib/useOnline'
+import { space } from '../theme'
 
 /** A-01 Enter phone number. */
 export default function SignIn() {
@@ -46,7 +49,11 @@ export default function SignIn() {
         onSubmitEditing={submit} testID="phone" />
       <Button label={send.isPending ? t('common.sending') : t('signIn.sendCode')} onPress={submit}
         disabled={!online} busy={send.isPending} testID="send-code" />
-      <AppText variant="small" tone="muted">{t('signIn.legal')} {t('legal.terms')} · {t('legal.privacy')}</AppText>
+      <AppText variant="small" tone="muted">{t('signIn.legal')}</AppText>
+      <View style={{ flexDirection: 'row', gap: space[3] }}>
+        <Button variant="link" label={t('legal.terms')} onPress={() => openHelp('terms')} testID="terms-link" />
+        <Button variant="link" label={t('legal.privacy')} onPress={() => openHelp('privacy')} testID="privacy-link" />
+      </View>
     </Screen>
   )
 }

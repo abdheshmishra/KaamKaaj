@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { variant } from '../api/config'
 import { useSession } from '../api/session'
 import { useMe, useSignOut } from '../auth/useMe'
+import { openHelp } from '../lib/help'
 import { formatPhone } from '../lib/phone'
 import { AppText } from './AppText'
 import { Button } from './Button'
@@ -67,6 +68,7 @@ export function AccountScreen() {
         <LanguageSwitch />
       </Card>
       {state.status === 'signedIn' ? <PushSetting /> : null}
+      <Button variant="link" label={t('legal.title')} onPress={() => openHelp()} testID="help-link" />
       {state.status === 'signedIn' && (
         <Button label={t('account.signOut')} variant="secondary" testID="sign-out"
           onPress={() => void signOut().then(() => router.replace('/welcome'))} />

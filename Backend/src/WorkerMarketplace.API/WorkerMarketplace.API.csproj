@@ -22,5 +22,7 @@
   <ItemGroup>
     <!-- Development-only settings never go into a release package (D-129). -->
     <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+    <!-- The owner's legal texts (D-130) are served by GET /api/v1/legal/{document}. -->
+    <None Update="Legal\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

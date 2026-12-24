@@ -323,6 +323,19 @@ SMS sending depends on OD-15 (development uses a fake SMS sender; the code is st
 - Tables: idn.TermsAcceptances, idn.Users, ops.SystemSettings
 - Tests: success moves PendingProfile → Active (when name present); `ageConfirmed18 = false` → 422; old version → 409; second acceptance of a newer version adds rows, never updates old ones.
 
+### GET /legal/{document} — Legal text of the current version (added in step 11.7, D-130)
+- Screens: help pages `/help/terms`, `/help/privacy`, `/help/provider-agreement` (the apps open the website) · Requirements: NFR-LEG-001, KI-013
+- Policy: anonymous · Idempotency: n/a · Audit: no
+- `document`: `terms`, `privacy` or `provider-agreement`; language from `Accept-Language` (`ne` falls back to English).
+- Response 200:
+  ```json
+  { "document": "terms", "version": "2027.1", "language": "en", "text": "# Terms of service\n\n…" }
+  ```
+  `version` is the version people accept (`Terms:*Version`); `text` is plain text (`# ` headings, `- ` lists, blank-line
+  paragraphs) from the server's `Legal/{document}-{version}.{language}.md`, or `null` until the owner's text is in.
+- Errors: 404 `NOT_FOUND` (unknown document).
+- Tests: current version served in English and Nepali; Nepali falls back to English; missing text → `null`; unknown → 404; a version with path characters never reads a file.
+
 ### POST /me/delete-request — Request account deletion
 - Screens: C-14 · Requirements: FR-AUTH-010, FR-AUTH-013, FR-AUTH-017, FR-AUTH-002, NFR-PRV-002, OD-09
 - Policy: `Authenticated` (Restricted allowed; Suspended blocked by policy) · Resource check: own account
