@@ -4,6 +4,16 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-058 | 2026-12-24 | Medium — Production: what step 11.6 could not finish (D-129)
+- No real server, domain or certificate yet (OD-19, OD-01). The deployment guide is written but not yet followed
+  end to end on a real host.
+- No SMS company adapter (OD-15): in production nobody can sign in (customers, workers, or staff, whose sign-in also
+  needs a phone code) until one is added.
+- iPhone builds and store uploads need the owner's Apple, Google Play and Expo accounts. Only the Android build was
+  made here: a signed APK of the customer app, for one processor type, with a throwaway key.
+- Local Android builds on this PC still need the short `C:\wm` folder and the C++ folder trick (long paths off).
+- The API must run as a single copy (in-memory limits and live updates); more copies need shared storage for both.
+
 ### KI-057 | 2026-12-24 | Medium — Operations: what step 11.5 could not finish (D-128)
 - The backup and health checks are not scheduled anywhere yet: there is no real server (OD-19). Set them up in 11.6 /
   12 as in `07_Deployment/OPERATIONS.md`, then do one restore drill on the real server and record it.

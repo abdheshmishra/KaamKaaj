@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-24 (Phase 10 DONE, exit D-123; Phase 11 IN PROGRESS, plan D-124: steps 11.1 CI, 11.2 missing tests (D-125) and 11.3 security review (D-126) and 11.4 performance (D-127) and 11.5 backup / restore / incidents (D-128) DONE, step 11.6 production setup next; step 9.9 still deferred (OD-03b))
+Last updated: 2026-12-24 (Phase 10 DONE, exit D-123; Phase 11 IN PROGRESS, plan D-124: steps 11.1 CI, 11.2 missing tests (D-125) and 11.3 security review (D-126) and 11.4 performance (D-127) 11.5 backup / restore / incidents (D-128) and 11.6 production setup (D-129) DONE, step 11.7 pilot readiness next; step 9.9 still deferred (OD-03b))
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -217,7 +217,7 @@ Full truth: `PROJECT_CONTEXT.md`.
     Fixed: app "back" after cash steps, map zoom error, provider header on 360 px phones, quote form loading. 442 / 208
     / 140 tests, Playwright 31 (session 76).
 - Phase 10 — Admin, trust and support: **DONE** (2026-12-24, plan D-114, exit check D-123).
-- Phase 11 — QA, security and pilot launch: **IN PROGRESS** (plan D-124). Steps 11.1 (CI on every push), 11.2 (race tests, access and repeat sweeps, D-125) 11.3 (security review, D-126: `06_Testing/SECURITY_REVIEW.md`) 11.4 (performance, D-127: `06_Testing/PERFORMANCE_REPORT.md`) and 11.5 (backup, restore drill, health checks, incident steps, D-128: `07_Deployment/OPERATIONS.md`) DONE.
+- Phase 11 — QA, security and pilot launch: **IN PROGRESS** (plan D-124). Steps 11.1 (CI on every push), 11.2 (race tests, access and repeat sweeps, D-125) 11.3 (security review, D-126: `06_Testing/SECURITY_REVIEW.md`) 11.4 (performance, D-127: `06_Testing/PERFORMANCE_REPORT.md`) 11.5 (backup, restore drill, health checks, incident steps, D-128: `07_Deployment/OPERATIONS.md`) and 11.6 (production setup, D-129: `07_Deployment/DEPLOYMENT_GUIDE.md`) DONE.
   - Step 10.1 DONE (D-115): staff management, permission catalogue, audit log search, `AdminAccessSweepTests`;
     456 server tests (session 78).
   - Step 10.2 DONE (D-116): migration 022 (trust and settings tables, restriction and admin-cancel reasons); admin
@@ -319,8 +319,13 @@ Full truth: `PROJECT_CONTEXT.md`.
    `Tools/operations/check-health.sh`; CI runs a backup and drill of its race database. `api-logfile` preview entry
    (gitignored) runs the Release API on :5091 with daily JSON log files in the scratchpad (Serilog file path must be
    a `C:/…` path, not `/c/…`). Scheduling them on the real server waits for hosting (KI-057).
-   Next step 11.6 production setup (production settings, release builds, deployment guide; the real server waits for
-   the owner, OD-19), then 11.7 pilot readiness.
+   Step 11.6 DONE (D-129): outside Development the API refuses unsafe settings at start-up
+   (`Foundation/ProductionSettingsCheck.cs`; add a rule there when a new setting holds an address or a stand-in);
+   `appsettings.Production.json`; Android release signing plugin `Frontend/mobile/plugins/with-release-signing.js`
+   (`WM_UPLOAD_*`, `WM_RELEASE=1`, `WM_VERSION_CODE`), `eas.json`. `C:\wm\android` is currently prepared for a
+   release build: run `expo prebuild --clean` again (maestro README) before the emulator development builds.
+   Next step 11.7 pilot readiness (retention settings once OD-09 is decided, legal texts, wards and catalog, a pilot
+   checklist for the owner).
    Admin site pattern: each screen in `src/app/navigation.ts` (with its permission), `src/app/pages.tsx` (lazy) and
    `src/app/routes.tsx` (guarded); every state change through `SensitiveDialog` with the record ETag; lists with
    `DataTable` + `Pager` (non-personal filters in the address, free-text search in a POST body); dialog reasons from
@@ -367,4 +372,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 11 step 11.6, production setup (D-124)."
+then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 11 step 11.7, pilot readiness (D-124)."

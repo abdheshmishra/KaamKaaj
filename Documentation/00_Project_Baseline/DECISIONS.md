@@ -2575,3 +2575,38 @@ Decision (how-to: `Documentation/07_Deployment/OPERATIONS.md`):
 - **Incident steps** for database restore, SMS company down, payment company down and suspected data leak, with a
   general order (record, contain, fix, check, tell, report within 2 days).
 - No new technology: bash, sqlcmd and the Serilog file sink that was already part of the server.
+
+## D-129 — Production settings, release builds and the deployment guide (step 11.6)
+Date: 2026-12-24. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision (how-to: `Documentation/07_Deployment/DEPLOYMENT_GUIDE.md`):
+- **Start-up check outside Development** (`API/Foundation/ProductionSettingsCheck.cs`). The server refuses to start
+  on unsafe settings and lists them:
+  - development stand-ins (`DevFile` SMS / e-mail, `DevSignature` scanner);
+  - no database;
+  - an http or localhost admin-site, invitation or payment-return address, or an `exp+` development-app link;
+  - the same key used for two jobs.
+
+  Parts not set up yet (SMS, e-mail, payment company, scanner, files folder, allowed hosts, proxy, file logging) are
+  logged as warnings on every start, and the server runs. The development-only parts were already off outside
+  Development (fake SMS / e-mail, test payment company, sample data, Swagger, development CORS).
+- `appsettings.Production.json` (no secrets): daily JSON log files, and the customer app's link as a payment return
+  address. `appsettings.Development.json` is left out of the release package. Secrets only in the server's
+  environment or secret store.
+- **Android release signing** by an Expo config plugin (`Frontend/mobile/plugins/with-release-signing.js`), because the
+  android folder is regenerated:
+  - it signs with an upload key named by `WM_UPLOAD_*` environment values, with the key file kept outside Git
+    (`*.jks` / `*.keystore` ignored);
+  - a release build without the key fails instead of using the debug key;
+  - `WM_RELEASE=1` refuses non-https or local addresses and needs `WM_VERSION_CODE`;
+  - Play App Signing is recommended.
+
+  `eas.json` has production profiles for both apps, for when the owner's Expo account exists. iPhone builds need EAS
+  (D-086).
+- **Websites** stay plain static builds that call `/api` on their own address. The web server forwards `/api` and
+  `/hubs` to the API, falls back to `index.html`, and sends the cache and security headers (CSP from D-126, plus the
+  map tile host).
+- **One API copy** for the pilot (in-memory booking limit and live updates). The API's SQL login reads and writes data
+  only; schema scripts run with an admin account.
+- Hosting, domain and outside services stay with the owner (OD-19 and the rest). The guide names requirements, not
+  products.

@@ -4,6 +4,46 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-24 (92)
+Phase / milestone: Phase 11 — step 11.6 production setup
+Status: DONE (D-129). New KI-058 (Medium).
+
+### Completed
+- `ProductionSettingsCheck` (start-up check outside Development) + 14 tests; `appsettings.Production.json`;
+  development settings left out of the release package.
+- Android release signing plugin, `WM_RELEASE` / `WM_VERSION_CODE` checks in `app.config.ts`, `eas.json` profiles,
+  key files ignored by Git, 4 plugin tests.
+- `07_Deployment/DEPLOYMENT_GUIDE.md`: pieces, owner checklist, release builds, database and its login, server
+  settings, web server rules, go-live checks, updates and roll-back.
+
+### Evidence
+- `dotnet publish src/WorkerMarketplace.API -c Release -o <scratchpad>/publish`: 29 MB, 15 s; contains
+  `appsettings.json` and `appsettings.Production.json` only.
+- Started with `ASPNETCORE_ENVIRONMENT=Production` and nothing set: refused, listing 3 problems (no database,
+  http://localhost admin address, no invitation address) after 7 warnings.
+- Started with a database, three generated keys and https addresses (against `WorkerMarketplace_Load`):
+  - `/health/ready` 200 with the security headers; `/swagger/index.html` 404; test payment page 404;
+  - 6 "Not ready" warnings, no errors;
+  - log file `logs/api-20261224.json` written.
+- `npm run build` in Frontend/web (204 files, 3.8 MB) and Frontend/admin (137 files, 2.6 MB): no source maps; the
+  only "localhost" is the router library's placeholder.
+- Mobile:
+  - `WM_RELEASE=1 EXPO_PUBLIC_API_URL=http://10.0.2.2:5080 npx expo config` → refused; without
+    `WM_VERSION_CODE` → refused; with https addresses and code 7 → `versionCode: 7`.
+  - In `C:\wm` after `expo prebuild`: `gradlew app:assembleRelease` without the key → "Release build needs the upload
+    key", BUILD FAILED.
+  - With a throwaway key: BUILD SUCCESSFUL in 14 m 22 s, 43 MB APK. `apksigner verify --print-certs`: verifies,
+    signer "CN=Throwaway test key", not debuggable, `https://api.example.org` built in. The key was deleted afterwards.
+- Tests:
+  - `dotnet test` (WM_TEST_DB + WM_RACE_DB): **537 passed**. The first run had SQL sign-in timeouts while the Gradle
+    build process held memory; after `gradlew --stop` all passed.
+  - `npx jest` in Frontend/mobile: 147 passed (21 suites). `npx tsc --noEmit`, `npx oxlint src plugins`: clean.
+
+### Not done / next
+- KI-058 (real host, SMS adapter, store accounts). Next: step 11.7 pilot readiness.
+
+---
+
 ## Session 2026-12-24 (91)
 Phase / milestone: Phase 11 — step 11.5 backup, restore, monitoring and incidents
 Status: DONE (D-128). New KI-057 (Medium).

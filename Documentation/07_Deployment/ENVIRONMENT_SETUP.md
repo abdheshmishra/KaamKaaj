@@ -167,6 +167,11 @@ advisory in shipped packages apart from the ones accepted by name in `Documentat
   frame-ancestors 'none'; object-src 'none'; base-uri 'self'`, HSTS, `X-Content-Type-Options: nosniff` and
   `Referrer-Policy: no-referrer`.
 
+## Production (Phase 11, from 2026-12-24, D-129)
+- Release builds, server settings, web server rules and go-live checks: `DEPLOYMENT_GUIDE.md` in this folder.
+- Try the release server locally: `dotnet publish src/WorkerMarketplace.API -c Release -o <folder>`, then start it with
+  `ASPNETCORE_ENVIRONMENT=Production`. It lists what must be set before it starts.
+
 ## Backups, monitoring and incidents (Phase 11, from 2026-12-24, D-128)
 - Daily backup, restore drill, health / log check and incident steps: `OPERATIONS.md` in this folder.
 - Local try-out: `SQLCMD="sqlcmd -S localhost\\SQLEXPRESS -E" BACKUP_DIR='C:\Users\Public\WMBackupTest' bash
