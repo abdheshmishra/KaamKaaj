@@ -2532,3 +2532,24 @@ Decision (full list: `Documentation/06_Testing/SECURITY_REVIEW.md`):
   is not accepted by name in `.github/scripts/npm-audit.mjs` calls (KI-055).
 - The websites' content security policy is set by their web server at hosting (step 12; header text in
   ENVIRONMENT_SETUP).
+
+## D-127 — What "pilot load" means, and the speed fixes it needed (step 11.4)
+Date: 2026-12-24. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision (results: `Documentation/06_Testing/PERFORMANCE_REPORT.md`):
+- **Pilot load** for NFR-PERF-001 is 200 signed-in customers using the app at once, each pausing 5–15 s between
+  visits (about 60 requests a second). The test data is heavier than one pilot ward: 303 workers offering every
+  service in every ward, and 5,000+ open bookings. A stress run with 1–4 s pauses (about 190 a second) is kept as
+  the headroom check. It is reported but is not the pass rule.
+- **Load test** `Tools/load-test/run.mjs` (plain Node, no packages) against a throwaway database. The dev-only command
+  `seed-dev-data --load-workers N` adds the extra workers. **Website check** `npm run perf` (Playwright, the built
+  site, Lighthouse's 4G and 4× slower processor).
+- **Fixes:**
+  - Fixed status lists are written into the SQL (`EF.Constant`) in search, free times and booking / job lists. As
+    a parameter, SQL Server unpacked the list again for every row.
+  - New index `IX_Bookings_SlotStart` (migration 026).
+  - Calendars are grouped once per request.
+  - Search and free times may reuse who offers a service in a ward, with hours and days off, for 30 s
+    (`Discovery:BrowseCacheSeconds`). Bookings are always fresh, and booking, accepting and quoting never reuse.
+    A worker who goes off duty or is suspended can still show in search for up to 30 s, but cannot be booked.
+- Tests run with the reuse off (each test rolls back), except `BrowseReuseTests`, which turns it on.

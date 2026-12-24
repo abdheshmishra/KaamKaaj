@@ -4,6 +4,17 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-056 | 2026-12-24 | Low — Speed: what is left after step 11.4 (D-127)
+- At stress pace (about 3× the pilot, everything on one laptop), worker search is 929 ms and free times 594 ms at
+  the 95th percentile (pilot pace: 108 / 91 ms). Look again on the real server, with the load script on another
+  machine.
+- The "status list as a parameter" pattern is still in admin pages, background timers and payment queries. Change
+  them to `EF.Constant` if one shows up as slow.
+- SQL Server Express uses at most 4 cores and 1.4 GB of memory for its cache. Plan the production edition with the
+  hosting (step 11.6 / 12).
+- Website first screen: 1.8–1.9 s, 2.9 s on the very first visit after the API started (limit 3 s). If the site
+  grows, make the first download smaller first.
+
 ### KI-055 | 2026-12-24 | Low — Accepted package advisories in the phone app (D-126)
 - `css-select` and `domutils` (high: slow on deeply nested HTML or CSS) come in through `react-native-svg` 15.x, and
   no fixed version exists there yet. The app draws only its own icons, so no outside document reaches them. CI

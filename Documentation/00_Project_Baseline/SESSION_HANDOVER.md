@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-24 (Phase 10 DONE, exit D-123; Phase 11 IN PROGRESS, plan D-124: steps 11.1 CI, 11.2 missing tests (D-125) and 11.3 security review (D-126) DONE, step 11.4 performance next; step 9.9 still deferred (OD-03b))
+Last updated: 2026-12-24 (Phase 10 DONE, exit D-123; Phase 11 IN PROGRESS, plan D-124: steps 11.1 CI, 11.2 missing tests (D-125) and 11.3 security review (D-126) and 11.4 performance (D-127) DONE, step 11.5 backup / restore next; step 9.9 still deferred (OD-03b))
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -217,7 +217,7 @@ Full truth: `PROJECT_CONTEXT.md`.
     Fixed: app "back" after cash steps, map zoom error, provider header on 360 px phones, quote form loading. 442 / 208
     / 140 tests, Playwright 31 (session 76).
 - Phase 10 — Admin, trust and support: **DONE** (2026-12-24, plan D-114, exit check D-123).
-- Phase 11 — QA, security and pilot launch: **IN PROGRESS** (plan D-124). Steps 11.1 (CI on every push), 11.2 (race tests, access and repeat sweeps, D-125) and 11.3 (security review, D-126: `06_Testing/SECURITY_REVIEW.md`) DONE.
+- Phase 11 — QA, security and pilot launch: **IN PROGRESS** (plan D-124). Steps 11.1 (CI on every push), 11.2 (race tests, access and repeat sweeps, D-125) 11.3 (security review, D-126: `06_Testing/SECURITY_REVIEW.md`) and 11.4 (performance, D-127: `06_Testing/PERFORMANCE_REPORT.md`) DONE.
   - Step 10.1 DONE (D-115): staff management, permission catalogue, audit log search, `AdminAccessSweepTests`;
     456 server tests (session 78).
   - Step 10.2 DONE (D-116): migration 022 (trust and settings tables, restriction and admin-cancel reasons); admin
@@ -309,7 +309,12 @@ Full truth: `PROJECT_CONTEXT.md`.
    on unaccepted high / critical npm advisories (`.github/scripts/npm-audit.mjs`). A security fix for a package that
    another one pulls in: add a `PackageVersion` line in `Directory.Packages.props` (transitive pinning is on).
    Behind a reverse proxy set `Network:KnownProxies` (ENVIRONMENT_SETUP "Hosting notes").
-   Next step 11.4 (performance at pilot load, D-124), then 11.5 backup / restore.
+   Step 11.4 DONE (D-127): load test `Tools/load-test/run.mjs` (README there; throwaway database
+   `WorkerMarketplace_Load` exists locally with 303 workers and 200 customers; `api-load` preview entry in
+   `.claude/launch.json` runs the Release build on :5090 against it); website check `npm run perf` in Frontend/web.
+   Search and free times reuse the worker list for 30 s (`Discovery:BrowseCacheSeconds`; tests set 0); never use
+   `FindForBrowsingAsync` for booking, accepting or quoting. Fixed status lists in hot queries: `EF.Constant(...)`.
+   Next step 11.5 (backup, restore drill, monitoring, incident steps, D-124), then 11.6 production setup.
    Admin site pattern: each screen in `src/app/navigation.ts` (with its permission), `src/app/pages.tsx` (lazy) and
    `src/app/routes.tsx` (guarded); every state change through `SensitiveDialog` with the record ETag; lists with
    `DataTable` + `Pager` (non-personal filters in the address, free-text search in a POST body); dialog reasons from
@@ -356,4 +361,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 11 step 11.4, performance at pilot load (D-124)."
+then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 11 step 11.5, backup / restore and incidents (D-124)."

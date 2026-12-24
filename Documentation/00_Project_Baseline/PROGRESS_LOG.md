@@ -4,6 +4,45 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-24 (90)
+Phase / milestone: Phase 11 — step 11.4 performance at pilot load
+Status: DONE (D-127). New KI-056 (Low).
+
+### Completed
+- Load test `Tools/load-test/run.mjs` (plain Node) with README. Dev-only `seed-dev-data --load-workers N`. Throwaway
+  database `WorkerMarketplace_Load`: 303 workers, 200 customers, 5,553 open bookings by the end.
+- Website first-screen check `npm run perf` (`playwright.perf.config.ts`, `e2e/first-screen.perf.ts`).
+- Speed fixes:
+  - Fixed status lists written into the SQL (`EF.Constant`) in search, free times and booking / job lists.
+  - Index `IX_Bookings_SlotStart` (migration 026, applied to the Dev, Race and Load databases, twice each).
+  - Calendars grouped once per request.
+  - 30-second reuse of who offers a service in a ward, for search and free times only (`BrowseRosterCache`,
+    `Discovery:BrowseCacheSeconds`).
+- Report `06_Testing/PERFORMANCE_REPORT.md`.
+
+### Evidence
+- **Pilot pace** (200 customers, 5–15 s pauses, 300 s; `LOAD_THINK_MIN_MS=5000 LOAD_THINK_MAX_MS=15000 node
+  Tools/load-test/run.mjs`): 18,789 requests, 62.6 a second, 0 server errors. 95%: **reads 84 ms, writes 58 ms**,
+  search 108, free times 91. Exit 0 (passed).
+- **Stress pace** (1–4 s pauses), four rounds, each 0 server errors:
+  - Round 1: 185 a second, search 95% 823 ms, reads 625.
+  - Round 4 (after the fixes): 193 a second, search 95% 929 ms (50%: 573 → 212), reads 594, writes 910.
+  - Single search on a quiet machine: 102 → 29 ms.
+- Query evidence (`SET STATISTICS`):
+  - Booked-times reads: 4,964 → 10 pages with the new index.
+  - The parameter status list ran 3,622 times per query (plan); processor time 62 → ~0 ms with fixed values.
+- `npm run perf`: usable 2,914 / 1,819 / 1,914 ms (limit 3,000; the first visit right after the API started),
+  213–295 KB. 1 passed.
+- `dotnet build -v q` and `-c Release`: 0 warnings, 0 errors. `npm run lint` and `tsc -p tsconfig.e2e.json`
+  clean in Frontend/web.
+- Full server suite (WM_TEST_DB + WM_RACE_DB): `dotnet test --no-build` → **523 passed**, 0 failed, 0 skipped
+  (517 + 4 `BrowseRosterCacheTests` + 1 `BrowseReuseTests` + 1 load-worker seeding test).
+
+### Not done / next
+- Step 11.5 backup, restore drill, monitoring and incidents. KI-056 speed notes for the real server.
+
+---
+
 ## Session 2026-12-24 (89)
 Phase / milestone: Phase 11 — step 11.3 security review
 Status: DONE (D-126). New KI-055 (Low).
