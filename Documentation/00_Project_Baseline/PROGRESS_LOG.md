@@ -4,6 +4,49 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-24 (86)
+Phase / milestone: Phase 10 — step 10.9 exit check
+Status: DONE (D-123). Phase 10 DONE.
+
+### Completed
+- Exit criteria checked one by one (D-114): permission and audit sweep (existing, now also covers the new cancel
+  endpoint); support agent limited to assigned cases and fields (existing test); new server test tracing one dispute
+  from the problem report to a paid-out week with balanced books; new server test showing every dashboard card and
+  count equals the list it opens and the reports equal the dashboard and the ledger.
+- Playwright for the admin website (`Frontend/admin/e2e`, `npm run e2e`): every screen and the first record of each
+  list at desktop and tablet size; loading, error with Retry, offline and no-access states; KYC approval of a new
+  applicant made through the API; dispute resolution of a cash job reported at hand-in; restriction with its audit row,
+  then lifted. The newest sign-in cookie is kept between tests (the server rotates it), and a working saved sign-in is
+  reused.
+- Found and fixed: the "payouts due" dashboard card opened the full balances list (balances now take `payable=true`,
+  with a filter on the screen); `/auth/me` never gave the restriction reason (now the reason list label in the
+  person's language, since, ends); the phone apps had no restriction notice (A-06 banner on both homes and the A-06
+  screen; suspended or closed accounts open on it).
+- Decided the open admin gaps: "Cancel run" for a draft payout run on the server and the run page (frees the week;
+  migration `PayoutRunCancel`, script 025 applied to dev twice); agents keep seeing file lists only; the rest stays
+  low (KI-051…KI-053). Old admin shell test uses a real permission now.
+- Docs: D-123, KI-054, KI-051…KI-053 updated, ROADMAP 10.9 and Phase 10 ticked.
+
+### Evidence
+- Backend: `dotnet build -v q` → 0 errors. With `WM_TEST_DB` set, `dotnet test --no-build` → **497 passed, 1 failed**
+  (7 m 54 s). The failure was `DevSampleDataTests` after an earlier version of the KYC browser check had renamed the
+  sample worker Hari through an ID change; the check was changed to a new applicant, Hari's name put back, and
+  `dotnet test --no-build --filter DevSampleDataTests` → **6 passed**. The new and changed tests passed on their own
+  runs: payouts + sweep + schema → **11 passed** (incl. the dispute trace and the cancel-run test); dashboard / report
+  totals → passed; people + access rules → **28 passed** (incl. the restriction reason on `/auth/me`).
+- Database: `sqlcmd -E -I -b -i Database/Scripts/025_PayoutRunCancel.sql` run twice → no error;
+  `UX_PayoutRuns_Period` now has the filter `([Status]<>'Cancelled')`.
+- Admin site (Node 22): `npx tsc -b` → no errors; `npx oxlint` → nothing reported; `npx vitest run` → **54 passed**
+  (13 files); `npm run build` → built; `npm run e2e` → **58 passed** (2.4 min; setup, 25 screens + support screen
+  at desktop and tablet, 4 states, 3 flows).
+- Phone app: `npx tsc --noEmit` → no errors; `npx oxlint src` → nothing reported; `npx jest` → **143 passed** (20
+  suites, 3 new). On the Android emulator (`wm_pixel`, customer development build, code server 8082): restricted the
+  sample customer through the admin API, `maestro test -e APP_ID=np.workermarketplace.customer
+  maestro/account-status.yaml` → every step passed: home banner, A-06 screen with "Repeated cash mismatches", go to
+  bookings, My cases → Closed → the disputes resolved by the admin checks show "Resolved". Restriction lifted after.
+
+---
+
 ## Session 2026-12-24 (85)
 Phase / milestone: Phase 10 — step 10.8 admin website: money, reports and settings
 Status: DONE (D-122)

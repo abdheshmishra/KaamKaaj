@@ -4,11 +4,26 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-054 | 2026-12-24 | Low — Left over from the Phase 10 exit check (D-123)
+- Each run of the admin browser checks (`Frontend/admin`, `npm run e2e`) leaves test data in the dev database: a
+  new approved worker "Bikash R." offering only "House wiring check (sample)", a sample cash booking with Sita and its
+  resolved dispute, and a restriction on Maya that is lifted again. Harmless in development; the other checks never
+  search that service.
+- The checks need an active staff account with every permission (`WM_ADMIN_EMAIL` / `WM_ADMIN_PASSWORD`); the
+  backend tests can deactivate staff, so recreate the dev admin if sign-in fails. A saved sign-in is reused; staff
+  codes are limited to one a minute.
+- `maestro/account-status.yaml` expects the sample customer to be restricted for "Repeated cash mismatches" first
+  (done through the admin site or API, then lifted); it is not part of `run.sh`.
+- The customer website's generated API types (`Frontend/web/src/api/schema.d.ts`) are far behind the server (about
+  10,000 lines); the site uses its own hand-written types, so nothing breaks. Regenerate when the website next
+  changes an API call.
+- Running `dotnet test` after the browser checks once failed one sample-data test because an earlier version of the
+  KYC check approved an ID change for Hari and renamed him; the check now uses a new applicant and Hari's name was put
+  back in the dev database.
+
 ### KI-053 | 2026-12-24 | Low — Admin website gaps after step 10.8 (D-122)
-- A draft payout run can't be cancelled or prepared again: there is no cancel endpoint and each week can have only
-  one run. If amounts change before approval, approval is refused (total changed) and that week is stuck. Rare,
-  because a run only covers a week that has ended; add "cancel draft run" on the server before real payouts. (A local
-  run for 4–10 Dec 2026 was made and closed during the browser check; it has no lines.)
+- ~~A draft payout run can't be cancelled or prepared again~~ — "Cancel run" added: a cancelled draft frees its week
+  (D-123). (A local run for 4–10 Dec 2026 was made and closed during the browser check; it has no lines.)
 - Refund recovery from a provider shows only as "recovered so far / left" on the refund page; there is no list of
   recoveries.
 - Reconciliation with a real payment company report can't be tried until OD-03b (the test payment company sends no
@@ -19,14 +34,13 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ### KI-052 | 2026-12-24 | Low — Admin website gaps after step 10.7 (D-121)
 - Support agents can't open booking photos or case evidence files (only staff with `disputes.view` can); they see
-  the file list only. Decide in 10.9 whether agents need this.
+  the file list only. Decided in 10.9: keep it so for the pilot (D-123).
 - Photos on the booking page can't be opened there (the booking response gives the internal file number, not the
   public one); admins open them from the case's "Booking evidence" tab.
 - ~~The refund approval panel (AD-11 refunds) and the payment / payout screens come in 10.8.~~ Done (D-122).
 - The KYC decision page uses one server list for both "request changes" and "reject"; "under 18" and "duplicate
   account" are offered for rejection only (a fixed rule in the page).
-- The older admin shell test uses a permission name that doesn't exist (`cases.view`); it still tests the hiding
-  rule but should use a real one.
+- ~~The older admin shell test uses a permission name that doesn't exist~~ — fixed (D-123).
 
 ### KI-051 | 2026-12-24 | Low — Admin website gaps after step 10.6 (D-120)
 - ~~Dashboard cards other than "Pending verification" show as text~~ — cases, bookings and fraud flags link to their
@@ -34,7 +48,7 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 - Category icons and service images can't be uploaded from the admin site yet; the service card preview (AD-05) is
   not shown. The server's catalog has no "booking types this category allows" field, so every type is offered.
 - The services list filters by name in the browser (the list is small); the server's name filter is not used.
-- No browser end-to-end checks for the admin site yet (planned for the exit check, 10.9).
+- ~~No browser end-to-end checks for the admin site yet~~ — added in 10.9 (D-123).
 - The dev-only cookie rename (`rt_admin`) must not be relied on in production: the admin site needs its own host
   there (Phase 12 deployment).
 

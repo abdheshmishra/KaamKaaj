@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-24 (Phase 9 DONE with the test payment company, exit D-113; step 9.9 deferred (OD-03b); Phase 10 IN PROGRESS, plan D-114: steps 10.1 (D-115), 10.2 (D-116), 10.3 (D-117), 10.4 (D-118), 10.5 (D-119), 10.6 (D-120), 10.7 (D-121) and 10.8 (D-122) DONE, step 10.9 exit check next)
+Last updated: 2026-12-24 (Phase 9 DONE with the test payment company, exit D-113; step 9.9 deferred (OD-03b); Phase 10 DONE, plan D-114, steps D-115…D-122, exit check D-123; Phase 11 next — its step plan is not written yet)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -216,7 +216,7 @@ Full truth: `PROJECT_CONTEXT.md`.
     refund, reconciliation, payout run) balances; Playwright `e2e/payments.spec.ts`; Maestro `maestro/payments.sh`.
     Fixed: app "back" after cash steps, map zoom error, provider header on 360 px phones, quote form loading. 442 / 208
     / 140 tests, Playwright 31 (session 76).
-- Phase 10 — Admin, trust and support: **IN PROGRESS** (plan D-114).
+- Phase 10 — Admin, trust and support: **DONE** (2026-12-24, plan D-114, exit check D-123).
   - Step 10.1 DONE (D-115): staff management, permission catalogue, audit log search, `AdminAccessSweepTests`;
     456 server tests (session 78).
   - Step 10.2 DONE (D-116): migration 022 (trust and settings tables, restriction and admin-cancel reasons); admin
@@ -249,6 +249,13 @@ Full truth: `PROJECT_CONTEXT.md`.
     reason lists; staff and permissions. Dashboard money cards link to them. Report category filter now takes the
     public category id. 52 screen tests, 495 server tests; checked in the browser against the real API (session 85).
     Gaps: KI-053.
+  - Step 10.9 exit check DONE (D-123): server tests trace one dispute from the problem report to a paid-out week with
+    balanced books and show every dashboard card and report total equals its list or the ledger; the permission and
+    audit sweep and the agent limits were already covered. 58 Playwright checks on the admin site
+    (`Frontend/admin/e2e`, `npm run e2e`). Found and fixed: "payouts due" card list, restriction reason on
+    `/auth/me`, restriction notice A-06 in both phone apps (checked on the emulator with
+    `maestro/account-status.yaml`). Added "Cancel run" for a draft payout run (migration `PayoutRunCancel`, script
+    025). 498 server tests, 54 admin screen tests, 143 app tests. Left over: KI-054.
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -284,30 +291,29 @@ Full truth: `PROJECT_CONTEXT.md`.
 - Fixed-price bookings work end to end (request → accept → assign → travel → arrival code → work → completion).
   Quoted, inspection and "starting from" jobs work from request to completion, including extra work. Cancellation
   works (fees recorded, not collected). Problem reports open dispute cases, which admins and support agents now handle and resolve (D-117; gaps KI-048). Payments (cash and online) work end to end with the test payment company only (real eSewa / Khalti waits for OD-03b). Location rows are empty (KI-009).
-- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023, KI-047, KI-048, KI-049, KI-050, KI-051, KI-052, KI-053; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031, KI-032, KI-033; mobile: KI-034.
+- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023, KI-047, KI-048, KI-049, KI-050, KI-051, KI-052, KI-053, KI-054; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031, KI-032, KI-033; mobile: KI-034.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window). This PC builds with SDK 9.0.124 (KI-021 resolved). KI-023: no test sends
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Phase 10 — Admin, trust and support (plan D-114). Steps 10.1–10.5 (server), 10.6–10.8 (admin website,
-   D-120…D-122) DONE; every admin screen of the plan exists. Next step 10.9: exit check (D-114): the permission and
-   audit sweep over every sensitive action; a support agent can't open an unassigned case or see more than the
-   limited fields; one dispute traced end to end (problem report → case → resolution → refund → payout hold released
-   → ledger balanced); dashboard and report totals equal the bookings and ledger; Playwright on the admin website
-   (every screen at desktop and tablet size, loading / error / offline / no-access states, one KYC approval, one
-   dispute resolution, one restriction with its audit row); phone apps only for what users see change (restriction
-   notice A-06, case status). Also decide the open admin gaps (KI-051…KI-053), above all "cancel a draft payout run".
+1. Phase 11 — QA, security and pilot launch (ROADMAP). First write its step plan as a new decision (D-124) for the
+   owner, from the roadmap checklist: tests across every part (incl. the two-accepts-at-once test, KI-023), a
+   security review, backup / restore shown working, monitoring and incident steps, the legal texts (owner, KI-013 /
+   KI-038), then a limited pilot with feedback and metrics. Exit: no open critical / high security issue, restore
+   demonstrated, bookings and payments reconcile, support and disputes working. Phase 10 is DONE (D-123).
    Admin site pattern: each screen in `src/app/navigation.ts` (with its permission), `src/app/pages.tsx` (lazy) and
    `src/app/routes.tsx` (guarded); every state change through `SensitiveDialog` with the record ETag; lists with
    `DataTable` + `Pager` (non-personal filters in the address, free-text search in a POST body); dialog reasons from
-   `useReasons(listCode)`. Backend tests use last week for payout runs in the same database: never prepare a local
-   run for the last ended week (runs can't be cancelled, KI-053). Run: `admin` preview server (in `.claude/launch.json`, gitignored) with
-   the `api` one; local staff account: `create-first-admin` with test details, then `/password/<token>` on 5174
-   (the backend tests deactivate all staff, so make a new one after `dotnet test`). Admin checks: `cd Frontend/admin`,
-   Node 22 on PATH, `npx tsc -b`, `npx oxlint`, `npm test`, `npm run build`. After changing the API, `npm run api-types`
-   with the API running.
+   `useReasons(listCode)`. Backend tests use last week for payout runs in the same database: avoid preparing a local
+   run for the last ended week (if you do, cancel it: "Cancel run", D-123). Run: `admin` preview server (in
+   `.claude/launch.json`, gitignored) with the `api` one; local staff account: `create-first-admin` with test details,
+   then `/password/<token>` on 5174 (the backend tests can deactivate staff, so make a new one after `dotnet test` if
+   sign-in fails). Admin checks: `cd Frontend/admin`, Node 22 on PATH, `npx tsc -b`, `npx oxlint`, `npm test`,
+   `npm run build`; browser checks `npm run e2e` with `WM_ADMIN_EMAIL` / `WM_ADMIN_PASSWORD` set in the shell (never
+   in a file in Git; the saved sign-in in `e2e/.auth` is reused). After changing the API, `npm run api-types` with
+   the API running.
    Settings: add a new one to `Operations/Settings/SettingsCatalog.cs` (options class + property + range); code reads
    it through `IOptions<T>.Value` at the moment it needs it (never copy it in a constructor). New admin endpoints
    still go into `AdminAccessSweepTests.AuditedActions`; response type names must not repeat existing ones (Swagger test). Staff
@@ -343,4 +349,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 10 step 10.9, the exit check (D-114)."
+then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise write the Phase 11 step plan (D-124) and start it."

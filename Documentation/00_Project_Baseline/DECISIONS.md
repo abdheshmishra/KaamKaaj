@@ -2387,3 +2387,51 @@ Decision:
   customers with bookings in a switched-off area are told their booking continues).
 - Tests: 52 admin screen tests (13 new). Checked in the browser against the real API (session 85).
 - Gaps carried: KI-053.
+
+## D-123 — Phase 10 exit check passed; cancel a draft payout run; restriction notice on the phones (step 10.9)
+Date: 2026-12-24. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- **Exit criteria and evidence** (D-114 step 10.9):
+  - Sensitive actions refused without permission and audited: the existing sweep `AdminAccessSweepTests` finds every
+    `admin/` and `support/` endpoint, checks each needs its own `Staff:` permission (403 for a staff member holding
+    every other permission) and that every changing action writes its audit action. The new cancel endpoint is in it.
+  - Support sees only what it may: `AdminCaseTests` (an agent gets 404 for a case not assigned to them; the booking
+    view has no phone, address or documents).
+  - One dispute traced end to end: new test `A_dispute_is_traced_from_problem_report_to_a_paid_out_week_with_balanced_books`
+    (problem report → case → the money held → resolved with a refund the provider is at fault for → refund processed →
+    hold lifted, Rs. 180 waiting to be recovered → the next payout pays 540 − 180 = 360 → transfer and close → nothing
+    owed, every journal balanced).
+  - Dashboard and reports equal the records: new test `Dashboard_and_report_totals_equal_the_lists_and_the_ledger`
+    (every card and count equals the list it opens; reports equal the dashboard for the same days; commission equals
+    the ledger's commission account).
+  - Admin website in a real browser: new Playwright checks `Frontend/admin/e2e` (`npm run e2e`; staff sign-in from
+    `WM_ADMIN_EMAIL` / `WM_ADMIN_PASSWORD`, never in Git): 25 screens and the first record of each list at desktop
+    (1440×900) and tablet (820×1180) size with no failed load, console error or sideways scrolling; loading, error with
+    Retry, offline and no-access states; one KYC approval (a new applicant made through the API), one dispute
+    resolution (a cash job reported at hand-in) and one restriction with its audit row (then lifted).
+  - Phones: the restriction notice A-06 and case status checked on the Android emulator (Maestro
+    `maestro/account-status.yaml`).
+- **Two gaps found by the checks, fixed**:
+  - The dashboard's "payouts due" card opened the full provider balances list. The balances list now takes
+    `?payable=true` (only providers the next payout would pay) and the screen has that filter.
+  - `GET /auth/me` always answered `restriction: null` (a Phase 5 placeholder), so no restriction reason could show.
+    It now gives `{ reason, since, endsAt }` while an account is restricted or suspended. The reason is the reason
+    list's label in the person's language — the admin's written note stays internal (FR-TRS-002).
+- **Restriction notice in the phone apps** (A-06 was on the website only): a banner on the home screen of both apps
+  while restricted, opening the A-06 screen (reason, what they can still do, support hours, go to bookings / jobs,
+  log out). A suspended or closed account opens on that screen instead of home.
+- **Cancel a draft payout run (KI-053)**: `POST /api/v1/admin/payouts/runs/{runId}/cancel` (`payouts.manage`,
+  If-Match, idempotency key, reason required). Only a draft can be cancelled; its lines are removed (a draft has no
+  ledger entries yet), the run stays as "Cancelled" with an audit row `payout-run.cancel` (lines and total before),
+  and the week can be prepared again — the one-run-per-week index now skips cancelled runs (migration
+  `PayoutRunCancel`, script `025_PayoutRunCancel.sql`). An approved run still can't be cancelled; its lines are marked
+  failed one by one. The run page has "Cancel run".
+- **Other open admin gaps decided**:
+  - Support agents keep seeing only the list of booking photos and case evidence, not the files (KI-052): a file can
+    show a home or a document, and the agent works through messages; an admin opens files. Revisit after the pilot
+    if agents need it.
+  - Photos on the admin booking page, category icons / service images upload, the service card preview and the
+    refund recovery list stay open (KI-051…KI-053, low); none blocks the pilot.
+  - The old admin shell test now uses a real permission name.
+- Phase 10 is DONE. iPhone checks still wait for the owner's Apple account (KI-034); real eSewa / Khalti for OD-03b.
