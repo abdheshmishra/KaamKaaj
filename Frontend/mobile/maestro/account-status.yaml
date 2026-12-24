@@ -1,0 +1,44 @@
+# Step 10.9 (Phase 10 exit, D-114): what an admin's decisions change on the phone. Before: the sample customer
+# (+9779800000151, signed in) is restricted by an admin for "Repeated cash mismatches" and has a dispute an admin
+# resolved. Run alone with
+# `bash maestro/run.sh account-status` after restricting, or directly with maestro test (see README).
+appId: ${APP_ID}
+---
+- launchApp
+# A freshly started emulator may show Android's own "isn't responding" box over the app.
+- tapOn:
+    text: "Wait"
+    optional: true
+# A-06 banner on the home screen, with the details behind it.
+- extendedWaitUntil:
+    visible: "Your account is restricted\\. You can't make new bookings or quote requests\\."
+    timeout: 180000
+- tapOn:
+    text: "Wait"
+    optional: true
+- takeScreenshot: out/account-status-1-home-banner
+- tapOn:
+    id: "restricted-notice"
+- assertVisible: "Your account is restricted"
+# The reason list label the admin chose (their written note stays internal).
+- assertVisible: "Repeated cash mismatches"
+- assertVisible: "What you can still do"
+- assertVisible: "• Report problems"
+- takeScreenshot: out/account-status-2-details
+- tapOn:
+    id: "status-bookings"
+# Case status: the dispute the admin resolved shows as resolved in My cases.
+- tapOn: "Account"
+- scrollUntilVisible:
+    element:
+      id: "my-cases"
+    timeout: 15000
+- tapOn:
+    id: "my-cases"
+- assertVisible: "Open"
+# Settled cases are under Closed.
+- tapOn: "Closed"
+- extendedWaitUntil:
+    visible: "Resolved"
+    timeout: 30000
+- takeScreenshot: out/account-status-3-cases

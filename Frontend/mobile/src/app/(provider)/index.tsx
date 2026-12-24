@@ -7,6 +7,7 @@ import { companyApi } from '../../api/company'
 import { workApi } from '../../api/work'
 import { ApplicationHome } from '../../apply/ApplicationHome'
 import { usePendingApplication } from '../../apply/useApplication'
+import { RestrictedNotice } from '../../account/RestrictedNotice'
 import { useMe } from '../../auth/useMe'
 import { AppText } from '../../components/AppText'
 import { Banner } from '../../components/Banner'
@@ -98,6 +99,7 @@ function WorkHome() {
           </Pressable>
         )}
       </BrandBand>
+      <RestrictedNotice />
 
       <PushPrompt reason={t('mobile.push.reasonJobs')} />
 

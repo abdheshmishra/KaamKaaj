@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, StyleSheet, TextInput, View } from 'react-native'
 import { catalogApi } from '../../api/catalog'
+import { RestrictedNotice } from '../../account/RestrictedNotice'
 import { useMe } from '../../auth/useMe'
 import { priceLine } from '../../catalog/price'
 import { AppText } from '../../components/AppText'
@@ -36,6 +37,7 @@ export default function CustomerHome() {
         <AppText variant="display" tone="onPrimary" style={styles.besideBell}>{firstName ? t('home.greeting', { name: firstName }) : t('home.title')}</AppText>
         <AppText tone="onPrimary">{t('home.intro')}</AppText>
       </BrandBand>
+      <RestrictedNotice />
 
       <View style={styles.search}>
         <Search color={color.textMuted} size={20} />

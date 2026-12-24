@@ -5,6 +5,7 @@ import { signInReturn } from '../booking/draft'
 
 /** Where a signed-in person goes next: finish the profile first, then their app's home. */
 export function homeFor(me: Me): Href {
+  if (me.status === 'Suspended' || me.status === 'Deactivated') return '/account-status'
   if (!me.profileComplete) return '/complete-profile'
   if (variant === 'provider') return isProviderRole(me.activeRole) ? '/(provider)' : '/not-provider'
   return '/(customer)'

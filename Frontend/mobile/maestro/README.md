@@ -85,6 +85,13 @@ For payments, with the customer app signed in as the dev customer and the provid
 bash maestro/payments.sh
 ```
 
+For the restriction notice and case status (step 10.9, D-123): restrict the dev customer from the admin site first
+(reason "Repeated cash mismatches"), then run the flow on its own and lift the restriction afterwards:
+
+```bash
+"$HOME/tools/maestro/bin/maestro" test --test-output-dir maestro/out -e APP_ID=np.workermarketplace.customer maestro/account-status.yaml
+```
+
 Screenshots and logs go to `maestro/out/` (not kept in Git).
 
 ## What the emulator can't show

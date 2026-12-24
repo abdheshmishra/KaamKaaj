@@ -122,6 +122,7 @@ public sealed class AdminPeopleTests : IDisposable
         var stale = await Act(admin, customer.Account.PublicId, "restrict", new { reason = Cash }, "AAAAAAAAAAA=");
         var restricted = await Act(admin, customer.Account.PublicId, "restrict", new { reason = Cash, tellUser = true }, etag);
         var booking = await _client.Post(customer.Account, BookingsUrl, world.Request(customer, worker, await world.TomorrowAsync()));
+        var meRestricted = await Json(await _client.Get(customer.Account, "/api/v1/auth/me"));
         var again = await Act(admin, customer.Account.PublicId, "restrict", new { reason = Cash },
             await ETagAsync(admin, customer.Account.PublicId));
         var reactivated = await Act(admin, customer.Account.PublicId, "reactivate", new { reason = Lift },
@@ -130,6 +131,7 @@ public sealed class AdminPeopleTests : IDisposable
             world.Request(customer, worker, await world.TomorrowAsync("13:00")));
         var reactivateActive = await Act(admin, customer.Account.PublicId, "reactivate", new { reason = Lift },
             await ETagAsync(admin, customer.Account.PublicId));
+        var meActive = await Json(await _client.Get(customer.Account, "/api/v1/auth/me"));
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, noReason.StatusCode);
         Assert.Equal(HttpStatusCode.PreconditionFailed, stale.StatusCode);
@@ -137,6 +139,16 @@ public sealed class AdminPeopleTests : IDisposable
         Assert.Equal("Restricted", (await Json(restricted)).GetProperty("status").GetString());
         Assert.Equal(HttpStatusCode.Forbidden, booking.StatusCode);
         Assert.Equal("ACCOUNT_RESTRICTED", await Code(booking));
+        // A-06: the person sees the reason list's label (never the admin's note) and since when; nothing once lifted.
+        Assert.Equal("Restricted", meRestricted.GetProperty("status").GetString());
+        var shown = meRestricted.GetProperty("restriction");
+        var label = await _factory.WithDbValueAsync(db => db.Set<ReasonCode>().AsNoTracking()
+            .Where(r => r.ListCode == ReasonLists.RestrictionReason && r.Code == "cash-mismatch-pattern").Select(r => r.LabelEn).SingleAsync());
+        Assert.Equal(label, shown.GetProperty("reason").GetString());
+        Assert.DoesNotContain("Three unresolved cash mismatches", shown.GetRawText(), StringComparison.Ordinal);
+        Assert.True(shown.GetProperty("since").GetDateTime() <= DateTime.UtcNow.AddMinutes(1));
+        Assert.Equal(JsonValueKind.Null, shown.GetProperty("endsAt").ValueKind);
+        Assert.Equal(JsonValueKind.Null, meActive.GetProperty("restriction").ValueKind);
         Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
         Assert.Equal(HttpStatusCode.OK, reactivated.StatusCode);
         Assert.Equal(HttpStatusCode.Created, bookedLater.StatusCode);

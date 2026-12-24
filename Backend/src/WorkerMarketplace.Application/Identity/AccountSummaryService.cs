@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using WorkerMarketplace.Application.Abstractions;
 using WorkerMarketplace.Application.Identity.Contracts;
 using WorkerMarketplace.Core.Identity;
+using WorkerMarketplace.Core.Operations;
+using WorkerMarketplace.Core.Trust;
 
 namespace WorkerMarketplace.Application.Identity;
 
@@ -35,7 +37,7 @@ public sealed class AccountSummaryService(IAppDbContext db, AccountActivation ac
             user.IsStaff,
             AccountRules.IsProfileComplete(user),
             terms,
-            Restriction: null,
+            await RestrictionAsync(user, cancellationToken).ConfigureAwait(false),
             roles.Select(role => new RoleSummary(role)).ToList(),
             session.ActiveRoleId,
             Outstanding: [],
@@ -43,5 +45,32 @@ public sealed class AccountSummaryService(IAppDbContext db, AccountActivation ac
             CanRequestDeletion: false,
             permissions,
             user.MustChangePassword);
+    }
+
+    /// <summary>
+    /// A-06: the current restriction or suspension as the person may see it — the reason's label from the reason list
+    /// in their language (the admin's note stays internal, FR-TRS-002), when it started and when it ends.
+    /// </summary>
+    private async Task<MeRestriction?> RestrictionAsync(User user, CancellationToken ct)
+    {
+        if (user.Status is not (UserStatus.Restricted or UserStatus.Suspended))
+        {
+            return null;
+        }
+
+        var current = await (from r in db.Set<AccountRestriction>().AsNoTracking()
+                             join code in db.Set<ReasonCode>().AsNoTracking() on r.ReasonCodeId equals code.Id
+                             where r.UserId == user.Id && r.LiftedAt == null
+                             orderby r.StartsAt descending
+                             select new { code.LabelEn, code.LabelNe, r.StartsAt, r.EndsAt })
+            .FirstOrDefaultAsync(ct).ConfigureAwait(false);
+        if (current is null)
+        {
+            return null;
+        }
+
+        var reason = user.PreferredLanguage == "ne" && !string.IsNullOrWhiteSpace(current.LabelNe) ? current.LabelNe : current.LabelEn;
+        return new MeRestriction(reason, DateTime.SpecifyKind(current.StartsAt, DateTimeKind.Utc),
+            current.EndsAt is { } ends ? DateTime.SpecifyKind(ends, DateTimeKind.Utc) : null);
     }
 }

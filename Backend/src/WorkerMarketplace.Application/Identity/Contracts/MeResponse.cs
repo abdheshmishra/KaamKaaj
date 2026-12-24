@@ -15,7 +15,7 @@ public sealed record MeResponse(
     bool IsStaff,
     bool ProfileComplete,
     TermsStatus Terms,
-    object? Restriction,
+    MeRestriction? Restriction,
     IReadOnlyList<RoleSummary> Roles,
     RoleId ActiveRole,
     IReadOnlyList<object> Outstanding,
@@ -29,3 +29,6 @@ public sealed record MeResponse(
 /// </summary>
 public sealed record TermsStatus(
     IReadOnlyDictionary<string, string> RequiredVersions, bool AcceptanceRequired, bool AgeConfirmed18);
+
+/// <summary>A-06: why the account is limited (the reason list's label, in the person's language) and since / until when.</summary>
+public sealed record MeRestriction(string Reason, DateTime Since, DateTime? EndsAt);
