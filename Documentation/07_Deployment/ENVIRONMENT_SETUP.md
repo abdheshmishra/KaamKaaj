@@ -147,6 +147,10 @@ No secrets are stored in GitHub for this: the database password and every key ar
 (Playwright) and emulator (Maestro) checks still run on this PC only. Results: the repository's Actions tab; a failed
 server run keeps its test results for 7 days.
 
+Race tests (D-125) need a second throwaway database in `WM_RACE_DB`; they are skipped without it. Locally:
+`SQLCMD="sqlcmd -S localhost\\SQLEXPRESS -E" bash Database/Scripts/build-database.sh WorkerMarketplace_Race`, then set
+`WM_RACE_DB` to it when running `dotnet test`. Never point it at the development database.
+
 The same database build works locally (a database name that is not in use):
 `SQLCMD="sqlcmd -S localhost\\SQLEXPRESS -E" bash Database/Scripts/build-database.sh WorkerMarketplace_CiCheck`.
 

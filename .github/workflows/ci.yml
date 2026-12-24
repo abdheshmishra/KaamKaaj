@@ -56,10 +56,13 @@ jobs:
           done
           docker logs sql; exit 1
 
-      - name: Build the database from the scripts (twice, to show they are safe to repeat)
+      - name: Build the databases from the scripts (twice, to show they are safe to repeat)
         run: |
           SQLCMD="docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P $SA_PASSWORD" \
             SCRIPTS_DIR=/scripts bash Database/Scripts/build-database.sh WorkerMarketplace_Test
+          # A second database for the race tests, which keep their changes (D-124 step 11.2).
+          SQLCMD="docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P $SA_PASSWORD" \
+            SCRIPTS_DIR=/scripts bash Database/Scripts/build-database.sh WorkerMarketplace_Race
 
       - name: Build the server
         run: dotnet build Backend/WorkerMarketplace.sln -c Release
@@ -74,6 +77,7 @@ jobs:
       - name: Run every server test
         run: |
           export WM_TEST_DB="Server=localhost,1433;Database=WorkerMarketplace_Test;User Id=sa;Password=$SA_PASSWORD;TrustServerCertificate=True"
+          export WM_RACE_DB="Server=localhost,1433;Database=WorkerMarketplace_Race;User Id=sa;Password=$SA_PASSWORD;TrustServerCertificate=True"
           dotnet test Backend/WorkerMarketplace.sln -c Release --no-build \
             --logger "trx;LogFileName=server-tests.trx" --results-directory test-results
 

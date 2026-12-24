@@ -22,12 +22,27 @@ namespace WorkerMarketplace.Tests.Identity;
 /// </summary>
 public sealed class AuthApiFactory : WebApplicationFactory<Program>
 {
-    private readonly SqlConnection _connection;
-    private readonly SqlTransaction _transaction;
+    private readonly string _connectionString;
+    private readonly SqlConnection? _connection;
+    private readonly SqlTransaction? _transaction;
     private bool _cleanedUp;
 
-    public AuthApiFactory(string connectionString)
+    public AuthApiFactory(string connectionString) : this(connectionString, committed: false)
     {
+    }
+
+    /// <summary>
+    /// With <paramref name="committed"/> every request gets its own connection and its changes are kept, so requests
+    /// can truly run at the same moment (race tests, D-124). Only for a throwaway database (<c>WM_RACE_DB</c>).
+    /// </summary>
+    public AuthApiFactory(string connectionString, bool committed)
+    {
+        _connectionString = connectionString;
+        if (committed)
+        {
+            return;
+        }
+
         _connection = new SqlConnection(connectionString);
         _connection.Open();
         _transaction = _connection.BeginTransaction();
@@ -117,22 +132,34 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
 
         _cleanedUp = true;
         // The transaction may already be finished (e.g. a database error ended it); undo it if not.
-        if (_transaction.Connection is not null)
+        if (_transaction?.Connection is not null)
         {
             _transaction.Rollback();
         }
 
-        _transaction.Dispose();
-        _connection.Dispose();
+        _transaction?.Dispose();
+        _connection?.Dispose();
         if (Directory.Exists(FileRoot))
         {
             Directory.Delete(FileRoot, recursive: true);
         }
     }
 
-    /// <summary>Every database context in the test shares the one connection and its open transaction.</summary>
+    /// <summary>
+    /// Every database context in the test shares the one connection and its open transaction (or, in committed
+    /// mode, opens its own).
+    /// </summary>
     private AppDbContext CreateDbContextInTestTransaction(IServiceProvider provider)
     {
+        if (_connection is null)
+        {
+            return new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlServer(_connectionString,
+                    sql => sql.UseCompatibilityLevel(DependencyInjection.SqlServerCompatibilityLevel))
+                .AddInterceptors(provider.GetRequiredService<AuditingInterceptor>())
+                .Options);
+        }
+
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseSqlServer(_connection,
                 sql => sql.UseCompatibilityLevel(DependencyInjection.SqlServerCompatibilityLevel))
