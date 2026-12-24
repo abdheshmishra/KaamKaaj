@@ -25,7 +25,7 @@ public sealed class ServiceSlotsService(
 
         var checkedQuantity = checks.CheckQuantity(service, quantity);
         var length = SlotGrid.LengthFor(service, checkedQuantity);
-        var calendars = await finder.FindAsync(service, wardId, date, date, null, ct).ConfigureAwait(false);
+        var calendars = await finder.FindForBrowsingAsync(service, wardId, date, date, null, ct).ConfigureAwait(false);
         var now = clock.UtcNow.UtcDateTime;
         var slots = SlotGrid.SlotsOn(date, length)
             .Where(slot => slot.StartUtc > now)

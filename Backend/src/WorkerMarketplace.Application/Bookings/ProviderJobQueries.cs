@@ -68,12 +68,12 @@ public sealed class ProviderJobQueries(
             // A suspended provider gets no new requests, but keeps the jobs already accepted.
             Inbox => (mine.Where(b => b.Status == BookingStatus.Requested
                                       && provider.Status == ProviderStatus.Approved), BookingOrder.AnswerDueFirst),
-            Today => (mine.Where(b => BookingStatuses.HoldingTime.Contains(b.Status)
+            Today => (mine.Where(b => EF.Constant(BookingStatuses.HoldingTime).Contains(b.Status)
                                       && b.SlotStart >= startOfToday && b.SlotStart < startOfTomorrow),
                 BookingOrder.SoonestFirst),
-            Upcoming => (mine.Where(b => BookingStatuses.HoldingTime.Contains(b.Status)
+            Upcoming => (mine.Where(b => EF.Constant(BookingStatuses.HoldingTime).Contains(b.Status)
                                          && b.SlotStart >= startOfTomorrow), BookingOrder.SoonestFirst),
-            _ => (mine.Where(b => BookingStatuses.ProviderPast.Contains(b.Status)), BookingOrder.LatestFirst),
+            _ => (mine.Where(b => EF.Constant(BookingStatuses.ProviderPast).Contains(b.Status)), BookingOrder.LatestFirst),
         };
 
         var (page, nextCursor) = await BookingLookups.PageAsync(query, order, cursor, limit, ct).ConfigureAwait(false);
@@ -97,12 +97,12 @@ public sealed class ProviderJobQueries(
             New => (ours.Where(b => b.Status == BookingStatus.Requested), BookingOrder.AnswerDueFirst),
             NeedsAction => (ours.Where(b => waiting.Any(w => w.Id == b.Id) || flaggedJobs.Any(f => f.Id == b.Id)),
                 BookingOrder.SoonestFirst),
-            Active => (ours.Where(b => BookingStatuses.Active.Contains(b.Status)
+            Active => (ours.Where(b => EF.Constant(BookingStatuses.Active).Contains(b.Status)
                                        && b.Status != BookingStatus.Requested
                                        && !waiting.Any(w => w.Id == b.Id)
                                        && !flaggedJobs.Any(f => f.Id == b.Id)),
                 BookingOrder.SoonestFirst),
-            Past => (ours.Where(b => BookingStatuses.ProviderPast.Contains(b.Status)), BookingOrder.LatestFirst),
+            Past => (ours.Where(b => EF.Constant(BookingStatuses.ProviderPast).Contains(b.Status)), BookingOrder.LatestFirst),
             _ => throw FieldErrors.Invalid("view", "INVALID_VALUE"),
         };
 

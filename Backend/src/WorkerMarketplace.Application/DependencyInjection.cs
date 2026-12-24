@@ -200,6 +200,7 @@ public static class DependencyInjection
     {
         services.AddScoped<Discovery.BookingRequestChecks>();
         services.AddScoped<Discovery.EligibleProviderFinder>();
+        services.AddSingleton<Discovery.BrowseRosterCache>();
         services.AddScoped<Discovery.ProviderSearchService>();
         services.AddScoped<Discovery.ServiceSlotsService>();
         services.AddScoped<Discovery.PublicProviderService>();

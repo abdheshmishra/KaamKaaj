@@ -22,7 +22,7 @@ namespace WorkerMarketplace.Application.Discovery;
 /// </list>
 /// The service and ward themselves are checked by the caller first.
 /// </summary>
-public sealed class EligibleProviderFinder(IAppDbContext db)
+public sealed class EligibleProviderFinder(IAppDbContext db, IClock clock, BrowseRosterCache rosters)
 {
     /// <summary>
     /// The providers that can take the job. With forQuotes the price comes from a quote, so no rate is needed.
@@ -33,6 +33,34 @@ public sealed class EligibleProviderFinder(IAppDbContext db)
         var candidates = await CandidatesAsync(service.Id, wardId, onlyProviderId, forQuotes, ct)
             .ConfigureAwait(false);
         return await CalendarsOfAsync(candidates, fromDate, toDate, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// The same as <see cref="FindAsync"/>, for looking around only (search, the free times of a service, one
+    /// provider's free times): who offers the service, their hours and days off may be up to
+    /// <see cref="DiscoveryOptions.BrowseCacheSeconds"/> old (D-127). Bookings are always read fresh. Booking,
+    /// accepting and quoting must use <see cref="FindAsync"/>.
+    /// </summary>
+    internal async Task<List<ProviderCalendar>> FindForBrowsingAsync(Service service, int wardId, DateOnly fromDate,
+        DateOnly toDate, long? onlyProviderId, CancellationToken ct)
+    {
+        var roster = rosters.Find(service.Id, wardId, fromDate, toDate);
+        if (roster is null)
+        {
+            var candidates = await CandidatesAsync(service.Id, wardId, null, forQuotes: false, ct).ConfigureAwait(false);
+            // Days off for the whole booking window, so the same roster serves every day customers can pick.
+            var today = NepalCalendar.Today(clock);
+            var from = fromDate < today ? fromDate : today;
+            var lastDay = today.AddDays(31);
+            var to = toDate > lastDay ? toDate : lastDay;
+            roster = await RosterAsync(candidates, from, to, ct).ConfigureAwait(false);
+            rosters.Keep(service.Id, wardId, roster);
+        }
+
+        var wanted = onlyProviderId is { } id ? roster.Candidates.Where(c => c.Id == id).ToList() : roster.Candidates;
+        var booked = await BookedTimesAsync(wanted.Select(c => c.Id).ToList(), fromDate, toDate, ct)
+            .ConfigureAwait(false);
+        return Build(wanted, roster, booked);
     }
 
     /// <summary>
@@ -52,6 +80,16 @@ public sealed class EligibleProviderFinder(IAppDbContext db)
     private async Task<List<ProviderCalendar>> CalendarsOfAsync(List<CandidateProvider> candidates,
         DateOnly fromDate, DateOnly toDate, CancellationToken ct)
     {
+        var roster = await RosterAsync(candidates, fromDate, toDate, ct).ConfigureAwait(false);
+        var booked = await BookedTimesAsync(candidates.Select(c => c.Id).ToList(), fromDate, toDate, ct)
+            .ConfigureAwait(false);
+        return Build(candidates, roster, booked);
+    }
+
+    /// <summary>Weekly hours, days off and members who can take jobs, grouped once per provider.</summary>
+    private async Task<ProviderRoster> RosterAsync(List<CandidateProvider> candidates, DateOnly fromDate,
+        DateOnly toDate, CancellationToken ct)
+    {
         var providerIds = candidates.Select(c => c.Id).ToList();
         var hours = await db.Set<AvailabilityRule>().AsNoTracking()
             .Where(r => providerIds.Contains(r.ProviderId) && r.IsActive)
@@ -63,22 +101,33 @@ public sealed class EligibleProviderFinder(IAppDbContext db)
             .ToListAsync(ct).ConfigureAwait(false);
         var companyIds = candidates.Where(c => c.Type == ProviderType.Company).Select(c => c.Id).ToList();
         var members = await AssignableMembersAsync(companyIds, ct).ConfigureAwait(false);
-        var booked = await BookedTimesAsync(providerIds, fromDate, toDate, ct).ConfigureAwait(false);
 
+        // Grouped once (not searched again for every provider): a ward can have hundreds of providers (D-127).
+        return new ProviderRoster(
+            candidates,
+            hours.ToLookup(r => (r.ProviderId, r.MemberUserId)),
+            daysOff.ToLookup(d => (d.ProviderId, d.MemberUserId), d => d.OffDate),
+            members.ToLookup(m => m.CompanyId, m => m.UserId),
+            fromDate,
+            toDate);
+    }
+
+    private static List<ProviderCalendar> Build(IReadOnlyList<CandidateProvider> candidates, ProviderRoster roster,
+        List<(long ProviderId, BookedTime Time)> booked)
+    {
+        var bookedOf = booked.ToLookup(b => b.ProviderId, b => b.Time);
         return candidates.Select(candidate => new ProviderCalendar
             {
                 Provider = candidate,
-                Hours = hours.Where(r => r.ProviderId == candidate.Id && r.MemberUserId == null).ToList(),
-                DaysOff = daysOff.Where(d => d.ProviderId == candidate.Id && d.MemberUserId == null)
-                    .Select(d => d.OffDate).ToHashSet(),
-                Members = members.Where(m => m.CompanyId == candidate.Id)
-                    .Select(m => new MemberCalendar(
-                        m.UserId,
-                        hours.Where(r => r.ProviderId == candidate.Id && r.MemberUserId == m.UserId).ToList(),
-                        daysOff.Where(d => d.ProviderId == candidate.Id && d.MemberUserId == m.UserId)
-                            .Select(d => d.OffDate).ToHashSet()))
+                Hours = roster.Hours[(candidate.Id, null)].ToList(),
+                DaysOff = roster.DaysOff[(candidate.Id, null)].ToHashSet(),
+                Members = roster.MembersOf[candidate.Id]
+                    .Select(userId => new MemberCalendar(
+                        userId,
+                        roster.Hours[(candidate.Id, userId)].ToList(),
+                        roster.DaysOff[(candidate.Id, userId)].ToHashSet()))
                     .ToList(),
-                Booked = booked.Where(b => b.ProviderId == candidate.Id).Select(b => b.Time).ToList(),
+                Booked = bookedOf[candidate.Id].ToList(),
             })
             .ToList();
     }
@@ -98,7 +147,9 @@ public sealed class EligibleProviderFinder(IAppDbContext db)
                               on booking.Id equals assignment.BookingId into assignments
                           from assignment in assignments.DefaultIfEmpty()
                           where providerIds.Contains(booking.ProviderId)
-                                && statuses.Contains(booking.Status)
+                                // A fixed list written into the SQL: as a parameter, SQL Server unpacked it again
+                                // for every booking row (62 ms of processor time per search at pilot size, D-127).
+                                && EF.Constant(statuses).Contains(booking.Status)
                                 && booking.SlotStart < windowEnd
                                 && booking.SlotEnd > windowStart
                           select new

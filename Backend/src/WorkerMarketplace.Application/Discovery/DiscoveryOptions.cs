@@ -22,4 +22,12 @@ public sealed class DiscoveryOptions
 
     /// <summary>Minutes a provider has to answer a booking for a later day.</summary>
     public int ScheduledResponseMinutes { get; set; } = 240;
+
+    /// <summary>
+    /// Seconds that search and free-time lists may reuse who offers a service in a ward, with their weekly hours and
+    /// days off (D-127). Bookings are always read fresh, and booking, accepting and quoting never use this. 0 turns
+    /// it off.
+    /// </summary>
+    [System.ComponentModel.DataAnnotations.Range(0, 300)]
+    public int BrowseCacheSeconds { get; set; } = 30;
 }

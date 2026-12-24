@@ -86,6 +86,9 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
     public static string RandomPhone() =>
         "98" + Random.Shared.NextInt64(10_000_000, 99_999_999).ToString(CultureInfo.InvariantCulture);
 
+    /// <summary>Extra settings for one test class, over the defaults above. Set before the first request.</summary>
+    public Dictionary<string, string?> Settings { get; } = [];
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
@@ -101,9 +104,12 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
             ["Notifications:WorkerEnabled"] = "false",
             ["Payments:LedgerCheckEnabled"] = "false",
             ["Payments:ReconciliationEnabled"] = "false",
+            // Each test changes providers and rolls back: nothing may be reused between them (D-127).
+            ["Discovery:BrowseCacheSeconds"] = "0",
             // A test-only key for payout account numbers (real keys live in user-secrets, never in Git).
             ["Payments:AccountKey"] = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
         }));
+        builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(Settings));
         builder.ConfigureTestServices(services =>
         {
             services.AddControllers().AddApplicationPart(typeof(PolicyProbeController).Assembly);

@@ -75,7 +75,7 @@ public sealed class PublicProviderService(
         await checks.EnsureWardEnabledAsync(wardId, ct).ConfigureAwait(false);
         var service = await checks.FixedPriceServiceAsync(serviceId, ct).ConfigureAwait(false);
         var length = SlotGrid.LengthFor(service, checks.CheckQuantity(service, quantity));
-        var calendar = (await finder.FindAsync(service, wardId, from, to, provider.Id, ct).ConfigureAwait(false))
+        var calendar = (await finder.FindForBrowsingAsync(service, wardId, from, to, provider.Id, ct).ConfigureAwait(false))
             .SingleOrDefault();
         if (calendar is null)
         {

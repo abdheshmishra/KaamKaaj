@@ -36,8 +36,8 @@ public sealed class CustomerBookingQueries(
         var mine = db.Set<Booking>().Where(b => b.CustomerUserId == customerId);
         var (query, order) = (group ?? Upcoming) switch
         {
-            Upcoming => (mine.Where(b => BookingStatuses.Active.Contains(b.Status)), BookingOrder.SoonestFirst),
-            Past => (mine.Where(b => BookingStatuses.Finished.Contains(b.Status)), BookingOrder.LatestFirst),
+            Upcoming => (mine.Where(b => EF.Constant(BookingStatuses.Active).Contains(b.Status)), BookingOrder.SoonestFirst),
+            Past => (mine.Where(b => EF.Constant(BookingStatuses.Finished).Contains(b.Status)), BookingOrder.LatestFirst),
             Cancelled => (mine.Where(b => b.Status == BookingStatus.Cancelled), BookingOrder.LatestFirst),
             _ => throw FieldErrors.Invalid("group", "INVALID_VALUE"),
         };

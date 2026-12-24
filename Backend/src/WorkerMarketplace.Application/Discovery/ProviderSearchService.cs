@@ -43,8 +43,8 @@ public sealed class ProviderSearchService(
         CheckPriceFilter(query);
 
         var today = NepalCalendar.Today(clock);
-        var calendars = await finder.FindAsync(service, query.WardId, today, SlotGrid.NepalDateOf(slot.StartUtc),
-            null, ct).ConfigureAwait(false);
+        var calendars = await finder.FindForBrowsingAsync(service, query.WardId, today,
+            SlotGrid.NepalDateOf(slot.StartUtc), null, ct).ConfigureAwait(false);
         var badges = await BadgesAsync(calendars.Select(c => c.Provider.Id).ToList(), service.CategoryId, ct)
             .ConfigureAwait(false);
         var matches = calendars
