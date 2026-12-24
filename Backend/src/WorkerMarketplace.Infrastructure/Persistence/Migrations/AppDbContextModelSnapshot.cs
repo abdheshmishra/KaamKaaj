@@ -3535,6 +3535,61 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
                             ListCode = "admin-cancel",
                             RequiresText = true,
                             SortOrder = 8
+                        },
+                        new
+                        {
+                            Id = 61,
+                            Code = "needs-refund-decision",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Needs a refund decision",
+                            ListCode = "support-escalation",
+                            RequiresText = false,
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 62,
+                            Code = "needs-manual-completion",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Needs manual completion",
+                            ListCode = "support-escalation",
+                            RequiresText = false,
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 63,
+                            Code = "safety-concern",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Safety concern",
+                            ListCode = "support-escalation",
+                            RequiresText = false,
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 64,
+                            Code = "needs-account-action",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Needs action on an account",
+                            ListCode = "support-escalation",
+                            RequiresText = false,
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 65,
+                            Code = "other",
+                            CreatedAt = new DateTime(2026, 12, 1, 5, 45, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            LabelEn = "Other",
+                            ListCode = "support-escalation",
+                            RequiresText = true,
+                            SortOrder = 5
                         });
                 });
 

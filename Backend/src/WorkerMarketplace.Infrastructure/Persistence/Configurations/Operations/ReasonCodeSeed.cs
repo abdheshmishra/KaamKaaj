@@ -86,6 +86,14 @@ internal static class ReasonCodeSeed
             ("asked-by-customer", "Customer asked support to cancel"),
             ("asked-by-provider", "Provider asked support to cancel"),
             ("other", "Other")),
+
+        // Step 10.3 (D-117): why a support agent hands a case to an admin.
+        .. List(ReasonLists.SupportEscalation,
+            ("needs-refund-decision", "Needs a refund decision"),
+            ("needs-manual-completion", "Needs manual completion"),
+            ("safety-concern", "Safety concern"),
+            ("needs-account-action", "Needs action on an account"),
+            ("other", "Other")),
     ];
 
     private static IEnumerable<Row> List(string listCode, params (string Code, string LabelEn)[] reasons) =>
