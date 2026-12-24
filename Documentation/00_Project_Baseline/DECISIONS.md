@@ -2215,3 +2215,30 @@ Decision:
 - Completion follow-up case: the booking timer opens one system case per handed-in, undisputed booking 48 hours after
   hand-in; it is against the customer, who sees it once support writes to them. Admin manual completion uses it.
   A party's reply to a case waiting for information puts it back to "under review".
+
+## D-118 — Fraud flags and review moderation; migration 024 (step 10.4 done)
+Date: 2026-12-24. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- Built as designed (§10): fraud flag list (filters by status, source, type, target, severity, dates; with the open
+  count for the dashboard card), flag detail (targets, evidence, notes, history, account status), manual flag
+  (person, provider and / or booking; type in lower-case-hyphen form, severity, reason), notes (kept in the audit log
+  as `fraud-flag.note`; 409 `FLAG_CLOSED` once closed), close as Dismissed or Actioned (If-Match). Review list,
+  search (comment, provider or customer name, booking number), detail with moderation history, hide / show a review
+  and hide / show a provider reply. All need `fraud.manage` or `reviews.moderate`; every change is audited and in
+  `AdminAccessSweepTests`.
+- A flag never changes an account, never tells anyone and never affects ranking (FR-TRS-004). Account actions stay on
+  the §7 endpoints.
+- Automatic rules (run every 15 minutes by a background worker, switched off with the booking timers):
+  many-cancellations — a customer who cancelled 3 bookings in 7 days, or a provider (or its team) that cancelled 3 in
+  30 days (Medium); cash-mismatch — 2 cash mismatches on a provider's jobs in 30 days (High); otp-failures — 10 wrong
+  sign-in codes for one account in 24 hours (Low). One open rule flag per kind and subject; after it is closed only
+  later events count. The limits are constants until the settings page (step 10.5). Rule flags are written to the
+  audit log with actor System.
+- Migration 024 (`Database/Scripts/024_ReviewHideReasons.sql`, applied to dev): 6 `review-hide` reasons. Hiding a
+  review or reply needs one of them (422 otherwise); showing again needs only text. The reason is stored on the row
+  and on the audit entry (`AuditTrail.Add` now takes an optional reason code).
+- Review text is never changed. Hiding or showing a review recalculates the provider's rating from visible reviews
+  (existing `ReviewService.RecalculateRatingAsync`) and returns it. Reviews have no row-version column (their table
+  only lets the hidden columns change), so their ETag is made from the hidden state of the review and its reply; the
+  change itself is a conditional update, so two staff can't both hide the same review.

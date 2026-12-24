@@ -4,6 +4,14 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-049 | 2026-12-24 | Low — Fraud flag gaps after step 10.4 (D-118)
+- Rule limits (3 cancellations, 2 cash mismatches, 10 wrong codes and their windows) are constants until the settings
+  page (step 10.5).
+- Wrong sign-in codes count only for numbers that already have an account; codes for a new number (sign-up) have no
+  person to flag.
+- Staff are not told when a rule raises a flag (no staff notification list, KI-048); they see it in the flag list
+  and the dashboard count.
+
 ### KI-048 | 2026-12-24 | Low — Case handling gaps after step 10.3 (D-117)
 - Staff get no notifications: an agent is not told about a case assigned to them, admins are not told about an
   escalation. They see these in their queues (tabs "mine", "escalated"). Needs a staff notification list.
@@ -410,8 +418,8 @@ version labels before launch. Submit notifications to applicants and the review 
 ### KI-016 | 2026-12-07 | Low — Reason lists are English only, and some lists are empty (D-056)
 - The 35 starting reasons have no Nepali label yet; apps show the English label meanwhile. Nepali labels are needed
   from the owner (or added by an admin once the admin pages exist).
-- The design system gives no reasons yet for: quote-reject, admin-cancel, restriction, review-hide, refund,
-  message-report, company-member-unavailable, support-escalation. Each must be filled before the step that uses it
+- The design system gives no reasons yet for: quote-reject, refund, company-member-unavailable (admin-cancel,
+  restriction, message-report, support-escalation and review-hide were filled in steps 8–10.4). Each must be filled before the step that uses it
   (quote-reject: step 4.5).
 
 ### KI-017 | 2026-12-09 | Low — Booking pieces waiting for later steps or modules (D-057)

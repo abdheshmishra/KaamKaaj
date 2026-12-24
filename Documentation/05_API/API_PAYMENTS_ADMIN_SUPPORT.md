@@ -1550,6 +1550,12 @@ actions from a flag use §7 endpoints. Review text is never edited; hidden revie
 - Side effects: reply visible. · Tables: trs.ReviewReplies, ops.AuditLogs.
 - Tests: OK — visible again; Fail — already visible → 409; 403.
 
+**As built (step 10.4, D-118):** the flag list also returns `openCount`; flag detail returns `targets` (all of the
+flag's person / provider / booking), `evidence`, `notes`, `history`. A note on a closed flag is 409 `FLAG_CLOSED`.
+Hiding a review or reply needs a `review-hide` code (6 reasons, migration 024); a review with no reply answers 404
+`REPLY_NOT_FOUND` to reply actions. The review ETag comes from the hidden state (reviews have no row version).
+Automatic rules: many-cancellations, cash-mismatch, otp-failures (limits in D-118).
+
 ---
 
 ## 11. Admin — payments, reconciliation and ledger

@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-24 (Phase 9 DONE with the test payment company, exit D-113; step 9.9 deferred (OD-03b); Phase 10 IN PROGRESS, plan D-114: steps 10.1 (D-115), 10.2 (D-116) and 10.3 (D-117) DONE, step 10.4 next)
+Last updated: 2026-12-24 (Phase 9 DONE with the test payment company, exit D-113; step 9.9 deferred (OD-03b); Phase 10 IN PROGRESS, plan D-114: steps 10.1 (D-115), 10.2 (D-116), 10.3 (D-117) and 10.4 (D-118) DONE, step 10.5 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -228,6 +228,10 @@ Full truth: `PROJECT_CONTEXT.md`.
     resolve (refund, price reduction, rework, back to Completed, payout holds released); support agent cases
     (own cases, limited view, notes, request information, recommend, escalate); the 48-hour completion follow-up case
     and case notifications. 482 server tests (session 80).
+  - Step 10.4 DONE (D-118): migration 024 (review-hide reasons); fraud flags (list, detail with evidence, manual
+    flags, notes, close) and automatic rules every 15 minutes (many cancellations, cash mismatches, wrong sign-in
+    codes — flags only); review moderation (list, search, detail, hide / show reviews and replies, rating
+    recalculated). 487 server tests (session 81).
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -263,19 +267,20 @@ Full truth: `PROJECT_CONTEXT.md`.
 - Fixed-price bookings work end to end (request → accept → assign → travel → arrival code → work → completion).
   Quoted, inspection and "starting from" jobs work from request to completion, including extra work. Cancellation
   works (fees recorded, not collected). Problem reports open dispute cases, which admins and support agents now handle and resolve (D-117; gaps KI-048). Payments (cash and online) work end to end with the test payment company only (real eSewa / Khalti waits for OD-03b). Location rows are empty (KI-009).
-- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023, KI-047, KI-048; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031, KI-032, KI-033; mobile: KI-034.
+- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023, KI-047, KI-048, KI-049; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031, KI-032, KI-033; mobile: KI-034.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window). This PC builds with SDK 9.0.124 (KI-021 resolved). KI-023: no test sends
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Phase 10 — Admin, trust and support (plan D-114). Steps 10.1 (D-115), 10.2 (D-116) and 10.3 (D-117) DONE.
-   Next step 10.4: fraud flags (manual flags with notes and close; basic automatic rules — many cancellations,
-   repeated cash mismatches, many failed sign-in codes — that only raise a flag, FR-TRS-004) using `trs.FraudFlags`
-   (already in migration 022), and review moderation (list, search, detail, hide / unhide reviews and provider
-   replies, §10). Case code to reuse: `Trust/CaseCore.cs` (case lookup, SLA, outcome rules), audit pattern in
-   `AdminCaseService`. Every new admin endpoint goes into `AdminAccessSweepTests.AuditedActions` (the test lists
+1. Phase 10 — Admin, trust and support (plan D-114). Steps 10.1–10.4 (D-115…D-118) DONE. Next step 10.5:
+   settings with history (`ops.SystemSettings`, already in migration 022) wired into the places that use them —
+   timers, sign-in limits, response windows, the 48-hour completion follow-up (now a constant in
+   `BookingWorkService` / `CaseFollowUps`) and the fraud rule limits (constants in `Trust/FraudRules.cs`); areas
+   enable / disable (FR-TRS-007); reason codes with Nepali labels (KI-016); dashboard (needs-action queues — open
+   cases, open flags (`openCount`), KPIs, active bookings by status); reports with CSV export; first-party product
+   events (`ops.ProductEvents`). Every new admin endpoint goes into `AdminAccessSweepTests.AuditedActions` (the test lists
    missing ones); response type names must not repeat existing ones (Swagger test). Staff
    emails (links) land in `%TEMP%\WorkerMarketplace\dev-email.txt` in Development. Step 9.9 is done later, when the owner has eSewa / Khalti sandbox keys (OD-03b): add the
    adapter, repeat `e2e/payments.spec.ts` and `maestro/payments.sh` against the sandbox. Payment checks: `bash
@@ -309,4 +314,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 10 step 10.4 (D-114)."
+then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 10 step 10.5 (D-114)."

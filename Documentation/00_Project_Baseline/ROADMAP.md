@@ -251,7 +251,7 @@ Exit: duplicate callbacks don't duplicate ledger · success based on provider ve
 ## Phase 10 — Admin, trust and support  (2–3 weeks) — IN PROGRESS
 Status: IN PROGRESS (started 2026-12-23; step plan D-114). Admin website: new app `Frontend/admin`.
 - [x] 10.1 Staff, permissions and audit (D-115). - [x] 10.2 Users, providers and bookings (D-116). - [x] 10.3 Cases, disputes and support (D-117).
-- [ ] 10.4 Trust and safety. - [ ] 10.5 Settings, dashboard and reports. - [ ] 10.6 Admin website: shell and first screens.
+- [x] 10.4 Trust and safety (D-118). - [ ] 10.5 Settings, dashboard and reports. - [ ] 10.6 Admin website: shell and first screens.
 - [ ] 10.7 Admin website: people, bookings, cases and trust. - [ ] 10.8 Admin website: money, reports and settings. - [ ] 10.9 Exit check.
 
 Original checklist:

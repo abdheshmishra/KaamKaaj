@@ -4,6 +4,31 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-24 (81)
+Phase / milestone: Phase 10 — step 10.4 trust and safety (server)
+Status: DONE (D-118)
+
+### Completed
+- Migration 024 `ReviewHideReasons` (6 reasons), script `Database/Scripts/024_ReviewHideReasons.sql`, applied to
+  `WorkerMarketplace_Dev` with `sqlcmd -I`.
+- `/admin/fraud-flags`: list, detail, create, notes, close (FraudFlagService, AdminFraudFlagsController).
+- Automatic rules (FraudRules) run every 15 minutes by FraudRuleWorker: many cancellations, cash mismatches, wrong
+  sign-in codes — flags only.
+- `/admin/reviews`: list, search, detail, hide, unhide, reply hide, reply unhide (ReviewModerationService,
+  AdminReviewsController); rating recalculated on hide / show.
+- Tests: `TrustSafetyTests` (5); 7 new actions added to `AdminAccessSweepTests`.
+
+### Evidence
+- `dotnet build -v q` → 0 warnings, 0 errors.
+- `sqlcmd -S localhost\SQLEXPRESS -E -d WorkerMarketplace_Dev -I -b -i Database/Scripts/024_ReviewHideReasons.sql`
+  → exit 0; 6 `review-hide` reasons.
+- With `WM_TEST_DB`: `TrustSafetyTests|AdminAccessSweepTests` → first run 6/8 (two test mistakes: a cancelled
+  booking needs a reason code; a response body read twice), then one real bug — after a rule flag was closed, events
+  at the very moment of closing were counted again — fixed in FraudRules; then **8 passed**; full
+  `dotnet test --no-build` → **487 passed**.
+
+---
+
 ## Session 2026-12-24 (80)
 Phase / milestone: Phase 10 — step 10.3 cases, disputes and support (server)
 Status: DONE (D-117)
