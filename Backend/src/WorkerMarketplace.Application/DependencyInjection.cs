@@ -50,6 +50,23 @@ public static class DependencyInjection
         services.AddOptions<StaffOptions>().Bind(configuration.GetSection(StaffOptions.Section))
             .ValidateDataAnnotations().ValidateOnStart();
 
+        services.AddOptions<Operations.Settings.RuleOptions>()
+            .Bind(configuration.GetSection(Operations.Settings.RuleOptions.Section));
+
+        // Admin settings (step 10.5, D-119): saved values override the configured ones for every options class
+        // that has settings; readers of IOptions<T>.Value get the current value.
+        services.AddSingleton<Operations.Settings.SettingsCache>();
+        services.AddScoped<Operations.Settings.SettingsService>();
+        services.AddScoped<Operations.AreasAndReasonsService>();
+        services.AddScoped<Operations.DashboardService>();
+        services.AddScoped<Operations.ReportService>();
+        services.AddScoped<Operations.ProductEventRecorder>();
+        foreach (var optionsType in Operations.Settings.SettingsCatalog.All.Select(s => s.OptionsType).Distinct())
+        {
+            services.AddSingleton(typeof(Microsoft.Extensions.Options.IOptions<>).MakeGenericType(optionsType),
+                typeof(Operations.Settings.SettingsBackedOptions<>).MakeGenericType(optionsType));
+        }
+
         services.AddValidatorsFromAssemblyContaining<SendOtpRequestValidator>(ServiceLifetime.Singleton);
 
         services.AddSingleton<Secrets>();

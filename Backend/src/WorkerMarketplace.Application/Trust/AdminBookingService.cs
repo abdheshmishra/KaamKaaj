@@ -30,13 +30,14 @@ public sealed class AdminBookingService(
     IBookingCalendar calendar,
     AuditTrail audit,
     BookingCancellationService cancellations,
-    BookingWorkService work)
+    BookingWorkService work,
+    Microsoft.Extensions.Options.IOptions<Operations.Settings.RuleOptions> rules)
 {
     /// <summary>
     /// How long submitted work waits for the customer before an admin may complete it (setting
-    /// <c>completion.followup-hours</c>; the settings page comes in step 10.5).
+    /// <c>completion.followup-hours</c>, D-119).
     /// </summary>
-    public const int FollowUpHours = 48;
+    private int FollowUpHours => rules.Value.CompletionFollowUpHours;
 
     public const string ManualCompleteNotAllowed = "MANUAL_COMPLETE_NOT_ALLOWED";
     public const string FollowUpCaseRequired = "FOLLOW_UP_CASE_REQUIRED";
@@ -451,11 +452,11 @@ public sealed class AdminBookingService(
 
     // ---------- helpers ----------
 
-    private static bool CanCompleteManually(Booking booking, DateTime now) =>
+    private bool CanCompleteManually(Booking booking, DateTime now) =>
         booking.Status == BookingStatus.WorkSubmitted && !booking.HasOpenDispute
         && booking.WorkSubmittedAt is { } submitted && submitted.AddHours(FollowUpHours) <= now;
 
-    private static List<string> AllowedActions(Booking booking, StaffView view, DateTime now)
+    private List<string> AllowedActions(Booking booking, StaffView view, DateTime now)
     {
         var actions = new List<string>();
         if (view.CancelBookings && BookingStatuses.Cancellable.Contains(booking.Status))

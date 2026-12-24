@@ -19,7 +19,8 @@ namespace WorkerMarketplace.Application.Trust;
 /// flags, notes and closing. A flag never changes an account, is never shown to the person and never affects ranking
 /// (FR-TRS-004); account actions are separate (§7). Notes are kept in the audit log (no notes table, §20).
 /// </summary>
-public sealed class FraudFlagService(IAppDbContext db, ICurrentUser currentUser, IClock clock, AuditTrail audit)
+public sealed class FraudFlagService(IAppDbContext db, ICurrentUser currentUser, IClock clock, AuditTrail audit,
+    Microsoft.Extensions.Options.IOptions<Operations.Settings.RuleOptions> rules)
 {
     public const string EntityName = nameof(FraudFlag);
 
@@ -139,13 +140,13 @@ public sealed class FraudFlagService(IAppDbContext db, ICurrentUser currentUser,
             var bookings = db.Set<Booking>().AsNoTracking().Where(b => b.CancelledAt != null && b.CancelledAt <= end);
             if (flag.SubjectUserId is { } userId)
             {
-                var start = flag.CreatedAt - FraudRules.CustomerCancelWindow;
+                var start = flag.CreatedAt.AddDays(-rules.Value.FraudCustomerCancelDays);
                 bookings = bookings.Where(b => b.CustomerUserId == userId && b.CancelledByRole == ActorRoles.Customer
                                                && b.CancelledAt >= start);
             }
             else if (flag.ProviderId is { } providerId)
             {
-                var start = flag.CreatedAt - FraudRules.ProviderCancelWindow;
+                var start = flag.CreatedAt.AddDays(-rules.Value.FraudProviderCancelDays);
                 bookings = bookings.Where(b => b.ProviderId == providerId && FraudRules.ProviderRoles.Contains(b.CancelledByRole!)
                                                && b.CancelledAt >= start);
             }
@@ -160,7 +161,7 @@ public sealed class FraudFlagService(IAppDbContext db, ICurrentUser currentUser,
         }
         else if (flag.FlagType == FraudRules.CashMismatch && flag.ProviderId is { } providerId)
         {
-            var start = flag.CreatedAt - FraudRules.CashMismatchWindow;
+            var start = flag.CreatedAt.AddDays(-rules.Value.FraudCashMismatchDays);
             var rows = await (from e in db.Set<ReconciliationException>().AsNoTracking()
                               join p in db.Set<Payment>().AsNoTracking() on e.PaymentId equals p.Id
                               join b in db.Set<Booking>().AsNoTracking() on p.BookingId equals b.Id
@@ -175,7 +176,7 @@ public sealed class FraudFlagService(IAppDbContext db, ICurrentUser currentUser,
         }
         else if (flag.FlagType == FraudRules.OtpFailures && flag.SubjectUserId is { } userId)
         {
-            var start = flag.CreatedAt - FraudRules.OtpWindow;
+            var start = flag.CreatedAt.AddHours(-rules.Value.FraudOtpFailureHours);
             var rows = await db.Set<OtpRequest>().AsNoTracking()
                 .Where(o => o.UserId == userId && o.AttemptCount > 0 && o.CreatedAt >= start && o.CreatedAt <= end)
                 .OrderBy(o => o.CreatedAt).Select(o => new { o.CreatedAt, o.AttemptCount, o.Purpose })

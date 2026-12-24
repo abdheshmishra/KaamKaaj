@@ -13,23 +13,23 @@ namespace WorkerMarketplace.Application.Trust;
 /// <summary>
 /// The basic automatic rules (FR-TRS-004, step 10.4, D-118). They only raise a flag for staff to look at — nobody is
 /// restricted, told or ranked lower. A rule raises at most one open flag of its kind per person or provider, and after
-/// a flag of that kind is closed it counts only events that happened since. Limits are constants until the settings
-/// page (step 10.5).
+/// a flag of that kind is closed it counts only events that happened since. Limits are admin settings (D-119).
 /// </summary>
-public sealed class FraudRules(IAppDbContext db, IClock clock, AuditTrail audit)
+public sealed class FraudRules(IAppDbContext db, IClock clock, AuditTrail audit,
+    Microsoft.Extensions.Options.IOptions<Operations.Settings.RuleOptions> rules)
 {
     public const string ManyCancellations = "many-cancellations";
     public const string CashMismatch = "cash-mismatch";
     public const string OtpFailures = "otp-failures";
 
-    public const int CustomerCancelLimit = 3;
-    public static readonly TimeSpan CustomerCancelWindow = TimeSpan.FromDays(7);
-    public const int ProviderCancelLimit = 3;
-    public static readonly TimeSpan ProviderCancelWindow = TimeSpan.FromDays(30);
-    public const int CashMismatchLimit = 2;
-    public static readonly TimeSpan CashMismatchWindow = TimeSpan.FromDays(30);
-    public const int OtpFailureLimit = 10;
-    public static readonly TimeSpan OtpWindow = TimeSpan.FromHours(24);
+    private int CustomerCancelLimit => rules.Value.FraudCustomerCancelLimit;
+    private TimeSpan CustomerCancelWindow => TimeSpan.FromDays(rules.Value.FraudCustomerCancelDays);
+    private int ProviderCancelLimit => rules.Value.FraudProviderCancelLimit;
+    private TimeSpan ProviderCancelWindow => TimeSpan.FromDays(rules.Value.FraudProviderCancelDays);
+    private int CashMismatchLimit => rules.Value.FraudCashMismatchLimit;
+    private TimeSpan CashMismatchWindow => TimeSpan.FromDays(rules.Value.FraudCashMismatchDays);
+    private int OtpFailureLimit => rules.Value.FraudOtpFailureLimit;
+    private TimeSpan OtpWindow => TimeSpan.FromHours(rules.Value.FraudOtpFailureHours);
 
     internal static readonly string[] ProviderRoles = [ActorRoles.Provider, ActorRoles.CompanyAdmin, ActorRoles.Member];
 
@@ -48,10 +48,11 @@ public sealed class FraudRules(IAppDbContext db, IClock clock, AuditTrail audit)
     private async Task<int> CustomerCancellationsAsync(DateTime now, CancellationToken ct)
     {
         var since = now - CustomerCancelWindow;
+        var limit = CustomerCancelLimit;
         var candidates = await db.Set<Booking>().AsNoTracking()
             .Where(b => b.CancelledByRole == ActorRoles.Customer && b.CancelledAt >= since)
             .GroupBy(b => b.CustomerUserId)
-            .Where(g => g.Count() >= CustomerCancelLimit)
+            .Where(g => g.Count() >= limit)
             .Select(g => g.Key).ToListAsync(ct).ConfigureAwait(false);
         var raised = 0;
         foreach (var userId in candidates)
@@ -78,10 +79,11 @@ public sealed class FraudRules(IAppDbContext db, IClock clock, AuditTrail audit)
     private async Task<int> ProviderCancellationsAsync(DateTime now, CancellationToken ct)
     {
         var since = now - ProviderCancelWindow;
+        var limit = ProviderCancelLimit;
         var candidates = await db.Set<Booking>().AsNoTracking()
             .Where(b => ProviderRoles.Contains(b.CancelledByRole!) && b.CancelledAt >= since)
             .GroupBy(b => b.ProviderId)
-            .Where(g => g.Count() >= ProviderCancelLimit)
+            .Where(g => g.Count() >= limit)
             .Select(g => g.Key).ToListAsync(ct).ConfigureAwait(false);
         var raised = 0;
         foreach (var providerId in candidates)
@@ -115,7 +117,8 @@ public sealed class FraudRules(IAppDbContext db, IClock clock, AuditTrail audit)
     private async Task<int> CashMismatchesAsync(DateTime now, CancellationToken ct)
     {
         var since = now - CashMismatchWindow;
-        var candidates = await MismatchProviders(since).GroupBy(id => id).Where(g => g.Count() >= CashMismatchLimit)
+        var limit = CashMismatchLimit;
+        var candidates = await MismatchProviders(since).GroupBy(id => id).Where(g => g.Count() >= limit)
             .Select(g => g.Key).ToListAsync(ct).ConfigureAwait(false);
         var raised = 0;
         foreach (var providerId in candidates)
@@ -141,10 +144,11 @@ public sealed class FraudRules(IAppDbContext db, IClock clock, AuditTrail audit)
     private async Task<int> OtpFailuresAsync(DateTime now, CancellationToken ct)
     {
         var since = now - OtpWindow;
+        var limit = OtpFailureLimit;
         var candidates = await db.Set<OtpRequest>().AsNoTracking()
             .Where(o => o.UserId != null && o.CreatedAt >= since && o.AttemptCount > 0)
             .GroupBy(o => o.UserId!.Value)
-            .Where(g => g.Sum(o => (int)o.AttemptCount) >= OtpFailureLimit)
+            .Where(g => g.Sum(o => (int)o.AttemptCount) >= limit)
             .Select(g => g.Key).ToListAsync(ct).ConfigureAwait(false);
         var raised = 0;
         foreach (var userId in candidates)

@@ -13,9 +13,8 @@ public sealed class QuoteInputValidator : AbstractValidator<QuoteInput>
     public QuoteInputValidator(IOptions<QuoteOptions> options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        var maxLines = options.Value.MaxLines;
         RuleFor(x => x.Items).NotEmpty().WithErrorCode("REQUIRED")
-            .Must(items => items is null || items.Count <= maxLines).WithErrorCode("TOO_MANY_ITEMS");
+            .Must(items => items is null || items.Count <= options.Value.MaxLines).WithErrorCode("TOO_MANY_ITEMS");
         RuleForEach(x => x.Items).NotNull().WithErrorCode("REQUIRED").SetValidator(new QuoteLineInputValidator());
         RuleFor(x => x.Discount).GreaterThanOrEqualTo(0).WithErrorCode("INVALID_VALUE");
         RuleFor(x => x.EstimatedDuration).MaximumLength(50).WithErrorCode("MAX_LENGTH");

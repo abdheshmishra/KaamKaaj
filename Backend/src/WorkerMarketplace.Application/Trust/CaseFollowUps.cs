@@ -12,14 +12,15 @@ namespace WorkerMarketplace.Application.Trust;
 /// "needs manual completion"; an admin then completes the booking by hand with that case. One case per booking. Run
 /// by the booking timers in the API (and by hand in tests).
 /// </summary>
-public sealed class CaseFollowUps(IAppDbContext db, IClock clock, ICaseNumbers caseNumbers, IBookingCalendar calendar)
+public sealed class CaseFollowUps(IAppDbContext db, IClock clock, ICaseNumbers caseNumbers, IBookingCalendar calendar,
+    Microsoft.Extensions.Options.IOptions<Operations.Settings.RuleOptions> rules)
 {
     private const int BatchSize = 50;
 
     /// <summary>Opens the follow-up cases now due. Returns how many were opened.</summary>
     public async Task<int> OpenDueAsync(CancellationToken ct)
     {
-        var cutoff = clock.UtcNow.UtcDateTime.AddHours(-AdminBookingService.FollowUpHours);
+        var cutoff = clock.UtcNow.UtcDateTime.AddHours(-rules.Value.CompletionFollowUpHours);
         var due = await db.Set<Booking>().AsNoTracking()
             .Where(b => b.Status == BookingStatus.WorkSubmitted && !b.HasOpenDispute && b.WorkSubmittedAt <= cutoff
                         && !db.Set<SupportCase>().Any(c => c.BookingId == b.Id && c.Type == CaseType.CompletionFollowUp))
@@ -63,7 +64,7 @@ public sealed class CaseFollowUps(IAppDbContext db, IClock clock, ICaseNumbers c
                 {
                     CaseId = followUp.Id,
                     Visibility = CaseMessageVisibility.Internal,
-                    Body = $"Work on {booking.BookingNumber} was handed in {AdminBookingService.FollowUpHours} hours ago and the "
+                    Body = $"Work on {booking.BookingNumber} was handed in {rules.Value.CompletionFollowUpHours} hours ago and the "
                            + "customer has not confirmed or reported a problem. Please check with the customer.",
                 });
                 await db.SaveChangesOrFailIfChangedAsync(token).ConfigureAwait(false);
