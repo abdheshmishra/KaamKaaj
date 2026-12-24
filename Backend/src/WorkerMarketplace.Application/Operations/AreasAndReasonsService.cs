@@ -33,6 +33,11 @@ public sealed record AdminReasonItem(string ListCode, string Code, string LabelE
 
 public sealed record AdminReasonList(IReadOnlyList<AdminReasonItem> Items);
 
+/// <summary>One active reason as the staff dialogs show it.</summary>
+public sealed record StaffReasonOption(string Code, string LabelEn, bool RequiresText, bool? IsCustomerCaused);
+
+public sealed record StaffReasonList(string ListCode, IReadOnlyList<StaffReasonOption> Items);
+
 public sealed record AdminReasonCreateRequest(string? ListCode, string? Code, string? LabelEn, string? LabelNe,
     bool? RequiresText, bool? IsCustomerCaused, int? SortOrder);
 
@@ -217,6 +222,17 @@ public sealed class AreasAndReasonsService(IAppDbContext db, ICurrentUser curren
         var rows = await reasons.OrderBy(r => r.ListCode).ThenBy(r => r.SortOrder).ThenBy(r => r.Id).ToListAsync(ct)
             .ConfigureAwait(false);
         return new AdminReasonList(rows.Select(View).ToList());
+    }
+
+    /// <summary>The active reasons of one list, in order, for the dialogs of any staff member.</summary>
+    public async Task<StaffReasonList> StaffReasonsAsync(string listCode, CancellationToken ct)
+    {
+        var rows = await db.Set<ReasonCode>().AsNoTracking()
+            .Where(r => r.ListCode == listCode && r.IsActive)
+            .OrderBy(r => r.SortOrder).ThenBy(r => r.Id)
+            .Select(r => new StaffReasonOption(r.Code, r.LabelEn, r.RequiresText, r.IsCustomerCaused))
+            .ToListAsync(ct).ConfigureAwait(false);
+        return new StaffReasonList(listCode, rows);
     }
 
     public async Task<AdminReasonItem> CreateReasonAsync(AdminReasonCreateRequest input, CancellationToken ct)

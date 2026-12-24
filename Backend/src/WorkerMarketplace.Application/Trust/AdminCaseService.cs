@@ -527,6 +527,26 @@ public sealed class AdminCaseService(
         return now;
     }
 
+    /// <summary>Active support agents for the assign picker, by name, with their open case counts.</summary>
+    public async Task<CaseAgentOptions> AgentsAsync(CancellationToken ct)
+    {
+        var staff = await db.Set<User>().AsNoTracking()
+            .Where(u => u.IsStaff && u.Status == UserStatus.Active)
+            .Select(u => new { u.Id, u.PublicId, u.FullName })
+            .ToListAsync(ct).ConfigureAwait(false);
+        var agentIds = await core.SupportAgentsAsync(staff.Select(s => s.Id).ToList(), ct).ConfigureAwait(false);
+        var open = await db.Set<SupportCase>().AsNoTracking()
+            .Where(c => c.AssignedToUserId != null && agentIds.Contains(c.AssignedToUserId.Value)
+                        && CaseCore.OpenStatuses.Contains(c.Status))
+            .GroupBy(c => c.AssignedToUserId!.Value)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.Key, g => g.Count, ct).ConfigureAwait(false);
+        return new CaseAgentOptions(staff.Where(s => agentIds.Contains(s.Id))
+            .OrderBy(s => s.FullName, StringComparer.CurrentCulture)
+            .Select(s => new CaseAgentOption(s.PublicId, s.FullName ?? "", open.GetValueOrDefault(s.Id)))
+            .ToList());
+    }
+
     private async Task<User> AgentForAsync(Guid agentId, CancellationToken ct)
     {
         var agent = await db.Set<User>().AsNoTracking()

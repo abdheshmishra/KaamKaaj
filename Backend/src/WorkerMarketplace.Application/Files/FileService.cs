@@ -120,9 +120,11 @@ public sealed class FileService(
                 "This file is still being checked. Try again shortly.");
         }
 
-        if (file.Purpose == FilePurpose.KycDocument)
+        if (file.Purpose == FilePurpose.KycDocument
+            || (EvidencePurposes.Contains(file.Purpose) && viewer.UserId != file.UploadedByUserId))
         {
-            // Every identity-document link is audited (owner and staff alike); no content is recorded.
+            // Every identity-document link is audited (owner and staff alike), and so is staff opening someone's
+            // evidence; no content is recorded.
             audit.Add("file.view-link", "File", file.PublicId.ToString(), viewer.UserId, viewer.Role ?? "User",
                 after: new { purpose = file.Purpose.ToString() });
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
@@ -219,13 +221,20 @@ public sealed class FileService(
         return new DateTime(expires.Year, expires.Month, expires.Day, expires.Hour, 0, 0, DateTimeKind.Utc).AddHours(1);
     }
 
+    private const string DisputesView = "disputes.view";
+
+    private static readonly FilePurpose[] EvidencePurposes =
+        [FilePurpose.BookingPhoto, FilePurpose.WorkEvidence, FilePurpose.ChatPhoto, FilePurpose.CaseEvidence];
+
     private static bool MayView(StoredFile file, FileViewer viewer) => file.Purpose switch
     {
         FilePurpose.ProfilePhoto or FilePurpose.CategoryIcon => true,
         // Owner, or verification staff. Company-admin access to company documents comes with the company module.
         FilePurpose.KycDocument =>
             viewer.UserId == file.UploadedByUserId || viewer.StaffPermissions.Contains("kyc.review"),
-        // Booking/chat/case parties and assigned support are added with those modules; until then only the uploader.
+        // Job and case evidence: the uploader, or staff who handle disputes (case evidence on AD-10, D-121).
+        _ when EvidencePurposes.Contains(file.Purpose) =>
+            viewer.UserId == file.UploadedByUserId || viewer.StaffPermissions.Contains(DisputesView),
         _ => viewer.UserId == file.UploadedByUserId,
     };
 

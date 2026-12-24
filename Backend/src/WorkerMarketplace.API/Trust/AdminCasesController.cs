@@ -171,6 +171,12 @@ public sealed class AdminCasesController(AdminCaseService cases, DisputeResoluti
         return Ok(await cases.AssignAsync(id, request, ct).ConfigureAwait(false));
     }
 
+    /// <summary>Active support agents for the assign picker (AD-09), without needing staff management.</summary>
+    [HttpGet("agents")]
+    [Authorize(Policy = AssignCases)]
+    public async Task<ActionResult<CaseAgentOptions>> Agents(CancellationToken ct) =>
+        Ok(await cases.AgentsAsync(ct).ConfigureAwait(false));
+
     [HttpPost("assign")]
     [Authorize(Policy = AssignCases)]
     [RequireIdempotencyKey]

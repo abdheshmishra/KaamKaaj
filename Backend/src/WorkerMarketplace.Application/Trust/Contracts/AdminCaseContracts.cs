@@ -31,6 +31,11 @@ public sealed record CaseRaisedBy(string Role, string? FirstName);
 
 public sealed record CaseAgent(Guid UserPublicId, string Name);
 
+/// <summary>An active support agent that cases can be assigned to, with how many open cases they hold.</summary>
+public sealed record CaseAgentOption(Guid UserPublicId, string Name, int OpenCases);
+
+public sealed record CaseAgentOptions(IReadOnlyList<CaseAgentOption> Items);
+
 public sealed record AdminCaseItem(
     Guid CasePublicId,
     string CaseNumber,

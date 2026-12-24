@@ -177,3 +177,26 @@ public sealed class AdminDashboardController(DashboardService dashboard, ReportS
         return Ok(await reports.RunAsync(report, filter, ct).ConfigureAwait(false));
     }
 }
+
+/// <summary>
+/// Reason lists for the staff dialogs (restrict, cancel, hide a review, escalate…). Any signed-in staff member can
+/// read the active reasons; changing lists stays with <c>settings.manage</c> (D-121).
+/// </summary>
+[ApiController]
+[ApiVersion(1)]
+[Route(ApiRoutes.Prefix + "/staff")]
+[Produces("application/json")]
+public sealed class StaffReasonListsController(AreasAndReasonsService areas) : ControllerBase
+{
+    [HttpGet("reason-lists/{listCode}")]
+    [Authorize(Policy = AccessPolicies.AnyStaff)]
+    public async Task<ActionResult<StaffReasonList>> Reasons(string listCode, CancellationToken ct)
+    {
+        if (!ReasonLists.All.Contains(listCode))
+        {
+            throw QueryErrors.QueryInvalid("listCode", "INVALID_VALUE");
+        }
+
+        return Ok(await areas.StaffReasonsAsync(listCode, ct).ConfigureAwait(false));
+    }
+}

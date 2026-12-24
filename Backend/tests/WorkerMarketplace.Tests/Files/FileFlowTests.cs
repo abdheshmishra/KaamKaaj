@@ -66,6 +66,29 @@ public sealed class FileFlowTests : IDisposable
     }
 
     [DatabaseFact]
+    public async Task Dispute_staff_may_open_job_evidence_and_it_is_logged_but_other_staff_and_users_may_not()
+    {
+        var customer = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
+        var stranger = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);
+        var disputes = await TestAccounts.StaffAsync(_factory, "disputes.view");
+        var catalog = await TestAccounts.StaffAsync(_factory, "catalog.manage");
+        var fileId = await UploadIdAsync(customer, TestImages.JpegWithGps(), "BookingPhoto", "IMG_0001.jpg");
+
+        var forDisputes = await _client.SendAsync(disputes, HttpMethod.Get, ViewLinkUrl(fileId));
+        var forCatalog = await _client.SendAsync(catalog, HttpMethod.Get, ViewLinkUrl(fileId));
+        var forStranger = await _client.SendAsync(stranger, HttpMethod.Get, ViewLinkUrl(fileId));
+        var forOwner = await _client.SendAsync(customer, HttpMethod.Get, ViewLinkUrl(fileId));
+
+        Assert.Equal(HttpStatusCode.OK, forDisputes.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, forCatalog.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, forStranger.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, forOwner.StatusCode);
+        var views = await _factory.WithDbValueAsync(db => db.Set<AuditLog>().AsNoTracking()
+            .Where(a => a.Action == "file.view-link" && a.EntityId == fileId.ToString()).Select(a => a.ActorUserId).ToListAsync());
+        Assert.Equal([disputes.UserId], views.Cast<long>());
+    }
+
+    [DatabaseFact]
     public async Task Stored_photo_has_no_location_data_and_the_link_token_is_not_logged()
     {
         var customer = await TestAccounts.CreateAsync(_factory, [RoleId.Customer]);

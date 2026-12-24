@@ -19,6 +19,9 @@ public static class AccessPolicies
     /// <summary>Reviews received: approved individual workers and company admins, or active company members.</summary>
     public const string ProviderReviews = "ProviderReviews";
 
+    /// <summary>Any signed-in staff member (admin or support agent), whatever their permissions.</summary>
+    public const string AnyStaff = "AnyStaff";
+
     /// <summary>Support agents: staff with <c>cases.assigned</c>.</summary>
     public const string Support = StaffPrefix + "cases.assigned";
 
