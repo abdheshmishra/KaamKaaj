@@ -2314,3 +2314,40 @@ Decision:
 - Tests: 24 screen tests (sign-in, shell and permissions, dashboard, KYC queue / decision with headers and conflict,
   catalog, pricing / commission). Checked in the browser against the real API with a local dev admin.
 - Gaps carried: KI-051.
+
+## D-121 — Admin website: people, bookings, cases and trust (step 10.7 done)
+Date: 2026-12-24. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision:
+- **Screens** (all on `Frontend/admin`, loaded on first use, each behind its permission in the sidebar and route):
+  users list and detail (AD-07: role tabs, account / verification / joined / flagged filters, provider links, cases,
+  flags, restriction history; show full phone number, restrict, suspend, reactivate, add fraud flag); providers and
+  companies list and detail (AD-07: owner, company details, team, services, badges, money figures, payout account;
+  suspend / reactivate provider); bookings list and detail (AD-08: status tabs, type / payment / provider type /
+  dates / open case / unpaid fee filters, timeline, quotes, payments, cancellation; admin cancel, manual complete
+  against a completion follow-up case); case queue and detail (AD-09…AD-11: tabs, late-or-at-risk filter, bulk
+  assign, conversation with internal notes, booking evidence, logged booking chat, request information, start
+  review, reject, close, assign, resolve); fraud flags list and detail (AD-12: close as actioned or dismissed,
+  notes); reviews (AD-18: hide / show a review or the provider's reply, moderation history); support agent "My
+  cases" and case page (SP-01, SP-02: limited booking view, note, ask for information, recommend an outcome,
+  escalate). Dashboard cards now open the case, booking and flag lists with the card's filter.
+- **Resolve only after "Check the effect":** the resolve dialog offers only the outcomes the server allows for the
+  booking's money state (no money outcome when nothing was paid or is due; no-action alone; at most one money
+  outcome; who is at fault for money outcomes; rework note and date), starts from the latest agent recommendation,
+  and its "Resolve case" button stays off until the server's preview of the same choice has been shown.
+- **Words checked against the server:** dialogs only promise what the server does (for example asking for
+  information counts as the first reply and does not pause the timer; nobody is told when a review is hidden or a
+  case is assigned; manual complete does not close the follow-up case).
+- **Server additions for the screens** (small, no database change):
+  - `GET /api/v1/staff/reason-lists/{listCode}` (new policy `AnyStaff`: any active admin or support agent) gives
+    a dialog its active reasons; the existing `/admin/reason-codes` needs `settings.manage`, which most staff don't
+    have. Unknown list → 422. The KYC decision page now uses the `kyc-decision` list too (its fixed picker had codes
+    that were not on the server's list).
+  - `GET /api/v1/admin/cases/agents` (`cases.assign`) lists active staff who hold `cases.assigned` with their open
+    case counts, for the assign dialog.
+  - Booking photos, work evidence, chat photos and case evidence files: staff with `disputes.view` may open them
+    (before, only the uploader could), and each such view by someone other than the uploader is written to the audit
+    log (`file.view-link`). Other staff and other users still get 404.
+- Tests: 39 admin screen tests (15 new); new server tests for the reason lists, agent picker and evidence access.
+  Checked in the browser against the real API (session 84).
+- Gaps carried: KI-052 (and KI-051 updated).

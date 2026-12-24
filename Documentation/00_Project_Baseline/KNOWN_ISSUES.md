@@ -4,9 +4,20 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-052 | 2026-12-24 | Low — Admin website gaps after step 10.7 (D-121)
+- Support agents can't open booking photos or case evidence files (only staff with `disputes.view` can); they see
+  the file list only. Decide in 10.9 whether agents need this.
+- Photos on the booking page can't be opened there (the booking response gives the internal file number, not the
+  public one); admins open them from the case's "Booking evidence" tab.
+- The refund approval panel (AD-11 refunds) and the payment / payout screens come in 10.8.
+- The KYC decision page uses one server list for both "request changes" and "reject"; "under 18" and "duplicate
+  account" are offered for rejection only (a fixed rule in the page).
+- The older admin shell test uses a permission name that doesn't exist (`cases.view`); it still tests the hiding
+  rule but should use a real one.
+
 ### KI-051 | 2026-12-24 | Low — Admin website gaps after step 10.6 (D-120)
-- Dashboard cards other than "Pending verification" show as text until their lists exist (10.7 cases, flags,
-  bookings; 10.8 payments, payouts).
+- ~~Dashboard cards other than "Pending verification" show as text~~ — cases, bookings and fraud flags link to their
+  lists now (D-121); payment and payout cards wait for 10.8.
 - Category icons and service images can't be uploaded from the admin site yet; the service card preview (AD-05) is
   not shown. The server's catalog has no "booking types this category allows" field, so every type is offered.
 - The services list filters by name in the browser (the list is small); the server's name filter is not used.

@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-24 (Phase 9 DONE with the test payment company, exit D-113; step 9.9 deferred (OD-03b); Phase 10 IN PROGRESS, plan D-114: steps 10.1 (D-115), 10.2 (D-116), 10.3 (D-117), 10.4 (D-118), 10.5 (D-119) and 10.6 (D-120) DONE, step 10.7 next)
+Last updated: 2026-12-24 (Phase 9 DONE with the test payment company, exit D-113; step 9.9 deferred (OD-03b); Phase 10 IN PROGRESS, plan D-114: steps 10.1 (D-115), 10.2 (D-116), 10.3 (D-117), 10.4 (D-118), 10.5 (D-119), 10.6 (D-120) and 10.7 (D-121) DONE, step 10.8 next)
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -240,6 +240,10 @@ Full truth: `PROJECT_CONTEXT.md`.
     sidebar by permission, no-access page, sensitive-action dialog, data tables; dashboard, verification queue and
     decision, categories, services, pricing and commission. 24 screen tests; checked in the browser against the real
     API (session 83). Gaps: KI-051.
+  - Step 10.7 DONE (D-121): admin screens for users, providers and companies, bookings, cases (queue, detail,
+    resolve with a required effect check, bulk assign), fraud flags, reviews, and the support agent's "My cases";
+    dashboard cards link to the lists. Server: staff reason lists, case agent picker, dispute staff may open job
+    evidence (logged). 39 screen tests, 495 server tests; checked in the browser against the real API (session 84). Gaps: KI-052.
   (The Phase 4 step notes below are kept for reference.)
   - Step 4.1 DONE: finishing a new account (name + terms → Active), profile, saved addresses, reason lists
     (migration 011, D-056). 277 tests pass.
@@ -275,20 +279,21 @@ Full truth: `PROJECT_CONTEXT.md`.
 - Fixed-price bookings work end to end (request → accept → assign → travel → arrival code → work → completion).
   Quoted, inspection and "starting from" jobs work from request to completion, including extra work. Cancellation
   works (fees recorded, not collected). Problem reports open dispute cases, which admins and support agents now handle and resolve (D-117; gaps KI-048). Payments (cash and online) work end to end with the test payment company only (real eSewa / Khalti waits for OD-03b). Location rows are empty (KI-009).
-- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023, KI-047, KI-048, KI-049, KI-050, KI-051; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031, KI-032, KI-033; mobile: KI-034.
+- Sign-in gaps waiting for other modules: KI-010. Booking pieces waiting: KI-017, KI-018, KI-019, KI-020, KI-022, KI-023, KI-047, KI-048, KI-049, KI-050, KI-051, KI-052; web: KI-024, KI-025, KI-026, KI-027, KI-028, KI-029, KI-030, KI-031, KI-032, KI-033; mobile: KI-034.
 - Open decisions for later phases: OD-01, OD-03b, OD-04b, OD-09, OD-15 (OD-06b answered — D-060); follow-ups
   F-01…F-11 (`UX_OPEN_ISSUES.md`), G-01…G-11 (`API_OPEN_QUESTIONS.md` Part 3).
 - Risks: KI-001 (.NET 9 support window). This PC builds with SDK 9.0.124 (KI-021 resolved). KI-023: no test sends
   two accepts at the very same moment (planned for Phase 11).
 
 ## Next 3 actions (in order)
-1. Phase 10 — Admin, trust and support (plan D-114). Steps 10.1–10.5 (server) and 10.6 (first admin web step,
-   D-120) DONE. Next step 10.7: admin website — people (AD-07 users / providers / companies), bookings (AD-08), cases
-   and trust (case queue / detail, fraud flags, review moderation) and the support agent screens (SP-01 / SP-02).
+1. Phase 10 — Admin, trust and support (plan D-114). Steps 10.1–10.5 (server), 10.6 and 10.7 (admin website,
+   D-120, D-121) DONE. Next step 10.8: admin website — money, reports and settings (payments and reconciliation,
+   refund approval, payouts and balances, cash commission, reports with CSV export, settings with history, areas,
+   reason lists, staff and audit screens); link the dashboard's payment and payout cards (`drillDownScreens` in
+   `DashboardPage.tsx`). Dialog reasons come from `useReasons(listCode)` (`/staff/reason-lists/{listCode}`).
    Build on `Frontend/admin`: add each screen to `src/app/navigation.ts` (with its permission) and `src/app/pages.tsx`
    (lazy), every state change through `SensitiveDialog` with the record ETag, lists with `DataTable` + `Pager`
-   (non-personal filters in the address, free-text search in a POST body); link the dashboard cards to the new lists
-   (`drillDownPath` in `DashboardPage.tsx`). Run: `admin` preview server (in `.claude/launch.json`, gitignored) with
+   (non-personal filters in the address, free-text search in a POST body). Run: `admin` preview server (in `.claude/launch.json`, gitignored) with
    the `api` one; local staff account: `create-first-admin` with test details, then `/password/<token>` on 5174
    (the backend tests deactivate all staff, so make a new one after `dotnet test`). Admin checks: `cd Frontend/admin`,
    Node 22 on PATH, `npx tsc -b`, `npx oxlint`, `npm test`, `npm run build`. After changing the API, `npm run api-types`
@@ -328,4 +333,4 @@ Full truth: `PROJECT_CONTEXT.md`.
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 10 step 10.7, admin website people, bookings, cases and trust (D-114)."
+then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b), otherwise Phase 10 step 10.8, admin website money, reports and settings (D-114)."

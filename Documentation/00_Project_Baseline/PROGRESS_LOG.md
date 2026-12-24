@@ -4,6 +4,43 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-24 (84)
+Phase / milestone: Phase 10 — step 10.7 admin website: people, bookings, cases and trust
+Status: DONE (D-121)
+
+### Completed
+- Admin screens: users and user page (AD-07), providers and companies with provider page (AD-07), bookings and
+  booking page (AD-08), case queue and case page with resolve / reject / close / request information / assign and
+  bulk assign (AD-09…AD-11), fraud flags and flag page (AD-12), reviews with hide / show (AD-18), support agent
+  "My cases" and case page with recommend and escalate (SP-01, SP-02). Dashboard cards link to the case, booking
+  and flag lists.
+- Shared pieces: list address helper, search box (search text never in the address), status chips, server reason
+  lists hook, screen styles; grid columns now shrink on phones (the case and KYC pages were wider than the screen).
+- Server: staff reason lists endpoint (`AnyStaff` policy), case agent picker, dispute staff may open job evidence
+  files (logged). The KYC page now uses the server's `kyc-decision` reasons.
+- Docs: D-121, KI-052, KI-051 updated, ROADMAP 10.7 ticked.
+
+### Evidence
+- In `Frontend/admin` with Node 22: `npx tsc -b` → no errors; `npx oxlint` → exit 0, nothing reported;
+  `npx vitest run` → **39 passed** (11 files); `npm run build` → built, each screen in its own file (vendor
+  110 kB gzip, case page 15.8 kB).
+- Backend: `dotnet build -v q` → 0 errors; with `WM_TEST_DB` set, `dotnet test` → **495 passed**, 0 failed (492 before + 3 new). The first run had 1 failure in
+  `DevSampleDataTests`: the local dev admin had been made with sample worker Sita's phone number, so the sample
+  seeder counted it too; the dev admin now uses an unused test number (local data only, no code change), rerun clean.
+- Browser check against the real API (dev admin): dashboard card → case queue (7 open, timing chips) → dispute
+  CS-1019 → booking evidence photo opened in the viewer (new file rule) → booking chat opened with the logged notice
+  → resolve dialog offered only non-money outcomes (nothing paid) → "Check the effect" showed "Booking ends as
+  Completed · no money changes · paused payouts released" → resolved (case Resolved, booking Completed) → users →
+  user page → restrict dialog listed the server's 7 restriction reasons (cancelled) → bookings → booking "On the way"
+  → cancel dialog asked whether the customer caused it and kept the button off until answered (cancelled) → fraud
+  flags (2 open) → reviews → hid a provider's reply and showed it again (history recorded) → company provider page
+  → My cases (empty state). Phone width: case, user, provider, booking, flag and KYC pages fit the screen.
+  Fixed on the way: restriction block names didn't match the server's, "photo photo" label, "Staff accounts are
+  under Staff" pointed to a missing screen, an individual worker's booking showed "Team member —", action names with
+  dots in the history, money line said "Rs. 0 due" when nothing applies, the page overflow on phones.
+
+---
+
 ## Session 2026-12-24 (83)
 Phase / milestone: Phase 10 — step 10.6 admin website: shell and first screens
 Status: DONE (D-120)
