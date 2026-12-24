@@ -2553,3 +2553,25 @@ Decision (results: `Documentation/06_Testing/PERFORMANCE_REPORT.md`):
     (`Discovery:BrowseCacheSeconds`). Bookings are always fresh, and booking, accepting and quoting never reuse.
     A worker who goes off duty or is suspended can still show in search for up to 30 s, but cannot be booked.
 - Tests run with the reuse off (each test rolls back), except `BrowseReuseTests`, which turns it on.
+
+## D-128 — Backups, restore drill, health checks and incident steps (step 11.5)
+Date: 2026-12-24. Status: ACCEPTED (approved on the owner's behalf, D-068).
+
+Decision (how-to: `Documentation/07_Deployment/OPERATIONS.md`):
+- **Backup:** one full SQL Server backup a night with checksums, read back at once (`RESTORE VERIFYONLY`), plus an
+  archive of the uploaded files folder, copied to a second place and kept 14 days
+  (`Database/Operations/backup-database.sh`). This meets RPO ≤ 24 h. No log backups for the pilot: the database stays
+  in the simple recovery model; point-in-time restore is left for after the pilot.
+- **Restore drill:** `Database/Operations/restore-drill.sh` restores into a throwaway `<name>_RestoreDrill` database
+  only (it refuses other names and existing databases), runs DBCC CHECKDB, checks tables, migration history, ledger
+  balance and row counts (and, with a source database, the same tables and migrations), times it against RTO 8 h and
+  removes it. Before the pilot and then monthly. A real restore uses the same script with `KEEP_DRILL_DB=1` and a rename.
+- **CI** backs up its race-test database and runs the drill on every push, so the scripts keep working.
+- **Monitoring:** `Tools/operations/check-health.sh` every 5 minutes: `/health/live` and `/health/ready`, the API's
+  JSON log files (any Fatal, or more than 20 errors a day, is a problem) and the newest backup's age (26 h). On the
+  server the API also writes daily JSON log files (Serilog file sink, settings only). How the alarm reaches a person
+  (scheduler e-mail or an outside uptime service) is chosen with the hosting in 11.6. Business figures: the admin
+  dashboard and the `pilot-metrics` report, no new tool.
+- **Incident steps** for database restore, SMS company down, payment company down and suspected data leak, with a
+  general order (record, contain, fix, check, tell, report within 2 days).
+- No new technology: bash, sqlcmd and the Serilog file sink that was already part of the server.

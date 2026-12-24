@@ -167,6 +167,12 @@ advisory in shipped packages apart from the ones accepted by name in `Documentat
   frame-ancestors 'none'; object-src 'none'; base-uri 'self'`, HSTS, `X-Content-Type-Options: nosniff` and
   `Referrer-Policy: no-referrer`.
 
+## Backups, monitoring and incidents (Phase 11, from 2026-12-24, D-128)
+- Daily backup, restore drill, health / log check and incident steps: `OPERATIONS.md` in this folder.
+- Local try-out: `SQLCMD="sqlcmd -S localhost\\SQLEXPRESS -E" BACKUP_DIR='C:\Users\Public\WMBackupTest' bash
+  Database/Operations/backup-database.sh WorkerMarketplace_Dev`, then `restore-drill.sh <the .bak file>
+  WorkerMarketplace_Dev`. The folder must be writable by the SQL Server service and readable by you.
+
 ## Secrets policy
 - No secrets, connection strings with passwords, API keys, real ID documents or payment credentials in Git.
 - Backend: `dotnet user-secrets`; frontend: `.env.local` (git-ignored); CI: GitHub Actions secrets.

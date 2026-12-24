@@ -4,6 +4,40 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-24 (91)
+Phase / milestone: Phase 11 — step 11.5 backup, restore, monitoring and incidents
+Status: DONE (D-128). New KI-057 (Medium).
+
+### Completed
+- `Database/Operations/backup-database.sh`: full backup with checksums, read back, files archive, second copy, 14-day clean-up.
+- `Database/Operations/restore-drill.sh`: restore into `<name>_RestoreDrill` only, DBCC CHECKDB, tables, migrations,
+  ledger balance, row counts, comparison with the source, RTO / RPO, then removed.
+- `Tools/operations/check-health.sh`: health endpoints, Fatal / error counts in the JSON log files, backup age.
+- CI step "Back up a database and restore it in a drill" (race-test database).
+- `07_Deployment/OPERATIONS.md`: schedules, log file settings, business figures, incident steps (database restore,
+  SMS down, payment company down, data leak), contacts to fill in.
+
+### Evidence
+- `SQLCMD="sqlcmd -S localhost\\SQLEXPRESS -E" BACKUP_DIR='C:\Users\Public\WMBackupTest' FILES_ROOT=<test folder>
+  COPY_DIR=/c/Users/Public/WMBackupCopy bash Database/Operations/backup-database.sh WorkerMarketplace_Dev`:
+  32.9 MB written and checked in 0–1 s, files archived, copied, 1 backup older than 14 days removed (a test file
+  dated 20 days back). Exit 0. Without BACKUP_DIR (server default folder): backup fine, clean-up warning only.
+- `restore-drill.sh <Dev backup> WorkerMarketplace_Dev`: all 10 checks ok (CHECKDB clean, 83 tables, 26 migrations,
+  48 journals 0 unbalanced, same tables / migrations as the source), **5 s**, drill database removed. Exit 0.
+- Same for `WorkerMarketplace_Load` (64.1 MB, 5,553 bookings): all ok, **7 s**. Exit 0.
+- Failing cases: a cut-off backup file → "the restore itself did not work", exit 1; `DRILL_DB=WorkerMarketplace_Dev`
+  → refused, exit 2; no database left behind in either case.
+- `check-health.sh` against the Release API with file logging on (`api-logfile` preview, :5091): live 9 ms, ready
+  26 ms, log 0 errors 0 fatal, backup 0 h old, exit 0. With a wrong address, 3 test Fatal lines, 25 test errors and
+  a 3-day-old backup: 5 problems, exit 1 (a Fatal line from 23 days ago ignored). Empty folders: 2 problems, exit 1.
+- The "sign everyone out" SQL in OPERATIONS.md 4.4 ran on `WorkerMarketplace_Load` inside a transaction: 1,017
+  sessions and 1,017 refresh tokens, rolled back (1,017 still open afterwards).
+
+### Not done / next
+- Scheduling on the real server, alarm route, contacts (KI-057). Next: step 11.6 production setup.
+
+---
+
 ## Session 2026-12-24 (90)
 Phase / milestone: Phase 11 — step 11.4 performance at pilot load
 Status: DONE (D-127). New KI-056 (Low).

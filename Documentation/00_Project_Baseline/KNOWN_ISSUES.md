@@ -4,6 +4,15 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-057 | 2026-12-24 | Medium — Operations: what step 11.5 could not finish (D-128)
+- The backup and health checks are not scheduled anywhere yet: there is no real server (OD-19). Set them up in 11.6 /
+  12 as in `07_Deployment/OPERATIONS.md`, then do one restore drill on the real server and record it.
+- How an alarm reaches a person (e-mail from the scheduler, or an outside uptime service) is chosen with the hosting.
+- The contacts table in OPERATIONS.md section 5 is empty (owner).
+- There is no switch to hide online payment while the payment company is down; customers must be told to choose cash.
+  Add a setting if the pilot shows it is needed.
+- No point-in-time restore (simple recovery model): up to 24 h of data can be lost, within the pilot RPO.
+
 ### KI-056 | 2026-12-24 | Low — Speed: what is left after step 11.4 (D-127)
 - At stress pace (about 3× the pilot, everything on one laptop), worker search is 929 ms and free times 594 ms at
   the 95th percentile (pilot pace: 108 / 91 ms). Look again on the real server, with the load script on another
