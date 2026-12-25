@@ -289,6 +289,7 @@ device. Those notes become the fix list before the real pilot.
 | Problem | Fix |
 |---|---|
 | `node --version` says v18, or `npm run dev` fails with a syntax / engine error | You skipped §2 in this terminal. |
+| Visual Studio: "NU1900 … Unable to load the service index for source https://api.nuget.org" | Fixed on 2026-12-25 (pull the latest code): it now shows as a yellow warning, not an error. It only means this PC could not reach nuget.org to check packages for known problems; the build still works. |
 | Server does not start: "connection" or "login failed" | SQL Server is stopped: Start → *Services* → **SQL Server (SQLEXPRESS)** → Start. |
 | Port already in use (5080, 5173, 5174, 8081) | That piece is already running in another terminal or in Visual Studio; stop the old one. |
 | Website shows "Can't reach the server" | Start the server first (§3). |

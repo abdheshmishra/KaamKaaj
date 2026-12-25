@@ -12,6 +12,9 @@
     <!-- CS1591: missing XML comments are not errors. CA1848/CA1873: plain ILogger calls are fine for now.
          CA1711: entity names follow the approved table names (e.g. Permission, StaffPermission). -->
     <NoWarn>$(NoWarn);CS1591;CA1848;CA1873;CA1711</NoWarn>
+    <!-- NU1900: the package safety list could not be downloaded (no internet, proxy, nuget.org down). Stays a warning
+         so the build still works offline; a package that IS known to be unsafe (NU1901-NU1904) still fails it. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900</WarningsNotAsErrors>
     <RootNamespace>$(MSBuildProjectName)</RootNamespace>
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
