@@ -35,7 +35,10 @@ for (const name of ['PhoneNumberId', 'BusinessAccountId', 'AccessToken']) {
 }
 
 const xml = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
-const variables = Object.entries(settings)
+// The uploaded site uses the host's inside name, so it keeps working when remote access is switched off again.
+const inside = { ...settings, ConnectionStrings__WorkerMarketplace: settings.ConnectionStrings__WorkerMarketplace
+  .replace(/^Server=([a-z0-9]+)\.public\.databaseasp\.net;/i, 'Server=$1.databaseasp.net;') }
+const variables = Object.entries(inside)
   .map(([name, value]) => `          <environmentVariable name="${name}" value="${xml(value)}" />`).join('\n')
 const before = readFileSync(webConfig, 'utf8').replace(/<environmentVariables>[\s\S]*?<\/environmentVariables>\s*<\/aspNetCore>/, '</aspNetCore>')
 const after = before

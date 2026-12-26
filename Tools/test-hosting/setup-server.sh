@@ -11,9 +11,22 @@ keys="$HOME/KaamKaaj-keys"
 mkdir -p "$keys"
 kept="$keys/trial-server.env" # the exported settings, for "admin"; outside the project
 
+# Where to connect from this PC: the name, or its address from public DNS while the router doesn't know a new name yet.
+reach() {
+  case "$1" in *\\*|localhost|*[!A-Za-z0-9.-]*) printf '%s' "$1"; return ;; esac
+  node -e 'const dns = require("dns"), name = process.argv[1]
+    dns.lookup(name, (unknown) => {
+      if (!unknown) return process.stdout.write(name)
+      const open = new dns.Resolver({ timeout: 5000, tries: 2 }); open.setServers(["1.1.1.1", "8.8.8.8"])
+      open.resolve4(name, (error, found) => process.stdout.write(error ? name : found[0]))
+    })' "$1"
+}
+
 if [ "${1:-}" = admin ]; then
   [ -f "$kept" ] || { echo "Run setup-server.sh without 'admin' first." >&2; exit 1; }
   set -a; . "$kept"; set +a
+  server="${ConnectionStrings__WorkerMarketplace#Server=}"; server="${server%%;*}"
+  export ConnectionStrings__WorkerMarketplace="Server=$(reach "$server");${ConnectionStrings__WorkerMarketplace#*;}"
   read -r -p "Your name: " name
   read -r -p "Your e-mail (for signing in): " email
   read -r -p "Your phone, 98XXXXXXXX (booking messages go there): " phone
@@ -39,7 +52,8 @@ fi
 
 login=(-E)
 [ -n "$DB_USER" ] && { login=(-U "$DB_USER"); export SQLCMDPASSWORD="$DB_PASSWORD"; }
-sql() { sqlcmd -S "$DB_SERVER" "${login[@]}" -d "$DB_NAME" -C -b -I -l 30 "$@"; }
+server="$(reach "$DB_SERVER")"
+sql() { sqlcmd -S "$server" "${login[@]}" -d "$DB_NAME" -C -b -I -l 30 "$@"; }
 echo "1/4 Database: connecting..."
 sql -Q "SELECT 1" > /dev/null || {
   echo "Could not connect. Check the four answers. If they are right, the host may not allow connections from outside:" >&2
@@ -58,7 +72,9 @@ echo "3/4 Settings and sample services..."
 ( umask 077; dotnet user-secrets list --project "$api" | node "$(cygpath -m "$root/Tools/test-hosting/settings.mjs")" \
   "$(cygpath -m "$root/out/test-site/web.config")" "$(cygpath -m "$keys/trial-server-keys.json")" > "$kept" )
 grep -q '^export WhatsApp__AccessToken=' "$kept" || echo "    WARNING: no WhatsApp token saved on this PC (whatsapp.sh save). The server will not start without it."
-( set -a; . "$kept"; set +a; cd "$root/out/test-site"; dotnet WorkerMarketplace.API.dll seed-dev-data | grep -v '^{' )
+( set -a; . "$kept"; set +a
+  export ConnectionStrings__WorkerMarketplace="Server=$server;${ConnectionStrings__WorkerMarketplace#*;}"
+  cd "$root/out/test-site"; dotnet WorkerMarketplace.API.dll seed-dev-data | grep -v '^{' )
 rm -rf "$root/out/test-site/logs"
 
 echo "4/4 Zip..."

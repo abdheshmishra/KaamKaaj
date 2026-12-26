@@ -28,7 +28,8 @@ opens the site again.
 In the owner's account at https://admin.monsterasp.net: website **kaamkaaj-test.runasp.net** and SQL Server database **db90773**, both free,
 in Europe. Left for the owner:
 1. *Databases → db90773 → Manage → **Remote access** → Enabled*. The page then shows the public **server** name, the login (`db90773`) and the
-   password (*Show*). This opens the database to the internet behind that password: switch it off again when section 5 is done.
+   password (*Show*). This opens the database to the internet behind that password: switch it off again when section 5 is done. The site itself
+   uses the inside name, so it keeps working.
 
 ## 3. Prepare everything (this PC, PowerShell)
 
