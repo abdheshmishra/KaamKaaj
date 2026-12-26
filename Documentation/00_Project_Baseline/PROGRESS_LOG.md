@@ -24,6 +24,11 @@ Status: code DONE (D-131, D-132); the real WhatsApp send and the upload wait for
   first admin → password → staff sign-in code to the right number, 0 errors in the log. This run found that `/` was 404; fixed
   and covered by `BundledWebsiteTests`.
 
+### Added later the same day
+- `Tools/whatsapp/whatsapp.sh` (save, send-texts, status, test, off, on) and exact click steps in `WHATSAPP_SETUP.md`. Every command was run
+  against a stand-in for Meta; the fake values were removed afterwards. CI run 14 passed.
+- Seen in the owner's Meta account: the app exists and has WhatsApp; it waits at the page where the owner accepts Meta's terms.
+
 ### Not done
 - Nothing sent through the real Meta service; nothing uploaded; no APK (the server address is built into it).
 
