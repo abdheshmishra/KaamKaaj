@@ -16,6 +16,9 @@ public sealed class BundledWebsiteTests : IDisposable
         Directory.CreateDirectory(Path.Combine(_root, "assets"));
         File.WriteAllText(Path.Combine(_root, "index.html"), "<div id=\"root\"></div>");
         File.WriteAllText(Path.Combine(_root, "assets", "app-1.js"), "1");
+        Directory.CreateDirectory(Path.Combine(_root, "admin"));
+        File.WriteAllText(Path.Combine(_root, "admin", "index.html"), "<div id=\"root\">admin</div>");
+        File.WriteAllText(Path.Combine(_root, "app.apk"), "1");
         _factory = new TestApiFactory().WithWebHostBuilder(builder => builder.UseWebRoot(_root));
         _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
     }
@@ -39,6 +42,24 @@ public sealed class BundledWebsiteTests : IDisposable
         Assert.Contains("id=\"root\"", await response.Content.ReadAsStringAsync());
         Assert.True(response.Headers.CacheControl!.NoCache);
         Assert.True(response.Headers.Contains("Content-Security-Policy"));
+    }
+
+    [Theory]
+    [InlineData("/admin", true)]
+    [InlineData("/admin/", true)]
+    [InlineData("/admin/password/abc", true)]
+    [InlineData("/administrators", false)]
+    public async Task The_admin_site_has_its_own_page(string path, bool admin)
+    {
+        var page = await _client.GetStringAsync(new Uri(path, UriKind.Relative));
+        Assert.Equal(admin, page.Contains("admin", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task An_Android_app_can_be_downloaded()
+    {
+        var response = await _client.GetAsync(new Uri("/app.apk", UriKind.Relative));
+        Assert.Equal("application/vnd.android.package-archive", response.Content.Headers.ContentType!.MediaType);
     }
 
     [Fact]

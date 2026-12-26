@@ -10,7 +10,10 @@ import './styles/global.css'
 // The access token lives in memory, so after a reload the session is restored from the refresh cookie.
 void restoreSession()
 
-const router = createBrowserRouter(routes)
+const router = createBrowserRouter(routes, {
+  // "/admin/" on the trial server (D-133). Without the last slash, so that both /admin and /admin/ work.
+  basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/',
+})
 const queryClient = createQueryClient()
 
 createRoot(document.getElementById('root')!).render(

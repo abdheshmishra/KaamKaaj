@@ -18,8 +18,8 @@ Microsoft's support for .NET 9 ended on 10 November 2026. Fine for testing; befo
   WhatsApp, a card at Meta and business verification. The name shows in chats only after Meta has verified it.
 - No way yet for a person to turn booking messages off; the terms should mention WhatsApp (KI-059).
 - The trial server (TEST_HOSTING.md) was only run on this PC as the finished package, not on the real host.
-- Netlify's pages don't say whether sign-in cookies pass its forwarding, or whether `_redirects` works in a dropped folder.
-  Check both right after the first upload (TEST_HOSTING.md 6.5); otherwise the admin site needs another host.
+- Not confirmed by the free host's pages: whether the database can be reached from this PC, and how long the https ticket takes.
+- On the trial server the admin portal and the website share one sign-in cookie: use a private window for one of them (D-133).
 
 ### KI-059 | 2026-12-25 | Medium — Pilot readiness: what waits for the owner (D-130)
 Step 11.7 is prepared; these finish it (`07_Deployment/PILOT_CHECKLIST.md` §1–§3):

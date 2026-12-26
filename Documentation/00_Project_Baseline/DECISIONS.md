@@ -2677,3 +2677,12 @@ part of FR-NOT-002; OD-15 (SMS company) is no longer needed to sign in.
   `seed-dev-data` work. Sample data there has **no people**: the sample phone numbers may belong to strangers.
 - **The server can serve the customer website** from `wwwroot` when the package has one. Production keeps separate sites.
 - `Tools/test-hosting/build-packages.sh` makes both upload folders. Guide: `07_Deployment/TEST_HOSTING.md`.
+
+## D-133 — Trial server: everything on one free site
+2026-12-26 | ACCEPTED (owner asked for hosting and download links; details decided by Claude as D-068). Changes the hosting part of D-132.
+
+- The admin website is served from `/admin` on the same free site, not on Netlify: one account less, and Netlify's pages did not confirm
+  that sign-in cookies pass its forwarding. Both sites then share the cookie `rt`, so testers use the admin portal in a private window.
+  **Trial server only**: production keeps separate addresses.
+- The Android apps are downloaded from `/apps.html`: signed with a test-only key kept in `~/KaamKaaj-keys`, for 64-bit phones (arm64).
+- `setup-server.sh` (run by the owner) fills the database, writes the settings into the uploaded `web.config` and makes one zip.

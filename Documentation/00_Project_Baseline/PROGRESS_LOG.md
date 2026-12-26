@@ -32,6 +32,10 @@ Status: code DONE (D-131, D-132); the real WhatsApp send and the upload wait for
 - Commands `whatsapp number` and `whatsapp register` for the owner's own number (Meta's website can't register it): unit test plus a run
   against a stand-in. Meta's own sample message arrived on the owner's phone.
 
+- Trial server on one free site (D-133): admin portal under `/admin`, download page `/apps.html`, `setup-server.sh`, `build-apps.sh`.
+  Checked on this PC with the finished package and a throwaway database: website, `/admin`, `/admin/`, a password link and
+  `/apps.html` open in a browser; first admin made with the script. Found and fixed: `/admin` without a last slash was an empty page.
+
 ### Not done
 - None of our own texts sent through the real Meta service; nothing uploaded; no APK (the server address is built into it).
 

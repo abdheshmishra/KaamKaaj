@@ -48,5 +48,5 @@ export function Home() {
 }
 
 export function NotFound() {
-  return <EmptyState title="We couldn't find this page" message="Check the address, or go back to the start." action={<a className={buttonClass()} href="/">Go to start</a>} />
+  return <EmptyState title="We couldn't find this page" message="Check the address, or go back to the start." action={<a className={buttonClass()} href={import.meta.env.BASE_URL}>Go to start</a>} />
 }

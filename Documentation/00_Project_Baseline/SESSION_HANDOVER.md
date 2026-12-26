@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-26 (Phase 10 DONE; Phase 11 IN PROGRESS: steps 11.1–11.7 done or prepared. Owner's request done: WhatsApp sign-in codes and booking messages (D-131), package and guide for a free trial server (D-132). Next: the owner's Meta / MonsterASP / Netlify accounts (KI-060), then the first real WhatsApp test and upload; 11.8 pilot after that; step 9.9 still deferred (OD-03b))
+Last updated: 2026-12-26 (Phase 10 DONE; Phase 11 IN PROGRESS: steps 11.1–11.7 done or prepared. Owner's request done: WhatsApp sign-in codes and booking messages (D-131), package and guide for a free trial server (D-132). Next: the owner's Meta / MonsterASP accounts (KI-060), then the first real WhatsApp test and upload; 11.8 pilot after that; step 9.9 still deferred (OD-03b))
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
