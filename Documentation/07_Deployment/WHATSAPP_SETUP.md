@@ -48,8 +48,9 @@ They are not secret. On 26 Dec 2026 both were already saved on this PC, so in se
 
 ### Step D — Make a token that lasts 60 days (*)
 The token on the API setup page ends after some hours. Make a longer one:
-1. Open https://business.facebook.com/latest/settings and choose the portfolio "Abdhesh Mishra".
-2. **System users → Add**. Name: `kaamkaaj-server`. Role: **Admin**.
+1. Open https://business.facebook.com/latest/settings/system_users?business_id=1635138189972703 (or in Settings: scroll the left menu to
+   **Users**, open it with the small arrow → **System users**, below People and Partners).
+2. **Add** (top right). Name: `kaamkaaj-server`. Role: **Admin**.
 3. Click the new user → **Assign assets**: choose the app **AbdheshMishra** → *Manage app* (Full control); then the WhatsApp account →
    *Manage WhatsApp Business accounts* (Full control) → **Assign assets**. Reload the page; it can take a few minutes.
 4. **Generate token** → app **AbdheshMishra** → expiry **60 days** → tick `business_management`,
