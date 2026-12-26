@@ -4,6 +4,31 @@ Newest session first. Use the template at the bottom.
 
 ---
 
+## Session 2026-12-26 (94)
+Phase / milestone: Phase 11 — owner's request: WhatsApp codes and booking messages, free trial server
+Status: code DONE (D-131, D-132); the real WhatsApp send and the upload wait for the owner's accounts. New KI-060, KI-061.
+
+### Completed
+- Sign-in codes go by WhatsApp (`IWhatsAppSender`, `Infrastructure/WhatsApp`, `Otp:Channel`); website and app texts say so.
+- WhatsApp messages to customer, provider side and admins when a booking is made, accepted and finished
+  (`WhatsAppTemplates`, `WhatsAppUpdates`, outbox channel `WhatsApp`, migration 027 applied to dev).
+- Command `whatsapp texts | create-templates | status | test-code | test-message`.
+- Trial server: `HostedTest` environment, customer website served by the API (`BundledWebsite`), sample catalog without people,
+  `Tools/test-hosting/build-packages.sh`. Guides `WHATSAPP_SETUP.md`, `TEST_HOSTING.md`.
+
+### Evidence
+- `dotnet test` (WM_TEST_DB): 576 passed, 5 race tests skipped; those 5 passed separately with WM_RACE_DB.
+- Website: 211 passed, tsc and oxlint clean. Admin: 54 passed. Mobile: jest 148 passed, tsc and oxlint clean.
+- The finished package, run on this PC as `HostedTest` on a new database (scripts 001–027) with a stand-in for Meta:
+  health 200, `/` and page addresses 200, unknown API addresses 404, `/swagger` 404, customer sign-in with the WhatsApp code,
+  first admin → password → staff sign-in code to the right number, 0 errors in the log. This run found that `/` was 404; fixed
+  and covered by `BundledWebsiteTests`.
+
+### Not done
+- Nothing sent through the real Meta service; nothing uploaded; no APK (the server address is built into it).
+
+---
+
 ## Session 2026-12-25 (93)
 Phase / milestone: Phase 11 — step 11.7 pilot readiness
 Status: DONE as far as it can go without the owner (D-130). New KI-059 (Medium); KI-009, KI-011, KI-012, KI-013 updated.

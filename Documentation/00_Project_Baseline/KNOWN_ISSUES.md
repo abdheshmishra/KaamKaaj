@@ -4,6 +4,18 @@ Open bugs, risks, blockers and workarounds. Close an item by moving it to "Resol
 
 ## Open
 
+### KI-061 | 2026-12-26 | Medium — .NET 9 no longer gets security updates
+Microsoft's support for .NET 9 ended on 10 November 2026. Fine for testing; before real users the server should move to .NET 10
+(long-term support). Needs an owner decision, because D-031 pins .NET 9 and says not to install .NET 10 on this PC.
+
+### KI-060 | 2026-12-26 | Medium — WhatsApp: what is not finished or not proven (D-131, D-132)
+- Never sent through the real Meta service yet: needs the owner's Meta account. Tested against a stand-in only.
+- Unknown whether a Meta *test* account may use the sign-in code template; it may need business verification.
+- Meta says "accepted" before it delivers. A number without WhatsApp can fail afterwards, and we don't hear it: that needs a
+  webhook. Such a person can't sign in, and there is no SMS fall-back.
+- No way yet for a person to turn booking messages off; the terms should mention WhatsApp (KI-059).
+- The trial server (TEST_HOSTING.md) was only run on this PC as the finished package, not on the real host.
+
 ### KI-059 | 2026-12-25 | Medium — Pilot readiness: what waits for the owner (D-130)
 Step 11.7 is prepared; these finish it (`07_Deployment/PILOT_CHECKLIST.md` §1–§3):
 - Legal texts: the owner's Terms of service, Privacy policy and provider agreement go into the server's `Legal`

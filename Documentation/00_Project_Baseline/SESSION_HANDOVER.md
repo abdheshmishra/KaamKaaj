@@ -2,7 +2,7 @@
 
 Paste/attach this (plus the baseline PDF) at the start of a new conversation.
 
-Last updated: 2026-12-25 (Phase 10 DONE, exit D-123; Phase 11 IN PROGRESS, plan D-124: steps 11.1–11.6 DONE (D-125…D-129), step 11.7 pilot readiness prepared (D-130, owner content pending KI-059); next 11.8 limited pilot (owner) once a real server and SMS company exist (KI-058); step 9.9 still deferred (OD-03b))
+Last updated: 2026-12-26 (Phase 10 DONE; Phase 11 IN PROGRESS: steps 11.1–11.7 done or prepared. Owner's request done: WhatsApp sign-in codes and booking messages (D-131), package and guide for a free trial server (D-132). Next: the owner's Meta / MonsterASP / Netlify accounts (KI-060), then the first real WhatsApp test and upload; 11.8 pilot after that; step 9.9 still deferred (OD-03b))
 
 ## Baseline
 Nepal-first service marketplace (Kathmandu Valley pilot). Customers book verified individual workers and
@@ -372,9 +372,11 @@ Full truth: `PROJECT_CONTEXT.md`.
    (sample)": admin Ramesh +9779800000111, members Bikash …112, Sunita …113, Gita …114; applicants …171, …172, …173.
    Dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour).
 2. Owner: look over D-067…D-104 (approved on your behalf); for Phase 9: choose eSewa or Khalti and open a merchant / sandbox account (OD-03b), fee amounts (OD-04b), and arrange the legal review before real money (KI-038); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7/8 now: the SMS gateway (OD-15), a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
-3. Owner: work through `07_Deployment/PILOT_CHECKLIST.md` — legal texts, check the draft ward list, catalog content, OD-09 periods, staff and pilot group (KI-059); before launch KI-012, KI-014, KI-058.
+3. Owner: `07_Deployment/WHATSAPP_SETUP.md`, then `07_Deployment/TEST_HOSTING.md` (KI-060). When the server address exists: build the Android APKs with it.
+   Local leftover: database `WorkerMarketplace_HostedTest` on this PC (throwaway).
+4. Owner: work through `07_Deployment/PILOT_CHECKLIST.md` — legal texts, check the draft ward list, catalog content, OD-09 periods, staff and pilot group (KI-059); before launch KI-012, KI-014, KI-058.
 
 ## Suggested first message for the next session
 "Continue the Worker Marketplace project in C:\KaamKaaj (branch develop). Read
 Documentation/00_Project_Baseline/SESSION_HANDOVER.md and the other control files, summarise current state,
-then: step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b); load the owner's pilot content if supplied (PILOT_CHECKLIST, KI-059); otherwise ask the owner which of KI-058 / KI-059 to take next (step 11.8 needs a real server and SMS company)."
+then: help with the first real WhatsApp test and the trial server (WHATSAPP_SETUP.md, TEST_HOSTING.md, KI-060); step 9.9 if the owner now has eSewa or Khalti sandbox keys (OD-03b); load the owner's pilot content if supplied (PILOT_CHECKLIST, KI-059); otherwise ask the owner which of KI-058 / KI-059 to take next (step 11.8 needs a real server and SMS company)."

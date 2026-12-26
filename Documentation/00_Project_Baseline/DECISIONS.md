@@ -2649,3 +2649,31 @@ Decision (owner's list: `Documentation/07_Deployment/PILOT_CHECKLIST.md`):
   data-keeping table.
 - No new technology. Step 11.7 is prepared; it is finished on the real server when the owner's texts, verified ward
   list and catalog are loaded (checklist §3).
+
+## D-131 — Sign-in codes and booking messages on WhatsApp (owner's request)
+2026-12-26 | ACCEPTED (owner asked for it; details decided by Claude as D-068). Changes D-101 (critical SMS) and the SMS
+part of FR-NOT-002; OD-15 (SMS company) is no longer needed to sign in.
+
+- **Codes.** All one-time sign-in codes (customers, providers, staff) go by WhatsApp, not SMS. `Otp:Channel` can be set back to
+  `Sms`. No automatic fall-back from one to the other. Arrival and completion codes stay in the app.
+- **Booking messages.** Three events: made (`booking.requested`), accepted, and work finished (`booking.work-submitted`: the
+  moment the worker presses it, not the customer's later confirmation). Each goes to the customer, the provider side and
+  every active staff member with the Admin role. The person who did it is told too, unlike in-app notifications.
+- **How.** Meta's WhatsApp Cloud API directly, no reseller and no new library. Meta allows business-started messages only from
+  approved templates: 9 texts plus Meta's own code template, created by the new `whatsapp create-templates` command.
+  English only, because Nepali is not on Meta's language list.
+- **Queue.** A new outbox channel `WhatsApp` (migration 027), one row per person, holding ids only. Same retries as SMS; a number
+  that can never receive it (131026, 131030) is given up at once. What WhatsApp tells is not repeated by SMS.
+- **Privacy.** Booking number, service, first names, time. Never addresses, phone numbers, prices or codes.
+- **Development.** Messages are written to the same `dev-sms.txt`, marked [WhatsApp].
+- Company invitations: the SMS link is sent only when there is an SMS company; the invitation always shows in the app.
+
+## D-132 — A free trial server, "HostedTest"
+2026-12-26 | ACCEPTED (owner asked for free test hosting; details decided by Claude as D-068). Not the real hosting (OD-19 stays open).
+
+- **Where.** MonsterASP.NET free plan (the .NET version and SQL Server we use, no card) for server, database and customer website; Netlify free
+  plan for the admin website. The admin site needs its own address, because both sites use the same sign-in cookie name.
+- **`ASPNETCORE_ENVIRONMENT=HostedTest`**: as strict as production, except that the test payment company, the simple file scanner and
+  `seed-dev-data` work. Sample data there has **no people**: the sample phone numbers may belong to strangers.
+- **The server can serve the customer website** from `wwwroot` when the package has one. Production keeps separate sites.
+- `Tools/test-hosting/build-packages.sh` makes both upload folders. Guide: `07_Deployment/TEST_HOSTING.md`.
