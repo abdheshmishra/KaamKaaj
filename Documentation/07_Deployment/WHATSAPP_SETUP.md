@@ -31,18 +31,20 @@ guide or general knowledge and not yet seen on this account: a button may have a
 4. The portfolio "Abdhesh Mishra" is already chosen. Read Meta's terms, then press **Continue**. This accepts the terms, so
    only you can do it. You get a WhatsApp **test phone number** that can message at most 5 phones.
 
-### Step B — Write down two ids (*)
-On the page that opens (*API setup*):
-- **Phone number ID**: under the test number in the *From* box. It is an id, **not** the phone number itself.
-- **WhatsApp Business Account ID**: Meta may also call it "Messaging account ID".
+### Step B — The two ids
+On the same page (*Step 1. Try it out*), in the grey **Test number** box:
+- **Phone Number ID** (an id, not the phone number itself)
+- **Messaging account ID** (our script calls it "WhatsApp Business Account ID")
 
-These two are not secret.
+They are not secret. On 26 Dec 2026 both were already saved on this PC, so in section 3 you only press Enter for them.
 
-### Step C — Add the phones that will test (*)
-1. In the *To* box choose **Manage phone number list** → add a number: country **Nepal +977**, then the number.
-2. Meta sends a code to that phone; type it on the page.
+### Step C — Add the phones that will test
+1. Lower on the same page, under **Send a message from your test number**, open the **Recipient** box →
+   **Manage phone number list**. Country **Nepal +977**, then the number.
+2. Meta sends a code to that phone; type it on the page (*).
 3. Repeat for at least three different phones: customer, worker, admin (at most 5). All need WhatsApp.
-4. Press **Send message** on the same page. Meta's own test message should arrive. If it doesn't, stop here: our app can't work either.
+4. Press **Generate token** next to *Access token* (only for this one test; it ends after some hours), choose a recipient, then **Send
+   message**. Meta's sample order message should arrive. If it doesn't, stop here: our app can't work either.
 
 ### Step D — Make a token that lasts 60 days (*)
 The token on the API setup page ends after some hours. Make a longer one:
@@ -60,7 +62,7 @@ The token on the API setup page ends after some hours. Make a longer one:
 
 **Stop the server first** (Visual Studio: Shift+F5). Run these in PowerShell, one by one.
 
-1. Save the two ids and the token. It asks for each one. The token stays invisible while you paste it. Everything is kept
+1. Save the two ids and the token. For the ids press Enter if they are already shown. The token stays invisible while you paste it. Everything is kept
    in your Windows user folder, outside the project.
 ```powershell
 & "C:\Program Files\Git\bin\bash.exe" C:/KaamKaaj/Tools/whatsapp/whatsapp.sh save

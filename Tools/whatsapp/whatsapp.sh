@@ -11,18 +11,20 @@ api="$(cd "$(dirname "$0")/../../Backend/src/WorkerMarketplace.API" && pwd)"
 [ "${OSTYPE:-}" = msys ] && api="$(cygpath -m "$api")"
 run() { dotnet run --project "$api" -- whatsapp "$@"; }
 secrets() { dotnet user-secrets "$@" --project "$api"; }
-number() {
-  local value
-  read -r -p "$1: " value
+number() { # the question, the setting: Enter keeps the saved value
+  local value saved
+  saved="$(secrets list 2>/dev/null | tr -d '\r' | sed -n "s/^$2 = //p")"
+  read -r -p "$1${saved:+ [Enter = $saved]}: " value
   value="${value//[[:space:]]/}"
+  value="${value:-$saved}"
   [[ "$value" =~ ^[0-9]{8,25}$ ]] || { echo "That must be digits only. Nothing was saved." >&2; exit 1; }
   printf '%s' "$value"
 }
 
 case "${1:-}" in
   save)
-    phone_id="$(number 'Phone number ID (an id, not a phone number)')"
-    account_id="$(number 'WhatsApp Business Account ID')"
+    phone_id="$(number 'Phone number ID (an id, not a phone number)' 'WhatsApp:PhoneNumberId')"
+    account_id="$(number 'WhatsApp Business Account ID (Meta: Messaging account ID)' 'WhatsApp:BusinessAccountId')"
     read -r -s -p "Access token (paste it; nothing is shown), then Enter: " token; echo
     token="${token//[[:space:]]/}"
     [[ "$token" =~ ^[A-Za-z0-9_|.-]{20,}$ ]] || { echo "That doesn't look like a token. Nothing was saved." >&2; exit 1; }
