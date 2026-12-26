@@ -75,6 +75,12 @@ last one. Keep a private copy: section 6 needs the same values.
    The phone must be on your WhatsApp test list. Keep the set-up token it prints.
 5. Netlify → *Add new site → Deploy manually* → drop the folder `out/test-admin`. Rename the site to the name used in
    `Staff__AdminSiteUrl`. Open `https://<name>.netlify.app/password/<token>` and choose a password.
+   **Check the forwarding first:** `https://<name>.netlify.app/api/v1/catalog/categories` must show data (text starting with `[` or
+   `{`), not the admin page. Then sign in and reload the page: you must still be signed in. Netlify's pages describe the
+   forwarding (at most 26 seconds per request) but don't say whether sign-in cookies pass, or whether the `_redirects`
+   file is read from a dropped folder. If either check fails, the admin site needs another free host (KI-060).
+
+Netlify's free plan gives 300 credits; each upload of the site costs 15, so upload only when something changed.
 
 ## 7. The phone apps
 
