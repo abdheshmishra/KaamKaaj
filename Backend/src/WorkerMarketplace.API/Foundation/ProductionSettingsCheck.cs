@@ -1,3 +1,5 @@
+using WorkerMarketplace.Infrastructure;
+
 namespace WorkerMarketplace.API.Foundation;
 
 /// <summary>
@@ -10,10 +12,13 @@ namespace WorkerMarketplace.API.Foundation;
 public static partial class ProductionSettingsCheck
 {
     private static readonly string[] SecretKeys = ["Auth:SigningKey", "Otp:HashKey", "Files:LinkSigningKey"];
+    private static readonly string[] WhatsAppKeys = ["WhatsApp:PhoneNumberId", "WhatsApp:AccessToken"];
 
     public sealed record Result(IReadOnlyList<string> Problems, IReadOnlyList<string> Warnings);
 
-    public static Result Check(IConfiguration configuration)
+    /// <summary>What must be fixed, and what is only not ready yet. On the trial server
+    /// (<paramref name="hostedTest"/>, D-132) the simple file scanner is a warning, not a problem.</summary>
+    public static Result Check(IConfiguration configuration, bool hostedTest = false)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         var problems = new List<string>();
@@ -31,6 +36,20 @@ public static partial class ProductionSettingsCheck
             problems.Add("Sms:Provider is DevFile (codes written to a file): development only.");
         }
 
+        var whatsApp = Value("WhatsApp:Provider");
+        if (whatsApp.Equals("DevFile", StringComparison.OrdinalIgnoreCase))
+        {
+            problems.Add("WhatsApp:Provider is DevFile (codes written to a file): development only.");
+        }
+
+        if (whatsApp == "CloudApi")
+        {
+            foreach (var key in WhatsAppKeys.Where(key => Value(key).Length == 0))
+            {
+                problems.Add($"{key} is empty: WhatsApp:Provider CloudApi needs it.");
+            }
+        }
+
         if (Value("Email:Provider").Equals("DevFile", StringComparison.OrdinalIgnoreCase))
         {
             problems.Add("Email:Provider is DevFile (e-mails written to a file): development only.");
@@ -38,7 +57,15 @@ public static partial class ProductionSettingsCheck
 
         if (Value("Files:Scanner").Equals("DevSignature", StringComparison.OrdinalIgnoreCase))
         {
-            problems.Add("Files:Scanner is DevSignature (finds only the EICAR test file): development only.");
+            const string text = "Files:Scanner is DevSignature (finds only the EICAR test file): ";
+            if (hostedTest)
+            {
+                warnings.Add(text + "no real documents on this server.");
+            }
+            else
+            {
+                problems.Add(text + "development only.");
+            }
         }
 
         // Addresses people receive in links, and where the payment company may send them back.
@@ -79,10 +106,17 @@ public static partial class ProductionSettingsCheck
         }
 
         // Parts that are not ready yet: the server can start, the gap is logged on every start.
+        var codesBySms = Value("Otp:Channel") == "Sms";
         if (Value("Sms:Provider") is "" or "None")
         {
-            warnings.Add("Sms:Provider is not set: sign-in codes and SMS alerts can't be sent, so customers and "
-                + "workers can't sign in (OD-15).");
+            warnings.Add("Sms:Provider is not set: SMS alerts and invitation texts are not sent"
+                + (codesBySms ? ", and nobody can sign in, because Otp:Channel is Sms (OD-15)." : " (OD-15)."));
+        }
+
+        if (whatsApp is "" or "None")
+        {
+            warnings.Add("WhatsApp:Provider is not set: booking messages are not sent"
+                + (codesBySms ? "." : ", and nobody can sign in, because codes go by WhatsApp (D-131)."));
         }
 
         if (Value("Email:Provider") is "" or "None")
@@ -90,7 +124,7 @@ public static partial class ProductionSettingsCheck
             warnings.Add("Email:Provider is not set: staff password links can't be e-mailed (KI-046).");
         }
 
-        if (Value("Payments:Gateway") is "" or "TestGateway")
+        if (!hostedTest && Value("Payments:Gateway") is ("" or "TestGateway"))
         {
             warnings.Add("Payments:Gateway is the test company, which works only in Development: online payment is "
                 + "unavailable, cash only (OD-03b).");
@@ -138,7 +172,7 @@ public static partial class ProductionSettingsCheck
             return;
         }
 
-        var result = Check(app.Configuration);
+        var result = Check(app.Configuration, app.Environment.IsHostedTest());
         var logger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(ProductionSettingsCheck));
         var missingTexts = app.Services.GetRequiredService<Identity.LegalTexts>().Missing();
         var warnings = missingTexts.Count == 0

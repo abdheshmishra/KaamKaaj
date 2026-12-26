@@ -14,6 +14,9 @@ public sealed class ProductionSettingsCheckTests
         ["Otp:HashKey"] = new string('b', 40),
         ["Files:LinkSigningKey"] = new string('c', 40),
         ["Sms:Provider"] = "SomeSmsCompany",
+        ["WhatsApp:Provider"] = "CloudApi",
+        ["WhatsApp:PhoneNumberId"] = "1001",
+        ["WhatsApp:AccessToken"] = "token",
         ["Email:Provider"] = "SomeMailCompany",
         ["Payments:Gateway"] = "Esewa",
         ["Payments:ReturnUrlPrefixes:0"] = "https://www.example.org/",
@@ -41,6 +44,8 @@ public sealed class ProductionSettingsCheckTests
 
     [Theory]
     [InlineData("Sms:Provider", "DevFile", "Sms:Provider is DevFile")]
+    [InlineData("WhatsApp:Provider", "DevFile", "WhatsApp:Provider is DevFile")]
+    [InlineData("WhatsApp:AccessToken", "", "WhatsApp:AccessToken is empty")]
     [InlineData("Email:Provider", "DevFile", "Email:Provider is DevFile")]
     [InlineData("Files:Scanner", "DevSignature", "Files:Scanner is DevSignature")]
     [InlineData("ConnectionStrings:WorkerMarketplace", "", "no database")]
@@ -62,6 +67,19 @@ public sealed class ProductionSettingsCheckTests
     }
 
     [Fact]
+    public void The_trial_server_may_use_the_simple_scanner_but_never_codes_in_a_file()
+    {
+        var values = Ready();
+        values["Files:Scanner"] = "DevSignature";
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
+        Assert.Empty(ProductionSettingsCheck.Check(configuration, hostedTest: true).Problems);
+
+        values["WhatsApp:Provider"] = "DevFile";
+        configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
+        Assert.Single(ProductionSettingsCheck.Check(configuration, hostedTest: true).Problems);
+    }
+
+    [Fact]
     public void The_same_secret_used_for_two_jobs_stops_the_start()
     {
         var values = Ready();
@@ -76,7 +94,7 @@ public sealed class ProductionSettingsCheckTests
     public void Parts_not_set_up_yet_are_warnings_and_the_server_still_starts()
     {
         var values = Ready();
-        foreach (var key in new[] { "Sms:Provider", "Email:Provider", "Payments:Gateway", "Files:Scanner", "Files:LocalRoot",
+        foreach (var key in new[] { "Sms:Provider", "WhatsApp:Provider", "Email:Provider", "Payments:Gateway", "Files:Scanner", "Files:LocalRoot",
                      "AllowedHosts", "Network:KnownProxies:0", "Serilog:WriteTo:0:Name" })
         {
             values.Remove(key);
@@ -85,8 +103,9 @@ public sealed class ProductionSettingsCheckTests
         var result = Run(values);
 
         Assert.Empty(result.Problems);
-        Assert.Equal(8, result.Warnings.Count);
+        Assert.Equal(9, result.Warnings.Count);
         Assert.Contains(result.Warnings, warning => warning.StartsWith("Sms:Provider is not set", StringComparison.Ordinal));
         Assert.Contains(result.Warnings, warning => warning.Contains("cash only", StringComparison.Ordinal));
+        Assert.Contains(result.Warnings, warning => warning.Contains("nobody can sign in, because codes go by WhatsApp", StringComparison.Ordinal));
     }
 }

@@ -1,10 +1,13 @@
 using WorkerMarketplace.Application.Development;
+using WorkerMarketplace.Infrastructure;
 
 namespace WorkerMarketplace.API.Identity;
 
 /// <summary>
 /// <c>dotnet run --project src/WorkerMarketplace.API -- seed-dev-data</c>: fills the development database with clearly
-/// fake areas, services and workers so the web app can be tried by hand (D-067). Refuses outside Development.
+/// fake areas, services and workers so the web app can be tried by hand (D-067). On the hosted test server
+/// (D-132) only areas and services: the sample phone numbers could be real strangers', who would get WhatsApp messages.
+/// Refuses everywhere else.
 /// </summary>
 internal static class DevDataCommand
 {
@@ -18,7 +21,7 @@ internal static class DevDataCommand
         if (!CanRunIn(app.Environment))
         {
             await Console.Error.WriteLineAsync(
-                    $"Not run: {Name} only works when ASPNETCORE_ENVIRONMENT is Development "
+                    $"Not run: {Name} only works when ASPNETCORE_ENVIRONMENT is Development or HostedTest "
                     + $"(this is {app.Environment.EnvironmentName}).")
                 .ConfigureAwait(false);
             return 1;
@@ -26,7 +29,7 @@ internal static class DevDataCommand
 
         using var scope = app.Services.CreateScope();
         var result = await scope.ServiceProvider.GetRequiredService<DevSampleData>()
-            .SeedAsync(CancellationToken.None).ConfigureAwait(false);
+            .SeedAsync(CancellationToken.None, withPeople: app.Environment.IsDevelopment()).ConfigureAwait(false);
 
         Console.WriteLine(result.AlreadyPresent
             ? result.RolesAdded > 0
@@ -35,7 +38,7 @@ internal static class DevDataCommand
             : $"Sample data added: {result.Wards} wards in Sample Metro, {result.Services} services, "
               + $"{result.Workers} approved sample workers.");
         var at = Array.IndexOf(args, LoadWorkersOption);
-        if (at > 0 && at + 1 < args.Length
+        if (app.Environment.IsDevelopment() && at > 0 && at + 1 < args.Length
             && int.TryParse(args[at + 1], System.Globalization.CultureInfo.InvariantCulture, out var loadWorkers)
             && loadWorkers is > 0 and <= 5000)
         {
@@ -53,6 +56,6 @@ internal static class DevDataCommand
         return 0;
     }
 
-    /// <summary>Only a developer's own machine. Staging and production never get sample data.</summary>
-    public static bool CanRunIn(IHostEnvironment environment) => environment.IsDevelopment();
+    /// <summary>A developer's own machine or the owner's trial server. Production never gets sample data.</summary>
+    public static bool CanRunIn(IHostEnvironment environment) => environment.IsDevelopment() || environment.IsHostedTest();
 }

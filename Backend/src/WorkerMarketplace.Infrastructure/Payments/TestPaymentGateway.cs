@@ -11,7 +11,7 @@ using WorkerMarketplace.Core.Payments;
 namespace WorkerMarketplace.Infrastructure.Payments;
 
 /// <summary>
-/// The stand-in payment company used until the owner chooses eSewa or Khalti (D-104). It works only in Development,
+/// The stand-in payment company used until the owner chooses eSewa or Khalti (D-104). It works only in Development and on the hosted test server,
 /// keeps its checkouts in memory, and shows a fake checkout page where the tester chooses what happens: paid, failed,
 /// cancelled, or paid with a different amount. It never takes real money. Callbacks are signed with a key made fresh
 /// each time the API starts.
@@ -30,7 +30,7 @@ public sealed class TestPaymentGateway(IHostEnvironment environment, IOptions<Pa
     /// <summary>Tests switch this on to act as if the company can't be reached.</summary>
     public bool Down { get; set; }
 
-    public bool Enabled => environment.IsDevelopment();
+    public bool Enabled => environment.IsDevelopment() || environment.IsHostedTest();
 
     public Task<GatewayCheckout> StartAsync(GatewayCheckoutRequest request, CancellationToken ct)
     {

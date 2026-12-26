@@ -63,3 +63,6 @@ storage/
 
 # Local preview launcher (machine-specific paths)
 .claude/launch.json
+
+# ---- Upload packages (Tools/test-hosting) ----
+/out/

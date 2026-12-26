@@ -146,10 +146,25 @@ public sealed class DevSampleDataTests : IDisposable
 
     [Theory]
     [InlineData("Development", true)]
+    [InlineData("HostedTest", true)]
     [InlineData("Staging", false)]
     [InlineData("Production", false)]
-    public void The_command_only_runs_in_development(string environment, bool allowed) =>
+    public void The_command_only_runs_in_development_and_on_the_trial_server(string environment, bool allowed) =>
         Assert.Equal(allowed, DevDataCommand.CanRunIn(new HostingEnvironment { EnvironmentName = environment }));
+
+    [DatabaseFact]
+    public async Task Without_people_nobody_with_a_phone_number_is_added()
+    {
+        var before = await _factory.WithDbValueAsync(db => db.Set<User>().CountAsync());
+        await using var scope = _factory.Services.CreateAsyncScope();
+
+        var result = await scope.ServiceProvider.GetRequiredService<DevSampleData>()
+            .SeedAsync(CancellationToken.None, withPeople: false);
+
+        Assert.False(result.CompanyAdded);
+        Assert.Equal(0, result.Workers);
+        Assert.Equal(before, await _factory.WithDbValueAsync(db => db.Set<User>().CountAsync()));
+    }
 
     [DatabaseFact]
     public async Task Load_test_workers_are_added_once_like_the_sample_workers()

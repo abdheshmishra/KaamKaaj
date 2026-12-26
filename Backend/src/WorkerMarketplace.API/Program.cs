@@ -59,6 +59,11 @@ if (args.Length > 0 && args[0] == TestPushCommand.Name)
     return await TestPushCommand.RunAsync(app, args).ConfigureAwait(false);
 }
 
+if (args.Length > 0 && args[0] == WorkerMarketplace.API.Notifications.WhatsAppCommand.Name)
+{
+    return await WorkerMarketplace.API.Notifications.WhatsAppCommand.RunAsync(app, args).ConfigureAwait(false);
+}
+
 if (args.Length > 0 && args[0] == DevDataCommand.Name)
 {
     return await DevDataCommand.RunAsync(app, args).ConfigureAwait(false);
@@ -73,6 +78,7 @@ if (args.Length > 0 && args[0] == WorkerMarketplace.API.Discovery.AreaImportComm
 ProductionSettingsCheck.EnsureSafe(app);
 
 app.UseApiFoundation();
+app.UseBundledWebsite();
 app.MapRealtime();
 
 await app.RunAsync().ConfigureAwait(false);

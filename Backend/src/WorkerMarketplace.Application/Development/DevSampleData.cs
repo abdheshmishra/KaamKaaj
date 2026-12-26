@@ -43,11 +43,16 @@ public sealed class DevSampleData(IAppDbContext db, IClock clock)
         new("Maya G. (sample)", "+9779800000103", 0.8m),
     ];
 
-    /// <summary>Adds the sample data unless it is already there.</summary>
-    public async Task<DevSampleDataResult> SeedAsync(CancellationToken cancellationToken)
+    /// <summary>Adds the sample data unless it is already there; without people, only areas and services.</summary>
+    public async Task<DevSampleDataResult> SeedAsync(CancellationToken cancellationToken, bool withPeople = true)
     {
         if (await db.Set<Province>().AnyAsync(p => p.Id == ProvinceId, cancellationToken).ConfigureAwait(false))
         {
+            if (!withPeople)
+            {
+                return new DevSampleDataResult(AlreadyPresent: true, 0, 0, 0);
+            }
+
             // Data from before the role fix: give sample workers their worker role if it is missing.
             var fixedRoles = await EnsureWorkerRolesAsync(cancellationToken).ConfigureAwait(false);
             var companyAdded = await EnsureCompanyAsync(cancellationToken).ConfigureAwait(false);
@@ -64,14 +69,15 @@ public sealed class DevSampleData(IAppDbContext db, IClock clock)
 
             var wardIds = await AddAreaAsync(ct).ConfigureAwait(false);
             var services = await AddCatalogAsync(ct).ConfigureAwait(false);
-            foreach (var worker in Workers)
+            var workers = withPeople ? Workers : [];
+            foreach (var worker in workers)
             {
                 await AddWorkerAsync(worker, wardIds, services, ct).ConfigureAwait(false);
             }
 
-            var companyAdded = await EnsureCompanyAsync(ct).ConfigureAwait(false);
+            var companyAdded = withPeople && await EnsureCompanyAsync(ct).ConfigureAwait(false);
             await transaction.CommitIfStartedAsync(ct).ConfigureAwait(false);
-            return new DevSampleDataResult(false, wardIds.Count, services.Count, Workers.Length)
+            return new DevSampleDataResult(false, wardIds.Count, services.Count, workers.Length)
             {
                 CompanyAdded = companyAdded,
             };
