@@ -27,9 +27,12 @@ case "${1:-}" in
   save)
     phone_id="$(number 'Phone number ID (an id, not a phone number)' 'WhatsApp:PhoneNumberId')"
     account_id="$(number 'WhatsApp Business Account ID (Meta: Messaging account ID)' 'WhatsApp:BusinessAccountId')"
-    read -r -s -p "Access token (paste it; nothing is shown), then Enter: " token; echo
+    read -r -s -p "Access token (paste it ONCE; nothing is shown), then Enter: " token; echo
     token="${token//[[:space:]]/}"
     [[ "$token" =~ ^[A-Za-z0-9_|.-]{20,}$ ]] || { echo "That doesn't look like a token. Nothing was saved." >&2; exit 1; }
+    # Meta's tokens start with EAA: a second one inside means it was pasted more than once.
+    [[ "${token:3}" != *EAA* ]] || { echo "It was pasted more than once. Nothing was saved. Run this again and paste it one time." >&2; exit 1; }
+    echo "Received ${#token} characters."
     # Through standard input, so the token never shows in the list of running programs.
     printf '{"WhatsApp:PhoneNumberId":"%s","WhatsApp:BusinessAccountId":"%s","WhatsApp:AccessToken":"%s","WhatsApp:Provider":"CloudApi"}' \
       "$phone_id" "$account_id" "$token" | secrets set > /dev/null
