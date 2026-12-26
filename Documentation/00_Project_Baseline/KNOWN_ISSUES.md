@@ -13,6 +13,9 @@ Microsoft's support for .NET 9 ended on 10 November 2026. Fine for testing; befo
 - Unknown whether a Meta *test* account may use the sign-in code template; it may need business verification.
 - Meta says "accepted" before it delivers. A number without WhatsApp can fail afterwards, and we don't hear it: that needs a
   webhook. Such a person can't sign in, and there is no SMS fall-back.
+- 2026-12-26: Meta's own "Hello World" reached the owner's phone from the test number. Our texts are not tried yet.
+- The owner wants their own number and company name instead of the +1 555 test number (WHATSAPP_SETUP.md 6): needs a number that is not on
+  WhatsApp, a card at Meta and business verification. The name shows in chats only after Meta has verified it.
 - No way yet for a person to turn booking messages off; the terms should mention WhatsApp (KI-059).
 - The trial server (TEST_HOSTING.md) was only run on this PC as the finished package, not on the real host.
 - Netlify's pages don't say whether sign-in cookies pass its forwarding, or whether `_redirects` works in a dropped folder.

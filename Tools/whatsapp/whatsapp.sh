@@ -4,6 +4,8 @@
 #   send-texts      sends the message texts to Meta for approval (once)
 #   status          shows what Meta says about them
 #   test 98XXXXXXXX sends one sign-in code and one booking message to a phone on Meta's test list
+#   number          shows the number and company name we send from
+#   register        connects your own number (once, after adding it at Meta); asks for a 6-digit PIN
 #   off | on        messages go to the file dev-sms.txt again | to WhatsApp again
 # Stop the server first: it keeps the program files open.
 set -euo pipefail
@@ -34,6 +36,11 @@ case "${1:-}" in
     echo "Saved on this PC, outside the project. Next: send-texts" ;;
   send-texts) run create-templates ;;
   status) run status ;;
+  number) run number ;;
+  register)
+    read -r -s -p "Choose a 6-digit PIN and write it down (nothing is shown), then Enter: " pin; echo
+    [[ "$pin" =~ ^[0-9]{6}$ ]] || { echo "The PIN must be 6 digits. Nothing was sent." >&2; exit 1; }
+    printf '%s\n' "$pin" | run register ;;
   test)
     [ -n "${2:-}" ] || { echo "Add the phone number: test 98XXXXXXXX" >&2; exit 2; }
     failed=0
@@ -42,5 +49,5 @@ case "${1:-}" in
     exit $failed ;;
   off) secrets remove "WhatsApp:Provider" > /dev/null; echo "Messages go to dev-sms.txt again. Restart the server." ;;
   on) secrets set "WhatsApp:Provider" "CloudApi" > /dev/null; echo "Messages go to WhatsApp. Restart the server." ;;
-  *) sed -n '3,8p' "$0"; exit 2 ;;
+  *) sed -n '3,10p' "$0"; exit 2 ;;
 esac

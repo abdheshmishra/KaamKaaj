@@ -93,6 +93,33 @@ public sealed partial class WhatsAppCloudApi(HttpClient http, IOptions<WhatsAppO
             .Where(line => line.StartsWith("wm_", StringComparison.Ordinal))];
     }
 
+    /// <summary>
+    /// Connects our own number to the Cloud API. Meta's website can add and verify a number but not do this step. The PIN
+    /// becomes the number's two-step code, or must be the one it already has.
+    /// </summary>
+    public async Task RegisterNumberAsync(string pin, CancellationToken cancellationToken)
+    {
+        using var response = await PostAsync($"{options.Value.PhoneNumberId}/register",
+            new { messaging_product = "whatsapp", pin }, cancellationToken).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+        {
+            using var reply = await ReadAsync(response, cancellationToken).ConfigureAwait(false);
+            throw new HttpRequestException(ErrorOf(reply, (int)response.StatusCode).Text);
+        }
+    }
+
+    /// <summary>What Meta says about the number we send from: the number, the company name, and their states.</summary>
+    public async Task<IReadOnlyList<string>> NumberStatusAsync(CancellationToken cancellationToken)
+    {
+        string[] fields = ["display_phone_number", "verified_name", "name_status", "code_verification_status", "status"];
+        using var request = Request(HttpMethod.Get, $"{options.Value.PhoneNumberId}?fields={string.Join(',', fields)}");
+        using var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        using var reply = await ReadAsync(response, cancellationToken).ConfigureAwait(false);
+        return response.IsSuccessStatusCode
+            ? [.. fields.Select(field => $"{field}: {Text(reply, field) ?? "-"}")]
+            : throw new HttpRequestException(ErrorOf(reply, (int)response.StatusCode).Text);
+    }
+
     private async Task SendAsync(string phone, string template, object[] components, CancellationToken ct)
     {
         using var response = await PostAsync($"{options.Value.PhoneNumberId}/messages", new

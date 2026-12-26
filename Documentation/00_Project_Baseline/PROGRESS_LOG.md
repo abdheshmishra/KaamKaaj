@@ -29,8 +29,11 @@ Status: code DONE (D-131, D-132); the real WhatsApp send and the upload wait for
   against a stand-in for Meta; the fake values were removed afterwards. CI run 14 passed.
 - Seen in the owner's Meta account: the app exists and has WhatsApp; it waits at the page where the owner accepts Meta's terms.
 
+- Commands `whatsapp number` and `whatsapp register` for the owner's own number (Meta's website can't register it): unit test plus a run
+  against a stand-in. Meta's own sample message arrived on the owner's phone.
+
 ### Not done
-- Nothing sent through the real Meta service; nothing uploaded; no APK (the server address is built into it).
+- None of our own texts sent through the real Meta service; nothing uploaded; no APK (the server address is built into it).
 
 ---
 

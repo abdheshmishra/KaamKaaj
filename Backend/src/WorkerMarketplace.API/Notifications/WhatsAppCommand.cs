@@ -9,7 +9,8 @@ namespace WorkerMarketplace.API.Notifications;
 /// <summary>
 /// <c>dotnet run --project src/WorkerMarketplace.API -- whatsapp …</c> (D-131), to set WhatsApp up with Meta:
 /// <c>texts</c> shows the message texts; <c>create-templates</c> sends them to Meta for approval; <c>status</c> shows
-/// what Meta says; <c>test-code 98…</c> and <c>test-message 98…</c> send a sample. Works in every environment.
+/// what Meta says; <c>number</c> shows the number we send from; <c>register</c> connects our own number (asks for a PIN
+/// on standard input); <c>test-code 98…</c> and <c>test-message 98…</c> send a sample. Works in every environment.
 /// </summary>
 internal static class WhatsAppCommand
 {
@@ -55,6 +56,26 @@ internal static class WhatsAppCommand
                     }
 
                     return 0;
+                case "number":
+                    Require(services);
+                    foreach (var line in await services.GetRequiredService<WhatsAppCloudApi>().NumberStatusAsync(default)
+                                 .ConfigureAwait(false))
+                    {
+                        Console.WriteLine(line);
+                    }
+
+                    return 0;
+                case "register":
+                    Require(services);
+                    var pin = (await Console.In.ReadLineAsync().ConfigureAwait(false))?.Trim() ?? "";
+                    if (pin.Length != 6 || !pin.All(char.IsAsciiDigit))
+                    {
+                        throw new InvalidOperationException("The PIN must be 6 digits. Nothing was sent.");
+                    }
+
+                    await services.GetRequiredService<WhatsAppCloudApi>().RegisterNumberAsync(pin, default).ConfigureAwait(false);
+                    Console.WriteLine("Registered. Messages can now be sent from this number.");
+                    return 0;
                 case "test-code" or "test-message" when args.Length > 2 && PhoneNumber.TryNormalise(args[2], out var phone):
                     var sender = services.GetRequiredService<IWhatsAppSender>();
                     if (action == "test-code")
@@ -73,7 +94,7 @@ internal static class WhatsAppCommand
                     return 0;
                 default:
                     await Console.Error.WriteLineAsync(
-                        $"Usage: {Name} texts | create-templates | status | test-code <phone> | test-message <phone>")
+                        $"Usage: {Name} texts | create-templates | status | number | register | test-code <phone> | test-message <phone>")
                         .ConfigureAwait(false);
                     return 2;
             }

@@ -65,6 +65,23 @@ public sealed partial class WhatsAppCloudApiTests
     }
 
     [Fact]
+    public async Task Our_own_number_is_registered_with_the_pin_and_its_name_can_be_read()
+    {
+        var meta = new FakeMeta("""{"success":true}""");
+        await Api(meta).RegisterNumberAsync("482913", default);
+        var (url, _, body) = Assert.Single(meta.Requests);
+        Assert.EndsWith("/1001/register", url);
+        Assert.Equal("482913", body.GetProperty("pin").GetString());
+
+        var lines = await Api(new FakeMeta("""{"verified_name":"KaamKaaj","name_status":"APPROVED"}""")).NumberStatusAsync(default);
+        Assert.Contains("verified_name: KaamKaaj", lines);
+        Assert.Contains("status: -", lines);
+        await Assert.ThrowsAsync<HttpRequestException>(() => Api(new FakeMeta(
+            """{"error":{"code":133005,"message":"Two step verification PIN Mismatch"}}""", HttpStatusCode.BadRequest))
+            .RegisterNumberAsync("482913", default));
+    }
+
+    [Fact]
     public void Every_text_follows_Metas_rules()
     {
         Assert.Equal(9, WhatsAppTemplates.Updates.Select(t => t.Name).Distinct().Count());
@@ -101,7 +118,9 @@ public sealed partial class WhatsAppCloudApiTests
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement;
+            var body = request.Content is null
+                ? default
+                : JsonDocument.Parse(await request.Content.ReadAsStringAsync(cancellationToken)).RootElement;
             Requests.Add((request.RequestUri!.ToString(), request.Headers.Authorization?.ToString(), body));
             return new HttpResponseMessage(status) { Content = new StringContent(reply) };
         }

@@ -106,8 +106,47 @@ Step 3. Business verification*). Booking messages are separate and may work befo
 
 ## 5. Before real users
 
-- Your own phone number for the business (one not used in the WhatsApp app), a payment method, and probably business verification.
+- Your own number and company name: section 6. No test list any more: it can message anyone.
 - Meta charges per delivered message; Nepal has had its own price since October 2026. Check Meta's rate card. One finished
   booking is at least 9 messages with one admin; **each extra admin adds 3**.
 - People should agree to WhatsApp messages: put it in the terms of service (KI-059).
 - To send codes by SMS instead, once there is an SMS company: `Otp__Channel=Sms`.
+
+## 6. Send from your own number with the company name
+
+The +1 555 number is only Meta's test number. Do section 3 with it first if you want to try everything for free.
+
+**Before you start**
+- The number must receive an SMS or a call, and **must not be in use on WhatsApp**. If it is, that WhatsApp account has to be deleted first
+  (WhatsApp → Settings → Account → Delete account). **That removes its chats and groups**, so a new SIM is better than a number you use.
+- Afterwards this number can't be used in the WhatsApp app on a phone. Calls and SMS still work.
+- A payment card at Meta is needed: Meta's page asks for it for sign-in codes and booking messages.
+
+**At Meta** (seen on the owner's page 26 Dec 2026; the windows behind the buttons (*) not yet)
+1. The app → *Connect on WhatsApp* → **Step 2. Production setup**. Skip "Configure Webhooks".
+2. **Register your WhatsApp phone number → Add phone number**. Fill in the company name as **display name**, a category, and the number
+   with +977; type the code Meta sends (*). The name must be your real business name: Meta reviews it.
+3. **Add payment to send business-initiated messages** → *Billing Hub* → add a card. Only you do this.
+4. **Step 3. Business verification**: send your company papers (*).
+5. Note the new number's **Phone Number ID** and **Messaging account ID** (*WhatsApp Manager*). Both can differ from the test number's.
+6. In *System users* (step D) also give `kaamkaaj-server` the new WhatsApp account, and make a new token.
+
+**On this PC**
+1. Save the new ids (type them, don't press Enter) and the token:
+```powershell
+& "C:\Program Files\Git\bin\bash.exe" C:/KaamKaaj/Tools/whatsapp/whatsapp.sh save
+```
+2. Connect the number. Meta's website can't do this step. Choose a 6-digit PIN and keep it safe; it is asked for again later.
+```powershell
+& "C:\Program Files\Git\bin\bash.exe" C:/KaamKaaj/Tools/whatsapp/whatsapp.sh register
+```
+3. Look at the number and the name: `name_status` should become APPROVED.
+```powershell
+& "C:\Program Files\Git\bin\bash.exe" C:/KaamKaaj/Tools/whatsapp/whatsapp.sh number
+```
+4. If the account id is new: `send-texts` again, then `status` until APPROVED, then `test`.
+5. On a server, change the same three settings there and restart it.
+
+**When people see the name.** Meta shows the company name at the top of the chat and in the chat list only after it has verified the
+display name, and it does that when the account reaches a higher sending level. Verifying the business (step 4) is the direct way there.
+Until then people see your +977 number, and the name inside the profile. The sending level is 250 different people a day at first, 2,000 after.
