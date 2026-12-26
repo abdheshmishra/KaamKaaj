@@ -5,7 +5,7 @@ Do `WHATSAPP_SETUP.md` steps D and 3 first: without a WhatsApp token the server 
 
 **Signing in here: the code is always `123456`**, for every phone number (D-134). So anyone who knows the address can sign in as anyone:
 use only made-up names and test photos, and give the admin account a strong password (the admin portal asks for it before the code).
-The server also writes each code to `private/sign-in-codes.txt` in the host's *Files*; visitors can't open that file.
+The server also writes each code to `wwwroot/private/sign-in-codes.txt` in the host's *Files*; visitors can't open that file.
 To go back to random codes, remove `TestCode` in `appsettings.HostedTest.json`: they are then only in that file.
 
 ## 1. What you get
@@ -50,8 +50,10 @@ Answers: address `https://kaamkaaj-test.runasp.net`; database server = the publi
 
 ## 4. Upload and https
 
-1. Control panel → *Websites → Manage → **Files*** → the website's root folder → upload `test-site.zip` → extract it there. `web.config` must be directly in the root,
-   not in a folder below it.
+1. Control panel → *Websites → Manage → **Files***. Stay in **Home**, the top folder: visitors can't open files there. **Never upload the zip into
+   `wwwroot`**: that folder is public, and the zip holds your passwords.
+   *Upload file* → `C:\KaamKaaj\out\test-site.zip`. Then **Unzip** on its row → target folder **wwwroot** ("Extract to: /wwwroot") → keep both ticks →
+   *Unzip*. Afterwards delete the zip there.
 2. **https:** the host turns it on only after the site has content (their answer to ticket V32E-Y62W-L97J, 26 Dec 2026). So upload first, then
    reply to that ticket under *Tickets*: "The application is uploaded. Please enable HTTPS."
    Sign-in does not work without https.
