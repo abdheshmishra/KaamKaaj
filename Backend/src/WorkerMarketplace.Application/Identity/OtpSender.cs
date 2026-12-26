@@ -77,7 +77,7 @@ public sealed class OtpSender(
             .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.InvalidatedAt, now), cancellationToken)
             .ConfigureAwait(false);
 
-        var code = Secrets.NewOtpCode();
+        var code = settings.TestCode is { Length: > 0 } testCode ? testCode : Secrets.NewOtpCode();
         var row = new OtpRequest
         {
             PhoneNumber = phone,

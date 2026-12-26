@@ -22,6 +22,13 @@ public sealed class OtpOptions
 
     public const string WhatsAppChannel = "WhatsApp";
 
+    /// <summary>
+    /// The same sign-in code for everybody instead of a random one (D-134). Trial server and development only:
+    /// any other server refuses to start with it, because anyone could sign in as anyone.
+    /// </summary>
+    [RegularExpression("[0-9]{6}")]
+    public string? TestCode { get; set; }
+
     [Range(60, 1800)]
     public int ExpirySeconds { get; set; } = 300;
 

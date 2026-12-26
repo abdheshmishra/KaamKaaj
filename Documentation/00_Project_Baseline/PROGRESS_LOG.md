@@ -39,8 +39,15 @@ Status: code DONE (D-131, D-132); the real WhatsApp send and the upload wait for
 - Both Android test apps built for https://kaamkaaj-test.runasp.net (42 MB each, arm64, own test key; signature and built-in address
   checked, not yet installed on a phone). In the owner's account at the free host: website and database created, still empty.
 
+- The owner's token works at Meta: 9 booking texts sent for approval, the sign-in code text refused twice (KI-060). Because of that, on the
+  owner's request (D-134): fixed sign-in code 123456 and a private message file, trial server only.
+  `dotnet test`: 584 passed, 5 race tests skipped; those 5 passed separately with WM_RACE_DB. Finished package on this PC as `HostedTest`:
+  123456 signs in, 654321 is refused (422), the message is in `private/sign-in-codes.txt`, that file, `web.config` and the settings file
+  answer 404 to visitors, health Healthy. The same package as `Production` with these settings refuses to start.
+- The host answered the https ticket: upload first, then they turn https on.
+
 ### Not done
-- None of our own texts sent through the real Meta service; nothing uploaded.
+- No message of ours delivered through the real Meta service yet; nothing uploaded.
 
 ---
 

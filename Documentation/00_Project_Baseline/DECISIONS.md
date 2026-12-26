@@ -2686,3 +2686,13 @@ part of FR-NOT-002; OD-15 (SMS company) is no longer needed to sign in.
   **Trial server only**: production keeps separate addresses.
 - The Android apps are downloaded from `/apps.html`: signed with a test-only key kept in `~/KaamKaaj-keys`, for 64-bit phones (arm64).
 - `setup-server.sh` (run by the owner) fills the database, writes the settings into the uploaded `web.config` and makes one zip.
+
+## D-134 — Trial server: one fixed sign-in code, 123456
+2026-12-26 | ACCEPTED (owner asked for the fixed code and the private file). Changes D-131 and D-132 for the trial server only.
+
+- Meta refused the sign-in code text for the unverified test account (KI-060), so WhatsApp can't carry codes there yet.
+- `HostedTest` uses `Otp:TestCode` = 123456 for every phone and for staff (after their password), and writes messages to
+  `private/sign-in-codes.txt`, outside the public folder. Hourly limits there are higher, so testers are not stopped.
+- **Accepted risk:** anyone who knows the address can sign in as any customer or worker. Test data only.
+- **Any other server refuses to start** with `Otp:TestCode` or the message file switched on. Development may use them.
+- Booking messages still go by WhatsApp. Real use needs the verified business and Meta's code text, or an SMS company.

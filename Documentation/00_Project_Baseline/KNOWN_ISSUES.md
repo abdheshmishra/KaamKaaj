@@ -12,8 +12,8 @@ Microsoft's support for .NET 9 ended on 10 November 2026. Fine for testing; befo
 - The owner's 60-day token is saved and Meta accepts it (26 Dec 2026). No message of ours has been sent through Meta yet.
 - **Sign-in codes are blocked on the Meta test account** (26 Dec 2026, tried twice): Meta refused to create `wm_sign_in_code` with error 10
   "This WhatsApp business account does not have permission to create message template", while the 9 booking texts were taken (PENDING).
-  Probably needs a verified business; Meta's pages don't say so. They do say codes must use this kind of template. Until this is
-  solved nobody can sign in on the trial server by WhatsApp.
+  Probably needs a verified business; Meta's pages don't say so. They do say codes must use this kind of template. The trial
+  server uses the fixed code 123456 instead (D-134); real use still needs this solved.
 - Meta says "accepted" before it delivers. A number without WhatsApp can fail afterwards, and we don't hear it: that needs a
   webhook. Such a person can't sign in, and there is no SMS fall-back.
 - 2026-12-26: Meta's own "Hello World" reached the owner's phone from the test number. Our texts are not tried yet.
@@ -21,8 +21,9 @@ Microsoft's support for .NET 9 ended on 10 November 2026. Fine for testing; befo
   WhatsApp, a card at Meta and business verification. The name shows in chats only after Meta has verified it.
 - No way yet for a person to turn booking messages off; the terms should mention WhatsApp (KI-059).
 - The trial server (TEST_HOSTING.md) was only run on this PC as the finished package, not on the real host.
-- The free site and database exist (kaamkaaj-test.runasp.net, db90773) but are empty. https was asked for by support ticket
-  V32E-Y62W-L97J on 26 Dec 2026; waiting for their answer (it comes by e-mail).
+- The free site and database exist (kaamkaaj-test.runasp.net, db90773) but are empty. The host turns https on only
+  after the upload (ticket V32E-Y62W-L97J, answered 26 Dec 2026).
+- The trial server accepts the code 123456 for every number: no real people, papers or money there (D-134).
 - On the trial server the admin portal and the website share one sign-in cookie: use a private window for one of them (D-133).
 
 ### KI-059 | 2026-12-25 | Medium — Pilot readiness: what waits for the owner (D-130)

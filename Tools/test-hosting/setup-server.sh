@@ -16,10 +16,10 @@ if [ "${1:-}" = admin ]; then
   set -a; . "$kept"; set +a
   read -r -p "Your name: " name
   read -r -p "Your e-mail (for signing in): " email
-  read -r -p "Your WhatsApp phone, 98XXXXXXXX (codes go there): " phone
+  read -r -p "Your phone, 98XXXXXXXX (booking messages go there): " phone
   cd "$root/out/test-site"
   dotnet WorkerMarketplace.API.dll create-first-admin --name "$name" --email "$email" --phone "$phone"
-  echo "Now open  $Staff__AdminSiteUrl/password/<the set-up token above>  and choose a password."
+  echo "Now open  $Staff__AdminSiteUrl/password/<the set-up token above>  and choose a password (a strong one: the code 123456 is no secret)."
   exit 0
 fi
 

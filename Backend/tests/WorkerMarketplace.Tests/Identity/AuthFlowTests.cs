@@ -116,6 +116,29 @@ public sealed class AuthFlowTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, withNewCode.StatusCode);
     }
 
+    /// <summary>The trial server's fixed code (D-134): it signs in, and the message goes the SMS way, to the file.</summary>
+    [DatabaseFact]
+    public async Task Trial_server_code_signs_in_and_other_codes_do_not()
+    {
+        using var factory = new AuthApiFactory(DatabaseFactAttribute.ConnectionString!);
+        factory.Settings["Otp:TestCode"] = "123456";
+        factory.Settings["Otp:Channel"] = "Sms";
+        using var client = factory.CreateHttpsClient();
+        var phone = AuthApiFactory.RandomPhone();
+        Task<HttpResponseMessage> Verify(string code) => client.PostAsJsonAsync("/api/v1/auth/verify-otp",
+            new { purpose = "Login", phone, code, app = "CustomerApp", deviceName = "Test phone", platform = "android" });
+
+        var beforeSending = await Verify("123456");
+        await client.PostAsJsonAsync("/api/v1/auth/send-otp", new { purpose = "Login", phone });
+        var wrong = await Verify("654321");
+        var right = await Verify("123456");
+
+        Assert.NotEqual(HttpStatusCode.OK, beforeSending.StatusCode);
+        Assert.NotEqual(HttpStatusCode.OK, wrong.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, right.StatusCode);
+        Assert.Equal("123456", factory.Sms.LastCodeFor(phone));
+    }
+
     // ---------- verify-otp ----------
 
     [DatabaseFact]

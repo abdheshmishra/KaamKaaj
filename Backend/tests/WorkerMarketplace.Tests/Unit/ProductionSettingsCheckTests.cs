@@ -44,6 +44,7 @@ public sealed class ProductionSettingsCheckTests
 
     [Theory]
     [InlineData("Sms:Provider", "DevFile", "Sms:Provider is DevFile")]
+    [InlineData("Otp:TestCode", "123456", "Otp:TestCode is set")]
     [InlineData("WhatsApp:Provider", "DevFile", "WhatsApp:Provider is DevFile")]
     [InlineData("WhatsApp:AccessToken", "", "WhatsApp:AccessToken is empty")]
     [InlineData("Email:Provider", "DevFile", "Email:Provider is DevFile")]
@@ -67,12 +68,17 @@ public sealed class ProductionSettingsCheckTests
     }
 
     [Fact]
-    public void The_trial_server_may_use_the_simple_scanner_but_never_codes_in_a_file()
+    public void The_trial_server_may_use_the_simple_scanner_a_test_code_and_a_private_message_file()
     {
         var values = Ready();
         values["Files:Scanner"] = "DevSignature";
+        values["Otp:TestCode"] = "123456";
+        values["Sms:Provider"] = "DevFile";
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
-        Assert.Empty(ProductionSettingsCheck.Check(configuration, hostedTest: true).Problems);
+        var trial = ProductionSettingsCheck.Check(configuration, hostedTest: true);
+        Assert.Empty(trial.Problems);
+        Assert.Contains(trial.Warnings, warning => warning.Contains("anyone can sign in as anyone", StringComparison.Ordinal));
+        Assert.Equal(3, ProductionSettingsCheck.Check(configuration).Problems.Count);
 
         values["WhatsApp:Provider"] = "DevFile";
         configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();

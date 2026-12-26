@@ -17,7 +17,8 @@ public static partial class ProductionSettingsCheck
     public sealed record Result(IReadOnlyList<string> Problems, IReadOnlyList<string> Warnings);
 
     /// <summary>What must be fixed, and what is only not ready yet. On the trial server
-    /// (<paramref name="hostedTest"/>, D-132) the simple file scanner is a warning, not a problem.</summary>
+    /// (<paramref name="hostedTest"/>, D-132, D-134) the simple file scanner, messages in a private file and the fixed
+    /// sign-in code are warnings, not problems.</summary>
     public static Result Check(IConfiguration configuration, bool hostedTest = false)
     {
         ArgumentNullException.ThrowIfNull(configuration);
@@ -33,7 +34,14 @@ public static partial class ProductionSettingsCheck
         // Development stand-ins. Each of them refuses to work outside Development anyway; saying so here is clearer.
         if (Value("Sms:Provider").Equals("DevFile", StringComparison.OrdinalIgnoreCase))
         {
-            problems.Add("Sms:Provider is DevFile (codes written to a file): development only.");
+            (hostedTest ? warnings : problems).Add("Sms:Provider is DevFile (codes written to a file): "
+                + (hostedTest ? "keep that file private." : "development only."));
+        }
+
+        if (Value("Otp:TestCode").Length > 0)
+        {
+            (hostedTest ? warnings : problems).Add("Otp:TestCode is set (one sign-in code for everybody): "
+                + (hostedTest ? "anyone can sign in as anyone, so no real people's data." : "development only."));
         }
 
         var whatsApp = Value("WhatsApp:Provider");

@@ -1,7 +1,12 @@
 # TEST_HOSTING — a free trial server on the internet
 
-Decisions D-132 and D-133. For the owner and a few invited testers. **Not for real customers, identity papers or money.**
-Do `WHATSAPP_SETUP.md` steps D and 3 first: without a WhatsApp token the server does not start and nobody can sign in.
+Decisions D-132, D-133 and D-134. For the owner and a few invited testers. **Not for real customers, identity papers or money.**
+Do `WHATSAPP_SETUP.md` steps D and 3 first: without a WhatsApp token the server does not start.
+
+**Signing in here: the code is always `123456`**, for every phone number (D-134). So anyone who knows the address can sign in as anyone:
+use only made-up names and test photos, and give the admin account a strong password (the admin portal asks for it before the code).
+The server also writes each code to `private/sign-in-codes.txt` in the host's *Files*; visitors can't open that file.
+To go back to random codes, remove `TestCode` in `appsettings.HostedTest.json`: they are then only in that file.
 
 ## 1. What you get
 
@@ -46,7 +51,8 @@ Answers: address `https://kaamkaaj-test.runasp.net`; database server = the publi
 
 1. Control panel → *Websites → Manage → **Files*** → the website's root folder → upload `test-site.zip` → extract it there. `web.config` must be directly in the root,
    not in a folder below it.
-2. **https:** on the free plan this is not automatic. Ticket V32E-Y62W-L97J was sent on 26 Dec 2026; wait for the answer by e-mail.
+2. **https:** the host turns it on only after the site has content (their answer to ticket V32E-Y62W-L97J, 26 Dec 2026). So upload first, then
+   reply to that ticket under *Tickets*: "The application is uploaded. Please enable HTTPS."
    Sign-in does not work without https.
 3. Open `https://<name>.runasp.net/health/ready` → `Healthy`. If not, the newest file in the folder `logs` names the problem.
 
@@ -55,18 +61,18 @@ Answers: address `https://kaamkaaj-test.runasp.net`; database server = the publi
 ```powershell
 & "C:\Program Files\Git\bin\bash.exe" C:/KaamKaaj/Tools/test-hosting/setup-server.sh admin
 ```
-The phone must be on your WhatsApp test list. Open the address it prints and choose a password.
+For booking messages the phone must be on your WhatsApp test list. Open the address it prints and choose a password.
 
 ## 6. Try the whole flow (three phones on the WhatsApp list)
 
-- [ ] Phone A signs in; the code comes on WhatsApp.
+- [ ] Phone A signs in with the code 123456.
 - [ ] Phone B applies as a worker; the admin (phone C) approves it in the admin portal.
-- [ ] A books B → A, B and C each get one WhatsApp message.
+- [ ] A books B → A, B and C each get one WhatsApp message (only after Meta has approved the texts).
 - [ ] B accepts → one message each. B travels, enters the arrival code, starts, presses "work finished" → one each.
 - [ ] A confirms and pays with the test payment page (no real money).
 - [ ] The Android apps install from `/apps.html` and sign in.
 
-Testers whose phone is not on Meta's list (at most 5) can't sign in.
+Anyone can sign in; WhatsApp messages reach only the phones on Meta's list (at most 5).
 
 ## 7. New version, or stop
 

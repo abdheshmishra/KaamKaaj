@@ -7,7 +7,8 @@ namespace WorkerMarketplace.Infrastructure.Sms;
 
 /// <summary>
 /// Development stand-in for a phone: appends each message to a local file outside the repository, so a developer
-/// can read the code. It never writes to the application log, and refuses to run outside Development.
+/// can read the code. It never writes to the application log, and refuses to run outside Development and the trial
+/// server (D-134), where the file lies outside the website's public folder.
 /// </summary>
 internal sealed class DevFileSmsSender : ISmsSender
 {
@@ -16,13 +17,13 @@ internal sealed class DevFileSmsSender : ISmsSender
 
     public DevFileSmsSender(IOptions<SmsOptions> options, IHostEnvironment environment)
     {
-        if (!environment.IsDevelopment())
+        if (!environment.IsDevelopment() && !environment.IsHostedTest())
         {
-            throw new InvalidOperationException("The DevFile SMS sender may only be used in Development.");
+            throw new InvalidOperationException("The DevFile SMS sender may only be used in Development and on the trial server.");
         }
 
         _path = options.Value.DevFilePath is { Length: > 0 } configured
-            ? configured
+            ? Path.GetFullPath(configured, environment.ContentRootPath)
             : Path.Combine(Path.GetTempPath(), "WorkerMarketplace", "dev-sms.txt");
     }
 
