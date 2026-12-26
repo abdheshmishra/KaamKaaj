@@ -59,7 +59,7 @@ Answers: address `https://kaamkaaj-test.runasp.net`; database server = the publi
    Sign-in does not work without https.
 3. Open `https://<name>.runasp.net/health/ready` → `Healthy`. If not, the newest file in the folder `logs` names the problem.
 
-## 5. Your admin account
+## 5. Your admin account (only after https works)
 
 ```powershell
 & "C:\Program Files\Git\bin\bash.exe" C:/KaamKaaj/Tools/test-hosting/setup-server.sh admin

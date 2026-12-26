@@ -372,8 +372,8 @@ Full truth: `PROJECT_CONTEXT.md`.
    (sample)": admin Ramesh +9779800000111, members Bikash …112, Sunita …113, Gita …114; applicants …171, …172, …173.
    Dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour).
 2. Owner: look over D-067…D-104 (approved on your behalf); for Phase 9: choose eSewa or Khalti and open a merchant / sandbox account (OD-03b), fee amounts (OD-04b), and arrange the legal review before real money (KI-038); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7/8 now: the SMS gateway (OD-15), a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
-3. Owner: the WhatsApp token is saved and 9 booking texts wait for Meta's approval (`whatsapp.sh status`). Next: `TEST_HOSTING.md` 2-5 on the free site
-   kaamkaaj-test.runasp.net (D-133): remote access, `setup-server.sh`, upload, then ask for https in the ticket. Sign-in code there: 123456 (D-134).
+3. Owner: the WhatsApp token is saved and 9 booking texts wait for Meta's approval (`whatsapp.sh status`). The trial server is online (http)
+   at kaamkaaj-test.runasp.net (D-133). Next: when the host has turned https on, `setup-server.sh admin`, then `TEST_HOSTING.md` 6. Sign-in code there: 123456 (D-134).
    The Android apps for that address are in `out/apps` (not in Git).
    Local leftover: database `WorkerMarketplace_HostedTest` on this PC (throwaway).
 4. Owner: work through `07_Deployment/PILOT_CHECKLIST.md` — legal texts, check the draft ward list, catalog content, OD-09 periods, staff and pilot group (KI-059); before launch KI-012, KI-014, KI-058.

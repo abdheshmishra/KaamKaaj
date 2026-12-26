@@ -44,10 +44,12 @@ Status: code DONE (D-131, D-132); the real WhatsApp send and the upload wait for
   `dotnet test`: 584 passed, 5 race tests skipped; those 5 passed separately with WM_RACE_DB. Finished package on this PC as `HostedTest`:
   123456 signs in, 654321 is refused (422), the message is in `private/sign-in-codes.txt`, that file, `web.config` and the settings file
   answer 404 to visitors, health Healthy. The same package as `Production` with these settings refuses to start.
-- The host answered the https ticket: upload first, then they turn https on.
+- The trial server is online: package uploaded and unpacked on kaamkaaj-test.runasp.net. From outside: `/health/ready` Healthy with the database,
+  `/`, `/admin`, `/apps.html` answer, one Android app downloaded in full (42,437,305 bytes); `web.config`, the settings file, the code file and the
+  zip answer 404. Only http so far: asked the host for https in the ticket after the upload.
 
 ### Not done
-- No message of ours delivered through the real Meta service yet; nothing uploaded.
+- No message of ours delivered through the real Meta service yet; https, the admin account and any sign-in on the real host.
 
 ---
 
