@@ -46,7 +46,7 @@ Answers: address `https://kaamkaaj-test.runasp.net`; database server = the publi
 
 1. Control panel → *Websites → Manage → **Files*** → the website's root folder → upload `test-site.zip` → extract it there. `web.config` must be directly in the root,
    not in a folder below it.
-2. **https:** on the free plan this is not automatic. Open a support ticket: "Please enable a Let's Encrypt certificate for <name>.runasp.net".
+2. **https:** on the free plan this is not automatic. Ticket V32E-Y62W-L97J was sent on 26 Dec 2026; wait for the answer by e-mail.
    Sign-in does not work without https.
 3. Open `https://<name>.runasp.net/health/ready` → `Healthy`. If not, the newest file in the folder `logs` names the problem.
 
