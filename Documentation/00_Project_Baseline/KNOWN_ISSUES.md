@@ -9,8 +9,11 @@ Microsoft's support for .NET 9 ended on 10 November 2026. Fine for testing; befo
 (long-term support). Needs an owner decision, because D-031 pins .NET 9 and says not to install .NET 10 on this PC.
 
 ### KI-060 | 2026-12-26 | Medium — WhatsApp: what is not finished or not proven (D-131, D-132)
-- Never sent through the real Meta service yet: needs the owner's Meta account. Tested against a stand-in only.
-- Unknown whether a Meta *test* account may use the sign-in code template; it may need business verification.
+- The owner's 60-day token is saved and Meta accepts it (26 Dec 2026). No message of ours has been sent through Meta yet.
+- **Sign-in codes are blocked on the Meta test account** (26 Dec 2026, tried twice): Meta refused to create `wm_sign_in_code` with error 10
+  "This WhatsApp business account does not have permission to create message template", while the 9 booking texts were taken (PENDING).
+  Probably needs a verified business; Meta's pages don't say so. They do say codes must use this kind of template. Until this is
+  solved nobody can sign in on the trial server by WhatsApp.
 - Meta says "accepted" before it delivers. A number without WhatsApp can fail afterwards, and we don't hear it: that needs a
   webhook. Such a person can't sign in, and there is no SMS fall-back.
 - 2026-12-26: Meta's own "Hello World" reached the owner's phone from the test number. Our texts are not tried yet.
