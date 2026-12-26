@@ -16,6 +16,7 @@ public sealed class OtpSender(
     IAppDbContext db,
     IClock clock,
     ISmsSender sms,
+    IWhatsAppSender whatsApp,
     Secrets secrets,
     IOptions<OtpOptions> options,
     ILogger<OtpSender> logger)
@@ -56,7 +57,7 @@ public sealed class OtpSender(
             .ConfigureAwait(false);
     }
 
-    /// <summary>Checks limits, cancels older codes, stores the hash of a new code and sends it by SMS.</summary>
+    /// <summary>Checks limits, cancels older codes, stores the hash of a new code and sends it (<c>Otp:Channel</c>).</summary>
     internal async Task<SendOtpResponse> IssueAsync(string phone, OtpPurpose purpose, long? userId, string? deviceId,
         string? ipAddress, CancellationToken cancellationToken)
     {
@@ -94,14 +95,21 @@ public sealed class OtpSender(
         try
         {
             var minutes = settings.ExpirySeconds / 60;
-            await sms.SendAsync(phone,
-                $"Your Worker Marketplace code is {code}. It expires in {minutes} minutes. Never share this code.",
-                cancellationToken).ConfigureAwait(false);
+            if (settings.Channel == OtpOptions.WhatsAppChannel)
+            {
+                await whatsApp.SendCodeAsync(phone, code, minutes, cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                await sms.SendAsync(phone,
+                    $"Your Worker Marketplace code is {code}. It expires in {minutes} minutes. Never share this code.",
+                    cancellationToken).ConfigureAwait(false);
+            }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // The code is never logged; only that sending failed.
-            logger.LogError(ex, "SMS sending failed for OTP request {OtpRequestId}", row.Id);
+            logger.LogError(ex, "Sending the code by {Channel} failed for OTP request {OtpRequestId}", settings.Channel, row.Id);
             await otps
                 .Where(x => x.Id == row.Id)
                 .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.InvalidatedAt, now), CancellationToken.None)

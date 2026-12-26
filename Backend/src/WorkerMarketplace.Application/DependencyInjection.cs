@@ -78,6 +78,7 @@ public static class DependencyInjection
         services.AddScoped<Chat.ChatNotifications>();
         services.AddScoped<Realtime.LiveEvents>();
         services.AddScoped<Notifications.NotificationPlanner>();
+        services.AddScoped<Notifications.WhatsAppUpdates>();
         services.AddScoped<Notifications.OutboxProcessor>();
         services.AddScoped<Notifications.NotificationService>();
         services.AddScoped<OtpSender>();

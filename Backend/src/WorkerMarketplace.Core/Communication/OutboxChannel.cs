@@ -7,4 +7,5 @@ public enum OutboxChannel
     SignalR,
     Email,
     Internal,
+    WhatsApp,
 }

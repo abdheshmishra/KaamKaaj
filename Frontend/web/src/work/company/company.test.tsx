@@ -98,7 +98,7 @@ describe('team (CO-03, CO-04)', () => {
     expect(await screen.findByText(/already has an open invitation/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Send a new link' }))
 
-    expect(await screen.findByText('Invitation sent by SMS.')).toBeInTheDocument()
+    expect(await screen.findByText('Invitation sent.')).toBeInTheDocument()
     const sent = api.find('POST', '/company/invitations')
     expect(sent[0].body).toEqual({ phoneNumber: '9800000555', displayName: 'Gita', resend: false })
     expect(sent[1].body).toEqual({ phoneNumber: '9800000555', displayName: 'Gita', resend: true })

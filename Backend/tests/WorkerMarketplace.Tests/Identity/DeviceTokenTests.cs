@@ -211,7 +211,7 @@ public sealed class DeviceTokenTests : IDisposable
         Assert.Equal(HttpStatusCode.Accepted, sent.StatusCode);
         var response = await _client.PostAsJsonAsync("/api/v1/auth/verify-otp", new
         {
-            purpose = "Login", phone, code = _factory.Sms.LastCodeFor(phone), app,
+            purpose = "Login", phone, code = _factory.WhatsApp.LastCodeFor(phone), app,
             deviceName = "Test phone", platform = "android",
         });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

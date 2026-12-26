@@ -26,7 +26,7 @@ public sealed class AuthController(
     internal const string RefreshCookieName = "rt";
     internal const string RefreshCookiePath = "/api/v1/auth";
 
-    /// <summary>Send a one-time code by SMS. Same answer whether or not the number has an account.</summary>
+    /// <summary>Send a one-time code on WhatsApp (or by SMS, when set so). Same answer whether or not the number has an account.</summary>
     [HttpPost("send-otp")]
     [AllowAnonymous]
     [ProducesResponseType<SendOtpResponse>(StatusCodes.Status202Accepted)]

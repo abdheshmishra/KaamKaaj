@@ -1287,7 +1287,7 @@ namespace WorkerMarketplace.Infrastructure.Persistence.Migrations
 
                     b.ToTable("OutboxMessages", "com", t =>
                         {
-                            t.HasCheckConstraint("CK_OutboxMessages_Channel", "[Channel] IS NULL OR [Channel] IN ('Push', 'Sms', 'SignalR', 'Email', 'Internal')");
+                            t.HasCheckConstraint("CK_OutboxMessages_Channel", "[Channel] IS NULL OR [Channel] IN ('Push', 'Sms', 'SignalR', 'Email', 'Internal', 'WhatsApp')");
 
                             t.HasCheckConstraint("CK_OutboxMessages_PayloadJson", "ISJSON([PayloadJson]) = 1");
 

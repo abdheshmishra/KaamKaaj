@@ -65,7 +65,12 @@ public sealed class CompanyInvitationService(
             await transaction.CommitIfStartedAsync(attemptToken).ConfigureAwait(false);
         }, ct).ConfigureAwait(false);
 
-        await sms.SendAsync(phone, InvitationMessage(company.DisplayName, token), ct).ConfigureAwait(false);
+        // Without an SMS company they still find the invitation in the app after signing in with this number.
+        if (sms.IsConfigured)
+        {
+            await sms.SendAsync(phone, InvitationMessage(company.DisplayName, token), ct).ConfigureAwait(false);
+        }
+
         return InvitationViews.ItemOf(invitation, now);
     }
 

@@ -6,6 +6,7 @@ Never edit a script or migration after it has been applied; make a new migration
 
 | # | Script | What it creates | Applied to dev |
 |---|---|---|---|
+| 027 | `027_WhatsAppChannel.sql` | `com.OutboxMessages`: the channel check now also allows `WhatsApp` (D-131). Check only | 2026-12-26 (local SQLEXPRESS) |
 | 026 | `026_BookingSlotStartIndex.sql` | `bkg.Bookings`: index on the slot start that also holds provider, slot end and status, so search and free times read the bookings in a date window for all providers of a ward at once (D-127). Index only | 2026-12-24 (local SQLEXPRESS) |
 | 025 | `025_PayoutRunCancel.sql` | `pay.PayoutRuns`: the one-run-per-week index now skips cancelled runs, so a cancelled draft week can be prepared again (D-123). Index only. Run with `sqlcmd -I` (filtered index needs QUOTED_IDENTIFIER) | 2026-12-24 (local SQLEXPRESS) |
 | 024 | `024_ReviewHideReasons.sql` | 6 reasons for the `review-hide` list (personal information, abusive language, fake or spam, not about the job, asks to pay outside the app, other) used when staff hide a review or a provider reply (D-118). Data only. Run with `sqlcmd -I` | 2026-12-24 (local SQLEXPRESS) |

@@ -318,7 +318,7 @@ public sealed class NotificationPlanner(IAppDbContext db)
     }
 
     /// <summary>The individual worker; or a company's active admins, plus the member who has the job.</summary>
-    private async Task<IReadOnlyList<(long, NotificationSide)>> ProviderSideAsync(long providerId, long? bookingId,
+    internal async Task<IReadOnlyList<(long UserId, NotificationSide Side)>> ProviderSideAsync(long providerId, long? bookingId,
         bool adminsOnly, CancellationToken ct)
     {
         var provider = await db.Set<Provider>().AsNoTracking().Where(p => p.Id == providerId)
@@ -375,7 +375,7 @@ public sealed class NotificationPlanner(IAppDbContext db)
         return provider is null ? "" : provider.Type == ProviderType.Individual ? FirstName(provider.DisplayName) : provider.DisplayName;
     }
 
-    private static string FirstName(string? fullName) =>
+    internal static string FirstName(string? fullName) =>
         string.IsNullOrWhiteSpace(fullName) ? "" : fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
 
     private static Guid? GuidOf(JsonElement payload, string name) =>

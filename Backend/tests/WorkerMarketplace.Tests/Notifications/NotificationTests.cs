@@ -155,7 +155,7 @@ public sealed class NotificationTests : IDisposable
         Assert.Equal(HttpStatusCode.Accepted, sent.StatusCode);
         var signedIn = await _client.PostAsJsonAsync("/api/v1/auth/verify-otp", new
         {
-            purpose = "Login", phone = phone[4..], code = _factory.Sms.LastCodeFor(phone[4..]), app = "ProviderApp",
+            purpose = "Login", phone = phone[4..], code = _factory.WhatsApp.LastCodeFor(phone[4..]), app = "ProviderApp",
             deviceName = "New phone", platform = "android",
         });
         Assert.Equal(HttpStatusCode.OK, signedIn.StatusCode);

@@ -127,6 +127,7 @@ in a settings file in Git**. A `__` in a variable name is a `:` in the setting.
 | `Network__KnownProxies__0` | the web server's address when it forwards to the API | when behind a proxy |
 | `Terms__TermsVersion`, `Terms__PrivacyVersion`, `Terms__ProviderAgreementVersion` | the versions of the owner's texts in the `Legal` folder (`Legal/README.md`, D-130) | required before sign-ups |
 | `Retention__…` | data-keeping periods; better set in the admin website (Settings → Data keeping, `PILOT_CHECKLIST.md` §6) | after OD-09 |
+| `WhatsApp__Provider` = `CloudApi`, `WhatsApp__PhoneNumberId`, `WhatsApp__AccessToken` | from Meta (`WHATSAPP_SETUP.md`); without them nobody can sign in | secret (token) |
 | `Sms__…`, `Email__…`, `Payments__Gateway`, `Files__Scanner`, `Push__…` | per company, once chosen | later |
 
 **Start-up check (D-129).** Outside Development the server refuses to start while a setting is unsafe, and prints

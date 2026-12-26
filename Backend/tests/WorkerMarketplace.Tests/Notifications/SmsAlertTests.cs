@@ -26,6 +26,7 @@ public sealed class SmsAlertTests : IDisposable
     public SmsAlertTests()
     {
         _factory = new AuthApiFactory(DatabaseFactAttribute.ConnectionString ?? "Data Source=(none)");
+        _factory.WhatsApp.IsConfigured = false; // with WhatsApp set up, "accepted" goes there instead (D-131)
         _client = _factory.CreateHttpsClient();
     }
 

@@ -12,6 +12,7 @@ export const readOnlyLabels: Record<string, string> = {
   'payout.weekday': 'Payout day',
   'support.hours': 'Support hours',
   'retention.other': 'Kept for now (until the owner decides OD-09)',
+  'whatsapp.messages': 'WhatsApp messages',
   'sms.gateway': 'SMS company',
   'payments.online-provider': 'Online payment company',
 }

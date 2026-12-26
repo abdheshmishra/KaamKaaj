@@ -11,6 +11,7 @@ using WorkerMarketplace.Infrastructure.Services;
 using WorkerMarketplace.Infrastructure.Push;
 using WorkerMarketplace.Infrastructure.Email;
 using WorkerMarketplace.Infrastructure.Sms;
+using WorkerMarketplace.Infrastructure.WhatsApp;
 
 namespace WorkerMarketplace.Infrastructure;
 
@@ -70,6 +71,16 @@ public static class DependencyInjection
             {
                 "DevFile" => ActivatorUtilities.CreateInstance<DevFileSmsSender>(provider),
                 _ => new UnconfiguredSmsSender(),
+            });
+
+        services.AddOptions<WhatsAppOptions>().Bind(configuration.GetSection(WhatsAppOptions.Section));
+        services.AddHttpClient<WhatsAppCloudApi>(client => client.Timeout = TimeSpan.FromSeconds(15));
+        services.AddTransient<IWhatsAppSender>(provider =>
+            provider.GetRequiredService<IOptions<WhatsAppOptions>>().Value.Provider switch
+            {
+                "CloudApi" => provider.GetRequiredService<WhatsAppCloudApi>(),
+                "DevFile" => new DevFileWhatsAppSender(ActivatorUtilities.CreateInstance<DevFileSmsSender>(provider)),
+                _ => new UnconfiguredWhatsAppSender(),
             });
 
         services.AddOptions<EmailOptions>().Bind(configuration.GetSection(EmailOptions.Section));

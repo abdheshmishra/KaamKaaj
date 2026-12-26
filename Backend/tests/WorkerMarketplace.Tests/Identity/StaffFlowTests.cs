@@ -47,7 +47,7 @@ public sealed class StaffFlowTests : IDisposable
         var passwordResponse = await StaffLoginAsync(staff.Email, Password);
         var challenge = await Json(passwordResponse);
         var passwordResponseText = await passwordResponse.Content.ReadAsStringAsync();
-        var codeResponse = await VerifyStaffAsync(challenge, _factory.Sms.LastCodeFor(staff.Phone));
+        var codeResponse = await VerifyStaffAsync(challenge, _factory.WhatsApp.LastCodeFor(staff.Phone));
         var tokens = await Json(codeResponse);
 
         Assert.Equal(HttpStatusCode.OK, passwordResponse.StatusCode);
@@ -73,7 +73,7 @@ public sealed class StaffFlowTests : IDisposable
     {
         var staff = await CreateStaffAsync(permissions: ["dashboard.view", "kyc.review"]);
         var challenge = await Json(await StaffLoginAsync(staff.Email, Password));
-        var tokens = await Json(await VerifyStaffAsync(challenge, _factory.Sms.LastCodeFor(staff.Phone)));
+        var tokens = await Json(await VerifyStaffAsync(challenge, _factory.WhatsApp.LastCodeFor(staff.Phone)));
 
         using var meRequest = new HttpRequestMessage(HttpMethod.Get, "/api/v1/auth/me");
         meRequest.Headers.Authorization = new("Bearer", tokens.GetProperty("accessToken").GetString());
@@ -123,7 +123,7 @@ public sealed class StaffFlowTests : IDisposable
         }
 
         Assert.Single(answers.Distinct());
-        Assert.Empty(_factory.Sms.AllText);
+        Assert.Empty(_factory.WhatsApp.Codes);
     }
 
     [DatabaseFact]
@@ -171,7 +171,7 @@ public sealed class StaffFlowTests : IDisposable
         {
             purpose = "StaffLogin",
             challengeId = challenge.GetProperty("challengeId").GetString(),
-            code = _factory.Sms.LastCodeFor(staff.Phone),
+            code = _factory.WhatsApp.LastCodeFor(staff.Phone),
             app = "CustomerWeb",
         });
 
@@ -183,7 +183,7 @@ public sealed class StaffFlowTests : IDisposable
     {
         var staff = await CreateStaffAsync();
         var challenge = await Json(await StaffLoginAsync(staff.Email, Password));
-        var code = _factory.Sms.LastCodeFor(staff.Phone);
+        var code = _factory.WhatsApp.LastCodeFor(staff.Phone);
         var wrongCode = code == "000000" ? "111111" : "000000";
 
         var wrong = await VerifyStaffAsync(challenge, wrongCode);
@@ -203,7 +203,7 @@ public sealed class StaffFlowTests : IDisposable
 
         var resend = await _client.PostAsJsonAsync("/api/v1/auth/send-otp",
             new { purpose = "StaffLogin", challengeId = challenge.GetProperty("challengeId").GetString() });
-        var verify = await VerifyStaffAsync(challenge, _factory.Sms.LastCodeFor(staff.Phone));
+        var verify = await VerifyStaffAsync(challenge, _factory.WhatsApp.LastCodeFor(staff.Phone));
 
         Assert.Equal(HttpStatusCode.Accepted, resend.StatusCode);
         Assert.Equal(HttpStatusCode.OK, verify.StatusCode);
@@ -225,7 +225,7 @@ public sealed class StaffFlowTests : IDisposable
     {
         var staff = await CreateStaffAsync();
         var challenge = await Json(await StaffLoginAsync(staff.Email, Password));
-        var signedIn = await Json(await VerifyStaffAsync(challenge, _factory.Sms.LastCodeFor(staff.Phone)));
+        var signedIn = await Json(await VerifyStaffAsync(challenge, _factory.WhatsApp.LastCodeFor(staff.Phone)));
         var sessionEnd = signedIn.GetProperty("refreshTokenExpiresAtUtc").GetDateTime();
 
         // The refresh token travels in the cookie, so no body is sent.
@@ -262,7 +262,7 @@ public sealed class StaffFlowTests : IDisposable
     {
         var staff = await CreateStaffAsync();
         var challenge = await Json(await StaffLoginAsync(staff.Email, Password));
-        var signIn = await VerifyStaffAsync(challenge, _factory.Sms.LastCodeFor(staff.Phone));
+        var signIn = await VerifyStaffAsync(challenge, _factory.WhatsApp.LastCodeFor(staff.Phone));
         await LockAccountAsync(staff.UserId);
         var token = await IssueLinkAsync(staff.UserId, StaffPasswordLinkPurpose.Reset);
         const string newPassword = "a brand new passphrase";
@@ -291,7 +291,7 @@ public sealed class StaffFlowTests : IDisposable
     {
         var staff = await CreateStaffAsync();
         var challenge = await Json(await StaffLoginAsync(staff.Email, Password));
-        await VerifyStaffAsync(challenge, _factory.Sms.LastCodeFor(staff.Phone));
+        await VerifyStaffAsync(challenge, _factory.WhatsApp.LastCodeFor(staff.Phone));
         var token = await IssueLinkAsync(staff.UserId, StaffPasswordLinkPurpose.Reset);
         const string newPassword = "a brand new passphrase";
 
@@ -361,7 +361,7 @@ public sealed class StaffFlowTests : IDisposable
         Assert.Equal(HttpStatusCode.NoContent, setPassword.StatusCode);
 
         var challenge = await Json(await StaffLoginAsync(email, Password));
-        var signedIn = await Json(await VerifyStaffAsync(challenge, _factory.Sms.LastCodeFor(phone)));
+        var signedIn = await Json(await VerifyStaffAsync(challenge, _factory.WhatsApp.LastCodeFor(phone)));
         var jwt = new JsonWebToken(signedIn.GetProperty("accessToken").GetString());
         Assert.Equal(25, jwt.Claims.Count(c => c.Type == "perm"));
     }

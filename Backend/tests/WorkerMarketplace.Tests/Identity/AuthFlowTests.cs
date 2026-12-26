@@ -99,10 +99,10 @@ public sealed class AuthFlowTests : IDisposable
     {
         var phone = AuthApiFactory.RandomPhone();
         await SendOtpAsync(phone);
-        var oldCode = _factory.Sms.LastCodeFor(phone);
+        var oldCode = _factory.WhatsApp.LastCodeFor(phone);
         _factory.Clock.Advance(TimeSpan.FromSeconds(61));
         await SendOtpAsync(phone);
-        var newCode = _factory.Sms.LastCodeFor(phone);
+        var newCode = _factory.WhatsApp.LastCodeFor(phone);
 
         if (oldCode != newCode)
         {
@@ -124,7 +124,7 @@ public sealed class AuthFlowTests : IDisposable
         var phone = AuthApiFactory.RandomPhone();
         await SendOtpAsync(phone);
 
-        var response = await VerifyAsync(phone, _factory.Sms.LastCodeFor(phone));
+        var response = await VerifyAsync(phone, _factory.WhatsApp.LastCodeFor(phone));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await Json(response);
@@ -163,7 +163,7 @@ public sealed class AuthFlowTests : IDisposable
         _factory.Clock.Advance(TimeSpan.FromMinutes(2));
         await SendOtpAsync(phone);
 
-        var response = await VerifyAsync(phone, _factory.Sms.LastCodeFor(phone), app: "ProviderApp");
+        var response = await VerifyAsync(phone, _factory.WhatsApp.LastCodeFor(phone), app: "ProviderApp");
 
         var body = await Json(response);
         Assert.False(body.GetProperty("isNewUser").GetBoolean());
@@ -175,7 +175,7 @@ public sealed class AuthFlowTests : IDisposable
     {
         var phone = AuthApiFactory.RandomPhone();
         await SendOtpAsync(phone);
-        var rightCode = _factory.Sms.LastCodeFor(phone);
+        var rightCode = _factory.WhatsApp.LastCodeFor(phone);
         var wrongCode = rightCode == "000000" ? "111111" : "000000";
 
         var first = await VerifyAsync(phone, wrongCode);
@@ -202,7 +202,7 @@ public sealed class AuthFlowTests : IDisposable
         await SendOtpAsync(phone);
         _factory.Clock.Advance(TimeSpan.FromSeconds(301));
 
-        var response = await VerifyAsync(phone, _factory.Sms.LastCodeFor(phone));
+        var response = await VerifyAsync(phone, _factory.WhatsApp.LastCodeFor(phone));
 
         Assert.Equal("OTP_EXPIRED", await ErrorCode(response));
     }
@@ -212,7 +212,7 @@ public sealed class AuthFlowTests : IDisposable
     {
         var phone = AuthApiFactory.RandomPhone();
         await SendOtpAsync(phone);
-        var code = _factory.Sms.LastCodeFor(phone);
+        var code = _factory.WhatsApp.LastCodeFor(phone);
         var firstUse = await VerifyAsync(phone, code);
         Assert.Equal(HttpStatusCode.OK, firstUse.StatusCode);
 
@@ -229,10 +229,10 @@ public sealed class AuthFlowTests : IDisposable
         await SendOtpAsync(myPhone);
         await SendOtpAsync(otherPhone);
 
-        var response = await VerifyAsync(myPhone, _factory.Sms.LastCodeFor(otherPhone));
+        var response = await VerifyAsync(myPhone, _factory.WhatsApp.LastCodeFor(otherPhone));
 
         // Codes are bound to the phone: either "not correct" or (by 1-in-a-million chance) identical digits.
-        if (_factory.Sms.LastCodeFor(otherPhone) != _factory.Sms.LastCodeFor(myPhone))
+        if (_factory.WhatsApp.LastCodeFor(otherPhone) != _factory.WhatsApp.LastCodeFor(myPhone))
         {
             Assert.Equal("OTP_INVALID", await ErrorCode(response));
         }
@@ -244,7 +244,7 @@ public sealed class AuthFlowTests : IDisposable
         var phone = AuthApiFactory.RandomPhone();
         await SendOtpAsync(phone);
 
-        var response = await VerifyAsync(phone, _factory.Sms.LastCodeFor(phone), app: "AdminWeb");
+        var response = await VerifyAsync(phone, _factory.WhatsApp.LastCodeFor(phone), app: "AdminWeb");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -260,7 +260,7 @@ public sealed class AuthFlowTests : IDisposable
         });
         await SendOtpAsync(phone);
 
-        var response = await VerifyAsync(phone, _factory.Sms.LastCodeFor(phone));
+        var response = await VerifyAsync(phone, _factory.WhatsApp.LastCodeFor(phone));
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal("ACCOUNT_DEACTIVATED", await ErrorCode(response));
@@ -272,7 +272,7 @@ public sealed class AuthFlowTests : IDisposable
         var phone = AuthApiFactory.RandomPhone();
 
         var sent = await SendOtpAsync(phone);
-        var code = _factory.Sms.LastCodeFor(phone);
+        var code = _factory.WhatsApp.LastCodeFor(phone);
         var wrong = await VerifyAsync(phone, code == "000000" ? "111111" : "000000");
         var signedIn = await VerifyAsync(phone, code);
 
@@ -298,7 +298,7 @@ public sealed class AuthFlowTests : IDisposable
         var phone = AuthApiFactory.RandomPhone();
         await SendOtpAsync(phone);
 
-        var response = await VerifyAsync(phone, _factory.Sms.LastCodeFor(phone), app: "CustomerWeb");
+        var response = await VerifyAsync(phone, _factory.WhatsApp.LastCodeFor(phone), app: "CustomerWeb");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.False((await Json(response)).TryGetProperty("refreshToken", out _));
@@ -316,7 +316,7 @@ public sealed class AuthFlowTests : IDisposable
     {
         var phone = AuthApiFactory.RandomPhone();
         await SendOtpAsync(phone);
-        var signIn = await VerifyAsync(phone, _factory.Sms.LastCodeFor(phone), app: "CustomerWeb");
+        var signIn = await VerifyAsync(phone, _factory.WhatsApp.LastCodeFor(phone), app: "CustomerWeb");
         Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
 
         // The cookie is sent automatically by the client.
@@ -497,7 +497,7 @@ public sealed class AuthFlowTests : IDisposable
         var sent = await SendOtpAsync(phone);
         Assert.Equal(HttpStatusCode.Accepted, sent.StatusCode);
 
-        var response = await VerifyAsync(phone, _factory.Sms.LastCodeFor(phone));
+        var response = await VerifyAsync(phone, _factory.WhatsApp.LastCodeFor(phone));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return await Json(response);
     }

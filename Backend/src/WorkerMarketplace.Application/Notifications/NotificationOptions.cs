@@ -22,4 +22,10 @@ public sealed class NotificationOptions
 
     /// <summary>Also send the critical notifications (<see cref="NotificationCatalog.SmsTypes"/>) by SMS (D-101).</summary>
     public bool CriticalSms { get; set; } = true;
+
+    /// <summary>
+    /// Tell the customer, the provider side and the admins on WhatsApp when a booking is made, accepted and finished
+    /// (D-131). Only when WhatsApp is set up.
+    /// </summary>
+    public bool WhatsAppUpdates { get; set; } = true;
 }

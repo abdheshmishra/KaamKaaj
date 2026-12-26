@@ -202,7 +202,7 @@ public sealed class CustomerAccountTests : IDisposable
         Assert.Equal(HttpStatusCode.Accepted, sent.StatusCode);
         var verified = await _client.PostAsJsonAsync("/api/v1/auth/verify-otp", new
         {
-            purpose = "Login", phone, code = _factory.Sms.LastCodeFor(phone), app = "CustomerApp",
+            purpose = "Login", phone, code = _factory.WhatsApp.LastCodeFor(phone), app = "CustomerApp",
             deviceName = "Test phone", platform = "android",
         });
         var body = await Json(verified);

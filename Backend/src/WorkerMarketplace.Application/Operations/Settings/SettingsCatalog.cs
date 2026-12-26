@@ -100,6 +100,7 @@ public static class SettingsCatalog
         new("payout.weekday", "Friday (period Friday–Thursday)"),
         new("support.hours", "09:00–18:00 daily"),
         new("retention.other", "Chat text, case evidence, payments and the audit log are kept (OD-09)"),
+        new("whatsapp.messages", "Sign-in codes; booking made, accepted and work finished (customer, provider, admins)"),
         new("sms.gateway", "Depends on OD-15"),
         new("payments.online-provider", "Depends on OD-03b"),
     ];

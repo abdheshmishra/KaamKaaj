@@ -136,7 +136,7 @@
   },
   "signIn": {
     "title": "Enter your mobile number",
-    "intro": "We'll send a 6-digit code by SMS.",
+    "intro": "We'll send a 6-digit code to this number on WhatsApp.",
     "reason": {
       "bookings": "Sign in to see your bookings.",
       "account": "Sign in to see your account.",
@@ -1409,7 +1409,7 @@
       "cancelInvite": "Cancel invitation",
       "cancelInviteSure": "Cancel the invitation to {{name}}? The link stops working.",
       "sendAgain": "Send again",
-      "invitedDone": "Invitation sent by SMS.",
+      "invitedDone": "Invitation sent.",
       "onWebsite": "Invite or remove members on the website."
     },
     "invite": {
@@ -1417,7 +1417,7 @@
       "phone": "Mobile number",
       "name": "Name (optional)",
       "nameHelper": "Only for your team list.",
-      "info1": "They get an SMS link, sign in with a code and do their own ID check. You can give them jobs after we approve their ID.",
+      "info1": "They sign in with this number, accept the invitation in the app and do their own ID check. You can give them jobs after we approve their ID.",
       "info2": "A person can be a member of only one company and can’t also work as an individual worker.",
       "info3": "The link works for 7 days.",
       "send": "Send invitation",
@@ -1452,7 +1452,7 @@
       "INVITATION_ALREADY_PENDING": "This number already has an open invitation. Send a new link to replace it.",
       "INVITEE_NOT_ELIGIBLE": "This person can’t be invited. Ask them to contact support.",
       "INVITATION_NOT_PENDING": "This invitation is no longer open.",
-      "INVITATION_PHONE_MISMATCH": "This invitation was sent to a different number. Sign in with the number that got the SMS.",
+      "INVITATION_PHONE_MISMATCH": "This invitation was sent to a different number. Sign in with the number that was invited.",
       "MEMBER_HAS_JOBS": "This member still has jobs. Give them to someone else or cancel them first:",
       "ALREADY_ASSIGNED": "Someone already chose a team member for this job. The page now shows who.",
       "PROVIDER_IDENTITY_CONFLICT": "You are already registered as a worker or company member. A person can’t be both.",
@@ -1831,7 +1831,7 @@
     "hoursAgo_one": "{{count}} hour ago",
     "hoursAgo_other": "{{count}} hours ago",
     "appNote": "Booking updates are always on — they are needed for your bookings. They come in the language chosen in Account.",
-    "smsNote": "We also send an SMS when a booking is accepted or cancelled, when the worker is on the way, and when a problem is reported."
+    "smsNote": "We also send a WhatsApp message when a booking is made, when it is accepted and when the work is finished."
   },
   "chat": {
     "title": "Chat",

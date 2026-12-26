@@ -70,7 +70,10 @@ dotnet run --project src/WorkerMarketplace.API --launch-profile http -- --urls "
 Wait for `Now listening on: http://0.0.0.0:5080`. Check http://localhost:5080/health/ready as above.
 `0.0.0.0` means "also accept phones on the Wi-Fi".
 
-### Sign-in codes (no real SMS)
+### Sign-in codes (no real WhatsApp or SMS)
+Since 2026-12-26 codes and booking messages are meant for WhatsApp (marked `[WhatsApp]` in the file). To get them on a real
+phone: `07_Deployment/WHATSAPP_SETUP.md`.
+
 In this development mode codes are **written to a text file** instead of sent:
 
 `C:\Users\ACER\AppData\Local\Temp\WorkerMarketplace\dev-sms.txt`

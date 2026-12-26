@@ -16,6 +16,12 @@ public sealed class OtpOptions
     [MinLength(32)]
     public string HashKey { get; set; } = "";
 
+    /// <summary>How codes reach people: <c>WhatsApp</c> (D-131) or <c>Sms</c>.</summary>
+    [RegularExpression("WhatsApp|Sms")]
+    public string Channel { get; set; } = WhatsAppChannel;
+
+    public const string WhatsAppChannel = "WhatsApp";
+
     [Range(60, 1800)]
     public int ExpirySeconds { get; set; } = 300;
 

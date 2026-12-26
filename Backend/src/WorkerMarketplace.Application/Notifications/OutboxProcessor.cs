@@ -19,6 +19,7 @@ namespace WorkerMarketplace.Application.Notifications;
 /// notification and sent and retried on its own, so a slow gateway never holds up the push or live updates.
 /// Staff emails (set-up and reset links, D-114) are rows of their own too (channel <c>Email</c>); once sent, the row's
 /// text is wiped, so the link token does not stay in the database.
+/// WhatsApp booking messages (D-131) are also rows of their own (channel <c>WhatsApp</c>), one per person.
 /// </summary>
 public sealed partial class OutboxProcessor(
     IAppDbContext db,
@@ -29,23 +30,27 @@ public sealed partial class OutboxProcessor(
     DeviceTokenService devices,
     ISmsSender sms,
     IEmailSender email,
+    IWhatsAppSender whatsApp,
+    WhatsAppUpdates whatsAppUpdates,
     IOptions<NotificationOptions> options,
     ILogger<OutboxProcessor> logger)
 {
     /// <summary>Handles the events that are due now; returns how many were handled (sent or not).</summary>
     public async Task<int> ProcessDueAsync(CancellationToken ct)
     {
-        // Events first; then SMS and email rows, including those the events just queued, so they go out in the same round.
-        var handled = await ProcessDueAsync(smsRows: false, ct).ConfigureAwait(false);
-        return handled + await ProcessDueAsync(smsRows: true, ct).ConfigureAwait(false);
+        // Events first; then the messages to send, including those the events just queued, so they go out in the same round.
+        var handled = await ProcessDueAsync(messageRows: false, ct).ConfigureAwait(false);
+        return handled + await ProcessDueAsync(messageRows: true, ct).ConfigureAwait(false);
     }
 
-    private async Task<int> ProcessDueAsync(bool smsRows, CancellationToken ct)
+    private async Task<int> ProcessDueAsync(bool messageRows, CancellationToken ct)
     {
         var settings = options.Value;
         var now = clock.UtcNow.UtcDateTime;
         var due = await db.Set<OutboxMessage>().AsNoTracking()
-            .Where(m => (smsRows ? m.Channel == OutboxChannel.Sms || m.Channel == OutboxChannel.Email : m.Channel == null)
+            .Where(m => (messageRows
+                            ? m.Channel == OutboxChannel.Sms || m.Channel == OutboxChannel.Email || m.Channel == OutboxChannel.WhatsApp
+                            : m.Channel == null)
                         && (m.Status == OutboxStatus.Pending || m.Status == OutboxStatus.Failed
                             || m.Status == OutboxStatus.Processing)
                         && m.NextAttemptAt <= now)
@@ -96,6 +101,14 @@ public sealed partial class OutboxProcessor(
                 return;
             }
 
+            if (message.Channel == OutboxChannel.WhatsApp)
+            {
+                await SendWhatsAppAsync(message, ct).ConfigureAwait(false);
+                MarkSent(message);
+                await db.SaveChangesAsync(ct).ConfigureAwait(false);
+                return;
+            }
+
             var alreadyWritten = await db.Set<Notification>().AnyAsync(n => n.OutboxMessageId == messageId, ct)
                 .ConfigureAwait(false);
             if (!alreadyWritten)
@@ -108,6 +121,11 @@ public sealed partial class OutboxProcessor(
 
                 db.Set<Notification>().AddRange(planned);
                 QueueSms(planned);
+                if (SendsWhatsApp)
+                {
+                    await whatsAppUpdates.QueueAsync(message, ct).ConfigureAwait(false);
+                }
+
                 await db.SaveChangesAsync(ct).ConfigureAwait(false);
             }
 
@@ -143,6 +161,20 @@ public sealed partial class OutboxProcessor(
         message.LastError = null;
     }
 
+    private bool SendsWhatsApp => options.Value.WhatsAppUpdates && whatsApp.IsConfigured;
+
+    private async Task SendWhatsAppAsync(OutboxMessage message, CancellationToken ct)
+    {
+        if (await whatsAppUpdates.BuildAsync(message, ct).ConfigureAwait(false) is { } update)
+        {
+            await whatsApp.SendUpdateAsync(update.Phone, update.Message, ct).ConfigureAwait(false);
+        }
+        else
+        {
+            LogWhatsAppSkipped(message.Id);
+        }
+    }
+
     /// <summary>One SMS row per critical notification, in the same save, so a retried event never adds a second.</summary>
     private void QueueSms(IEnumerable<Notification> planned)
     {
@@ -151,7 +183,9 @@ public sealed partial class OutboxProcessor(
             return;
         }
 
-        foreach (var notification in planned.Where(n => NotificationCatalog.SmsTypes.Contains(n.Type)))
+        // What WhatsApp already tells people is not sent a second time by SMS.
+        foreach (var notification in planned.Where(n => NotificationCatalog.SmsTypes.Contains(n.Type)
+                                                        && !(SendsWhatsApp && WhatsAppTemplates.Covers(n.Type))))
         {
             db.Set<OutboxMessage>().Add(new OutboxMessage
             {
@@ -234,7 +268,7 @@ public sealed partial class OutboxProcessor(
         var now = clock.UtcNow.UtcDateTime;
         message.Attempts++;
         message.LastError = error.Message.Length > 1000 ? error.Message[..1000] : error.Message;
-        if (message.Attempts >= options.Value.MaxAttempts)
+        if (message.Attempts >= options.Value.MaxAttempts || error is WhatsAppUndeliverableException)
         {
             message.Status = OutboxStatus.Dead;
             message.ProcessedAt = now;
@@ -261,6 +295,9 @@ public sealed partial class OutboxProcessor(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "SMS {MessageId} not sent: nobody to send it to")]
     private partial void LogSmsSkipped(long messageId);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "WhatsApp message {MessageId} not sent: nobody to send it to")]
+    private partial void LogWhatsAppSkipped(long messageId);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Push for notification {NotificationId} had errors: {Errors}")]
     private partial void LogPushErrors(long notificationId, string errors);

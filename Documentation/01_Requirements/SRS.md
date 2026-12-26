@@ -283,7 +283,7 @@ can be applied to individual admin staff (NFR-SEC-004).
 | FR-COMM-002 | Chat supports text and photos. Customer and provider phone numbers are shown to each other from `Accepted` until the booking is completed or cancelled, then hidden again. They are never shown in search or before acceptance (D-017). | M |
 | FR-COMM-003 | Messages can be reported. Reported messages are kept as evidence. | M |
 | FR-NOT-001 | Notifications for every booking status change, new quote, quote approval, payment, review request, KYC result, dispute update. | M |
-| FR-NOT-002 | Channels: in-app notification list (always), push (mobile/web where supported), SMS for OTP and critical events (OD-15). | M |
+| FR-NOT-002 | Channels: in-app notification list (always), push (mobile/web where supported), SMS for OTP and critical events (OD-15); since D-131 WhatsApp for OTP and for booking made, accepted and finished. | M |
 | FR-NOT-003 | Notifications are saved before sending and retried on failure. Retries never repeat the business action. | M |
 | FR-NOT-004 | Notifications use the user's preferred language. | M |
 | FR-NOT-005 | Users can turn off marketing messages. Transactional notifications can't be turned off. | M |

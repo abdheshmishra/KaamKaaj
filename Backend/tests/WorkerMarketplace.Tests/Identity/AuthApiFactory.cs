@@ -56,6 +56,9 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
 
     public CapturingSms Sms { get; } = new();
 
+    /// <summary>WhatsApp codes and booking messages are kept here; tests never reach Meta.</summary>
+    public CapturingWhatsApp WhatsApp { get; } = new();
+
     /// <summary>Staff emails (set-up and reset links) are kept here.</summary>
     public CapturingEmail Email { get; } = new();
 
@@ -120,6 +123,8 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IClock>(Clock);
             services.RemoveAll<ISmsSender>();
             services.AddSingleton<ISmsSender>(Sms);
+            services.RemoveAll<IWhatsAppSender>();
+            services.AddSingleton<IWhatsAppSender>(WhatsApp);
             services.RemoveAll<IEmailSender>();
             services.AddSingleton<IEmailSender>(Email);
             services.RemoveAll<IPushSender>();
