@@ -18,12 +18,12 @@ opens the site again.
 
 **Use the admin portal in a private window or another browser** than the customer website: on one address they share the sign-in cookie.
 
-## 2. Account (owner)
+## 2. The site and the database (made on 26 Dec 2026)
 
-1. https://admin.monsterasp.net → *Create a free account*. Confirm the e-mail and phone.
-2. Create a **website**. If you can choose the name, take **`kaamkaaj-test`**: the Android apps are already made for that address.
-3. Create a **database** of the type **MSSQL** (SQL Server). Note server, name, user and password. If there is a switch for
-   **remote access**, turn it on.
+In the owner's account at https://admin.monsterasp.net: website **kaamkaaj-test.runasp.net** and SQL Server database **db90773**, both free,
+in Europe. Left for the owner:
+1. *Databases → db90773 → Manage → **Remote access** → Enabled*. The page then shows the public **server** name, the login (`db90773`) and the
+   password (*Show*). This opens the database to the internet behind that password: switch it off again when section 5 is done.
 
 ## 3. Prepare everything (this PC, PowerShell)
 
@@ -40,12 +40,11 @@ Then this. It asks for the address and the database details, fills the database,
 **The zip holds your token and database password.** Upload it only to your own site. Keep the folder
 `C:\Users\ACER\KaamKaaj-keys` private too: it holds the keys for the server and for the test apps.
 
-If the database can't be reached from this PC (their pages don't say if the free plan allows it): run the files in `Database/Scripts` in
-number order with *WebSQL* in their control panel; sample services and the admin account then need another way, so ask first.
+Answers: address `https://kaamkaaj-test.runasp.net`; database server = the public name from section 2; database name and user = `db90773`.
 
 ## 4. Upload and https
 
-1. Control panel → **WebFTP** → the website's root folder → upload `test-site.zip` → extract it there. `web.config` must be directly in the root,
+1. Control panel → *Websites → Manage → **Files*** → the website's root folder → upload `test-site.zip` → extract it there. `web.config` must be directly in the root,
    not in a folder below it.
 2. **https:** on the free plan this is not automatic. Open a support ticket: "Please enable a Let's Encrypt certificate for <name>.runasp.net".
    Sign-in does not work without https.

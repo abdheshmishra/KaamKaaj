@@ -372,7 +372,8 @@ Full truth: `PROJECT_CONTEXT.md`.
    (sample)": admin Ramesh +9779800000111, members Bikash …112, Sunita …113, Gita …114; applicants …171, …172, …173.
    Dev SMS codes in `%TEMP%\WorkerMarketplace\dev-sms.txt` (at most 5 per number per hour).
 2. Owner: look over D-067…D-104 (approved on your behalf); for Phase 9: choose eSewa or Khalti and open a merchant / sandbox account (OD-03b), fee amounts (OD-04b), and arrange the legal review before real money (KI-038); optionally turn on Windows long paths (admin: `LongPathsEnabled` = 1) so the apps can be built straight from the repo; for Phase 7/8 now: the SMS gateway (OD-15), a free Expo account (send the project id) and a free Firebase project for Android push, and an Apple Developer account for iPhone (D-086, D-091); whether providers need a no-show report (KI-030); quote reject reasons and Nepali reason labels (KI-016); fee amounts (OD-04b).
-3. Owner: `07_Deployment/WHATSAPP_SETUP.md`, then `07_Deployment/TEST_HOSTING.md` (KI-060). When the server address exists: build the Android APKs with it.
+3. Owner: WhatsApp token (`WHATSAPP_SETUP.md` D and 3), then `TEST_HOSTING.md` 2-5 on the free site kaamkaaj-test.runasp.net (D-133, KI-060).
+   The Android apps for that address are in `out/apps` (not in Git).
    Local leftover: database `WorkerMarketplace_HostedTest` on this PC (throwaway).
 4. Owner: work through `07_Deployment/PILOT_CHECKLIST.md` — legal texts, check the draft ward list, catalog content, OD-09 periods, staff and pilot group (KI-059); before launch KI-012, KI-014, KI-058.
 

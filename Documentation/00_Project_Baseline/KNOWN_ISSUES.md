@@ -18,7 +18,8 @@ Microsoft's support for .NET 9 ended on 10 November 2026. Fine for testing; befo
   WhatsApp, a card at Meta and business verification. The name shows in chats only after Meta has verified it.
 - No way yet for a person to turn booking messages off; the terms should mention WhatsApp (KI-059).
 - The trial server (TEST_HOSTING.md) was only run on this PC as the finished package, not on the real host.
-- Not confirmed by the free host's pages: whether the database can be reached from this PC, and how long the https ticket takes.
+- The free site and database exist (kaamkaaj-test.runasp.net, db90773) but are empty. https needs a support ticket on the free plan; how
+  long that takes is unknown.
 - On the trial server the admin portal and the website share one sign-in cookie: use a private window for one of them (D-133).
 
 ### KI-059 | 2026-12-25 | Medium — Pilot readiness: what waits for the owner (D-130)

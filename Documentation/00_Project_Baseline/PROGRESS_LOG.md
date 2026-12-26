@@ -36,8 +36,11 @@ Status: code DONE (D-131, D-132); the real WhatsApp send and the upload wait for
   Checked on this PC with the finished package and a throwaway database: website, `/admin`, `/admin/`, a password link and
   `/apps.html` open in a browser; first admin made with the script. Found and fixed: `/admin` without a last slash was an empty page.
 
+- Both Android test apps built for https://kaamkaaj-test.runasp.net (42 MB each, arm64, own test key; signature and built-in address
+  checked, not yet installed on a phone). In the owner's account at the free host: website and database created, still empty.
+
 ### Not done
-- None of our own texts sent through the real Meta service; nothing uploaded; no APK (the server address is built into it).
+- None of our own texts sent through the real Meta service; nothing uploaded.
 
 ---
 
