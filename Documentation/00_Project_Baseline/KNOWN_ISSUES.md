@@ -20,7 +20,7 @@ Microsoft's support for .NET 9 ended on 10 November 2026. Fine for testing; befo
 - The owner wants their own number and company name instead of the +1 555 test number (WHATSAPP_SETUP.md 6): needs a number that is not on
   WhatsApp, a card at Meta and business verification. The name shows in chats only after Meta has verified it.
 - No way yet for a person to turn booking messages off; the terms should mention WhatsApp (KI-059).
-- The trial server is online with https (27 Dec 2026). Nobody has signed in there yet, and it has no admin account yet.
+- The trial server is online with https (27 Dec 2026). The owner is signed in as admin; customers, workers and the apps are not tried there yet.
   Remote access to its database is still on; the zip with the passwords still lies in the host's private top folder.
 - The trial server accepts the code 123456 for every number: no real people, papers or money there (D-134).
 - On the trial server the admin portal and the website share one sign-in cookie: use a private window for one of them (D-133).

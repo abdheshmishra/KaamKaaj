@@ -50,9 +50,10 @@ Status: code DONE (D-131, D-132); the real WhatsApp send and the upload wait for
 - 27 Dec 2026: the host turned https on. From outside with `curl`: valid certificate, `/health/ready` 200 Healthy with the database, `/`, `/admin`,
   `/apps.html` 200, http answers 307 to https, both Android apps offered (42 MB each); `web.config`, the settings file, the code file and the zip
   404. The website with its sample services opens in a browser over https.
+- 27 Dec 2026: the owner made the first admin with `setup-server.sh admin`, set the password and reports signing in to the online admin portal.
 
 ### Not done
-- No message of ours delivered through the real Meta service yet; the admin account and any sign-in on the real host.
+- No message of ours delivered through the real Meta service yet; customer and worker sign-in and a whole booking on the real host.
 
 ---
 
