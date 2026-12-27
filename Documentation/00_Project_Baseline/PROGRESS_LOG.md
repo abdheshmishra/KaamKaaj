@@ -47,9 +47,12 @@ Status: code DONE (D-131, D-132); the real WhatsApp send and the upload wait for
 - The trial server is online: package uploaded and unpacked on kaamkaaj-test.runasp.net. From outside: `/health/ready` Healthy with the database,
   `/`, `/admin`, `/apps.html` answer, one Android app downloaded in full (42,437,305 bytes); `web.config`, the settings file, the code file and the
   zip answer 404. Only http so far: asked the host for https in the ticket after the upload.
+- 27 Dec 2026: the host turned https on. From outside with `curl`: valid certificate, `/health/ready` 200 Healthy with the database, `/`, `/admin`,
+  `/apps.html` 200, http answers 307 to https, both Android apps offered (42 MB each); `web.config`, the settings file, the code file and the zip
+  404. The website with its sample services opens in a browser over https.
 
 ### Not done
-- No message of ours delivered through the real Meta service yet; https, the admin account and any sign-in on the real host.
+- No message of ours delivered through the real Meta service yet; the admin account and any sign-in on the real host.
 
 ---
 
